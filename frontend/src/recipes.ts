@@ -31,6 +31,8 @@ export interface Drink {
   riff_of: string | null;
   builtin: boolean;
   hidden: boolean;
+  /** Left out of everything guests look at (SPEC §7b). */
+  off_menu: boolean;
   photo_ids: string[];
   /** The house version first, then the built-in ones, then the household's, oldest first. */
   versions: Version[];
@@ -83,6 +85,7 @@ export class Cookbook {
         riff_of: raw.riff_of,
         builtin: raw.name == null,
         hidden: override?.hidden ?? false,
+        off_menu: (raw.name == null ? override?.off_menu : raw.off_menu) ?? false,
         photo_ids: (raw.name == null ? override?.photo_ids : raw.photo_ids) ?? [],
         versions: [house, ...own.filter((version) => version !== house)],
         house,
@@ -190,7 +193,8 @@ export function lineText(line: Line, catalog: Catalog, to: Measure, times = 1): 
   if (["slice", "wedge", "twist", "leaf", "sprig"].includes(line.unit)) {
     return t(`unitOf.${line.unit}` as Key, { count: count(amount.amount), n: showNumber(amount.amount ?? 1, line.unit), name });
   }
-  return `${amountText(amount)} ${name}`;
+  if (line.unit === "piece") return `${amountText(amount)} ${name}`;
+  return t("unitOf.measure", { amount: amountText(amount), name });
 }
 
 export const listOf = (names: string[]): string => new Intl.ListFormat(language(), { type: "conjunction" }).format(names);

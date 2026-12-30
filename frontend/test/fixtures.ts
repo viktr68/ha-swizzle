@@ -2,14 +2,8 @@
 
 import { readFileSync } from "node:fs";
 import type { Builtin, RawDrink, RawVersion, SwizzleData } from "../src/api.ts";
-import * as backendEn from "../src/i18n/backend/en.ts";
-import * as backendSv from "../src/i18n/backend/sv.ts";
+import "../src/i18n/all.ts";
 import { en } from "../src/i18n/en/index.ts";
-import { register } from "../src/i18n/store.ts";
-import { sv } from "../src/i18n/sv/index.ts";
-
-register("en", { areas: en, ...backendEn });
-register("sv", { areas: sv, ...backendSv });
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../../custom_components/swizzle/data/${name}.json`, import.meta.url), "utf8"));
 
@@ -40,6 +34,8 @@ export const dataWith = (own: Partial<SwizzleData>): SwizzleData => ({
   wants: [],
   people: {},
   pours: [],
+  menus: [],
+  evenings: [],
   favourites: [],
   weighing: {},
   fresh: {},

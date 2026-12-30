@@ -6,17 +6,25 @@ import "./add-view";
 import { api, type Builtin, type Hass, type SwizzleData } from "./api";
 import type { App, NextStep } from "./app";
 import "./bar-view";
+import "./card-view";
 import { define } from "./define";
 import { errorText, language, setLanguage, t } from "./i18n/index.ts";
 import "./drink-view";
 import "./drinks-view";
+import "./evening-form";
+import "./evening-view";
+import "./guest-view";
 import "./item-view";
 import { Log } from "./log";
 import "./log-view";
 import "./make-view";
+import "./menu-form";
+import "./menu-view";
+import "./menus-view";
 import { Catalog } from "./model";
 import { fromPath, isModified, leavePage, navigate, pageOf, TABS, toPath, type Tab } from "./nav";
 import "./pour-view";
+import "./print-view";
 import { Readiness } from "./readiness";
 import { isForm } from "./recipe-form";
 import { Cookbook } from "./recipes";
@@ -214,7 +222,7 @@ class SwizzlePanel extends LitElement {
         ${this._error
           ? html`<div class="error-box" role="alert">${this._error}</div>`
           : this._data
-            ? html`${this.app.canEdit || current === "menus" ? nothing : html`<p class="looking muted"><ha-icon icon="mdi:eye-outline"></ha-icon><span>${t("access.looking")}</span></p>`}${this.renderTab(current, page)}`
+            ? html`${this.app.canEdit ? nothing : html`<p class="looking muted"><ha-icon icon="mdi:eye-outline"></ha-icon><span>${t("access.looking")}</span></p>`}${this.renderTab(current, page)}`
             : html`<p class="muted">${t("common.loading")}</p>`}
       </main>
       <div class="toast-place" role="status">
@@ -256,6 +264,7 @@ class SwizzlePanel extends LitElement {
       if (page === "drink") return html`<swizzle-drink-view .app=${app} .drinkId=${id ?? ""}></swizzle-drink-view>`;
       if (page === "want") return html`<swizzle-want-view .app=${app}></swizzle-want-view>`;
       if (page === "make") return html`<swizzle-make-view .app=${app} .versionId=${id ?? ""}></swizzle-make-view>`;
+      if (page === "card") return html`<swizzle-card-view .app=${app} .versionId=${id ?? ""}></swizzle-card-view>`;
       if (isForm(page) && app.canEdit) return html`<swizzle-recipe-form .app=${app} .mode=${page} .recordId=${id ?? ""}></swizzle-recipe-form>`;
       return html`<swizzle-drinks-view .app=${app}></swizzle-drinks-view>`;
     }
@@ -266,10 +275,14 @@ class SwizzlePanel extends LitElement {
       return html`<swizzle-log-view .app=${app}></swizzle-log-view>`;
     }
     if (tab === "settings") return html`<swizzle-settings-view .app=${this.app}></swizzle-settings-view>`;
-    return html`<div class="card empty">
-      <h2>${t("empty.title")}</h2>
-      <p class="muted">${t(`empty.${tab}`)}</p>
-    </div>`;
+    const app = this.app;
+    if (page === "menu") return html`<swizzle-menu-view .app=${app} .menuId=${id ?? ""}></swizzle-menu-view>`;
+    if (page === "print") return html`<swizzle-print-view .app=${app} .menuId=${id ?? ""}></swizzle-print-view>`;
+    if (page === "evening") return html`<swizzle-evening-view .app=${app} .eveningId=${id ?? ""}></swizzle-evening-view>`;
+    if (page === "edit" && app.canEdit) return html`<swizzle-menu-form .app=${app} .menuId=${id ?? ""}></swizzle-menu-form>`;
+    if (page === "evening-edit" && app.canEdit) return html`<swizzle-evening-form .app=${app} .eveningId=${id ?? ""}></swizzle-evening-form>`;
+    if (page === "guest" && app.canEdit) return html`<swizzle-guest-view .app=${app}></swizzle-guest-view>`;
+    return html`<swizzle-menus-view .app=${app}></swizzle-menus-view>`;
   }
 
   static styles = [
@@ -385,13 +398,6 @@ class SwizzlePanel extends LitElement {
       }
       .looking ha-icon {
         flex: none;
-      }
-      .empty {
-        text-align: center;
-        padding: 32px 16px;
-      }
-      .empty p {
-        margin: 0;
       }
     `,
   ];

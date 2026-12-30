@@ -1,0 +1,45 @@
+import type en from "../en/edit.ts";
+import type { Translated } from "../types.ts";
+
+export default {
+  newDrink: "Neuer Drink",
+  editDrink: "{name} bearbeiten",
+  newVersion: "Neue Version von {name}",
+  basedOn: "Ausgangspunkt: {name}. Ändere, was du willst; das Original bleibt, wie es ist.",
+  name: "Name",
+  aliases: "Andere Namen, durch Kommas getrennt",
+  families: "Art des Drinks",
+  occasions: "Serviert als",
+  riffOf: "Abwandlung von",
+  versionName: "Name dieser Version",
+  versionHint: "z. B. Weniger süß",
+  firstVersion: "Hausrezept",
+  addLine: "Zutat hinzufügen",
+  addGarnish: "Garnitur hinzufügen",
+  amount: "Menge",
+  unit: "Einheit",
+  badAmount: "Gib eine Zahl ein, etwa 22,5 oder 3/4",
+  swap: "{name} austauschen",
+  more: "Mehr zu {name}",
+  remove: "{name} entfernen",
+  up: "Nach oben",
+  how: "Was damit passiert",
+  optional: "Kann wegbleiben",
+  note: "Notiz, z. B. gekühlt",
+  bottle: "Welche Flasche",
+  anyBottle: "Beliebig",
+  pick: "Welche Zutat?",
+  glassText: "Welches Glas, in eigenen Worten",
+  source: "Woher es stammt",
+  sourceHint: "Ein Buch, eine Bar, eine Person",
+  changes: "Was du geändert hast",
+  save: "Version speichern",
+  saveDrink: "Drink speichern",
+  saved: "{name} gespeichert",
+  readOnly: "Rezepte ändern kann nur, wer die Bar bearbeiten darf.",
+  howMade: "So wurde gemixt: {name}",
+  howMadeHint: "Ändere, was diesmal anders war. Das Rezept bleibt, wie es ist.",
+} satisfies Translated<typeof en>;
+
+/** Keys whose German is intentionally the same as the English. */
+export const same: string[] = ["name"];

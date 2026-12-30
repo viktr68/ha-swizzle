@@ -4,7 +4,9 @@ export interface Hass {
   locale?: { language?: string };
   language?: string;
   callWS<T>(msg: Record<string, unknown>): Promise<T>;
-  fetchWithAuth?(path: string, init?: RequestInit): Promise<Response>;
+  fetchWithAuth(path: string, init?: RequestInit): Promise<Response>;
+  /** Where Home Assistant was opened, for a link that somebody else can follow. */
+  auth?: { data?: { hassUrl?: string } };
   states?: Record<string, { state: string; attributes: Record<string, unknown> }>;
   connection?: {
     subscribeMessage(callback: () => void, msg: Record<string, unknown>): Promise<() => void>;
@@ -60,6 +62,8 @@ export interface ItemFields {
   serve: boolean;
   /** Left out of Use these first, until it is bought or opened again (SPEC §7c). */
   not_first: boolean;
+  /** Left out of everything guests look at (SPEC §7b). */
+  off_menu: boolean;
   /** Null: what its style is served in. */
   glass: string | null;
   /** The user's own words, when the glass is "other". */
@@ -96,6 +100,8 @@ export interface RawIngredient {
   /** What it can be made from, and how: a key to `made.ts` in the language files. */
   from?: string[];
   made?: string;
+  /** What it tastes of, each 0 to 3; else as what is above it (SPEC §7c). */
+  tastes?: Partial<Record<string, number>>;
 }
 
 /** One ingredient in a recipe, or one garnish. */
@@ -150,6 +156,7 @@ export interface RawDrink extends Omit<DrinkFields, "name"> {
   name?: string | null;
   house_version_id?: string | null;
   photo_ids?: string[];
+  off_menu?: boolean;
 }
 
 export interface Glass {
@@ -225,6 +232,8 @@ export interface Pour extends PourFields {
   /** What it was poured from. `took`: what was lowered there, where that is kept track of. */
   items_used: { item_id: string; ml: number | null; took: { ml: number | null; count: number | null } | null }[];
   photo_ids: string[];
+  /** The evening it was made in (SPEC §7c). */
+  evening_id: string | null;
   /** What it was, once that is deleted. */
   gone: {
     drink?: string;
@@ -252,6 +261,52 @@ export interface Want {
   /** YYYY-MM-DD once made or tried. */
   done_on: string | null;
   created_by?: string | null;
+}
+
+/** Something on a menu: it has one of these (SPEC §4, Menu). The ingredient is tap water. */
+export interface MenuEntry {
+  version_id: string | null;
+  item_id: string | null;
+  ingredient_id: string | null;
+}
+export interface MenuFields {
+  name: string;
+  entries: MenuEntry[];
+  /** Guests are shown only what can be made now. */
+  only_makeable: boolean;
+  notes: string | null;
+}
+export interface Menu extends MenuFields {
+  id: string;
+}
+
+/** An evening with guests (SPEC §7c). Which pours are in it, the server works out. */
+export interface EveningFields {
+  /** Null: its date will do. */
+  name: string | null;
+  bar_id: string | null;
+  menu_id: string | null;
+  /** Moments in UTC. */
+  started_at: string;
+  ended_at: string | null;
+  notes: string | null;
+}
+export interface Evening extends EveningFields {
+  id: string;
+  photo_ids: string[];
+  created_by: string | null;
+  /** What its bar and its menu were called, once those are deleted. */
+  gone: { bar?: string; menu?: string } | null;
+}
+
+/** What so many drinks take of one ingredient (SPEC §7, For guests): in ml, and by unit what isn't measured in it. */
+export interface Need {
+  ingredient_id: string;
+  item_id: string | null;
+  ml: number | null;
+  units: Record<string, number>;
+  optional: boolean;
+  state: LineMatch | null;
 }
 
 // --- What can be made (SPEC §5), as the server worked it out in matching.py ---
@@ -342,12 +397,14 @@ export interface SwizzleData {
   versions: RawVersion[];
   /** What the user changed on built-in ones. */
   ingredient_overrides: { id: string; glass?: string; density?: number; fresh_days?: number; substitutes?: string[] }[];
-  drink_overrides: { id: string; house_version_id?: string; hidden?: boolean; photo_ids?: string[] }[];
+  drink_overrides: { id: string; house_version_id?: string; hidden?: boolean; photo_ids?: string[]; off_menu?: boolean }[];
   version_overrides: { id: string; photo_ids?: string[] }[];
   settings: Settings;
   access: Access;
   wants: Want[];
   pours: Pour[];
+  menus: Menu[];
+  evenings: Evening[];
   /** The viewer's own, by drink id. */
   favourites: string[];
   /** By item id. */
@@ -375,7 +432,7 @@ export interface Person {
 }
 
 /** What a file is (SPEC §11a), once the server has looked at it. */
-export const SORTS = ["bars", "items", "ingredients", "changes", "drinks", "versions", "pours", "wants"] as const;
+export const SORTS = ["bars", "items", "ingredients", "changes", "drinks", "versions", "pours", "wants", "menus", "evenings"] as const;
 type Told = Record<(typeof SORTS)[number], { count: number; names: string[] }>;
 interface LookAt {
   /** What to import it by, for a quarter of an hour. */
@@ -420,7 +477,7 @@ export type Look = BackupLook | RecipeLook;
 export type Imported = { done: { photos_missing?: number; drink_id?: string; version_id?: string } } | { again: Look };
 
 /** What can have photos. */
-export type PhotosOf = "drink" | "version" | "item" | "pour";
+export type PhotosOf = "drink" | "version" | "item" | "pour" | "evening";
 
 const ws =
   <R, A extends unknown[]>(command: string, message: (...args: A) => object) =>
@@ -466,10 +523,19 @@ export const api = {
   savePour: ws<Pour, [string, Partial<PourFields>]>("pour/save", (pour_id, values) => ({ ...values, pour_id })),
   ratePour: ws<Pour, [string, number | null]>("pour/rate", (pour_id, rating) => ({ pour_id, rating })),
   deletePour: ws<null, [string]>("pour/delete", (pour_id) => ({ pour_id })),
+  /** Whether a drink is left out of everything guests look at. */
+  setOffMenu: ws<unknown, [string, boolean]>("drink/off_menu", (drink_id, off) => ({ drink_id, off })),
+  saveMenu: ws<Menu, [Partial<MenuFields>, string?]>("menu/save", (values, menu_id) => ({ ...values, ...(menu_id && { menu_id }) })),
+  deleteMenu: ws<null, [string]>("menu/delete", (menu_id) => ({ menu_id })),
+  /** What so many drinks take at a bar. Nothing is kept. */
+  planMenu: ws<Need[], [string, { version_id: string; servings: number }[]]>("menu/plan", (bar_id, drinks) => ({ bar_id, drinks })),
+  saveEvening: ws<Evening, [Partial<EveningFields>, string?]>("evening/save", (values, evening_id) => ({ ...values, ...(evening_id && { evening_id }) })),
+  endEvening: ws<Evening, [string]>("evening/end", (evening_id) => ({ evening_id })),
+  deleteEvening: ws<null, [string]>("evening/delete", (evening_id) => ({ evening_id })),
   setFavourite: ws<string[], [string, boolean]>("drink/favourite", (drink_id, on) => ({ drink_id, on })),
   setPhotos: ws<null, [PhotosOf, string, string[]]>("photos/set", (of, id_of, photo_ids) => ({ of, id_of, photo_ids })),
   addToList: ws<{ added: string[]; already: string[] }, [{ item_ids?: string[]; ingredient_ids?: string[] }]>("shopping/add", (wanted) => wanted),
-  saveSettings: ws<null, [Partial<Omit<Settings, "locations" | "glass_ml">> & { glass_ml?: Partial<Settings["glass_ml"]> }]>("settings/save", (values) => values),
+  saveSettings: ws<null, [Partial<Omit<Settings, "locations" | "glass_ml">> & { guest_remote?: boolean; glass_ml?: Partial<Settings["glass_ml"]> }]>("settings/save", (values) => values),
   savePlaces: ws<Place[], [Partial<Place>[]]>("locations/save", (locations) => ({ locations })),
   users: ws<{ people: (Person & { admin: boolean })[]; read_only_users: string[] }, []>("access/users", () => ({})),
   saveReadOnly: ws<string[], [string[]]>("access/save", (read_only_users) => ({ read_only_users })),

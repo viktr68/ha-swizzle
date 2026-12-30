@@ -56,6 +56,8 @@ SORTS = {
     "versions": "versions",
     "pours": "pours",
     "wants": "wants",
+    "menus": "menus",
+    "evenings": "evenings",
 }
 CHOICES = ("units", "weights", "scale", "shopping_list", "shopping_low", "glass_ml")
 
@@ -66,7 +68,7 @@ CHOICES = ("units", "weights", "scale", "shopping_list", "shopping_low", "glass_
 def is_empty(data: Data) -> bool:
     """Whether nothing was ever put in: only the bar every home starts with."""
     return len(data["bars"]) == 1 and not any(
-        data[name] for name in empty_data() if name not in ("bars", "favourites", "settings", "photos")
+        data[name] for name in empty_data() if name not in ("bars", "favourites", "settings", "photos", "guest_page")
     ) and not any(data["favourites"].values())
 
 
@@ -161,6 +163,10 @@ def merge(
     if empty := is_empty(data):
         new["bars"] = {}
         new["settings"] = {key: value for key, value in data["settings"].items() if key == access.SETTING}
+    # A guest page that is on showed the home as it was, and an admin has to let guests in from outside
+    # again (SPEC §7b).
+    new["guest_page"] = None
+    new["settings"].pop(access.GUEST_REMOTE, None)
     _as_people_here(given, people or {})
     places = _places(new, given)
 
@@ -259,6 +265,8 @@ def _name(names: Names, collection: str, record: Record) -> str | None:
         return f"{names.drink(version['drink_id'])}: {names.version(version)}"
     if collection == "wants":
         return record["text"] or names.drink(record["drink_id"])
+    if collection == "evenings":
+        return record["name"] or record["started_at"][:10]
     return record.get("name")
 
 
@@ -313,7 +321,8 @@ def add_recipe(data: Data, given: Record, user_id: str | None) -> tuple[Data, Re
         drink_id = alike[0]  # a drink that is built in where it comes from, and was imported before
     drink_is_new = drink_id is None
     if drink_id is None:
-        made = records.new({**{k: v for k, v in drink.items() if k != "id"}, "photo_ids": [], "house_version_id": None}, user_id)
+        of_the_home = {"photo_ids": [], "off_menu": False, "house_version_id": None}
+        made = records.new({**{k: v for k, v in drink.items() if k != "id"}, **of_the_home}, user_id)
         made["id"] = drink_id = _id_for(drink["id"], new["drinks"])
         new["drinks"][drink_id] = made
 

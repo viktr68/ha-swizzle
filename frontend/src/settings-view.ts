@@ -7,6 +7,7 @@ import { define } from "./define";
 import "./access-card";
 import "./delete-button";
 import "./files-card";
+import "./guest-card";
 import { t, type Key } from "./i18n/index.ts";
 import { chosen, flavouredField, ingredientOptions, placed } from "./ingredient-select";
 import { keepsFields, keepsFrom } from "./keeps";
@@ -81,6 +82,7 @@ class SettingsView extends LitElement {
         ${own.map((one) => (this._own === one.id ? this.ownForm(one) : this.own(one)))}
       </section>
       ${this.swaps()}
+      ${canEdit ? html`<swizzle-guest-card .app=${this.app}></swizzle-guest-card>` : nothing}
       ${data.access.admin ? html`<swizzle-access-card .app=${this.app}></swizzle-access-card>` : nothing}
       ${canEdit ? html`<swizzle-files-card .app=${this.app}></swizzle-files-card>` : nothing}
     `;

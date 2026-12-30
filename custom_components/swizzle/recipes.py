@@ -9,11 +9,13 @@ from __future__ import annotations
 from typing import Any
 
 from . import catalog, records
-from .bars import ingredient
+from .bars import ingredient, on_menus
 from .messages import SwizzleError
 from .records import Data, Record
 
 OTHER = "other"  # a glass in the user's own words
+# What a drink says that is about this household and not about the drink, so a shared recipe has none of it.
+OF_THE_HOME = ("photo_ids", "off_menu")
 
 
 def drink(data: Data, drink_id: str) -> Record:
@@ -37,6 +39,24 @@ def house_version(data: Data, drink_id: str) -> Record:
     chosen = {**drink(data, drink_id), **data["drink_overrides"].get(drink_id, {})}.get("house_version_id")
     versions = versions_of(data, drink_id)
     return next((one for one in versions if one["id"] == chosen), versions[0])
+
+
+def photos_of(data: Data, kind: str, record: Record) -> list[str]:
+    """The photos of a drink or a version, also of a built-in one."""
+    return record.get("photo_ids") or data[f"{kind}_overrides"].get(record["id"], {}).get("photo_ids") or []
+
+
+def cover(data: Data, version_id: str) -> str | None:
+    """The one photo that stands for a drink in a list or a menu (SPEC §4): the drink's own, unless another
+    version than the house's is meant; then the version's, the classic's and the drink's. The same as
+    `Cookbook.cover` in frontend/src/recipes.ts."""
+    one = version(data, version_id)
+    of = drink(data, one["drink_id"])
+    whole = photos_of(data, "drink", of)
+    if whole and one["id"] == house_version(data, of["id"])["id"]:
+        return whole[0]
+    classic = versions_of(data, of["id"])[0]
+    return next(iter((*photos_of(data, "version", one), *photos_of(data, "version", classic), *whole)), None)
 
 
 # --- Drinks ----------------------------------------------------------------
@@ -79,6 +99,7 @@ def delete_drink(data: Data, drink_id: str) -> None:
     name = records.get(data["drinks"], drink_id)["name"]
     for one in versions_of(data, drink_id):
         _leave_the_log(data, one)
+        on_menus(data, "version_id", one["id"], None)
     for pour in data["pours"].values():
         if pour["drink_id"] == drink_id:
             pour["drink_id"] = None
@@ -113,7 +134,7 @@ def _kept_apart(overrides: Record, record_id: str, values: Record) -> Record:
     return {"id": record_id, **kept}
 
 
-def _override(data: Data, drink_id: str, values: Record) -> Record:
+def set_override(data: Data, drink_id: str, values: Record) -> Record:
     """What the user changed on a built-in drink."""
     records.get(catalog.DRINKS, drink_id)
     return _kept_apart(data["drink_overrides"], drink_id, values)
@@ -121,12 +142,12 @@ def _override(data: Data, drink_id: str, values: Record) -> Record:
 
 def hide_drink(data: Data, drink_id: str, hidden: bool) -> Record:
     """Hide a built-in drink the household doesn't want, or show it again."""
-    return _override(data, drink_id, {"hidden": hidden})
+    return set_override(data, drink_id, {"hidden": hidden})
 
 
 def set_photos(data: Data, drink_id: str, photo_ids: list[str]) -> Record:
     """The user's own photos of a built-in drink."""
-    return _override(data, drink_id, {"photo_ids": photo_ids})
+    return set_override(data, drink_id, {"photo_ids": photo_ids})
 
 
 def set_version_photos(data: Data, version_id: str, photo_ids: list[str]) -> Record:
@@ -140,7 +161,7 @@ def set_house_version(data: Data, version_id: str) -> Record:
     drink_id = version(data, version_id)["drink_id"]
     if drink_id in catalog.DRINKS:
         first = version_id == versions_of(data, drink_id)[0]["id"]
-        return _override(data, drink_id, {"house_version_id": None if first else version_id})
+        return set_override(data, drink_id, {"house_version_id": None if first else version_id})
     return records.changed(data["drinks"][drink_id], {"house_version_id": version_id})
 
 
@@ -217,6 +238,7 @@ def delete_version(data: Data, version_id: str) -> None:
     del data["versions"][version_id]
     if drink_id in catalog.DRINKS:
         if data["drink_overrides"].get(drink_id, {}).get("house_version_id") == version_id:
-            _override(data, drink_id, {"house_version_id": None})
+            set_override(data, drink_id, {"house_version_id": None})
     elif data["drinks"][drink_id]["house_version_id"] == version_id:
         records.changed(data["drinks"][drink_id], {"house_version_id": None})
+    on_menus(data, "version_id", version_id, house_version(data, drink_id)["id"])

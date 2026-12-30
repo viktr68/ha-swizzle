@@ -29,7 +29,9 @@ class Names:
         name = name or self.ingredient(ingredient_id)
         if ingredient_id not in catalog.INGREDIENTS or ingredient_id in self.table["capital"]:
             return name
-        return name[:1].lower() + name[1:]
+        # Dutch writes IJ as one letter.
+        first = 2 if name.startswith("IJ") else 1
+        return name[:first].lower() + name[first:]
 
     def item(self, item: Record) -> str:
         """The label on it, else what it is."""

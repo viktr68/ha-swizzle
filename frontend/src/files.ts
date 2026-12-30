@@ -19,7 +19,7 @@ export async function download(hass: Hass, what: string, options: Record<string,
 
 /** Have the server look at a file. Nothing is written yet. */
 export async function lookAt(hass: Hass, file: File): Promise<Look> {
-  const answer = await hass.fetchWithAuth!(`/api/swizzle/import?language=${encodeURIComponent(language())}`, { method: "POST", body: file });
+  const answer = await hass.fetchWithAuth(`/api/swizzle/import?language=${encodeURIComponent(language())}`, { method: "POST", body: file });
   if (answer.ok) return answer.json();
   const said = await answer.json().catch(() => ({}));
   throw { message: answer.statusText, ...said, translation_domain: "swizzle", translation_key: said.translation_key ?? (answer.status === 413 ? "import_too_big" : undefined) };

@@ -110,7 +110,7 @@ export function paths(shape: Shape): { drink: string; glass: string } {
   const side = outline(shape);
   const y = (height: number) => n(BOX.height - height);
   const [rim] = side[0];
-  const end = side.at(-1)!;
+  const end = side[side.length - 1];
   let glass = `${both(side)}M${-rim} ${y(side[0][1])}H${rim}`;
   if (shape.foot) glass += `M0 ${y(end[1])}V${y(5)}M${-shape.foot} ${y(1)}Q0 ${y(8)} ${shape.foot} ${y(1)}Z`;
   if (shape.handle) {

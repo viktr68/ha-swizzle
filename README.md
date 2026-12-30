@@ -2,7 +2,7 @@
 
 **Home bar, recipes and drink log for Home Assistant.**
 
-> **Status: early, and not released yet.** Everything below works. The Menus screen is still empty. What comes next, and in which order, is in [SPEC.md](SPEC.md).
+> **Status: early, and not released yet.** Everything below works. What comes next, and in which order, is in [SPEC.md](SPEC.md).
 
 Swizzle answers one question at a glance: what can I make right now, and what one purchase would open up the most? It puts three things together:
 
@@ -10,7 +10,9 @@ Swizzle answers one question at a glance: what can I make right now, and what on
 - **Bar**: what you have at home, from bottles and bitters to limes and eggs.
 - **Log**: what you made, which version, and how it was.
 
-It runs inside Home Assistant, with no extra server, no account, and no AI or cloud calls of its own. The panel is in English and Swedish.
+It runs inside Home Assistant, with no extra server, no account, and no AI or cloud calls of its own.
+
+It is in **English (US and UK), Swedish, Spanish, German, French, Dutch and Italian**, and follows the language in your Home Assistant profile. Spanish, German, French, Dutch and Italian are new, and nobody who speaks them has read them yet: corrections are welcome as issues. In other languages it is in English.
 
 ## Install
 
@@ -38,12 +40,27 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 - **Drinks**: search by name or ingredient. Each drink has one or more versions, with a picture of the glass and the steps written out.
 - **Your own version**: change anything in a recipe and save it as a version of your own. The original stays, and Swizzle shows what differs. Every version can have its own photos, the built-in ones too.
 - **Make**: the recipe in large type for a phone or tablet at the bar, for one or several drinks, in ml, cl or oz.
+- **More like this**: on a drink's page, other drinks like it and why. The same for a beer or a wine you have at home, and "Something like…" in Tonight's filter.
+- **Menus**: a list of drinks, beers and wines for guests. Say how many are coming, and Swizzle tells you what it takes and what to buy.
+- **Evenings**: start one when guests come, and what you log at that bar is kept together, with photos and notes. It never counts drinks per person.
+- **A guest page**: tonight's menu on your guests' phones or on a TV, by a QR code and without a login. See [below](#the-guest-page).
+- **On paper, and as an image**: print a menu in one of two styles, or save it as an image. A recipe can be an image too, to send to a friend. Both are made on your own device.
 - **Bar**: have, low or out for everything you keep at home, in one or more bars.
 - **Log**: tap Made it, and give the drink stars, a note and photos. Log a beer or a glass of wine too. Made it differently? Save it as a version.
 - **Use these first**: what won't keep much longer, and what to make with it. Swizzle tells you what is past its best and why, and still lets you use it. The days are a hint about taste, not food-safety advice, and you can change them.
 - **Swaps**: say once that bourbon will do for rye. Swizzle then counts it, and always says so.
 - **How much is left**, if you want to know: type it, set it by eye, or weigh the bottle, also with a scale in Home Assistant. Drinks you log lower it.
 - **Who may only look**: an admin can pick people at home who see everything and log their own drinks, but change nothing else.
+
+## The guest page
+
+Your guests scan a QR code and see tonight's menu on their own phones, in their own language: a picture, what is in each drink, the glass and roughly how strong it is. "Help me choose" asks up to three questions and suggests something. On a TV or a tablet it is a menu for the whole room, with the code beside it.
+
+- **To start it:** Menus or Tonight → Guest page. Pick a menu, or "whatever can be made now", and how long it should be there. It ends by itself.
+- **What guests see** is a short, fixed list. Never what you have at home, your log, ratings, notes or anybody's name. Mark a drink or a bottle "Not on the guest menu" and it is left out.
+- **No login** means that whoever has the link sees the menu until the page ends. The link stops working then, and a new page has a new one. It opens nothing else in Home Assistant.
+- **On your own network only**, unless an admin allows the address you use from outside, in Settings in the panel. Guests need to be on your Wi-Fi.
+- **On a TV:** open the short address the panel shows in the TV's web browser, and type the code it gives you into the panel. On a tablet, open the link's large view.
 
 ## Backup and sharing
 
@@ -53,9 +70,10 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 
 ## Dashboard cards
 
-Four cards, ready in the card picker as soon as Swizzle is set up. There is no resource to add.
+Five cards, ready in the card picker as soon as Swizzle is set up. There is no resource to add.
 
 - **Swizzle: Tonight**: what can be made now, as a list or as tiles. On a tablet by the bar it is a menu for your guests.
+- **Swizzle: A menu**: one of your menus, with what can't be made right now dimmed.
 - **Swizzle: Bar status**: what is past its best, what is out and what is running low.
 - **Swizzle: Use these first**: what won't keep much longer, and what to make with it.
 - **Swizzle: A drink**: one recipe, such as the drink of the week.

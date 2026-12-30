@@ -1,0 +1,18 @@
+import type en from "../en/photos.ts";
+import type { Translated } from "../types.ts";
+
+export default {
+  add: "Ajouter une photo",
+  addToDrink: "Ajouter une photo du cocktail",
+  addToVersion: "Ajouter une photo de cette version",
+  ofVersion: "Cette photo montre {name}. Cette version n'en a pas à elle.",
+  ofDrink: "Cette photo montre le cocktail. Cette version n'en a pas à elle.",
+  delete: "Supprimer la photo",
+  adding: "Ajout…",
+  open: "Ouvrir la photo {n} sur {all}",
+  photo: "Photo",
+  close: "Fermer",
+} satisfies Translated<typeof en>;
+
+/** Keys whose French is intentionally the same as the English. */
+export const same: string[] = ["photo"];

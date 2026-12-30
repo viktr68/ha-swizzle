@@ -1,0 +1,10 @@
+// UK English: only the texts that differ from English. An area with none has no file; every other text falls
+// back to English key by key.
+
+import add from "./add.ts";
+import drinks from "./drinks.ts";
+import files from "./files.ts";
+import print from "./print.ts";
+import settings from "./settings.ts";
+
+export const enGB = { add, drinks, files, print, settings };

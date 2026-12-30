@@ -13,7 +13,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from . import bars, catalog, pours, recipes
+from . import bars, catalog, evenings, menus, pours, recipes
 from .const import COLLECTIONS, STORAGE_MINOR_VERSION, STORAGE_VERSION
 from .fields import ABV, GLASS, GRAMS, KEEPS, LEFT, SIZE, above_zero, amount, day, moment, stars, whole
 from .messages import SwizzleError
@@ -116,6 +116,7 @@ DRINK_CHECKS = {
     "occasions": [vol.In(catalog.LISTS["occasions"])],
     "riff_of": _or_none(ID),
     "photo_ids": IDS,
+    "off_menu": _flag,
 }
 INGREDIENT_CHECKS = {
     "name": _named,
@@ -154,6 +155,7 @@ _ITEM_CHECKS = {
     "glass_text": _words,
     "notes": _words,
     "photo_ids": IDS,
+    "off_menu": _flag,
 }
 _NUMBER = vol.All(vol.Any(int, float), vol.Range(-1_000_000, 1_000_000))
 _TOOK = vol.Schema(
@@ -180,7 +182,7 @@ _GONE = vol.Schema(
     extra=vol.REMOVE_EXTRA,
 )
 _POUR_CHECKS = {
-    **{key: _or_none(ID) for key in ("version_id", "drink_id", "item_id", "bar_id", "made_by", "want_id")},
+    **{key: _or_none(ID) for key in ("version_id", "drink_id", "item_id", "bar_id", "made_by", "want_id", "evening_id")},
     "made_on": WHEN,
     "servings": whole(1, 10_000),
     "serving": vol.In([None, *pours.SERVINGS]),
@@ -192,6 +194,9 @@ _POUR_CHECKS = {
     "photo_ids": IDS,
     "gone": _or_none(_GONE),
 }
+
+
+_ENTRY = vol.Schema({vol.Optional(key, default=None): _or_none(ID) for key in menus.KEYS}, extra=vol.REMOVE_EXTRA)
 
 
 def _override(checks: Record) -> vol.Schema:
@@ -209,10 +214,29 @@ RECORDS: dict[str, vol.Schema] = {
     "drinks": _record(
         {**catalog.DRINK_DEFAULTS, "name": ..., "house_version_id": None}, {**DRINK_CHECKS, "house_version_id": _or_none(ID)}
     ),
-    "drink_overrides": _override({"hidden": _flag, "house_version_id": _or_none(ID), "photo_ids": IDS}),
+    "drink_overrides": _override(
+        {"hidden": _flag, "house_version_id": _or_none(ID), "photo_ids": IDS, "off_menu": _flag}
+    ),
     "versions": _record({**_VERSION, "drink_id": ..., "photo_ids": []}, {**VERSION_CHECKS, "drink_id": ID, "photo_ids": IDS}),
     "version_overrides": _override({"photo_ids": IDS}),
     "pours": _record({**pours.POUR_DEFAULTS, "made_on": ...}, _POUR_CHECKS),
+    "menus": _record(
+        {**menus.MENU_DEFAULTS, "name": ...},
+        {"name": _named, "entries": vol.All([_ENTRY], vol.Length(max=1000)), "only_makeable": _flag, "notes": _words},
+    ),
+    "evenings": _record(
+        {**evenings.EVENING_DEFAULTS, "started_at": ...},
+        {
+            "name": _words,
+            "bar_id": _or_none(ID),
+            "menu_id": _or_none(ID),
+            "started_at": WHEN,
+            "ended_at": moment,
+            "notes": _words,
+            "photo_ids": IDS,
+            "gone": _or_none(vol.Schema({vol.Optional(key): _words for key in ("bar", "menu")}, extra=vol.REMOVE_EXTRA)),
+        },
+    ),
     "wants": _record(
         {"drink_id": None, "text": None, "note": None, "done_on": None},
         {"drink_id": _or_none(ID), "text": _words, "note": _words, "done_on": day},
@@ -296,7 +320,8 @@ def backup(raw: Record) -> tuple[Data, dict[str, str]]:
     given = raw.get("data")
     if not isinstance(given, dict):
         raise SwizzleError("import_damaged")
-    old = {name: given[name] for name in empty_data() if name in given}
+    # A guest page has no business in a file, whoever wrote it there (SPEC §7b).
+    old = {name: given[name] for name in empty_data() if name in given and name != "guest_page"}
     if any(not isinstance(part, dict) for part in old.values()):
         raise SwizzleError("import_damaged")
     if any(not isinstance(one, dict) for name in COLLECTIONS for one in old.get(name, {}).values()):
@@ -338,7 +363,9 @@ def _hangs_together(data: Data) -> None:
     _no_loops(own)
     if not data["bars"] or all(one["away"] for one in data["bars"].values()):
         raise SwizzleError("import_damaged")
-    _known((one["bar_id"] for one in (*items, *data["pours"].values())), data["bars"])
+    _known((one["bar_id"] for one in (*items, *data["pours"].values(), *data["evenings"].values())), data["bars"])
+    _known((one["menu_id"] for one in data["evenings"].values()), data["menus"])
+    _known((one["evening_id"] for one in data["pours"].values()), data["evenings"])
     _known((one["location"] for one in items), (place["id"] for place in data["settings"]["locations"]))
     for name, built_in in (("ingredients", catalog.INGREDIENTS), ("drinks", catalog.DRINKS), ("versions", catalog.VERSIONS)):
         if not built_in.keys().isdisjoint(data[name]):
@@ -350,6 +377,14 @@ def _hangs_together(data: Data) -> None:
     _known([*speaks_of, *(one["riff_of"] for one in drinks.values())], drinks, catalog.DRINKS)
     of = {**{one: v["drink_id"] for one, v in catalog.VERSIONS.items()}, **{one: v["drink_id"] for one, v in versions.items()}}
     _known((one["version_id"] for one in pours_), of)
+    on_menus = [one for menu in data["menus"].values() for one in menu["entries"]]
+    if any(sum(one[key] is not None for key in menus.KEYS) != 1 for one in on_menus):
+        raise SwizzleError("import_damaged")
+    _known((one["version_id"] for one in on_menus), of)
+    _known((one["item_id"] for one in on_menus), data["items"])
+    _known((one["ingredient_id"] for one in on_menus), menus.ALWAYS)
+    if any(one["ended_at"] and one["ended_at"] <= one["started_at"] for one in data["evenings"].values()):
+        raise SwizzleError("import_damaged")
     _known((one["based_on"] for one in versions.values()), of)
     for drink_id, one in (*drinks.items(), *data["drink_overrides"].items()):
         if (house := one.get("house_version_id")) and of.get(house) != drink_id:
@@ -370,7 +405,7 @@ _RECIPE = vol.Schema(
     {
         vol.Required("drink"): vol.Schema(
             _with(
-                {**{key: value for key, value in catalog.DRINK_DEFAULTS.items() if key != "photo_ids"}, "id": ..., "name": ...},
+                {**{key: value for key, value in catalog.DRINK_DEFAULTS.items() if key not in recipes.OF_THE_HOME}, "id": ..., "name": ...},
                 {**DRINK_CHECKS, "id": ID},
             ),
             extra=vol.REMOVE_EXTRA,

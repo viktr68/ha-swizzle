@@ -13,6 +13,10 @@ import { t as typed } from "../src/i18n/index.ts";
 const t = typed as (key: string) => string;
 const texts = (save: string): Texts => ({ areas: { common: { save } }, exceptions: {} });
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
+/** Waits for something to have happened, however busy the machine is. */
+const until = async (done: () => boolean) => {
+  for (let i = 0; i < 500 && !done(); i++) await sleep(10);
+};
 const fresh = () => {
   for (const lang of Object.keys(store.texts)) delete store.texts[lang];
   register("en", { areas: { common: { save: "Save", cancel: "Cancel" } }, exceptions: {} });
@@ -69,7 +73,7 @@ test("a failed fetch draws in English, is tried again by itself, and redraws onc
   assert.equal(t("common.save"), "Save");
   assert.equal(loader.use("sv"), undefined, "later drawing doesn't wait");
   assert.deepEqual(attempts, [1], "not again at once");
-  await sleep(150);
+  await until(() => redrawn > 0);
   assert.deepEqual(attempts, [1, 2, 3]);
   assert.equal(t("common.save"), "Spara");
   assert.equal(redrawn, 1);
@@ -81,10 +85,10 @@ test("after a failed fetch, someone who has switched language is left alone", qu
   const loader = new Loader(async () => {
     if (++tries === 1) throw new Error("offline");
     return texts("Spara");
-  }, 1000, 10, () => assert.fail("nothing to redraw"));
+  }, 1000, 300, () => assert.fail("nothing to redraw"));
   await loader.use("sv");
   loader.use("en");
-  await sleep(40);
+  await sleep(400);
   assert.equal(tries, 1);
   assert.equal(store.language, "en");
 }));
@@ -96,7 +100,7 @@ test("a slow file: draw in English, then change over by itself once it is here",
   await loader.use("sv");
   assert.equal(t("common.save"), "Save");
   assert.equal(loader.use("sv"), undefined);
-  await sleep(60);
+  await until(() => redrawn > 0);
   assert.equal(t("common.save"), "Spara");
   assert.equal(redrawn, 1);
 });
@@ -118,6 +122,6 @@ test("every language has its built file, whole, and the panel holds its hash", a
 test("the panel holds no language but English", () => {
   const panel = readFileSync(new URL("swizzle-panel.js", dist), "utf8");
   for (const [lang, { areas }] of Object.entries(TRANSLATED)) {
-    for (const text of Object.values(areas.empty)) assert.ok(!panel.includes(text as string), `the panel has ${lang}: ${text}`);
+    for (const text of Object.values(areas.access ?? {})) assert.ok(!panel.includes(text as string), `the panel has ${lang}: ${text}`);
   }
 });

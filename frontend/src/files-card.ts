@@ -8,7 +8,7 @@ import { define } from "./define";
 import { openVersion } from "./drink-view";
 import { download, lookAt } from "./files";
 import { showDate } from "./freshness.ts";
-import { t, type Key } from "./i18n/index.ts";
+import { colon, type Key, t } from "./i18n/index.ts";
 import { openPage, toPath } from "./nav";
 import { listOf } from "./recipes";
 import { shared } from "./styles";
@@ -104,7 +104,7 @@ class FilesCard extends LitElement {
       ${differs || look.settings.length
         ? html`<h4>${t("files.differs")}</h4>
             ${this.told(look.differs)}
-            ${look.settings.length ? html`<ul><li>${t("files.settings")}: <span class="muted">${look.settings.map((key) => t(`files.set_${key}` as Key)).join(", ")}</span></li></ul>` : nothing}
+            ${look.settings.length ? html`<ul><li>${t("files.settings")}${colon()} <span class="muted">${look.settings.map((key) => t(`files.set_${key}` as Key)).join(", ")}</span></li></ul>` : nothing}
             <label class="check">
               <input type="checkbox" .checked=${this._theirs} @change=${(ev: Event) => (this._theirs = (ev.target as HTMLInputElement).checked)} />
               <span>${t("files.theirs")}<span class="hint">${t("files.theirsHint")}</span></span>

@@ -11,7 +11,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
-from . import amounts, bars, fresh, matching, photos, pours
+from . import amounts, bars, evenings, fresh, matching, photos, pours
 from .const import (
     COLLECTIONS,
     SIGNAL_CHANGED,
@@ -28,6 +28,7 @@ def empty_data() -> dict[str, Any]:
     data: dict[str, Any] = {name: {} for name in COLLECTIONS}
     data["favourites"] = {}  # by user: the ids of their drinks
     data["settings"] = {}
+    data["guest_page"] = None  # the one that is on (guest.py); never sent, told or exported (SPEC §7b)
     return data
 
 
@@ -64,6 +65,12 @@ def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
             ingredient.setdefault("substitutes", [])
         for version in data["versions"].values():
             version.setdefault("photo_ids", [])
+    if old_minor_version < 8:
+        for name in ("items", "drinks"):
+            for record in data[name].values():
+                record.setdefault("off_menu", False)
+        for pour in data["pours"].values():
+            pour.setdefault("evening_id", None)
     return data
 
 
@@ -155,7 +162,10 @@ class SwizzleData:
     @callback
     def async_new_day(self) -> None:
         """Nothing was changed, but what is past its best may be another answer now."""
-        async_dispatcher_send(self.hass, SIGNAL_CHANGED)
+        if evenings.close(self.data, dt_util.utcnow()):
+            self.async_changed()
+        else:
+            async_dispatcher_send(self.hass, SIGNAL_CHANGED)
 
     @callback
     def async_sweep_photos(self) -> bool:

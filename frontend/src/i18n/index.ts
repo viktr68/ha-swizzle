@@ -3,7 +3,7 @@
 //   t("nav.drinks")                    -> "Drinks"
 //   t("area.key", { count: 3 })        -> a plural form picked by count, "{count}" filled in
 //
-// Keys are "<area>.<key>": the area is a file in en/ and sv/. A key missing in the current language
+// Keys are "<area>.<key>": the area is a file in en/ and in every other language's folder. A key missing in the current language
 // falls back to English. Call setLanguage(hass) when hass changes. The panel registers English first
 // thing (panel.ts) and fetches the user's language when it is another one (load.ts).
 
@@ -51,11 +51,18 @@ function find(lang: string, key: string): Text | undefined {
   return store.texts[lang]?.areas[key.slice(0, dot)]?.[key.slice(dot + 1)];
 }
 
-function fill(text: string, params?: Params): string {
+/** A colon after a word. French has a no-break space before it. */
+export const colon = (): string => (store.language === "fr" ? "\u00a0:" : ":");
+
+/** French: "de" and "que" before a vowel, "rondelle d'orange". Not before h: that of Highball and Hemingway is said. */
+const ELIDES = /^[aeiouàâäéèêëîïôöùûüœæ]/i;
+
+function fill(text: string, params?: Params, lang = store.language): string {
   if (!params) return text;
-  return text.replace(/\{(\w+)\}/g, (whole, name: string) => {
+  return text.replace(/(\b(?:d|qu)e )?\{(\w+)\}/gi, (whole, before: string | undefined, name: string) => {
     const value = params[name];
-    return value == null ? whole : String(value);
+    if (value == null) return whole;
+    return (before && lang === "fr" && ELIDES.test(String(value)) ? `${before.slice(0, -2)}'` : (before ?? "")) + String(value);
   });
 }
 
@@ -68,7 +75,7 @@ export function t(key: Key, params?: Params): string {
   if (typeof text !== "string") {
     text = text[new Intl.PluralRules(lang).select(Number(params?.count ?? 0))] ?? text.other;
   }
-  return fill(text, params);
+  return fill(text, params, lang);
 }
 
 /** A built-in ingredient's name in the current language, else in English. */
@@ -78,11 +85,11 @@ export function builtinName(id: string, lang = store.language): string {
 
 /** What one of a built-in ingredient is called: "Lemon", where the bar says "Lemons". */
 export function oneName(id: string): string {
-  return store.texts[store.language]?.names?.one[id] ?? builtinName(id);
+  return (store.texts[store.language]?.names ?? store.texts.en?.names)?.one[id] ?? builtinName(id);
 }
 
 /** Whether a built-in ingredient's name keeps its capital inside a sentence: "Campari", but "gin". */
-export const keepsCapital = (id: string): boolean => (store.texts[store.language] ?? store.texts.en)?.names?.capital.includes(id) ?? false;
+export const keepsCapital = (id: string): boolean => (store.texts[store.language]?.names ?? store.texts.en?.names)?.capital.includes(id) ?? false;
 
 /** The name of a built-in drink, version, source or glass in the current language, else in English. */
 export function nameOf(part: "drinks" | "versions" | "sources" | "glasses", id: string, lang = store.language): string {

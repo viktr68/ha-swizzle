@@ -26,6 +26,8 @@ export interface OnOffer {
   photo?: string;
   /** It stands at another bar. */
   fetch: boolean;
+  /** Left out of everything guests look at. */
+  off: boolean;
 }
 /** Something to use up, and what to make with it. */
 export interface ToUse {
@@ -158,6 +160,7 @@ export class Readiness {
         name: item ? itemName(item, this.catalog) : t("served.tapWater"),
         about: [what, item?.producer, where].filter(Boolean).join(" · "),
         fetch: one.state === "fetch",
+        off: !!item?.off_menu,
         glass: item ? (item.glass ?? this.catalog.glass(item.ingredient_id)) : this.catalog.glass("still_water"),
         photo: item?.photo_ids[0],
       };

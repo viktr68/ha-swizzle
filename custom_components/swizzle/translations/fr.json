@@ -1,0 +1,365 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ajouter Swizzle",
+        "description": "Swizzle ajoute à la barre latérale un panneau pour votre bar à la maison, vos recettes et votre journal de cocktails. Tout le reste se configure là."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Swizzle est déjà configuré."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Swizzle n'est pas chargé"
+    },
+    "read_only": {
+      "message": "Un administrateur vous a mis en lecture seule : vous ne pouvez pas modifier ceci"
+    },
+    "not_found": {
+      "message": "Cet élément n'existe plus. Quelqu'un l'a peut-être supprimé"
+    },
+    "name_missing": {
+      "message": "Donnez-lui d'abord un nom"
+    },
+    "kind_missing": {
+      "message": "Choisissez de quel type d'ingrédient il s'agit"
+    },
+    "last_bar": {
+      "message": "Au moins un bar doit rester en service"
+    },
+    "bar_has_items": {
+      "message": "Déplacez, partagez ou supprimez d'abord ce qui est dans ce bar"
+    },
+    "ingredient_in_use": {
+      "message": "Quelque chose utilise encore cet ingrédient"
+    },
+    "under_itself": {
+      "message": "Un ingrédient ne peut pas être classé sous lui-même"
+    },
+    "no_spares": {
+      "message": "Il n'y a plus rien en réserve"
+    },
+    "same_bar": {
+      "message": "Il y est déjà"
+    },
+    "bad_quantity": {
+      "message": "Il n'y en a pas autant à déplacer"
+    },
+    "amount_missing": {
+      "message": "Indiquez la quantité de chaque ingrédient"
+    },
+    "lines_missing": {
+      "message": "Une recette doit avoir au moins un ingrédient"
+    },
+    "glass_missing": {
+      "message": "Choisissez un verre, ou décrivez-le en quelques mots"
+    },
+    "riff_of_itself": {
+      "message": "Un cocktail ne peut pas être une variante de lui-même"
+    },
+    "last_version": {
+      "message": "C'est la seule version du cocktail. Supprimez plutôt le cocktail"
+    },
+    "want_missing": {
+      "message": "Choisissez un cocktail, ou écrivez ce que vous voulez essayer"
+    },
+    "not_yours": {
+      "message": "Vous ne pouvez modifier que ce que vous avez vous-même ajouté au journal"
+    },
+    "in_the_future": {
+      "message": "C'est dans le futur. Vérifiez la date et l'heure"
+    },
+    "not_measured": {
+      "message": "Seul ce qui se verse peut être mesuré : spiritueux, liqueurs, vin, bière, sirops, jus et softs"
+    },
+    "counted": {
+      "message": "Ce produit est compté à l'unité. Effacez d'abord le nombre pour suivre ce qu'il reste dans une unité"
+    },
+    "size_missing": {
+      "message": "Indiquez d'abord la taille de la bouteille"
+    },
+    "more_than_full": {
+      "message": "C'est plus que ce que contient la bouteille"
+    },
+    "empty_unknown": {
+      "message": "Swizzle ne sait pas encore ce que pèse la bouteille vide. Pesez-en une neuve, ou une vide"
+    },
+    "weight_too_low": {
+      "message": "C'est moins que le poids de la bouteille vide. Est-ce la bonne bouteille, et la balance est-elle à zéro ?"
+    },
+    "weight_too_high": {
+      "message": "C'est plus que le poids de la bouteille pleine. Est-ce la bonne bouteille et la bonne taille ?"
+    },
+    "looks_empty": {
+      "message": "C'est le poids de la bouteille vide. Est-elle finie ?"
+    },
+    "weight_not_full": {
+      "message": "Une bouteille pleine de cette taille pèse plus que cela"
+    },
+    "weight_too_heavy": {
+      "message": "Aucune bouteille de cette taille n'est aussi lourde. Vérifiez le poids et la taille"
+    },
+    "weights_disagree": {
+      "message": "Le poids de la bouteille pleine et celui de la bouteille vide ne vont pas ensemble pour cette taille. Vérifiez les deux"
+    },
+    "no_scale": {
+      "message": "Choisissez d'abord une balance dans les Paramètres"
+    },
+    "scale_silent": {
+      "message": "La balance ne répond pas. Vérifiez-la dans Home Assistant"
+    },
+    "scale_nothing": {
+      "message": "La balance n'affiche rien. Posez la bouteille dessus et réessayez"
+    },
+    "photo_unreadable": {
+      "message": "Ce n'est pas une photo que Swizzle peut lire. Utilisez un fichier JPEG, PNG ou WebP"
+    },
+    "photo_too_big": {
+      "message": "Cette photo est trop lourde"
+    },
+    "photos_enough": {
+      "message": "Il n'y a plus de place pour d'autres photos ici"
+    },
+    "no_list": {
+      "message": "Choisissez d'abord une liste de courses dans les Paramètres"
+    },
+    "list_gone": {
+      "message": "La liste de courses choisie dans les Paramètres n'existe plus dans Home Assistant. Choisissez-en une autre"
+    },
+    "list_silent": {
+      "message": "La liste de courses ne répond pas. Vérifiez-la dans Home Assistant"
+    },
+    "list_locked": {
+      "message": "Rien ne peut être ajouté à la liste choisie dans les Paramètres. Choisissez-en une autre"
+    },
+    "list_failed": {
+      "message": "Home Assistant n'a pas pu faire l'ajout à la liste de courses. Réessayez"
+    },
+    "drink_unknown": {
+      "message": "Aucun cocktail ne s'appelle {name}"
+    },
+    "version_unknown": {
+      "message": "Indiquez quelle version de {drink} : {list}"
+    },
+    "item_unknown": {
+      "message": "Rien ne s'appelle {name}"
+    },
+    "bar_unknown": {
+      "message": "Aucun bar ne s'appelle {name}"
+    },
+    "bar_away": {
+      "message": "Bar rangé : {bar}"
+    },
+    "which_drink": {
+      "message": "{name} peut désigner {list}. Indiquez lequel"
+    },
+    "which_bar": {
+      "message": "Indiquez quel bar : {list}"
+    },
+    "which_item": {
+      "message": "{name} peut désigner {list}. Indiquez lequel"
+    },
+    "several_alike": {
+      "message": "Plusieurs produits s'appellent {name} à cet endroit. Utilisez l'ID du bon"
+    },
+    "admins_only": {
+      "message": "Seul un administrateur peut faire cela"
+    },
+    "swap_itself": {
+      "message": "Un ingrédient ne peut pas se remplacer lui-même"
+    },
+    "import_not_ours": {
+      "message": "Ce n'est pas un fichier de Swizzle"
+    },
+    "import_damaged": {
+      "message": "Ce fichier est endommagé ou a été modifié à la main : rien n'a été importé"
+    },
+    "import_newer": {
+      "message": "Ce fichier vient d'une version plus récente de Swizzle. Mettez d'abord Swizzle à jour ici"
+    },
+    "import_too_big": {
+      "message": "Ce fichier est trop lourd"
+    },
+    "import_unknown_ingredient": {
+      "message": "Ce fichier utilise un ingrédient que cette version de Swizzle n'a pas : {name}. Mettez Swizzle à jour et réessayez"
+    },
+    "import_loop": {
+      "message": "Avec ce fichier, l'ingrédient {name} serait classé sous lui-même. Rien n'a été importé"
+    },
+    "import_gone": {
+      "message": "Ce fichier a été choisi il y a trop longtemps. Choisissez-le à nouveau"
+    },
+    "evening_on": {
+      "message": "Une soirée est déjà en cours à ce bar. Terminez-la d'abord"
+    },
+    "evening_overlaps": {
+      "message": "Une autre soirée était en cours à ce bar à ce moment-là"
+    },
+    "evening_backwards": {
+      "message": "Une soirée ne peut pas se terminer avant d'avoir commencé"
+    },
+    "guest_hours": {
+      "message": "Une page des invités dure 3, 6, 12 ou 24 heures"
+    },
+    "guest_remote_off": {
+      "message": "Une page des invités ne peut utiliser l'URL externe qu'une fois qu'un administrateur l'a autorisé dans les Paramètres"
+    },
+    "guest_no_remote": {
+      "message": "Home Assistant n'a pas d'URL externe"
+    },
+    "guest_not_running": {
+      "message": "Aucune page des invités n'est en cours"
+    },
+    "guest_no_screen": {
+      "message": "Aucun écran n'affiche ce code. Un code dure 10 minutes ; saisissez celui qui est à l'écran maintenant"
+    },
+    "guest_options": {
+      "message": "Choisissez pour quel bar est la page des invités"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ready": {
+        "name": "Cocktails faisables",
+        "unit_of_measurement": "cocktails"
+      },
+      "one_short": {
+        "name": "Cocktails à un achat près",
+        "unit_of_measurement": "cocktails"
+      },
+      "low": {
+        "name": "Stock bas",
+        "unit_of_measurement": "produits"
+      },
+      "out": {
+        "name": "En rupture",
+        "unit_of_measurement": "produits"
+      },
+      "past_best": {
+        "name": "Meilleur moment passé",
+        "unit_of_measurement": "produits"
+      }
+    }
+  },
+  "services": {
+    "what_can_i_make": {
+      "name": "Que puis-je préparer",
+      "description": "Liste les cocktails faisables maintenant, ce qui peut être servi tel quel et les bouteilles présentes. Ne modifie rien.",
+      "fields": {
+        "language": {
+          "name": "Langue",
+          "description": "Un code de langue comme en ou fr. Par défaut, la langue de Home Assistant."
+        }
+      }
+    },
+    "get_recipe": {
+      "name": "Obtenir une recette",
+      "description": "Donne la recette d'un cocktail : quantités, méthode, verre et décoration. Ne modifie rien.",
+      "fields": {
+        "drink": {
+          "name": "Cocktail",
+          "description": "Le nom ou l'ID du cocktail."
+        },
+        "version": {
+          "name": "Version",
+          "description": "Le nom ou l'ID de la version. Par défaut, la version maison."
+        },
+        "language": {
+          "name": "Langue",
+          "description": "Un code de langue comme en ou fr. Par défaut, la langue de Home Assistant."
+        }
+      }
+    },
+    "log_pour": {
+      "name": "Ajouter un verre au journal",
+      "description": "Ajoute au journal un cocktail préparé, ou quelque chose servi tel quel. Indiquez soit le cocktail, soit le produit.",
+      "fields": {
+        "drink": {
+          "name": "Cocktail",
+          "description": "Le nom ou l'ID du cocktail préparé."
+        },
+        "version": {
+          "name": "Version",
+          "description": "Le nom ou l'ID de la version. Par défaut, la version maison."
+        },
+        "item": {
+          "name": "Produit",
+          "description": "Le nom ou l'ID de ce qui a été servi tel quel, comme une bière."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Le nom ou l'ID du bar. Nécessaire si plusieurs sont possibles."
+        },
+        "servings": {
+          "name": "Quantité",
+          "description": "Combien ont été préparés ou servis."
+        },
+        "serving": {
+          "name": "Verre ou bouteille",
+          "description": "Pour un produit : un verre, ou une bouteille ou canette entière."
+        },
+        "for": {
+          "name": "Pour",
+          "description": "Pour qui c'était."
+        },
+        "notes": {
+          "name": "Remarques",
+          "description": "Ce qu'il faut retenir."
+        },
+        "rating": {
+          "name": "Note",
+          "description": "D'une demi-étoile à cinq étoiles. Gardée seulement quand un utilisateur connecté lance l'action, pas depuis une automatisation."
+        },
+        "made_on": {
+          "name": "Date et heure",
+          "description": "Quand il a été préparé. Par défaut, maintenant."
+        }
+      }
+    },
+    "set_item_status": {
+      "name": "Définir l'état du stock",
+      "description": "Marque un produit d'un bar en stock, en stock bas ou en rupture.",
+      "fields": {
+        "item": {
+          "name": "Produit",
+          "description": "Le nom ou l'ID du produit, comme citrons verts ou le nom sur l'étiquette d'une bouteille."
+        },
+        "status": {
+          "name": "État",
+          "description": "Comment le marquer."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Le nom ou l'ID du bar, ou shared pour ce qui est commun à tous les bars. Nécessaire si le produit est dans plusieurs."
+        }
+      }
+    },
+    "add_to_shopping_list": {
+      "name": "Ajouter à la liste de courses",
+      "description": "Met des ingrédients ou des bouteilles sur la liste de courses choisie dans les paramètres de Swizzle. Ce qui y est déjà n'est pas ajouté à nouveau.",
+      "fields": {
+        "items": {
+          "name": "Produits",
+          "description": "Noms ou ID d'ingrédients ou de bouteilles."
+        }
+      }
+    }
+  },
+  "selector": {
+    "serving": {
+      "options": {
+        "glass": "Verre",
+        "bottle": "Bouteille ou canette"
+      }
+    },
+    "status": {
+      "options": {
+        "have": "En stock",
+        "low": "Stock bas",
+        "out": "En rupture"
+      }
+    }
+  }
+}

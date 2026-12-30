@@ -1,9 +1,15 @@
-import type en from "../en/empty.ts";
+import type en from "../en/taste.ts";
 import type { Translated } from "../types.ts";
 
 export default {
-  title: "Inget här ännu",
-  menus: "Här visas dina menyer.",
+  sour: "syrligt",
+  sweet: "sött",
+  bitter: "beskt",
+  herbal: "örtigt",
+  fruity: "fruktigt",
+  spicy: "kryddigt",
+  smoky: "rökigt",
+  creamy: "krämigt",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

@@ -6,7 +6,7 @@ Each version here is a GitHub release whose tag equals the `version` in `custom_
 
 The first public release. Not published yet.
 
-- The skeleton: Swizzle can be added to Home Assistant and shows its panel in the sidebar, in English and Swedish.
+- The skeleton: Swizzle can be added to Home Assistant and shows its panel in the sidebar.
 - The Bar: what you have, in one or more bars or shared by them all, with have / low / out on every row, spares, counts, dates, places and notes. Move a bottle, or some of the spares, to another bar; put a bar away for the season and bring it back.
 - Some 290 built-in ingredients, found by name or by a well-known name on the bottle, and your own next to them.
 - Drinks: 150 built-in recipes, 16 of them without alcohol, to search and follow, and your own next to them. A drink can have several versions, one of them the house version. Hide the built-in drinks you don't want.
@@ -34,7 +34,7 @@ The first public release. Not published yet.
 - Photos of drinks, of each version of a drink, and of bottles. A version without one shows the classic's, and says so. In lists and on the dashboard cards the photo takes the place of the glass. They are kept in Home Assistant's config folder and shown only to who is signed in.
 - Logging a drink ticks it off the Want to make list, and sends the event `swizzle_pour_logged`.
 - The shopping list: pick a to-do list in Settings, and add what is out, or what is worth buying next, with one tap. What is already on it isn't added twice.
-- Dashboard cards: Tonight as a list or as tiles, Bar status, and A drink. Each has a settings form and can be for one bar.
+- Dashboard cards: Tonight as a list or as tiles, A menu, Bar status, and A drink. Each has a settings form and can be for one bar.
 - Voice: ask Assist what you can make, how to make a drink and what you have, and tell it what you are out of or what you made. In English and Swedish. It needs a file copied once, see the readme; AI agents get the same as tools.
 - How long things keep: Swizzle says when something is past its best or close to it, and why ("opened 4 months ago"), on the bottle and on the drinks that use it. It still counts as there; you decide. The days are set for you and can be changed for every ingredient. They are a hint about taste, not food-safety advice.
 - "Opened today" and "Bought today": one tap in the Bar.
@@ -44,4 +44,10 @@ The first public release. Not published yet.
 - Who may only look: an admin picks those who can see everything and log their own drinks, but change nothing else.
 - Backup and files: save everything in Swizzle as a file, and share a recipe as one, without names, notes or ratings unless you tick them. Importing shows what will be added first, deletes nothing, and keeps what you have unless you say otherwise.
 - Actions for automations: `swizzle.what_can_i_make`, `swizzle.get_recipe`, `swizzle.log_pour`, `swizzle.set_item_status` and `swizzle.add_to_shopping_list`.
-- Menus is still empty.
+- Menus: put together what guests can choose from, in your own order, with what can be made now marked. Say how many are coming, and see what it takes, what is at another bar and what to buy, all of it to the shopping list with one tap.
+- Evenings: start one when guests come. What is logged at that bar joins it, and its page keeps the menu, what was made, the ratings, notes and photos. It never counts drinks per person.
+- The guest page: tonight's menu on your guests' phones, by a QR code and without a login, and on a TV or a tablet for the whole room. It shows a picture, what is in a drink, the glass and roughly how strong it is, helps to choose, and says what just ran out. It ends by itself, opens nothing else, and is on your own network only unless an admin allows more.
+- "Not on the guest menu": a switch on a drink or a bottle that leaves it out of everything guests look at.
+- Print a menu, or save it as an image, in one of two styles. Make a recipe card: a recipe as an image, light or dark, with your photo or the glass. All of it is made on your own device.
+- More like this: other drinks like the one you look at, and why, and the same for the beers and wines you have. "Something like…" filters Tonight.
+- In English (US and UK), Swedish, Spanish, German, French, Dutch and Italian: the panel, the cards, the guest page, errors, and the names of drinks, ingredients and glasses. The guest page is in each guest's own language. Voice is in English and Swedish.

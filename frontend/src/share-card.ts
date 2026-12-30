@@ -7,6 +7,7 @@ import { define } from "./define";
 import { download } from "./files";
 import { language, t, type Key } from "./i18n/index.ts";
 import type { Drink, Version } from "./recipes";
+import { follow, toPath } from "./nav";
 import { shared } from "./styles";
 
 class ShareCard extends LitElement {
@@ -29,14 +30,19 @@ class ShareCard extends LitElement {
       ["source", "files.shareSource", some((one) => one.source)],
       ["rating", "files.shareRating", !!log.rated(data.pours.filter((pour) => some((one) => one.id === pour.version_id)))],
     ];
-    return html`<details class="card">
+    const card = toPath("drinks", "card", version.id);
+    return html`<div class="card">
+      <p class="muted">${t("print.cardHint")}</p>
+      <a class="button" href=${card} @click=${(ev: MouseEvent) => follow(ev, card)}><ha-icon icon="mdi:card-text-outline"></ha-icon>${t("print.card")}</a>
+      <details>
       <summary>${t("files.share")}</summary>
       <form @submit=${this.save}>
         <p class="muted">${t("files.shareHint", { version: version.name })}</p>
         ${ticks.filter(([, , there]) => there).map(([name, text]) => html`<label class="check"><input type="checkbox" name=${name} @change=${(ev: Event) => name === "all" && (this._all = (ev.target as HTMLInputElement).checked)} /><span>${t(text)}</span></label>`)}
         <button ?disabled=${this._busy}><ha-icon icon="mdi:download"></ha-icon>${t("files.shareSave")}</button>
       </form>
-    </details>`;
+      </details>
+    </div>`;
   }
 
   private save = async (ev: SubmitEvent) => {
@@ -58,7 +64,10 @@ class ShareCard extends LitElement {
         cursor: pointer;
       }
       p {
-        margin: 4px 0 12px;
+        margin: 0 0 12px;
+      }
+      details {
+        margin-top: 16px;
       }
       ha-icon {
         --mdc-icon-size: 20px;

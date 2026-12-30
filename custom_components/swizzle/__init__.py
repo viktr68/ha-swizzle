@@ -15,8 +15,9 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_time_change, async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util import dt as dt_util
 
-from . import incoming, outgoing, photos, services, spoken, websocket_api
+from . import evenings, guest, guest_menu, incoming, outgoing, photos, services, spoken, websocket_api
 from .const import (
     CARD_FILENAME,
     DOMAIN,
@@ -53,6 +54,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     photos.async_register(hass)
     outgoing.async_register(hass)
     incoming.async_register(hass)
+    guest.async_register_views(hass)
     await spoken.async_load(hass)
     services.async_register(hass)
     await hass.http.async_register_static_paths(
@@ -67,6 +69,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> b
     await store.async_load()
     entry.runtime_data = SwizzleRuntime(store=store)
     entry.async_on_unload(WantReady(hass, store).async_start())
+    # The guest page, if one is still on after a restart (SPEC §7b).
+    entry.async_on_unload(await guest.GuestPage(hass, guest_menu.DrinkMenu(store)).async_start())
+    if evenings.close(store.data, dt_util.utcnow()):
+        store.async_changed()
 
     @callback
     def sweep(_now: datetime | None = None) -> None:

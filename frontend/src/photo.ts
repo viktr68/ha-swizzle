@@ -11,7 +11,7 @@ const SIGNED_FOR = 24 * 3600; // seconds
 const REUSED_FOR = 12 * 3600 * 1000; // ms
 const signed = new Map<string, { at: number; url: Promise<string> }>();
 
-function photoUrl(hass: Hass, id: string, small: boolean): Promise<string> {
+export function photoUrl(hass: Hass, id: string, small: boolean): Promise<string> {
   const path = `${URL_OF}/${id}${small ? "/thumb" : ""}`;
   const there = signed.get(path);
   if (there && Date.now() - there.at < REUSED_FOR) return there.url;

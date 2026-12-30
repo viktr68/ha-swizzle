@@ -18,7 +18,7 @@ export default {
   removePlace: "Remove {name}",
   own: "Your own ingredients",
   ownHint: "Those you have added yourself. One that is used can't be deleted.",
-  flavoured: "flavoured",
+  flavoured: "flavored",
   ownNone: "None yet. You can add one when you add something to a bar.",
   units: "Measure in",
   unitsHint: "Recipes are shown in this. What you write is kept as you wrote it.",

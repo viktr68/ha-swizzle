@@ -1,0 +1,365 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Voeg Swizzle toe",
+        "description": "Swizzle voegt een paneel toe aan de zijbalk voor je thuisbar, recepten en logboek. Al het andere stel je daar in."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Swizzle is al ingesteld."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Swizzle is niet geladen"
+    },
+    "read_only": {
+      "message": "Een beheerder heeft je op alleen-lezen gezet, dus dit kun je niet wijzigen"
+    },
+    "not_found": {
+      "message": "Dat bestaat niet meer. Misschien heeft iemand het verwijderd"
+    },
+    "name_missing": {
+      "message": "Geef eerst een naam op"
+    },
+    "kind_missing": {
+      "message": "Kies wat voor soort ingrediënt het is"
+    },
+    "last_bar": {
+      "message": "Er moet minstens één bar in gebruik blijven"
+    },
+    "bar_has_items": {
+      "message": "Verplaats, deel of verwijder eerst wat er in deze bar staat"
+    },
+    "ingredient_in_use": {
+      "message": "Dit ingrediënt wordt nog ergens gebruikt"
+    },
+    "under_itself": {
+      "message": "Een ingrediënt kan niet onder zichzelf staan"
+    },
+    "no_spares": {
+      "message": "Er is niets meer in reserve"
+    },
+    "same_bar": {
+      "message": "Het staat daar al"
+    },
+    "bad_quantity": {
+      "message": "Er zijn er niet zoveel om te verplaatsen"
+    },
+    "amount_missing": {
+      "message": "Geef van elk ingrediënt aan hoeveel"
+    },
+    "lines_missing": {
+      "message": "Een recept heeft minstens één ingrediënt nodig"
+    },
+    "glass_missing": {
+      "message": "Kies een glas, of beschrijf het in een paar woorden"
+    },
+    "riff_of_itself": {
+      "message": "Een drankje kan geen variatie op zichzelf zijn"
+    },
+    "last_version": {
+      "message": "Dit is de enige versie van het drankje. Verwijder in plaats daarvan het drankje"
+    },
+    "want_missing": {
+      "message": "Kies een drankje, of schrijf op wat je wilt proberen"
+    },
+    "not_yours": {
+      "message": "Je kunt alleen wijzigen wat je zelf hebt genoteerd"
+    },
+    "in_the_future": {
+      "message": "Dat ligt in de toekomst. Controleer de datum en tijd"
+    },
+    "not_measured": {
+      "message": "Alleen wat je schenkt kan worden gemeten: sterkedrank, likeur, wijn, bier, siroop, sap en mixers"
+    },
+    "counted": {
+      "message": "Dit wordt per stuk geteld. Maak eerst het aantal leeg om bij te houden hoeveel er nog in zit"
+    },
+    "size_missing": {
+      "message": "Geef eerst aan hoe groot de fles is"
+    },
+    "more_than_full": {
+      "message": "Dat is meer dan er in de fles past"
+    },
+    "empty_unknown": {
+      "message": "Swizzle weet nog niet wat de lege fles weegt. Weeg er een die nieuw is, of een die leeg is"
+    },
+    "weight_too_low": {
+      "message": "Dat is minder dan de lege fles weegt. Is het de juiste fles, en staat de weegschaal op nul?"
+    },
+    "weight_too_high": {
+      "message": "Dat is meer dan de fles weegt als die vol is. Zijn de fles en de inhoud juist?"
+    },
+    "looks_empty": {
+      "message": "Dat is wat de lege fles weegt. Is de fles op?"
+    },
+    "weight_not_full": {
+      "message": "Een volle fles van deze inhoud weegt meer dan dat"
+    },
+    "weight_too_heavy": {
+      "message": "Geen enkele fles van deze inhoud is zo zwaar. Controleer het gewicht en de inhoud"
+    },
+    "weights_disagree": {
+      "message": "Het volle en het lege gewicht passen niet bij elkaar voor een fles van deze inhoud. Controleer ze allebei"
+    },
+    "no_scale": {
+      "message": "Kies eerst een weegschaal in Instellingen"
+    },
+    "scale_silent": {
+      "message": "De weegschaal reageert niet. Controleer die in Home Assistant"
+    },
+    "scale_nothing": {
+      "message": "De weegschaal geeft niets aan. Zet de fles erop en probeer het opnieuw"
+    },
+    "photo_unreadable": {
+      "message": "Dat is geen foto die Swizzle kan lezen. Gebruik een JPEG, PNG of WebP"
+    },
+    "photo_too_big": {
+      "message": "Die foto is te groot"
+    },
+    "photos_enough": {
+      "message": "Er is hier geen plaats voor meer foto's"
+    },
+    "no_list": {
+      "message": "Kies eerst een boodschappenlijst in Instellingen"
+    },
+    "list_gone": {
+      "message": "De boodschappenlijst uit Instellingen bestaat niet meer in Home Assistant. Kies een andere"
+    },
+    "list_silent": {
+      "message": "De boodschappenlijst reageert niet. Controleer die in Home Assistant"
+    },
+    "list_locked": {
+      "message": "Op de lijst uit Instellingen kan niets worden gezet. Kies een andere"
+    },
+    "list_failed": {
+      "message": "Home Assistant kon niets op de boodschappenlijst zetten. Probeer het opnieuw"
+    },
+    "drink_unknown": {
+      "message": "Er is geen drankje met de naam {name}"
+    },
+    "version_unknown": {
+      "message": "Geef aan welke versie van {drink}: {list}"
+    },
+    "item_unknown": {
+      "message": "Er is niets met de naam {name}"
+    },
+    "bar_unknown": {
+      "message": "Er is geen bar met de naam {name}"
+    },
+    "bar_away": {
+      "message": "{bar} is opgeborgen"
+    },
+    "which_drink": {
+      "message": "{name} kan {list} zijn. Geef aan welke"
+    },
+    "which_bar": {
+      "message": "Geef aan welke bar: {list}"
+    },
+    "which_item": {
+      "message": "{name} kan {list} zijn. Geef aan welke"
+    },
+    "several_alike": {
+      "message": "Er zijn er daar meer met de naam {name}. Gebruik de ID van de juiste"
+    },
+    "admins_only": {
+      "message": "Alleen een beheerder kan dit doen"
+    },
+    "swap_itself": {
+      "message": "Een ingrediënt kan zichzelf niet vervangen"
+    },
+    "import_not_ours": {
+      "message": "Dit is geen bestand van Swizzle"
+    },
+    "import_damaged": {
+      "message": "Dit bestand is beschadigd of met de hand gewijzigd, dus er is niets geïmporteerd"
+    },
+    "import_newer": {
+      "message": "Dit bestand komt uit een nieuwere versie van Swizzle. Werk Swizzle hier eerst bij"
+    },
+    "import_too_big": {
+      "message": "Dit bestand is te groot"
+    },
+    "import_unknown_ingredient": {
+      "message": "Dit bestand gebruikt een ingrediënt dat deze versie van Swizzle niet heeft: {name}. Werk Swizzle bij en probeer het opnieuw"
+    },
+    "import_loop": {
+      "message": "Met dit bestand zou {name} onder zichzelf komen te staan. Er is niets geïmporteerd"
+    },
+    "import_gone": {
+      "message": "Het is te lang geleden dat dit bestand is gekozen. Kies het opnieuw"
+    },
+    "evening_on": {
+      "message": "Aan deze bar is al een avond bezig. Sluit die eerst af"
+    },
+    "evening_overlaps": {
+      "message": "Aan deze bar was toen een andere avond bezig"
+    },
+    "evening_backwards": {
+      "message": "Een avond kan niet eindigen voordat hij begint"
+    },
+    "guest_hours": {
+      "message": "Een gastenpagina duurt 3, 6, 12 of 24 uur"
+    },
+    "guest_remote_off": {
+      "message": "Een gastenpagina kan de externe URL pas gebruiken als een beheerder dat in Instellingen heeft toegestaan"
+    },
+    "guest_no_remote": {
+      "message": "Home Assistant heeft geen externe URL"
+    },
+    "guest_not_running": {
+      "message": "Er is geen gastenpagina actief"
+    },
+    "guest_no_screen": {
+      "message": "Geen enkel scherm toont die code. Een code werkt 10 minuten; typ de code die nu op het scherm staat"
+    },
+    "guest_options": {
+      "message": "Kies voor welke bar de gastenpagina is"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ready": {
+        "name": "Drankjes die je kunt maken",
+        "unit_of_measurement": "drankjes"
+      },
+      "one_short": {
+        "name": "Drankjes met één aankoop erbij",
+        "unit_of_measurement": "drankjes"
+      },
+      "low": {
+        "name": "Bijna op",
+        "unit_of_measurement": "items"
+      },
+      "out": {
+        "name": "Op",
+        "unit_of_measurement": "items"
+      },
+      "past_best": {
+        "name": "Beste tijd voorbij",
+        "unit_of_measurement": "items"
+      }
+    }
+  },
+  "services": {
+    "what_can_i_make": {
+      "name": "Wat kan ik maken",
+      "description": "Geeft de drankjes die je nu kunt maken, wat zo geserveerd kan worden en welke flessen er zijn. Leest alleen.",
+      "fields": {
+        "language": {
+          "name": "Taal",
+          "description": "Een taalcode zoals en of nl. Weggelaten: de taal van Home Assistant."
+        }
+      }
+    },
+    "get_recipe": {
+      "name": "Haal recept op",
+      "description": "Geeft het recept van een drankje: hoeveelheden, methode, glas en garnering. Leest alleen.",
+      "fields": {
+        "drink": {
+          "name": "Drankje",
+          "description": "De naam of ID van het drankje."
+        },
+        "version": {
+          "name": "Versie",
+          "description": "De naam of ID van de versie. Weggelaten: de huisversie."
+        },
+        "language": {
+          "name": "Taal",
+          "description": "Een taalcode zoals en of nl. Weggelaten: de taal van Home Assistant."
+        }
+      }
+    },
+    "log_pour": {
+      "name": "Noteer een drankje",
+      "description": "Noteert een drankje dat is gemaakt, of iets dat zo is geserveerd. Vul het drankje in of het item, niet allebei.",
+      "fields": {
+        "drink": {
+          "name": "Drankje",
+          "description": "De naam of ID van het drankje dat is gemaakt."
+        },
+        "version": {
+          "name": "Versie",
+          "description": "De naam of ID van de versie. Weggelaten: de huisversie."
+        },
+        "item": {
+          "name": "Item",
+          "description": "De naam of ID van wat zo is geserveerd, zoals een biertje."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "De naam of ID van de bar. Nodig als het aan meer dan één bar kan zijn geweest."
+        },
+        "servings": {
+          "name": "Aantal",
+          "description": "Hoeveel er zijn gemaakt of geserveerd."
+        },
+        "serving": {
+          "name": "Glas of fles",
+          "description": "Voor een item: of het een glas was, of een hele fles of een heel blikje."
+        },
+        "for": {
+          "name": "Voor",
+          "description": "Voor wie het was."
+        },
+        "notes": {
+          "name": "Notities",
+          "description": "Alles wat je wilt onthouden."
+        },
+        "rating": {
+          "name": "Beoordeling",
+          "description": "Een halve ster tot vijf sterren. Wordt alleen bewaard als een ingelogde gebruiker de actie uitvoert, niet vanuit een automatisering."
+        },
+        "made_on": {
+          "name": "Datum en tijd",
+          "description": "Wanneer het is gemaakt. Weggelaten: nu."
+        }
+      }
+    },
+    "set_item_status": {
+      "name": "Stel status van item in",
+      "description": "Markeert iets in een bar als in huis, bijna op of op.",
+      "fields": {
+        "item": {
+          "name": "Item",
+          "description": "De naam of ID van het item, zoals limoenen of de naam op het etiket van een fles."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Hoe je het wilt markeren."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "De naam of ID van de bar, of shared voor wat alle bars delen. Nodig als het in meer dan één bar staat."
+        }
+      }
+    },
+    "add_to_shopping_list": {
+      "name": "Zet op boodschappenlijst",
+      "description": "Zet ingrediënten of flessen op de boodschappenlijst die in de instellingen van Swizzle is gekozen. Wat er al op staat, komt er niet nog eens op.",
+      "fields": {
+        "items": {
+          "name": "Items",
+          "description": "Namen of ID's van ingrediënten of flessen."
+        }
+      }
+    }
+  },
+  "selector": {
+    "serving": {
+      "options": {
+        "glass": "Een glas",
+        "bottle": "Een fles of blikje"
+      }
+    },
+    "status": {
+      "options": {
+        "have": "In huis",
+        "low": "Bijna op",
+        "out": "Op"
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 // The Tonight card (SPEC §7a): what can be made now, for the household or as the menu on a wall tablet.
 
-import { css, html, nothing } from "lit";
-import { offer, SwizzleCard, SwizzleCardEditor, type Home } from "./card-base";
+import { html, nothing } from "lit";
+import { listStyles, offer, SwizzleCard, SwizzleCardEditor, type Home } from "./card-base";
 import { cut, on, type TonightConfig } from "./card-options.ts";
 import { define } from "./define";
 import { language, t } from "./i18n/index.ts";
@@ -29,10 +29,10 @@ class TonightCard extends SwizzleCard<TonightConfig> {
 
   protected body(home: Home, choice: string) {
     const { book, ready } = home;
-    const drinks = book.drinks.filter((drink) => !drink.hidden && ["ready", "swap"].includes(ready.drink(drink, choice).match.state));
+    const drinks = book.drinks.filter((drink) => !drink.hidden && !drink.off_menu && ["ready", "swap"].includes(ready.drink(drink, choice).match.state));
     const { shown, more } = cut(drinks, this._config!.rows);
     const tiles = this._config!.view === "tiles";
-    const served = on(this._config!.show_served) ? ready.served(choice).map(({ group, items }) => ({ group, items: items.filter((one) => !one.fetch) })).filter((one) => one.items.length) : [];
+    const served = on(this._config!.show_served) ? ready.served(choice).map(({ group, items }) => ({ group, items: items.filter((one) => !one.fetch && !one.off) })).filter((one) => one.items.length) : [];
     return html`
       ${shown.length
         ? html`<div class=${tiles ? "tiles" : "rows"}>${shown.map((drink) => this.drink(home, drink, choice, tiles))}</div>`
@@ -61,46 +61,7 @@ class TonightCard extends SwizzleCard<TonightConfig> {
 
   static styles = [
     SwizzleCard.styles,
-    css`
-      .tiles {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-        gap: 12px;
-      }
-      .tile {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-        padding: 12px 8px;
-        text-align: center;
-        color: inherit;
-        text-decoration: none;
-        border: 1px solid var(--divider-color);
-        border-radius: 12px;
-      }
-      .tile .what {
-        width: 100%;
-      }
-      .tile .pic {
-        width: 100%;
-        text-align: center;
-      }
-      .tile swizzle-photo,
-      .tile .glass {
-        width: 100%;
-        height: auto;
-        aspect-ratio: 1;
-      }
-      .row .pic {
-        min-width: 48px;
-        text-align: center;
-      }
-      .row swizzle-photo {
-        width: 48px;
-        height: 48px;
-      }
-    `,
+    listStyles,
   ];
 }
 

@@ -44,6 +44,10 @@ export interface Found {
 }
 
 /** The built-in ingredients and the user's own, as one tree. */
+/** What a drink can taste of (SPEC §4). */
+export const TASTES = ["sour", "sweet", "bitter", "herbal", "fruity", "spicy", "smoky", "creamy"] as const;
+export type Taste = (typeof TASTES)[number];
+
 export class Catalog {
   readonly kinds: string[];
   private kindGlass: Record<string, string>;
@@ -134,7 +138,10 @@ export class Catalog {
 
   /** A name (of this ingredient) as it is written inside a sentence. The user's own stay as typed. */
   inline(id: string, name = this.name(id)): string {
-    return this.all.get(id)?.builtin && !keepsCapital(id) ? name.charAt(0).toLocaleLowerCase(language()) + name.slice(1) : name;
+    if (!this.all.get(id)?.builtin || keepsCapital(id)) return name;
+    // Dutch writes IJ as one letter.
+    const first = name.startsWith("IJ") ? 2 : 1;
+    return name.slice(0, first).toLocaleLowerCase(language()) + name.slice(first);
   }
 
   /** The ingredient and those above it, the closest first. */
@@ -152,6 +159,11 @@ export class Catalog {
   /** How strong it is: its own figure, else that of the nearest one above. Null: nobody has said. */
   abv(id: string): number | null {
     return this.line(id).find((one) => one.abv != null)?.abv ?? null;
+  }
+
+  /** What it tastes of: its own, else that of the nearest one above. Undefined: nothing worth saying. */
+  tastes(id: string): Partial<Record<Taste, number>> | undefined {
+    return this.line(id).find((one) => one.tastes)?.tastes;
   }
 
   /** Whether it, or something above it, is marked fizzy or foaming. */
@@ -213,7 +225,7 @@ export function nowThere(data: SwizzleData, catalog: Catalog, ingredient_id: str
   if (out.length === 1) return { item: { ...out[0], status: "have", bought_on: today, opened_on: null, best_before: null, not_first: false }, again: out[0] };
   const blank = {
     label: null, producer: null, vintage: null, abv: null, spares: 0, count: null, size_ml: null, remaining_ml: null, empty_g: null, full_g: null, amount_at: null,
-    opened_on: null, best_before: null, location: null, serve: false, not_first: false, glass: null, glass_text: null, notes: null, photo_ids: [],
+    opened_on: null, best_before: null, location: null, serve: false, not_first: false, glass: null, glass_text: null, notes: null, photo_ids: [], off_menu: false,
   };
   return { item: { ...blank, id: "", bar_id, ingredient_id, status: "have", bought_on: fieldsFor(kind).opened ? null : today } };
 }

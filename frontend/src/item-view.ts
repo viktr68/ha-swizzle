@@ -16,9 +16,11 @@ import { keepsFields, keepsFrom } from "./keeps";
 import { ingredientOptions } from "./ingredient-select";
 import { glassOptions } from "./recipe-parts";
 import { showInLog } from "./log-view";
+import { itemsLike } from "./like";
 import { dayOf } from "./log";
 import { ALL, fieldsFor, inUse, isMeasured, itemName, nowThere, stock } from "./model";
-import { leavePage } from "./nav";
+import { follow, leavePage, toPath } from "./nav";
+import { picture } from "./photo";
 import "./photos";
 import { beginItem, canPour, logServed, pastPours, pourStyles, usualServing } from "./pour-parts";
 import { OTHER } from "./recipes";
@@ -147,6 +149,12 @@ class ItemView extends LitElement {
                 <span>${t("item.serve")}<span class="hint">${t("item.serveHint")}</span></span>
               </label>`
             : nothing}
+          ${show.serve || item.serve || item.off_menu
+            ? html`<label class="check">
+                <input type="checkbox" name="off_menu" .defaultChecked=${item.off_menu} />
+                <span>${t("menus.offMenu")}<span class="hint">${t("menus.offMenuHint")}</span></span>
+              </label>`
+            : nothing}
           ${catalog.glass(this._ingredient) || item.glass ? this.glassField(item) : nothing}
           <label>${t("item.notes")}<textarea name="notes" rows="3" maxlength="2000" .defaultValue=${item.notes ?? ""}></textarea></label>
         </fieldset>
@@ -164,6 +172,7 @@ class ItemView extends LitElement {
         ? html`<div class="card"><swizzle-photos .app=${this.app} .of=${"item"} .idOf=${item.id} .ids=${item.photo_ids} .can=${canEdit}></swizzle-photos></div>`
         : nothing}
       ${pastPours(this.app, past, past.length ? log.what(past[0]) : "", showInLog)}
+      ${!isNew && item.serve ? this.alike(item) : nothing}
       ${!isNew && canEdit && data.bars.length > 1 ? this.moveForm(item) : nothing}
       ${canEdit && !isNew
         ? html`<div class="card">
@@ -172,6 +181,25 @@ class ItemView extends LitElement {
           </div>`
         : nothing}
     `;
+  }
+
+  /** What else there is at home like it (SPEC §7c). */
+  private alike(item: Item) {
+    const { catalog, data, hass, ready } = this.app;
+    const served = new Set(ready.served(ALL).flatMap(({ items }) => items.map((one) => one.id)));
+    const some = itemsLike(item, data.items.filter((one) => served.has(one.id)), catalog);
+    if (!some.length) return nothing;
+    return html`<div class="card list alike">
+      <h3>${t("like.title")}</h3>
+      <p class="muted">${t("like.onHand")}</p>
+      ${some.map(({ one, why }) => {
+        const path = toPath("bar", "item", one.id);
+        return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
+          ${picture(hass, one.photo_ids[0], one.glass ?? catalog.glass(one.ingredient_id), 56)}
+          <span class="what"><span>${itemName(one, catalog)}</span><span class="muted">${why}</span></span>
+        </a>`;
+      })}
+    </div>`;
   }
 
   /** What there is to say about how old it is, and one tap for when it was opened or bought (SPEC §6b). */
@@ -246,6 +274,7 @@ class ItemView extends LitElement {
     if (form.has("spares")) put("spares", Number(form.get("spares")));
     put("ingredient_id", this._ingredient);
     if ((ev.target as HTMLFormElement).elements.namedItem("serve")) put("serve", form.has("serve"));
+    if ((ev.target as HTMLFormElement).elements.namedItem("off_menu")) put("off_menu", form.has("off_menu"));
     put("status", this._status);
     const { hass, run, say } = this.app;
     const every = form.has("every");
@@ -346,6 +375,14 @@ class ItemView extends LitElement {
     listStyles,
     pourStyles,
     css`
+      .alike h3 {
+        margin: 0;
+        padding: 16px 16px 0;
+      }
+      .alike p {
+        margin: 0;
+        padding: 0 16px 8px;
+      }
       .pour {
         margin-bottom: 12px;
       }

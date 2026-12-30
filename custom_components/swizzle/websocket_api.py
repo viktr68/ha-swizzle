@@ -19,8 +19,11 @@ from . import (
     amounts,
     bars,
     catalog,
+    evenings,
     fresh,
     incoming,
+    matching,
+    menus,
     photos,
     pour_logged,
     pours,
@@ -29,16 +32,19 @@ from . import (
     scale,
     shopping,
     wants,
+    websocket_guest,
 )
 from .const import COLLECTIONS, DOMAIN, SIGNAL_CHANGED, UNSENT
 from .fields import (
     ABV,
     DRINK_FIELDS,
+    EVENING_FIELDS,
     GRAMS,
     ID,
     ITEM_FIELDS,
     KEEPS,
     LEFT,
+    MENU_FIELDS,
     NAME,
     POUR_FIELDS,
     SIZE,
@@ -117,7 +123,7 @@ async def ws_data(hass: HomeAssistant, connection: Connection, msg: Msg) -> None
     # Read before the data, so nothing in the answer is older than the rest of it.
     users = {user.id: user.name for user in await hass.auth.async_get_users()}
     data = store.data
-    makers = {one["created_by"] for name in ("versions", "wants", "pours") for one in data[name].values()}
+    makers = {one["created_by"] for name in ("versions", "wants", "pours", "evenings") for one in data[name].values()}
     raters = {user_id for pour in data["pours"].values() for user_id in pour["ratings"]}
     viewer = connection.user
     connection.send_result(
@@ -130,8 +136,10 @@ async def ws_data(hass: HomeAssistant, connection: Connection, msg: Msg) -> None
             "matches": store.matches,
             "weighing": store.weighing,
             "fresh": store.fresh,
-            # Who may only look is for the admins to see.
-            "settings": {key: value for key, value in store.settings.items() if key != access.SETTING},
+            # Who may only look is for the admins to see, and the guest page tells of itself.
+            "settings": {
+                key: value for key, value in store.settings.items() if key not in (access.SETTING, access.GUEST_REMOTE)
+            },
             "access": access.for_panel(data["settings"], viewer),
             # Who made which version, wants to make what, and made or rated what is in the log
             # (SPEC §4, §7c), and no other name.
@@ -573,6 +581,87 @@ def ws_version_delete(store: SwizzleData, connection: Connection, msg: Msg) -> N
     recipes.delete_version(store.data, msg["version_id"])
 
 
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/drink/off_menu", vol.Required("drink_id"): ID, vol.Required("off"): bool}
+)
+@callback
+@access.shared
+@_changes
+def ws_drink_off_menu(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Keep a drink off everything guests look at, or not any more (SPEC §7b)."""
+    return menus.set_off_menu(store.data, msg["drink_id"], msg["off"])
+
+
+# --- Menus and evenings -------------------------------------------------------
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/menu/save", vol.Optional("menu_id"): ID, **MENU_FIELDS})
+@callback
+@access.shared
+@_changes
+def ws_menu_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Make a menu, or change one."""
+    return menus.save(store.data, _given(msg, MENU_FIELDS), msg.get("menu_id"), connection.user.id)
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/menu/delete", vol.Required("menu_id"): ID})
+@callback
+@access.shared
+@_changes
+def ws_menu_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """Delete a menu."""
+    menus.delete(store.data, msg["menu_id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/menu/plan",
+        vol.Required("bar_id"): ID,
+        vol.Required("drinks"): vol.All(
+            [{vol.Required("version_id"): ID, vol.Required("servings"): whole(1, 1000)}], vol.Length(max=menus.MOST)
+        ),
+    }
+)
+@callback
+@access.reads
+@_with_store
+def ws_menu_plan(store: SwizzleData, connection: Connection, msg: Msg) -> list[Msg]:
+    """What so many of some drinks take, and whether the bar has it. Nothing is kept."""
+    records.get(store.data["bars"], msg["bar_id"])
+    wanted = [(recipes.version(store.data, one["version_id"])["id"], one["servings"]) for one in msg["drinks"]]
+    return matching.plan(store.data, wanted, msg["bar_id"], dt_util.now().date())
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/evening/save", vol.Optional("evening_id"): ID, **EVENING_FIELDS}
+)
+@callback
+@access.shared
+@_changes
+def ws_evening_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Start an evening, put one in afterwards, or correct one (SPEC §7c)."""
+    values = _given(msg, EVENING_FIELDS)
+    return evenings.save(store.data, values, msg.get("evening_id"), connection.user.id, dt_util.utcnow())
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/evening/end", vol.Required("evening_id"): ID})
+@callback
+@access.shared
+@_changes
+def ws_evening_end(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """The evening is over."""
+    return evenings.end(store.data, msg["evening_id"], dt_util.utcnow())
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/evening/delete", vol.Required("evening_id"): ID})
+@callback
+@access.shared
+@_changes
+def ws_evening_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """Delete an evening. Its pours stay."""
+    evenings.delete(store.data, msg["evening_id"])
+
+
 # --- Want to make -----------------------------------------------------------
 
 
@@ -722,7 +811,7 @@ def ws_drink_favourite(store: SwizzleData, connection: Connection, msg: Msg) -> 
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/photos/set",
-        vol.Required("of"): vol.In(["drink", "version", "item", "pour"]),
+        vol.Required("of"): vol.In(["drink", "version", "item", "pour", "evening"]),
         vol.Required("id_of"): ID,
         vol.Required("photo_ids"): vol.All([ID], vol.Length(max=100), vol.Unique()),
     }
@@ -731,7 +820,7 @@ def ws_drink_favourite(store: SwizzleData, connection: Connection, msg: Msg) -> 
 @access.own
 @_changes
 def ws_photos_set(store: SwizzleData, connection: Connection, msg: Msg) -> None:
-    """Which photos a drink, a version, an item or a pour has. A read-only user has only their own pours."""
+    """Which photos a drink, a version, an item, a pour or an evening has. A read-only user has only their own pours."""
     settings, user = store.data["settings"], connection.user
     if msg["of"] == "pour":
         access.check_own(settings, user, records.get(store.data["pours"], msg["id_of"]))
@@ -751,6 +840,7 @@ def ws_photos_set(store: SwizzleData, connection: Connection, msg: Msg) -> None:
         vol.Optional("scale"): vol.Any(None, vol.All(str, vol.Match(r"^sensor\.[a-z0-9_]{1,200}$"))),
         vol.Optional("shopping_list"): vol.Any(None, vol.All(str, vol.Match(r"^todo\.[a-z0-9_]{1,200}$"))),
         vol.Optional("shopping_low"): bool,
+        vol.Optional(access.GUEST_REMOTE): bool,
         vol.Optional("glass_ml"): {vol.In(list(pours.GLASS_ML)): above_zero(2000)},
     }
 )
@@ -758,9 +848,11 @@ def ws_photos_set(store: SwizzleData, connection: Connection, msg: Msg) -> None:
 @access.shared
 @_changes
 def ws_settings_save(store: SwizzleData, connection: Connection, msg: Msg) -> None:
-    """The household's choices."""
+    """The household's choices. Whether guests may come in from outside is an admin's."""
     settings = store.data["settings"]
-    settings.update(_fields(msg, "units", "weights", "scale", "shopping_list", "shopping_low"))
+    if access.GUEST_REMOTE in msg:
+        access.check_admin(connection.user)
+    settings.update(_fields(msg, access.GUEST_REMOTE, "units", "weights", "scale", "shopping_list", "shopping_low"))
     if "glass_ml" in msg:
         settings["glass_ml"] = {**settings.get("glass_ml", {}), **msg["glass_ml"]}
 
@@ -856,6 +948,13 @@ COMMANDS = (
     ws_version_add,
     ws_version_save,
     ws_version_delete,
+    ws_drink_off_menu,
+    ws_menu_save,
+    ws_menu_delete,
+    ws_menu_plan,
+    ws_evening_save,
+    ws_evening_end,
+    ws_evening_delete,
     ws_want_add,
     ws_want_save,
     ws_want_tick,
@@ -878,3 +977,4 @@ def async_register(hass: HomeAssistant) -> None:
     """Register Swizzle's websocket commands once per HA run."""
     for command in COMMANDS:
         websocket_api.async_register_command(hass, command)
+    websocket_guest.async_register(hass)

@@ -1,13 +1,15 @@
 // A drink's page (SPEC §7): its versions, the recipe, and what makes one version differ from another.
 
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
-import { api } from "./api";
+import { live } from "lit/directives/live.js";
+import { api, STATES } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import "./delete-button";
 import { rememberedBar } from "./device.ts";
-import { listStyles, pastLine, stateLine, stateStyles, wantMark } from "./drink-parts";
-import { t, type Key } from "./i18n/index.ts";
+import { drinkRow, listStyles, pastLine, stateLine, stateStyles, wantMark } from "./drink-parts";
+import { colon, type Key, t } from "./i18n/index.ts";
+import { moreLike, type Alike } from "./like";
 import { follow, leavePage, toPath } from "./nav";
 import "./share-card";
 import "./swap-form";
@@ -83,7 +85,7 @@ class DrinkView extends LitElement {
         <p class="muted">${[...drink.families.map((one) => t(`family.${one}` as Key)), ...drink.occasions.map((one) => t(`occasion.${one}` as Key))].join(" · ")}</p>
         ${also.length ? html`<p class="muted">${t("drinks.alsoCalled", { names: also.join(", ") })}</p>` : nothing}
         ${riffOf ? html`<p class="muted">${t("drinks.riffOf")} ${this.link(riffOf)}</p>` : nothing}
-        ${riffs.length ? html`<p class="muted">${t("drinks.riffs")}: ${riffs.map((one, i) => html`${i ? ", " : ""}${this.link(one)}`)}</p>` : nothing}
+        ${riffs.length ? html`<p class="muted">${t("drinks.riffs")}${colon()} ${riffs.map((one, i) => html`${i ? ", " : ""}${this.link(one)}`)}</p>` : nothing}
         ${drink.versions.length > 1
           ? html`<div class="choices versions" role="group" aria-label=${t("drinks.which")}>
               ${drink.versions.map(
@@ -158,10 +160,17 @@ class DrinkView extends LitElement {
 
       ${drink.versions.length > 1 ? this.compare(drink, version) : nothing}
 
+      ${this.alike(drink, choice)}
+
       <swizzle-share-card .app=${this.app} .drink=${drink} .version=${version}></swizzle-share-card>
 
       ${canEdit
-        ? html`<div class="card actions">
+        ? html`<div class="card">
+            <label class="check">
+              <input type="checkbox" .checked=${live(drink.off_menu)} @change=${(ev: Event) => this.offMenu(drink, (ev.target as HTMLInputElement).checked)} />
+              <span>${t("menus.offMenu")}<span class="hint">${t("menus.offMenuHint")}</span></span>
+            </label>
+            <div class="actions">
             ${version.builtin ? nothing : this.go("version", version.id, t("drinks.editVersion"))}
             ${version.builtin || drink.versions.length === 1
               ? nothing
@@ -172,9 +181,20 @@ class DrinkView extends LitElement {
                 : html`<button @click=${() => this.hide(drink, true)}>${t("drinks.hide")}</button>`
               : html`${this.go("edit", drink.id, t("drinks.editDrink"))}
                   <swizzle-delete-button text=${t("drinks.deleteDrink")} @confirmed=${() => this.deleteDrink(drink)}></swizzle-delete-button>`}
+            </div>
           </div>`
         : nothing}
     `;
+  }
+
+  /** What is ready comes first; among those, what is most like it. */
+  private alike(drink: Drink, choice: string) {
+    const { book, ready } = this.app;
+    const state = ({ one }: Alike<Drink>) => STATES.indexOf(ready.drink(one, choice).match.state);
+    const some = moreLike(drink, book).sort((a, b) => state(a) - state(b));
+    return some.length
+      ? html`<div class="card list alike"><h3>${t("like.title")}</h3>${some.map(({ one, why }) => drinkRow(this.app, one, choice, { why }))}</div>`
+      : nothing;
   }
 
   /** Something is missing: the user may say that something else will do, from now on (SPEC §5). */
@@ -250,6 +270,11 @@ class DrinkView extends LitElement {
     if ((await run(api.setHouse(hass, version.id))) !== undefined) say(t("drinks.houseSet", { name: version.name }));
   }
 
+  private async offMenu(drink: Drink, off: boolean) {
+    const { hass, run, say } = this.app;
+    if ((await run(api.setOffMenu(hass, drink.id, off))) !== undefined) say(t(off ? "menus.isOff" : "menus.isOnAgain", { name: drink.name }));
+  }
+
   private async hide(drink: Drink, hidden: boolean) {
     const { hass, run, say } = this.app;
     if ((await run(api.hideDrink(hass, drink.id, hidden))) === undefined || !hidden) return;
@@ -279,6 +304,10 @@ class DrinkView extends LitElement {
     stateStyles,
     pourStyles,
     css`
+      .alike h3 {
+        margin: 0;
+        padding: 16px 16px 8px;
+      }
       .name {
         display: flex;
         align-items: flex-start;

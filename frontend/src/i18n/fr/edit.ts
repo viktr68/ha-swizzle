@@ -1,0 +1,45 @@
+import type en from "../en/edit.ts";
+import type { Translated } from "../types.ts";
+
+export default {
+  newDrink: "Nouveau cocktail",
+  editDrink: "Modifier {name}",
+  newVersion: "Nouvelle version de {name}",
+  basedOn: "Point de départ : {name}. Changez ce que vous voulez ; l'original reste tel quel.",
+  name: "Nom",
+  aliases: "Autres noms, séparés par des virgules",
+  families: "Type de cocktail",
+  occasions: "Servi comme",
+  riffOf: "Variante du cocktail",
+  versionName: "Nom de cette version",
+  versionHint: "p. ex. Moins sucré",
+  firstVersion: "Maison",
+  addLine: "Ajouter un ingrédient",
+  addGarnish: "Ajouter une décoration",
+  amount: "Quantité",
+  unit: "Unité",
+  badAmount: "Saisissez un nombre, comme 22,5 ou 3/4",
+  swap: "Remplacer {name}",
+  more: "Plus d'options : {name}",
+  remove: "Retirer {name}",
+  up: "Monter",
+  how: "Ce qu'on en fait",
+  optional: "Facultatif",
+  note: "Commentaire, p. ex. bien frais",
+  bottle: "Quelle bouteille",
+  anyBottle: "Peu importe",
+  pick: "Quel ingrédient ?",
+  glassText: "Quel verre, avec vos mots",
+  source: "D'où ça vient",
+  sourceHint: "Un livre, un bar, une personne",
+  changes: "Ce que vous avez changé",
+  save: "Enregistrer la version",
+  saveDrink: "Enregistrer le cocktail",
+  saved: "Enregistré : {name}",
+  readOnly: "Seules les personnes qui peuvent modifier le bar peuvent changer les recettes.",
+  howMade: "Préparation de {name}",
+  howMadeHint: "Changez ce qui était différent cette fois. La recette reste telle quelle.",
+} satisfies Translated<typeof en>;
+
+/** Keys whose French is intentionally the same as the English. */
+export const same: string[] = [];

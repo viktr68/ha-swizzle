@@ -16,7 +16,7 @@ def test_the_tree() -> None:
     for record in raw:
         assert set(record) <= {
             "id", "kind", "parent_id", "abv", "staple", "aliases", "glass", "serve", "fizzy", "foams",
-            "from", "made", "flavoured", "density", "fresh_days", "fresh_from",
+            "from", "made", "flavoured", "density", "fresh_days", "fresh_from", "tastes",
         }, record
         assert record.get("glass", "rocks") in catalog.GLASS_IDS
         assert record["kind"] in catalog.KINDS
@@ -41,12 +41,25 @@ def test_what_is_made_from_what() -> None:
         assert record["made"] in {"squeeze", "equal_parts", "two_to_one", "blend", "separate", "spoon"}
 
 
+def test_tastes() -> None:
+    names = ["sour", "sweet", "bitter", "herbal", "fruity", "spicy", "smoky", "creamy"]
+    assert catalog.INGREDIENTS["campari"]["tastes"]["bitter"] == 3
+    for record in catalog.INGREDIENTS.values():
+        if (tastes := record.get("tastes")) is not None:
+            # In one order, and only what there is to taste.
+            assert tastes and list(tastes) == [name for name in names if name in tastes], record
+            assert all(isinstance(n, int) and 1 <= n <= 3 for n in tastes.values()), record
+
+
 def test_aliases_point_to_one_ingredient() -> None:
     aliases = [a.casefold() for r in catalog.INGREDIENTS.values() for a in r.get("aliases", [])]
     assert "angostura" in aliases
     assert len(aliases) == len(set(aliases))
-    names = {n.casefold() for names in catalog.NAMES.values() for n in names["ingredients"].values()}
-    assert not names & set(aliases)
+    # A name can only be an alias of its own ingredient: genever is "Jenever" in Dutch.
+    owner = {a.casefold(): r["id"] for r in catalog.INGREDIENTS.values() for a in r.get("aliases", [])}
+    for language, names in catalog.NAMES.items():
+        for ingredient_id, name in names["ingredients"].items():
+            assert owner.get(name.casefold(), ingredient_id) == ingredient_id, (language, name)
 
 
 def test_kinds_with_alcohol_say_how_much() -> None:
@@ -54,11 +67,13 @@ def test_kinds_with_alcohol_say_how_much() -> None:
         assert all("abv" in r for r in catalog.INGREDIENTS.values() if r["kind"] == kind)
 
 
-@pytest.mark.parametrize("lang", ["en", "sv"])
+@pytest.mark.parametrize("lang", ["en", "sv", "es", "de", "fr", "nl", "it"])
 def test_names(lang: str) -> None:
     names = catalog.NAMES[lang]
     assert list(names["ingredients"]) == list(catalog.INGREDIENTS)
-    assert names["first_bar"] and all(names["locations"])
+    assert list(names) == list(catalog.NAMES["en"])
+    assert names["first_bar"] and names["guest_title"]
+    assert len(names["locations"]) == 3 and all(names["locations"])
     twice = [n for n, c in Counter(n.casefold() for n in names["ingredients"].values()).items() if c > 1]
     assert twice == []
     # What a name is called one of, and what keeps its capital inside a sentence.
@@ -179,4 +194,6 @@ def test_a_drink_without_alcohol_has_none() -> None:
 
 def test_language() -> None:
     assert catalog.names_for("sv-SE") is catalog.NAMES["sv"]
-    assert catalog.names_for("de") is catalog.names_for("en-GB") is catalog.NAMES["en"]
+    assert catalog.names_for("es-419") is catalog.names_for("es") is catalog.NAMES["es"]
+    assert catalog.names_for("pl") is catalog.names_for("en-GB") is catalog.NAMES["en"]
+    assert set(catalog.NAMES) == {"en", "sv", "es", "de", "fr", "nl", "it"}
