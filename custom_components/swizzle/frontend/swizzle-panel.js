@@ -2009,7 +2009,7 @@ var v={all_purpose:"b62f0bb5",cocktail:"de32c268",coffee_mug:"6b9842df",collins:
     `}pick(e){this._choice=e,tt(e)}bar(e){return e===C?this.app.ready.used[0].id:e}thing(e,i){let s=e.drink?E("drinks","drink",e.drink.id):e.item?E("bar","item",e.item.id):"",a=Cr(e,this.app.catalog),o=e.found?Qe(this.app,e.found,i):e.can?p`<span class="state ready"><ha-icon icon=${e.fetch?"mdi:walk":"mdi:check-circle"}></ha-icon><span>${e.fetch?r("menus.fetch",{bar:e.fetch.name}):r("menus.there")}</span></span>`:p`<span class="state short"><ha-icon icon="mdi:cart-outline"></ha-icon><span>${r("menus.out")}</span></span>`,l=p`${ne(this.app.hass,e.photo,e.glass,56)}
       <span class="what">
         <span>${e.name}</span>
-        ${a?p`<span class="muted">${a}</span>`:g}
+        ${a?p`<span class="muted">${a.charAt(0).toLocaleUpperCase(D())+a.slice(1)}</span>`:g}
         ${o}
         ${e.off?p`<span class="state"><ha-icon icon="mdi:eye-off-outline"></ha-icon><span>${r("menus.offNow")}</span></span>`:g}
       </span>`;return s?p`<a class="row" href=${s} @click=${d=>I(d,s)}>${l}</a>`:p`<div class="row">${l}</div>`}wanted(e){return e.map(({version:i})=>({version_id:i.id,servings:this._own[i.id]??this._guests})).filter(i=>i.servings>0)}async plan(e){let i=this.menu;if(!i)return;let{hass:s,ready:a,run:o}=this.app,l=a.pick(this._choice),d=ut(this.app,i,l).find(h=>h.group==="drink")?.things??[],c=JSON.stringify([this.bar(l),this.wanted(d)]);if(c===this.asked&&!e)return;this.asked=c;let u=this.wanted(d);if(!u.length){this._needs=[];return}let m;try{m=await y.planMenu(s,this.bar(l),u)}catch(h){await o(Promise.reject(h))}m&&c===this.asked&&(this._needs=m)}forGuests(e,i){let s=(o,l,d,c,u=0)=>p`<label class="number">

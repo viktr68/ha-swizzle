@@ -9,7 +9,7 @@ import { rememberBar, rememberedBar } from "./device.ts";
 import { listStyles, stateLine, stateStyles } from "./drink-parts";
 import { startEvening } from "./evening-form";
 import { openGuestPage } from "./guest-view";
-import { t } from "./i18n/index.ts";
+import { language, t } from "./i18n/index.ts";
 import { aboutOf, groupName, HAVE, haveOf, menuGroups, needText, toBuy, type OnMenu } from "./menus";
 import { ALL, itemName } from "./model";
 import { follow, leavePage, toPath } from "./nav";
@@ -113,7 +113,7 @@ class MenuView extends LitElement {
     const inside = html`${picture(this.app.hass, one.photo, one.glass, 56)}
       <span class="what">
         <span>${one.name}</span>
-        ${about ? html`<span class="muted">${about}</span>` : nothing}
+        ${about ? html`<span class="muted">${about.charAt(0).toLocaleUpperCase(language()) + about.slice(1)}</span>` : nothing}
         ${state}
         ${one.off ? html`<span class="state"><ha-icon icon="mdi:eye-off-outline"></ha-icon><span>${t("menus.offNow")}</span></span>` : nothing}
       </span>`;
