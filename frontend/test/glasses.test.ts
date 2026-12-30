@@ -9,8 +9,9 @@ const FOLDER = new URL("../../custom_components/swizzle/frontend/glasses/", impo
 
 test("every glass is drawn and has a picture, and there is none to spare", () => {
   const glasses = builtin.lists.glasses.map((one) => one.id).sort();
-  const files = readdirSync(FOLDER).sort();
+  const files = readdirSync(FOLDER).filter((file) => file !== "small").sort();
   assert.deepEqual(Object.keys(SHAPES).sort(), glasses);
   assert.deepEqual(files, glasses.map((id) => `${id}.webp`));
+  assert.deepEqual(readdirSync(new URL("small/", FOLDER)).sort(), files);
   for (const file of files) assert.ok(statSync(new URL(file, FOLDER)).size < 20_000, `${file} is large for what it shows`);
 });

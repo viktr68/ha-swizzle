@@ -4,7 +4,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import type { Hass } from "./api";
 import { define } from "./define";
-import { drawGlass } from "./glass-view";
+import { showGlass } from "./glass-view";
 
 export const URL_OF = "/api/swizzle/photos";
 const SIGNED_FOR = 24 * 3600; // seconds
@@ -62,7 +62,7 @@ class Photo extends LitElement {
 }
 define("swizzle-photo", Photo);
 
-/** The picture beside a name: the photo when there is one, else the glass. */
-export function picture(hass: Hass, photoId: string | undefined, glass: string | null, height: number) {
-  return html`<span class="pic">${photoId ? html`<swizzle-photo .hass=${hass} .photoId=${photoId}></swizzle-photo>` : drawGlass(glass, height)}</span>`;
+/** The picture beside a name: the photo when there is one, else the glass, `side` CSS pixels wide and high. */
+export function picture(hass: Hass, photoId: string | undefined, glass: string | null, side: number) {
+  return html`<span class="pic">${photoId ? html`<swizzle-photo .hass=${hass} .photoId=${photoId}></swizzle-photo>` : showGlass(glass, side)}</span>`;
 }

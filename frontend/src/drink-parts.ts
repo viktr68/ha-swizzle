@@ -144,13 +144,13 @@ export const listStyles = css`
   }
   .pic {
     flex: none;
-    min-width: 48px;
+    min-width: 56px;
     text-align: center;
     line-height: 0;
     color: var(--secondary-text-color);
   }
   .pic swizzle-photo {
-    width: 48px;
+    width: 56px;
     height: 56px;
   }
   .row .what {

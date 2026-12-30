@@ -36,7 +36,11 @@ for (const file of readdirSync(`${outdir}languages`)) if (!(file.replace(/\.js$/
 
 // The pictures of the glasses lie beside the bundles. By their hash a browser knows a new one from the one it kept.
 const pictures = {};
-for (const file of readdirSync(`${outdir}glasses`).sort()) pictures[file.replace(/\.webp$/, "")] = createHash("sha256").update(readFileSync(`${outdir}glasses/${file}`)).digest("hex").slice(0, 8);
+for (const file of readdirSync(`${outdir}glasses/small`).sort()) {
+  const hash = createHash("sha256");
+  for (const one of [file, `small/${file}`]) hash.update(readFileSync(`${outdir}glasses/${one}`));
+  pictures[file.replace(/\.webp$/, "")] = hash.digest("hex").slice(0, 8);
+}
 
 const bundles = {
   ...options,

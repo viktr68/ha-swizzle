@@ -132,7 +132,7 @@ npm test
 
 ## Pictures
 
-The pictures of the glasses were made with an AI image generator (Google Gemini) for Swizzle. The drawings of them are Swizzle's own.
+The pictures of the glasses were made with an AI image generator (Google Gemini) for Swizzle.
 
 ## License
 

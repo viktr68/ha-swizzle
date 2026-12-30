@@ -49,7 +49,7 @@ class TonightCard extends SwizzleCard<TonightConfig> {
     const where = choice === ALL && ready.used.length > 1 ? listOf(bars.map((bar) => bar.name)) : "";
     const about = version.lines.map((line) => catalog.inline(line.ingredient_id)).join(", ");
     return html`<a class=${tile ? "tile" : "row"} href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
-      ${picture(this.hass, book.cover(drink, version), version.glass, tile ? 84 : 48)}
+      ${picture(this.hass, book.cover(drink, version), version.glass, tile ? 240 : 48)}
       <span class="what">
         <span>${drink.name}</span>
         <span class="muted">${about.charAt(0).toLocaleUpperCase(language()) + about.slice(1)}</span>
@@ -86,8 +86,11 @@ class TonightCard extends SwizzleCard<TonightConfig> {
         width: 100%;
         text-align: center;
       }
-      .tile swizzle-photo {
-        aspect-ratio: 4 / 3;
+      .tile swizzle-photo,
+      .tile .glass {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
       }
       .row .pic {
         min-width: 48px;
