@@ -1,7 +1,7 @@
 # Swizzle — spec
 
 **Swizzle: home bar, recipes and drink log for Home Assistant.**
-Status: v0.1 draft, 2026-12-29. Owner: viktr68. Phase 0 (§13), the skeleton, is built and not yet reviewed. No questions are open: the name and nine others in §12 were settled on 2026-12-29, and several bars in one home (Q11), weighing bottles (Q12), the guest page (Q6, changed), beer and wine served as they are (Q13, changing Q4), nine ideas from Vitola (Q14), glasses (Q15), every language Vitola has by 1.0 (Q9, firmed up) and soft drinks and water served as they are (Q13, widened) on 2026-12-30. This file is still the thing to mark up.
+Status: v0.1 draft, 2026-12-29. Owner: viktr68. Phases 0 to 2 (§13), the skeleton, the Bar and the Drinks, are built and not yet reviewed. No questions are open: the name and nine others in §12 were settled on 2026-12-29, and several bars in one home (Q11), weighing bottles (Q12), the guest page (Q6, changed), beer and wine served as they are (Q13, changing Q4), nine ideas from Vitola (Q14), glasses (Q15), every language Vitola has by 1.0 (Q9, firmed up) and soft drinks and water served as they are (Q13, widened) on 2026-12-30. This file is still the thing to mark up.
 
 ---
 
@@ -58,7 +58,7 @@ Same shape as Vitola, in its own repository.
 | Layer | What | Notes |
 |---|---|---|
 | User data | `helpers.storage.Store` JSON at `.storage/swizzle.data`, schema-versioned with migrations | Bars, items, the user's drinks and versions, pours, menus, the Want to make list, evenings, blind tests, settings. |
-| Built-in data | JSON files shipped inside the integration: ingredients and recipes | **Read-only and separate from user data**, so a release can add or correct recipes without touching anything the user wrote. Built-in records have fixed ids. |
+| Built-in data | JSON files shipped inside the integration: ingredients and recipes | **Read-only and separate from user data**, so a release can add or correct recipes without touching anything the user wrote. Built-in records have fixed ids. The names of built-in drinks, versions, sources and glasses are translated like the ingredients' names. |
 | Photos | `/config/swizzle/photos/<uuid>.<ext>` + thumbnails, served by an auth-required view with signed paths | Never under `www/`. Resized, re-encoded, EXIF removed. Same as Vitola. One exception to the login: the guest page serves the photos of what is on its menu through its own view, while its link lives (§7b). |
 | API for the panel | Websocket commands `swizzle/*` | Any HA user; an admin can make chosen users read-only (§10). |
 | Guest page | One read-only page outside HA's login, behind a random link that ends (§7b) | Off until a user starts it. The only thing Swizzle serves without a login, apart from the panel's own code files. |
@@ -67,7 +67,7 @@ Same shape as Vitola, in its own repository.
 | Entities | §8 | |
 | Frontend | TypeScript + Lit, one JS file, registered with `panel_custom` | Follows the user's theme. |
 
-**Changing a built-in.** A built-in recipe is never edited in place. "Edit" on a built-in version makes a new version of the same drink, based on it (§4). A built-in ingredient can have its name, freshness window and substitutes overridden; the override is stored in user data and survives updates. A built-in drink or ingredient the user doesn't want is hidden, not deleted.
+**Changing a built-in.** A built-in recipe is never edited in place. "Edit" on a built-in version makes a new version of the same drink, based on it (§4). A built-in ingredient can have its name, freshness window, substitutes and glass overridden; the override is stored in user data and survives updates. A built-in drink or ingredient the user doesn't want is hidden, not deleted.
 
 ---
 
@@ -77,7 +77,9 @@ IDs are UUIDs (built-ins have fixed ones). Every user record has `created_at`, `
 
 ### Ingredient (the kind of thing, not a bottle)
 
-`name`, `aliases` (built in: well-known names on the bottle, such as Angostura or Cointreau; searching for one finds the ingredient, and adding by it puts it on the item's label), `parent_id`, `kind`, `abv` (typical, optional), `density` (grams per ml, for weighing, §6a), `from` (see §5), `substitutes` (ingredient ids), `fresh_days` (how long it keeps once opened or bought, optional), `tastes` (sour, sweet, bitter, herbal, fruity, spicy, smoky, creamy, each 0 to 3; built in and editable, used by §7c), `glass` (what it is served in when served as it is, §4b), `serve` (whether an item of it starts out served as it is, §4a; optional, built in and editable, and passed down the tree), `staple` (assumed on hand unless marked out: water, ice, sugar, salt), `builtin`, `hidden`.
+`name`, `aliases` (built in: well-known names on the bottle, such as Angostura or Cointreau; searching for one finds the ingredient, and adding by it puts it on the item's label), `parent_id`, `kind`, `abv` (typical, optional), `density` (grams per ml, for weighing, §6a), `from` (see §5), `substitutes` (ingredient ids), `fresh_days` (how long it keeps once opened or bought, optional), `tastes` (sour, sweet, bitter, herbal, fruity, spicy, smoky, creamy, each 0 to 3; built in and editable, used by §7c), `glass` (what it is served in when served as it is, §4b), `serve` (whether an item of it starts out served as it is, §4a; optional, built in and editable, and passed down the tree), `staple` (assumed on hand unless marked out: water, ice, sugar, salt), `fizzy` and `foams` (built in: whether it is kept out of the shaker, and whether it wants a first shake without ice; both used to write the steps of a recipe), `builtin`, `hidden`.
+
+An ingredient that a recipe, an item or another ingredient uses can't be deleted.
 
 `kind` is one of: spirit, liqueur, fortified wine, wine, beer and cider, bitters, syrup, juice, mixer, fresh (fruit, herbs), dairy and egg, pantry, other. The kind decides which fields an item's form shows and how it is tracked (§6).
 
@@ -97,7 +99,7 @@ A bar that still has items can't be deleted; they are moved to another bar, shar
 
 ### Item (what is actually in a bar)
 
-`bar_id` (empty: shared by all bars), `ingredient_id`, `label` (brand and name as on the bottle, optional), `status` (have / low / out), `size_ml` and `remaining_ml` (both optional, §6; the amount is the open bottle's, `spares` are full), `empty_g` and `full_g` (what the bottle weighs, both optional, §6a), `spares` (unopened extras), `count` (for things counted in pieces: limes, eggs), `opened_on`, `bought_on`, `location` (where it stands within its bar, picked from a short list the user keeps: shelf, fridge, freezer…), `abv` (overrides the ingredient's), `serve` (served as it is, §4a), `glass` (overrides the ingredient's, §4b), `producer`, `vintage` and `best_before` (all three optional), `off_menu` (not on the guest menu, §7b), `photo_ids`, `notes`, `archived`.
+`bar_id` (empty: shared by all bars), `ingredient_id`, `label` (brand and name as on the bottle, optional), `status` (have / low / out), `size_ml` and `remaining_ml` (both optional, §6; the amount is the open bottle's, `spares` are full), `empty_g` and `full_g` (what the bottle weighs, both optional, §6a), `spares` (unopened extras), `count` (for things counted in pieces: limes, eggs), `opened_on`, `bought_on`, `location` (where it stands within its bar, picked from a short list the user keeps: shelf, fridge, freezer…), `abv` (overrides the ingredient's), `serve` (served as it is, §4a), `glass` (overrides the ingredient's, §4b; "other" with a few words in `glass_text`), `producer`, `vintage` and `best_before` (all three optional), `off_menu` (not on the guest menu, §7b), `photo_ids`, `notes`, `archived`.
 
 One record type for everything, from a bottle of rye to a bag of limes.
 
@@ -111,18 +113,22 @@ The fields of an ingredient and an item are added with the phase that uses them 
 
 ### Drink
 
-`name`, `aliases`, `families` (tags from a fixed list: sour, stirred and strong, highball, fizz, spritz, tiki, flip, punch, hot, shot, non-alcoholic…), `riff_of` (another drink: a Boulevardier is a riff on a Negroni, not a version of it), `house_version_id`, `photo_ids`, `tags` (free), `off_menu` (not on the guest menu, §7b), `builtin`, `hidden`, `archived`.
+`name`, `aliases`, `families` (from a fixed list: sour, stirred and strong, highball, fizz, spritz, tiki, flip, punch, frozen, creamy and coffee, hot, shot, non-alcoholic), `riff_of` (another drink: a Boulevardier is a riff on a Negroni, not a version of it), `house_version_id`, `photo_ids`, `tags` (free), `off_menu` (not on the guest menu, §7b), `builtin`, `hidden`, `archived`.
+
+A drink always has at least one version, so the last one can't be deleted on its own. Deleting a drink deletes its versions; its riffs stay and are no longer riffs on anything. The house version is the one the user picked, else the first.
 
 ### Version (one way to make a drink)
 
-`drink_id`, `name` ("Classic", "House", "Less sweet"), `based_on` (the version it started from), `source` (free text: a book, a bar, a person), `lines`, `garnish`, `method` (shake / stir / build / blend / muddle / swizzle / throw), `glass` (§4b), `ice` (none / cubes / one large / crushed), `serves` (default 1), `notes` (free text), `builtin`.
+`drink_id`, `name` ("Classic", "House", "Less sweet"), `based_on` (the version it started from), `source` (free text: a book, a bar, a person), `lines`, `garnish`, `method` (shake / stir / build / blend / muddle / swizzle / throw), `glass` (§4b; "other" with a few words in `glass_text`), `ice` (none / cubes / one large / crushed; the ice in the glass, not in the shaker), `serves` (default 1), `notes` (free text), `builtin`.
 
-A **line**: `ingredient_id`, `amount`, `unit`, `optional`, `item_id` (optional: "this version uses *this* bottle"), `note` ("chilled", "freshly squeezed").
+A **line**: `ingredient_id`, `amount`, `unit`, `how` (optional: muddle, float or rim), `optional`, `item_id` (optional: "this version uses *this* bottle"), `note` ("chilled", "freshly squeezed").
 
-- **Units**: ml, cl, oz, dash, drop, barspoon, tsp, tbsp, piece, slice, wedge, leaf, sprig, pinch, top up, rinse. The amount is stored **as entered**, with its unit; conversion happens only on display (§9), so a recipe never drifts from rounding back and forth.
+- **Units**: ml, cl, oz, dash, drop, barspoon, tsp, tbsp, piece, slice, wedge, twist (of peel), leaf, sprig, pinch, top up, rinse. The last two have no amount. The amount is stored **as entered**, with its unit; conversion happens only on display (§9), so a recipe never drifts from rounding back and forth.
+- **A named bottle that goes away.** When the item a line names is deleted, the line asks for any bottle of its ingredient; when it is merged into another by moving, the line names that one.
 - **Garnish** is a list of lines kept apart from the rest. A garnish never stops a drink from being makeable unless the line is marked required.
-- **Built-in versions have no free text.** Their instructions are generated from `method`, `glass`, `ice` and the lines, so they are translated with the rest of the app instead of recipe by recipe.
+- **Built-in versions have no free text.** Their instructions are generated from `method`, `glass`, `ice` and the lines, so they are translated with the rest of the app instead of recipe by recipe. The user's own versions get the same steps, with their `notes` under them.
 - **Seeing the difference.** A version based on another shows what changed: "lemon juice 22 → 30 ml", "Campari → Aperol", "+ 2 dashes orange bitters". A drink's page can show two versions side by side.
+- **Deleting a version** others are based on: they are then based on what it was based on, so the differences still have something to compare with.
 - Versions are shared by the household. Each shows who made it.
 
 ### Pour (a drink that was made)
@@ -152,13 +158,14 @@ Not everything at a bar is mixed. An item can be marked **served as it is** (`se
 Every drink says what to serve it in, with a picture.
 
 - **A fixed list,** each with a translated name and a drawing:
-  - *Mixed drinks and spirits:* rocks, double rocks, highball, collins, coupe, Nick & Nora, cocktail (martini), shot, julep cup, copper mug, hurricane, tiki mug, punch cup, heatproof glass, snifter, whisky nosing glass.
+  - *Mixed drinks and spirits:* rocks, double rocks, highball, collins, coupe, Nick & Nora, cocktail (martini), shot, julep cup, copper mug, hurricane, tiki mug, punch cup, heatproof glass, coffee mug (the heatproof glass's stand-in), snifter, whisky nosing glass.
   - *Beer:* pint, pilsner, straight lager glass, mug, wheat beer glass, tulip, goblet, small cylinder (stange), IPA glass. The snifter serves strong beers too.
   - *Wine:* all-purpose, large red (Bordeaux), wide red (Burgundy), small white, wide white, flute, sparkling tulip, dessert wine, port, sherry (copita). The coupe serves sparkling wine too.
   - A version or an item the user writes can also say "other" with a few words of its own.
 - **The drawings are Swizzle's own**: simple line drawings (SVG) shipped in the panel, all to one scale, in the theme's colours. Nothing is fetched and no pictures are taken from elsewhere.
 - **Mixed drinks:** the glass is part of the version, so two versions of a drink can differ, and it counts as a difference between them.
-- **Beer, wine and the like:** the glass follows the **style**, not just "beer" or "wine". The built-in styles come with one, below; a style without its own takes it from the nearest one up the tree. The user can change it for a style, or for one item (a brewery's own glass).
+- **Beer, wine and the like:** the glass follows the **style**, not just "beer" or "wine". The built-in styles come with one, below; a style without its own takes it from the nearest one up the tree. The user can change it for a style, or for one item (a brewery's own glass). A change to a built-in style is an override, kept with the user's data (§3), and it holds for the styles below it that have no glass of their own.
+- **Spirits and the rest,** served as they are: whisky in a nosing glass, brandy in a snifter, other spirits and liqueurs in a rocks glass, soft drinks, juice and water in a highball.
 
   | Style | Glass |
   |---|---|
@@ -184,7 +191,7 @@ Every drink says what to serve it in, with a picture.
   | Sherry | sherry (copita) |
   | Any other wine | all-purpose |
 
-  A first draft: customs differ, and it needs checking against good sources before release.
+  A first draft: customs differ, and it needs checking against good sources before release. Looked at so far (2026-12-30): the IPA glass, the large and wide reds (Cabernet, Pinot Noir), wide white, sparkling tulip and port have support. Two are disputed: sherry's own trade body prefers a white wine glass to the copita, and some put Syrah in an ordinary red wine glass. For most beer styles and for cava no good source was found yet.
 - **No such glass at home?** Each glass names its nearest stand-in, and few homes have them all: "or an all-purpose wine glass", "or a pint glass", "or a rocks glass". Which glasses the household owns isn't tracked (Q7), and a glass never stops a drink from being ready.
 - **Where it shows:** a drink's page and an item's page, large on the Make screen beside the ice and the garnish, on the guest page, on printed menus and recipe cards, and in what Assist reads out.
 
@@ -386,10 +393,12 @@ Sentences ship in every language the panel does.
 
 ## 9. Units
 
-A household setting: **ml, cl or oz**, defaulting from HA's unit system (metric → ml, US customary → oz). Dashes, barspoons and pieces are never converted.
+A household setting: **ml, cl or oz**, defaulting from HA's unit system (metric → ml, US customary → oz). Dashes, barspoons, teaspoons, tablespoons and pieces are never converted.
 
 - 1 oz is taken as **30 ml**, the bartender's ounce that bar measures are marked in, not 29.57.
-- Converted amounts are rounded to what a bar measure can show: steps of 5 ml (2.5 below 15), ¼ oz. A recipe viewed in the unit it was written in is shown exactly as written.
+- Converted amounts are rounded to what a bar measure can show: steps of 5 ml (2.5 below 15), ¼ oz. A recipe viewed in the unit it was written in is shown exactly as written. So ¾ oz shows as 25 ml, not 22.5.
+- Between ml and cl nothing is rounded, since both are on the same measures. Nothing is ever rounded down to nothing.
+- With several servings, the amount is multiplied first and rounded after.
 - The Make screen has a switch for the moment, for following a recipe with the other kind of measure.
 - **Weights** (§6a) have a setting of their own: **grams or ounces**, also defaulting from HA's unit system. They are stored in grams. An ounce on a scale is a weight (28.35 g), not the fluid ounce of a recipe, so wherever a weight is shown or typed in ounces it says "oz (weight)".
 
@@ -408,7 +417,7 @@ Guests on the guest page (§7b) are not HA users and can only look. Starting and
 ## 11. Built-in recipes and ingredients
 
 - **How many:** 100 to 150 at 1.0, starting with about 40 in the first release that has recipes. The selection starts from the IBA's official list (around 100 drinks, the closest thing to a standard) plus modern standards it lacks.
-- **Written here, not copied.** Ingredient lists and amounts are facts; wording is not. Since built-in versions carry no free text (§4), there is little to copy in the first place. Each built-in version records its `source` as a plain attribution.
+- **Written here, not copied.** Ingredient lists and amounts are facts; wording is not. Since built-in versions carry no free text (§4), there is little to copy in the first place. Each built-in version records its `source` as a plain attribution: after the IBA's recipe, or the usual way. Amounts in the first 40 that say IBA were checked against the IBA's own pages on 2026-12-30; the glass can differ (a coupe where the IBA says cocktail glass).
 - **No open dataset is adopted** (Q3). Bar Assistant keeps its 500+ recipes in a separate public data repository; the app is MIT-licensed, but the data repository's license was not confirmed, and nothing is taken from it.
 - **Ingredients:** a built-in tree of about 260, enough for the built-in recipes and a typical bar, with names translated like the rest of the app.
 - **The user's own:** add a drink by hand; export and import Swizzle's own JSON (a backup, and a way to share a recipe file). Import from other apps' export files waits for a real file to build against.
