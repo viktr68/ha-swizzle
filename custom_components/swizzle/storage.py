@@ -78,6 +78,9 @@ def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
     if old_minor_version < 9 and isinstance(page := data["guest_page"], dict) and isinstance(page.get("options"), dict):
         # A page that is on while Swizzle is updated goes on as it was.
         page["options"] = {"orders": False, "blind": False, "vitola": False, **page["options"]}
+    if old_minor_version < 12:
+        for ingredient in data["ingredients"].values():
+            ingredient.setdefault("photo_ids", [])
     return data
 
 

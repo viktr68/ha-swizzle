@@ -1,4 +1,4 @@
-"""Photos of drinks, versions, bottles and pours (SPEC §3): checked, made smaller and freed of what the camera
+"""Photos of drinks, versions, bottles, pours and the user's own ingredients (SPEC §3): checked, made smaller and freed of what the camera
 wrote in them, kept in the config folder and served only to who is signed in.
 """
 
@@ -32,7 +32,9 @@ EDGE = 2048
 THUMB_EDGE = 480
 QUALITY = 85
 UNUSED_FOR = timedelta(days=1)  # how long an upload waits to be put somewhere
-MOST = 20  # on one drink, version, item, pour or evening
+# Everything in the store that can have photos.
+HOLDERS = ("drinks", "drink_overrides", "versions", "version_overrides", "items", "pours", "evenings", "ingredients")
+MOST = 20  # on one drink, version, item, pour, evening or ingredient
 
 
 def directory(hass: HomeAssistant) -> Path:
@@ -86,16 +88,16 @@ def remove_files(folder: Path, gone: list[Record]) -> None:
 
 
 def _holder(data: Data, of: str, record_id: str) -> Record:
-    """What has the photos of a drink, a version, an item, a pour or an evening. Of something built in, that is
-    what the user changed on it."""
+    """What has the photos of a drink, a version, an item, a pour, an evening or one of the user's own
+    ingredients. Of a built-in drink or version, that is what the user changed on it; a built-in ingredient
+    has none (SPEC §4c)."""
     if record_id in {"drink": catalog.DRINKS, "version": catalog.VERSIONS}.get(of, {}):
         return data[f"{of}_overrides"].get(record_id, {})
     return records.get(data[f"{of}s"], record_id)
 
 
 def put(data: Data, of: str, record_id: str, photo_ids: list[str], user_id: str) -> Record:
-    """Which photos a drink, a version, an item, a pour or an evening has, in
-    their order. A new one is the caller's own."""
+    """Which photos something has, in their order. A new one is the caller's own."""
     holder = _holder(data, of, record_id)
     had = holder.get("photo_ids") or []
     if len(photo_ids) > MOST:
@@ -117,7 +119,7 @@ def sweep(data: Data, now: datetime) -> list[Record]:
     """Take out the photos nothing refers to: at once when they were somewhere, else after a day."""
     used = {
         photo_id
-        for name in ("drinks", "drink_overrides", "versions", "version_overrides", "items", "pours", "evenings")
+        for name in HOLDERS
         for record in data[name].values()
         for photo_id in record.get("photo_ids") or ()
     }
