@@ -76,6 +76,7 @@ class MenuView extends LitElement {
         <div class="actions">
           ${canEdit ? html`<button class="primary" @click=${() => openGuestPage({ bar_id: this.bar(choice), menu_id: menu.id })}><ha-icon icon="mdi:qrcode"></ha-icon>${t("guestHost.title")}</button>` : nothing}
           ${canEdit ? html`<button @click=${() => startEvening({ bar_id: this.bar(choice), menu_id: menu.id })}><ha-icon icon="mdi:party-popper"></ha-icon>${t("evening.start")}</button>` : nothing}
+          ${groups.length ? go("mdi:printer", t("print.print"), "print") : nothing}
           ${canEdit ? go("mdi:pencil", t("menus.edit"), "edit") : nothing}
         </div>
       </div>

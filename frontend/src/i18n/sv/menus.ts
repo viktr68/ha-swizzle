@@ -42,7 +42,7 @@ export default {
   have_elsewhere: "Vid en annan bar",
   have_little: "För lite",
   have_buy: "Att köpa",
-  optional: "behövs inte",
+  optional: "kan uteslutas",
   buyAll: "Lägg det som saknas på inköpslistan",
   offMenu: "Inte på gästmenyn",
   offMenuHint: "Lämnas utanför allt gäster tittar på: gästsidan, korten och en utskriven meny.",

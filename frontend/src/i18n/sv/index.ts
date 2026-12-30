@@ -27,6 +27,7 @@ import method, { same as methodSame } from "./method.ts";
 import nav, { same as navSame } from "./nav.ts";
 import occasion, { same as occasionSame } from "./occasion.ts";
 import photos, { same as photosSame } from "./photos.ts";
+import print, { same as printSame } from "./print.ts";
 import ready, { same as readySame } from "./ready.ts";
 import recipe, { same as recipeSame } from "./recipe.ts";
 import served, { same as servedSame } from "./served.ts";
@@ -39,7 +40,7 @@ import unitName, { same as unitNameSame } from "./unitName.ts";
 import unitOf, { same as unitOfSame } from "./unitOf.ts";
 import want, { same as wantSame } from "./want.ts";
 
-export const sv = { access, add, amount, bar, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, item, kind, log, made, make, menus, method, nav, occasion, photos, ready, recipe, served, settings, shopping, swap, tonight, unit, unitName, unitOf, want };
+export const sv = { access, add, amount, bar, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, item, kind, log, made, make, menus, method, nav, occasion, photos, print, ready, recipe, served, settings, shopping, swap, tonight, unit, unitName, unitOf, want };
 
 export const same: Record<string, string[]> = {
   access: accessSame,
@@ -71,6 +72,7 @@ export const same: Record<string, string[]> = {
   nav: navSame,
   occasion: occasionSame,
   photos: photosSame,
+  print: printSame,
   ready: readySame,
   recipe: recipeSame,
   served: servedSame,

@@ -41,7 +41,7 @@ export default {
   have_elsewhere: "At another bar",
   have_little: "Too little",
   have_buy: "To buy",
-  optional: "not needed",
+  optional: "can be left out",
   buyAll: "Add what's missing to the shopping list",
   offMenu: "Not on the guest menu",
   offMenuHint: "Left out of everything guests look at: the guest page, the cards and a printed menu.",
