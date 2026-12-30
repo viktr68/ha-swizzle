@@ -1,7 +1,7 @@
 // The Make screen (SPEC §7): one recipe in large type, to follow on a phone or a tablet propped on the
 // bar. How many times, and which measure, are for the moment: nothing here is saved.
 
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { MEASURES, type Measure } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
@@ -16,6 +16,11 @@ import { recipeStyles, shared } from "./styles";
 
 const TIMES = [1, 2, 3, 4, 6, 8];
 
+interface Kept {
+  times?: number;
+  measure?: Measure;
+}
+
 class MakeView extends LitElement {
   static properties = { app: { attribute: false }, versionId: { attribute: false }, _times: { state: true }, _measure: { state: true }, _busy: { state: true } };
   app!: App;
@@ -24,6 +29,20 @@ class MakeView extends LitElement {
   _measure?: Measure;
   _busy = false;
   private _awake?: { release(): Promise<void> };
+
+  protected willUpdate(changed: PropertyValues) {
+    if (!changed.has("versionId")) return;
+    const { times, measure } = (history.state ?? {}) as Kept;
+    this._times = times ?? 1;
+    this._measure = measure;
+  }
+
+  /** Kept with this page in the browser's history, so it is as it was after adding something to the bar. */
+  private keep(kept: Kept) {
+    history.replaceState({ ...history.state, ...kept }, "");
+    if (kept.times) this._times = kept.times;
+    if (kept.measure) this._measure = kept.measure;
+  }
 
   render() {
     const { book, data, canEdit, ready } = this.app;
@@ -34,6 +53,7 @@ class MakeView extends LitElement {
     const choice = ready.pick(rememberedBar());
     const found = ready.version(version.id, choice);
     const { match } = found;
+    const have = canEdit ? found.bar.id : undefined;
     const tweak = toPath("drinks", "tweak", version.id);
     return html`
       <div class="card">
@@ -44,15 +64,15 @@ class MakeView extends LitElement {
         ${match.state === "swap" ? stateLine(this.app, found, choice) : nothing}
         <div class="controls">
           <div class="choices" role="group" aria-label=${t("make.times")}>
-            ${TIMES.map((times) => html`<button aria-pressed=${times === this._times} @click=${() => (this._times = times)}>×${times}</button>`)}
+            ${TIMES.map((times) => html`<button aria-pressed=${times === this._times} @click=${() => this.keep({ times })}>×${times}</button>`)}
           </div>
           <div class="choices" role="group" aria-label=${t("recipe.measure")}>
-            ${MEASURES.map((unit) => html`<button aria-pressed=${unit === measure} @click=${() => (this._measure = unit)}>${unit}</button>`)}
+            ${MEASURES.map((unit) => html`<button aria-pressed=${unit === measure} @click=${() => this.keep({ measure: unit })}>${unit}</button>`)}
           </div>
         </div>
         ${this._times * version.serves > 1 ? html`<p class="total" role="status">${t("make.total", { count: this._times * version.serves })}</p>` : nothing}
         <div class="top">
-          <ul class="lines">${lineRows(version.lines, book, measure, this._times, { ready, found: match.lines })}</ul>
+          <ul class="lines">${lineRows(version.lines, book, measure, this._times, { ready, found: match.lines, have })}</ul>
           <div class="side">
             ${glassBlock(version, book, 160)}
             <span>${t(`ice.${version.ice}` as Key)}</span>
@@ -60,7 +80,7 @@ class MakeView extends LitElement {
         </div>
         ${version.garnish.length
           ? html`<h3>${t("recipe.garnish")}</h3>
-              <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, measure, this._times, { ready, found: match.garnish })}</ul>`
+              <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, measure, this._times, { ready, found: match.garnish, have })}</ul>`
           : nothing}
       </div>
       <div class="card">

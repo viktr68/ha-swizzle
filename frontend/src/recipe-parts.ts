@@ -4,6 +4,7 @@ import { html, nothing } from "lit";
 import type { LineMatch, Measure } from "./api";
 import { showGlass } from "./glass-view";
 import { t, type Key } from "./i18n/index.ts";
+import { follow, toPath } from "./nav";
 import type { Readiness } from "./readiness";
 import { amountText, lineName, OTHER, type Cookbook, type Version } from "./recipes";
 import { shown } from "./units";
@@ -23,6 +24,14 @@ export function glassOptions(book: Cookbook, selected: string) {
 export interface AtBar {
   ready: Readiness;
   found: (LineMatch | null)[];
+  /** The bar to say that something missing is there after all, for who may. */
+  have?: string;
+}
+
+/** Something counted as missing is there after all: opens its form, filled in as far as is known. */
+export function haveLink(ingredient_id: string, name: string, bar_id?: string) {
+  const path = toPath("bar", "new", ingredient_id, ...(bar_id ? [bar_id] : []));
+  return html`<a class="have" href=${path} aria-label=${`${t("ready.haveIt")}: ${name}`} @click=${(ev: MouseEvent) => follow(ev, path)}>${t("ready.haveIt")}</a>`;
 }
 
 /** The ingredients as rows: how much, and of what, and what to know about it at the bar. */
@@ -35,6 +44,7 @@ export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times 
       <span class="amount">${amountText(amount)}</span>
       <span class="what">${lineName(line, book.catalog, amount.amount)}${about.length ? html` <span class="about">${about.join(" · ")}</span>` : nothing}
         ${found && found.how !== "there" ? html`<span class="atbar ${found.how}">${at!.ready.line(found, line.ingredient_id)}</span>` : nothing}
+        ${found?.how === "missing" && at!.have ? haveLink(found.buy, book.catalog.name(found.buy), at!.have) : nothing}
         ${found?.past ? html`<span class="atbar">${at!.ready.past(found.past)}</span>` : nothing}</span>
     </li>`;
   });

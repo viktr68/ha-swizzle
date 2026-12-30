@@ -241,13 +241,14 @@ class SwizzlePanel extends LitElement {
     next?.run();
   }
 
-  private renderTab(tab: Tab, [page, id]: string[]) {
+  private renderTab(tab: Tab, [page, id, at]: string[]) {
     if (tab === "tonight") return html`<swizzle-tonight-view .app=${this.app}></swizzle-tonight-view>`;
     if (tab === "shopping") return html`<swizzle-shopping-view .app=${this.app}></swizzle-shopping-view>`;
     if (tab === "bar") {
       const app = this.app;
       if (page === "add" && app.canEdit) return html`<swizzle-add-view .app=${app}></swizzle-add-view>`;
-      if (page === "item") return html`<swizzle-item-view .app=${app} .itemId=${id ?? ""}></swizzle-item-view>`;
+      if (page === "new" && app.canEdit) return html`<swizzle-item-view .app=${app} .itemId=${""} .newId=${id ?? ""} .at=${at ?? ""}></swizzle-item-view>`;
+      if (page === "item") return html`<swizzle-item-view .app=${app} .itemId=${id ?? ""} .newId=${""} .at=${""}></swizzle-item-view>`;
       return html`<swizzle-bar-view .app=${app}></swizzle-bar-view>`;
     }
     if (tab === "drinks") {

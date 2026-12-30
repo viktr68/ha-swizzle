@@ -20,6 +20,7 @@ The first public release. Not published yet.
 - Swizzle knows that lemons are lemon juice, that sugar and water are syrup, and that water, ice, sugar and salt are at home unless you say they are out.
 - A flavoured spirit, such as citrus vodka or spiced rum, only counts when the recipe asks for it.
 - Every drink shows whether you can make it, and each line of its recipe what is missing, where to fetch it, or how to make it.
+- Have it: when a recipe says something isn't at home and it is, one tap opens the form to add it, and saving brings you back to the drink.
 - Shopping: what has run out, and which purchase would open up the most drinks.
 - Want to make: a list for the household of drinks to try, or a beer or wine by name. Swizzle marks a drink there when you can make it, and sends the event `swizzle_want_ready`.
 - Famous shots: 15 of them, layered, dropped into a glass, or served with a beer, a brine or salt and lime beside them.

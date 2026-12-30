@@ -53,6 +53,7 @@ class DrinkView extends LitElement {
     const borrowed = book.borrowed(version);
     const choice = ready.pick(rememberedBar());
     const found = ready.version(version.id, choice);
+    const have = canEdit ? found.bar.id : undefined;
     const want = ready.want(drink.id);
     const riffOf = book.drink(drink.riff_of);
     const riffs = book.riffs(drink.id);
@@ -104,10 +105,10 @@ class DrinkView extends LitElement {
             <p class="muted">${facts.filter(Boolean).join(" · ")}</p>
             ${stateLine(this.app, found, choice)}
             ${pastLine(this.app, found)}
-            <ul class="lines">${lineRows(version.lines, book, units, 1, { ready, found: found.match.lines })}</ul>
+            <ul class="lines">${lineRows(version.lines, book, units, 1, { ready, found: found.match.lines, have })}</ul>
             ${version.garnish.length
               ? html`<h4>${t("recipe.garnish")}</h4>
-                  <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, units, 1, { ready, found: found.match.garnish })}</ul>`
+                  <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, units, 1, { ready, found: found.match.garnish, have })}</ul>`
               : nothing}
           </div>
           ${glassBlock(version, book, 120)}

@@ -112,6 +112,18 @@ export const shared = css`
     outline: 2px solid var(--primary-color);
     outline-offset: -1px;
   }
+  .have {
+    display: inline-block;
+    margin: 4px 0;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    text-decoration: none;
+    color: var(--primary-color);
+    border: 1px solid var(--divider-color);
+    border-radius: 18px;
+  }
   .check {
     display: flex;
     align-items: flex-start;

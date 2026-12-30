@@ -202,6 +202,22 @@ export function itemName(item: Pick<Item, "label" | "ingredient_id" | "vintage">
   return item.vintage ? `${name} ${item.vintage}` : name;
 }
 
+/**
+ * What the form starts from when something that is missing turns out to be there (SPEC §7): `again`, the one
+ * at that bar that had run out, as the server has it once it is bought again (bars.set_status); else a new one.
+ */
+export function nowThere(data: SwizzleData, catalog: Catalog, ingredient_id: string, bar_id: string, today: string): { item: Item; again?: Item } | undefined {
+  const kind = catalog.get(ingredient_id)?.kind;
+  if (!kind) return undefined;
+  const out = data.items.filter((item) => item.ingredient_id === ingredient_id && item.status === "out" && (item.bar_id === bar_id || item.bar_id === null));
+  if (out.length === 1) return { item: { ...out[0], status: "have", bought_on: today, opened_on: null, best_before: null, not_first: false }, again: out[0] };
+  const blank = {
+    label: null, producer: null, vintage: null, abv: null, spares: 0, count: null, size_ml: null, remaining_ml: null, empty_g: null, full_g: null, amount_at: null,
+    opened_on: null, best_before: null, location: null, serve: false, not_first: false, glass: null, glass_text: null, notes: null, photo_ids: [],
+  };
+  return { item: { ...blank, id: "", bar_id, ingredient_id, status: "have", bought_on: fieldsFor(kind).opened ? null : today } };
+}
+
 /** What a tap that changes how much there is can lose, to put it back. */
 export const stock = ({ status, count, spares, size_ml, remaining_ml, amount_at, bought_on, opened_on, best_before, not_first }: Item) =>
   ({ status, count, spares, size_ml, remaining_ml, amount_at, bought_on, opened_on, best_before, not_first });

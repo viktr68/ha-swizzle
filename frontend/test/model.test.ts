@@ -3,7 +3,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import type { Bar, Item } from "../src/api.ts";
 import { setLanguageCode } from "../src/i18n/index.ts";
-import { ALL, Catalog, fieldsFor, groupItems, itemName, pickBar, sectionsFor } from "../src/model.ts";
+import { ALL, Catalog, fieldsFor, groupItems, itemName, nowThere, pickBar, sectionsFor } from "../src/model.ts";
 import { builtin, dataWith } from "./fixtures.ts";
 
 beforeEach(() => void setLanguageCode("en"));
@@ -169,4 +169,24 @@ test("the glass follows the style, up the tree, then the kind (SPEC §4b)", () =
 test("an ingredient without a strength of its own has that of the one above", () => {
   const c = new Catalog(builtin, [{ id: "g", name: "G", kind: "spirit", parent_id: "gin" }, { id: "x", name: "X", kind: "spirit", parent_id: null }]);
   assert.deepEqual([c.abv("g"), c.abv("x"), c.root("g")?.id], [40, null, "gin"]);
+});
+
+test("something missing that is there after all: a new one, or the one that had run out", () => {
+  const limes = item({ ingredient_id: "lime", status: "out", bought_on: "2026-01-01", best_before: "2026-01-20", location: "fridge" });
+  const there = (items: Item[], at = "a", id = "lime") => nowThere(data([bar("a"), bar("b")], items), catalog(), id, at, "2026-02-01");
+
+  const fresh = there([])!;
+  assert.deepEqual([fresh.again, fresh.item.id, fresh.item.bar_id, fresh.item.status, fresh.item.bought_on], [undefined, "", "a", "have", "2026-02-01"]);
+  // What keeps from the day it is opened isn't said to be bought today.
+  assert.equal(there([], "a", "gin")!.item.bought_on, null);
+
+  const again = there([limes])!;
+  assert.equal(again.again, limes);
+  assert.deepEqual([again.item.id, again.item.status, again.item.bought_on, again.item.best_before, again.item.location], [limes.id, "have", "2026-02-01", null, "fridge"]);
+  assert.ok(there([{ ...limes, bar_id: null }], "b")!.again);
+
+  // At another bar, or one of several: which is meant can't be told, so it is a new one.
+  assert.equal(there([limes], "b")!.again, undefined);
+  assert.equal(there([limes, item({ ingredient_id: "lime", status: "out" })])!.again, undefined);
+  assert.equal(there([], "a", "nothing_like_it"), undefined);
 });

@@ -8,6 +8,7 @@ import { language, t } from "./i18n/index.ts";
 import { itemName } from "./model";
 import { follow, toPath } from "./nav";
 import { addToList, hasList } from "./shopping-list";
+import { haveLink } from "./recipe-parts";
 import { shared } from "./styles";
 
 /** As many as are shown at first. */
@@ -21,7 +22,7 @@ class BuyNext extends LitElement {
   _all = false;
 
   render() {
-    const { ready, book, catalog, data } = this.app;
+    const { ready, book, canEdit, catalog, data } = this.app;
     const found = ready.matches.buy_next
       .map((one) => ({ ...one, versions: one.versions.map((id) => book.version(id)!).filter((version) => !this.only || this.only.has(version.drink_id))
         .sort((a, b) => ready.versionName(a).localeCompare(ready.versionName(b), language())) }))
@@ -44,6 +45,7 @@ class BuyNext extends LitElement {
           })}</span>
           ${versions.some((version) => wanted.includes(version.drink_id)) ? wantMark() : nothing}
           ${item ? html`<span class="muted">${t("shopping.away", { bar: data.bars.find((bar) => bar.id === put.bar_id)?.name })}${item.label ? ` (${itemName(item, catalog)})` : ""}</span>` : nothing}
+          ${canEdit ? html`<span>${haveLink(ingredient_id, catalog.name(ingredient_id))}</span>` : nothing}
         </div>`;
       })}
       ${shown.length < found.length ? html`<button class="more" @click=${() => (this._all = true)}>${t("shopping.all", { count: found.length })}</button>` : nothing}
@@ -87,7 +89,7 @@ class BuyNext extends LitElement {
         padding: 0;
         border-radius: 50%;
       }
-      .one a {
+      .one a:not(.have) {
         color: var(--primary-color);
         display: inline-block;
         padding: 4px 0;

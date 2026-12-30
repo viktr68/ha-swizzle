@@ -10,6 +10,7 @@ export default {
   short: { one: "One short: {list}", other: "Short by {count}: {list}" },
   missing: "not at home",
   missingBuy: "not at home: buy {name}",
+  haveIt: "Have it",
   instead: "with {name} instead",
   strength: "Strong or light",
   anyStrength: "Strong and light",

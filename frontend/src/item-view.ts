@@ -1,4 +1,5 @@
-// One item: everything there is to say about it, and moving it to another bar.
+// One item: everything there is to say about it, and moving it to another bar. Also the form for something
+// that turns out to be there after all: `newId` is what, `at` the bar.
 
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import "./amount-card";
@@ -15,7 +16,8 @@ import { keepsFields, keepsFrom } from "./keeps";
 import { ingredientOptions } from "./ingredient-select";
 import { glassOptions } from "./recipe-parts";
 import { showInLog } from "./log-view";
-import { fieldsFor, isMeasured, itemName } from "./model";
+import { dayOf } from "./log";
+import { ALL, fieldsFor, inUse, isMeasured, itemName, nowThere, stock } from "./model";
 import { leavePage } from "./nav";
 import "./photos";
 import { beginItem, canPour, logServed, pastPours, pourStyles, usualServing } from "./pour-parts";
@@ -29,6 +31,8 @@ class ItemView extends LitElement {
   static properties = {
     app: { attribute: false },
     itemId: { attribute: false },
+    newId: { attribute: false },
+    at: { attribute: false },
     _ingredient: { state: true },
     _status: { state: true },
     _glass: { state: true },
@@ -37,6 +41,9 @@ class ItemView extends LitElement {
   };
   app!: App;
   itemId = "";
+  newId = "";
+  at = "";
+  private _new?: { item: Item; again?: Item };
   /** Chosen but not saved yet: the fields shown follow it. */
   _ingredient = "";
   _status: Status = "have";
@@ -47,13 +54,19 @@ class ItemView extends LitElement {
   _busy = false;
 
   private get item(): Item | undefined {
-    return this.app.data.items.find((item) => item.id === this.itemId);
+    return this.newId ? this._new?.item : this.app.data.items.find((item) => item.id === this.itemId);
   }
 
   protected willUpdate(changed: PropertyValues) {
+    const { data, catalog, ready } = this.app;
+    const other = changed.has("itemId") || changed.has("newId") || changed.has("at");
+    if (other && this.newId) {
+      const bar = data.bars.some((one) => one.id === this.at) ? this.at : ready.pick(rememberedBar());
+      this._new = nowThere(data, catalog, this.newId, bar === ALL ? inUse(data)[0].id : bar, dayOf(new Date().toISOString()));
+    }
     // Weighed empty, or marked by someone else meanwhile: the form follows, so saving it doesn't take that back.
     if (this.item && this.item.status !== this._stored) this._status = this._stored = this.item.status;
-    if (!changed.has("itemId")) return;
+    if (!other) return;
     this._status = this._stored = this.item?.status ?? "have";
     this._ingredient = this.item?.ingredient_id ?? "";
     this._glass = this.item?.glass ?? "";
@@ -77,13 +90,23 @@ class ItemView extends LitElement {
         ${more.hint ? html`<span class="hint">${more.hint}</span>` : nothing}
       </label>`;
     const usual = catalog.get(this._ingredient)?.abv;
-    const past = log.ofThing(item);
+    const isNew = !!this.newId;
+    const bars = isNew && !this._new?.again && inUse(data).length > 1 ? data.bars.filter((bar) => !bar.away || bar.id === item.bar_id) : [];
+    const past = isNew ? [] : log.ofThing(item);
     return html`
-      ${item.serve && canPour(this.app, item) ? this.pourButtons(item) : nothing}
+      ${!isNew && item.serve && canPour(this.app, item) ? this.pourButtons(item) : nothing}
       ${this.freshness(item)}
       <form class="card" @submit=${this.save}>
         <h2>${itemName(item, catalog)}</h2>
         <fieldset ?disabled=${!canEdit}>
+          ${bars.length
+            ? html`<label>${t("add.to")}
+                <select name="bar">
+                  ${bars.map((bar) => html`<option value=${bar.id} ?selected=${bar.id === item.bar_id}>${bar.name}</option>`)}
+                  <option value=${SHARED}>${t("common.shared")}</option>
+                </select>
+              </label>`
+            : nothing}
           <div class="field">${t("item.status")}
             <div class="choices status" role="group" aria-label=${t("item.status")}>
               ${STATUSES.map(
@@ -118,7 +141,7 @@ class ItemView extends LitElement {
           </div>
           ${keepsFields(catalog, this._ingredient)}
           ${show.abv ? number("abv", t("item.abv"), { max: 100, step: "0.1", placeholder: usual == null ? "" : String(usual) }) : nothing}
-          ${show.serve || item.serve
+          ${!isNew && (show.serve || item.serve)
             ? html`<label class="check">
                 <input type="checkbox" name="serve" .defaultChecked=${item.serve} />
                 <span>${t("item.serve")}<span class="hint">${t("item.serveHint")}</span></span>
@@ -129,20 +152,20 @@ class ItemView extends LitElement {
         </fieldset>
         ${canEdit
           ? html`<div class="actions">
-              <button class="primary" ?disabled=${this._busy}>${t("common.save")}</button>
-              ${offersList(this.app, item.status)
+              <button class="primary" ?disabled=${this._busy}>${t(isNew ? "bar.add" : "common.save")}</button>
+              ${!isNew && offersList(this.app, item.status)
                 ? html`<button type="button" @click=${() => addToList(this.app, { item_ids: [item.id] })}><ha-icon icon="mdi:cart-plus"></ha-icon>${t("shopping.add")}</button>`
                 : nothing}
             </div>`
           : nothing}
       </form>
-      ${isMeasured(catalog.get(item.ingredient_id)?.kind) ? html`<swizzle-amount-card .app=${this.app} .item=${item}></swizzle-amount-card>` : nothing}
-      ${canEdit || item.photo_ids.length
+      ${!isNew && isMeasured(catalog.get(item.ingredient_id)?.kind) ? html`<swizzle-amount-card .app=${this.app} .item=${item}></swizzle-amount-card>` : nothing}
+      ${!isNew && (canEdit || item.photo_ids.length)
         ? html`<div class="card"><swizzle-photos .app=${this.app} .of=${"item"} .idOf=${item.id} .ids=${item.photo_ids} .can=${canEdit}></swizzle-photos></div>`
         : nothing}
       ${pastPours(this.app, past, past.length ? log.what(past[0]) : "", showInLog)}
-      ${canEdit && data.bars.length > 1 ? this.moveForm(item) : nothing}
-      ${canEdit
+      ${!isNew && canEdit && data.bars.length > 1 ? this.moveForm(item) : nothing}
+      ${canEdit && !isNew
         ? html`<div class="card">
             <p class="muted">${t("item.deleteHint")}</p>
             <swizzle-delete-button @confirmed=${() => this.deleteItem(item)}></swizzle-delete-button>
@@ -242,10 +265,26 @@ class ItemView extends LitElement {
       this._busy = false;
       return;
     }
+    if (this.newId) return this.add(item, values, form);
     const saved = Object.keys(values).length ? await run(api.saveItem(hass, item.id, values)) : item;
     this._busy = false;
     if (!saved) return;
     say(t("item.saved"), undefined, saved.status === item.status ? undefined : listOffer(this.app, saved, saved.status));
+    leavePage("bar");
+  }
+
+  /** What was missing is there: saved as a new item, or as the one that had run out, bought again. */
+  private async add(item: Item, values: Partial<ItemFields>, form: FormData) {
+    const { hass, catalog, run, say } = this.app;
+    const again = this._new?.again;
+    const bar = form.has("bar") ? String(form.get("bar")) : item.bar_id;
+    const saved = again
+      ? (await run(api.setStatus(hass, again.id, "have"))) && (await run(api.saveItem(hass, again.id, { bought_on: item.bought_on, ...values })))
+      : await run(api.addItem(hass, { ingredient_id: item.ingredient_id, status: item.status, ...(item.bought_on && { bought_on: item.bought_on }), ...values, bar_id: bar === SHARED ? null : bar }));
+    this._busy = false;
+    if (!saved) return;
+    const before = again && { ...stock(again), ...Object.fromEntries(Object.keys(values).map((key) => [key, again[key as keyof ItemFields]])) };
+    say(t("add.added", { name: itemName(saved, catalog) }), () => void (before ? run(api.saveItem(hass, saved.id, before)) : run(api.deleteItem(hass, saved.id))));
     leavePage("bar");
   }
 

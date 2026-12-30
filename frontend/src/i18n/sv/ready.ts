@@ -11,6 +11,7 @@ export default {
   short: { one: "En sak saknas: {list}", other: "{count} saker saknas: {list}" },
   missing: "finns inte hemma",
   missingBuy: "finns inte hemma: köp {name}",
+  haveIt: "Har hemma",
   instead: "med {name} i stället",
   strength: "Stark eller lätt",
   anyStrength: "Starka och lätta",
