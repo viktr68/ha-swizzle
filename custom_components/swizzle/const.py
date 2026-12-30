@@ -10,7 +10,8 @@ NAME: Final = "Swizzle"
 # Storage: one JSON file at .storage/swizzle.data (SPEC §3).
 STORAGE_KEY: Final = "swizzle.data"
 STORAGE_VERSION: Final = 1
-STORAGE_MINOR_VERSION: Final = 4  # 2: bars; 3: glasses, and what is changed on built-ins; 4: wants
+# 2: bars; 3: glasses, and what is changed on built-ins; 4: wants; 5: a drink's occasions
+STORAGE_MINOR_VERSION: Final = 5
 
 # Record collections kept in the store (SPEC §4). Each is a dict keyed by UUID.
 # Only what the user wrote: built-in ingredients and recipes ship as files (SPEC §3).

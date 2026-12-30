@@ -9,6 +9,7 @@ export default {
   muddle: "Mosas i glaset",
   swizzle: "Swizzlas",
   throw: "Hälls mellan bägare",
+  heat: "Värms i kastrull",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

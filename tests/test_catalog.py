@@ -81,10 +81,13 @@ def test_glasses() -> None:
 
 def test_the_recipes() -> None:
     lists = catalog.LISTS
-    assert len(catalog.DRINKS) == 119
+    assert len(catalog.DRINKS) == 150
     for drink in catalog.DRINKS.values():
         assert set(drink) == {"id", *catalog.DRINK_DEFAULTS}, drink["id"]
         assert drink["families"] and set(drink["families"]) <= set(lists["families"])
+        assert set(drink["occasions"]) <= set(lists["occasions"])
+        assert len(drink["occasions"]) == len(set(drink["occasions"]))
+        assert len(drink["aliases"]) == len({alias.casefold() for alias in drink["aliases"]})
         assert drink["riff_of"] is None or drink["riff_of"] in catalog.DRINKS
         assert any(v["drink_id"] == drink["id"] for v in catalog.VERSIONS.values())
     for version in catalog.VERSIONS.values():
@@ -92,6 +95,8 @@ def test_the_recipes() -> None:
         assert version["glass"] in catalog.GLASS_IDS
         assert version["method"] in lists["methods"]
         assert version["ice"] in lists["ice"]
+        assert isinstance(version["serves"], int) and 1 <= version["serves"] <= 100
+        assert version["source"] in ("iba", "common")
         # No free text, so there is nothing to translate recipe by recipe (SPEC §4).
         assert version["notes"] is version["glass_text"] is None
         assert len(version["lines"]) >= 2
@@ -105,6 +110,61 @@ def test_the_recipes() -> None:
             assert line["note"] is line["item_id"] is None
         used = [line["ingredient_id"] for line in version["lines"]]
         assert len(used) == len(set(used)), version["id"]
+
+
+def test_the_fixed_keys_stay() -> None:
+    """Keys that the user's data and other integrations rely on (SPEC §4): added to, never changed."""
+    lists = catalog.LISTS
+    assert lists["occasions"] == ["welcome"]
+    assert lists["families"][-2:] == ["shot", "non_alcoholic"]
+    assert lists["methods"] == ["shake", "stir", "build", "blend", "muddle", "swizzle", "throw", "heat"]
+    assert lists["hows"] == ["muddle", "float", "rim", "drop", "beside"]
+
+
+def test_shots_and_welcome_drinks() -> None:
+    """Shots, and an occasion that is not a family (SPEC §4, §11)."""
+    drinks = catalog.DRINKS
+    shots = {d["id"] for d in drinks.values() if "shot" in d["families"]}
+    assert len(shots) == 15 and {"b_52", "jagerbomb", "hot_shot", "kopstootje"} <= shots
+    welcome = {d["id"] for d in drinks.values() if "welcome" in d["occasions"]}
+    assert len(welcome) == 32
+    assert {"bellini", "mimosa", "rossini", "glogg", "virgin_bellini", "fruit_punch"} <= welcome
+    # A welcome drink keeps its family, and a shot is not one.
+    assert "spritz" in drinks["bellini"]["families"] and not shots & welcome
+    assert sum("non_alcoholic" in drinks[one]["families"] for one in welcome) == 4
+    # Buck's Fizz is a way to make a Mimosa, not a drink of its own.
+    assert "bucks_fizz" not in drinks and catalog.VERSIONS["mimosa.bucks_fizz"]["drink_id"] == "mimosa"
+
+
+def test_a_bowl_or_a_pot_serves_more_than_one() -> None:
+    many = {v["drink_id"] for v in catalog.VERSIONS.values() if v["serves"] > 1}
+    assert many == {"rum_punch", "fruit_punch", "glogg", "mulled_wine", "virgin_glogg"}
+    for version in catalog.VERSIONS.values():
+        if version["method"] == "heat":
+            assert version["serves"] > 1 and version["ice"] == "none", version["id"]
+
+
+def test_what_is_dropped_in_or_served_beside() -> None:
+    hows = {
+        (v["drink_id"], line["ingredient_id"]): line["how"]
+        for v in catalog.VERSIONS.values()
+        for line in v["lines"]
+        if line["how"] in ("drop", "beside")
+    }
+    assert hows[("jagerbomb", "jagermeister")] == "drop"
+    assert hows[("boilermaker", "beer")] == hows[("pickleback", "pickle_brine")] == "beside"
+    # Only a line is dropped in or served beside; a garnish is neither.
+    assert not any(g["how"] in ("drop", "beside") for v in catalog.VERSIONS.values() for g in v["garnish"])
+    # Something is always in the glass itself.
+    for version in catalog.VERSIONS.values():
+        assert any(line["how"] not in ("drop", "beside") for line in version["lines"]), version["id"]
+
+
+def test_no_name_that_the_spec_rules_out() -> None:
+    """SPEC §11: no offensive names, and two shots left for the maintainer to decide."""
+    for names in catalog.NAMES.values():
+        said = [*names["drinks"].values(), *(a for d in catalog.DRINKS.values() for a in d["aliases"])]
+        assert not [name for name in said if "car bomb" in name.casefold() or "nipple" in name.casefold()]
 
 
 def test_a_drink_without_alcohol_has_none() -> None:

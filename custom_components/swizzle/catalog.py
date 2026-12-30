@@ -41,8 +41,8 @@ NAMES: dict[str, dict[str, Any]] = {
 }
 
 
-# What a recipe can say, each a list in the order the panel shows it: families, methods, ice, units,
-# what is done with a line, and the glasses with their stand-ins (SPEC §4, §4b).
+# What a recipe can say, each a list in the order the panel shows it: families, occasions, methods,
+# ice, units, what is done with a line, and the glasses with their stand-ins (SPEC §4, §4b).
 LISTS: dict[str, Any] = _read("lists.json")
 GLASS_IDS = frozenset(glass["id"] for glass in LISTS["glasses"])
 # Units that say what to do instead of how much.
@@ -70,7 +70,13 @@ VERSION_DEFAULTS: dict[str, Any] = {
     "garnish": [],
     "notes": None,
 }
-DRINK_DEFAULTS: dict[str, Any] = {"name": None, "aliases": [], "families": [], "riff_of": None}
+DRINK_DEFAULTS: dict[str, Any] = {
+    "name": None,
+    "aliases": [],
+    "families": [],
+    "occasions": [],
+    "riff_of": None,
+}
 
 
 def _recipes() -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:

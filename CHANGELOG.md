@@ -6,18 +6,21 @@ Each version here is a GitHub release whose tag equals the `version` in `custom_
 
 - The skeleton: Swizzle can be added to Home Assistant and shows its panel in the sidebar, in English and Swedish.
 - The Bar: what you have, in one or more bars or shared by them all, with have / low / out on every row, spares, counts, dates, places and notes. Move a bottle, or some of the spares, to another bar; put a bar away for the season and bring it back.
-- Some 280 built-in ingredients, found by name or by a well-known name on the bottle, and your own next to them.
-- Drinks: 119 built-in recipes, 13 of them without alcohol, to search and follow, and your own next to them. A drink can have several versions, one of them the house version. Hide the built-in drinks you don't want.
+- Some 290 built-in ingredients, found by name or by a well-known name on the bottle, and your own next to them.
+- Drinks: 150 built-in recipes, 16 of them without alcohol, to search and follow, and your own next to them. A drink can have several versions, one of them the house version. Hide the built-in drinks you don't want.
 - Change a recipe and save it as a new version: the original stays, and the drink's page shows what differs. Two versions can be compared side by side.
 - Make: a recipe in large type, for 1 to 8 times the recipe, in ml, cl or oz.
 - Drawings of 36 glasses, one for each drink and each style of beer and wine. Change it for a style or for one bottle.
 - A setting for ml, cl or oz.
 - An ingredient that a recipe uses can't be deleted.
 - Soft drinks and bottled water start out as served as they are, like beer and wine, and so does what you add under one of them.
-- Tonight: what you can make at the bar you stand at, what you can make if you fetch a bottle from another bar, and what is one purchase away. Beer, wine, and soft drinks and water have groups of their own. Filter by kind, spirit and strength, or let it surprise you.
+- Tonight: what you can make at the bar you stand at, what you can make if you fetch a bottle from another bar, and what is one purchase away. Beer, wine, and soft drinks and water have groups of their own. Filter by kind, occasion, spirit and strength, or let it surprise you.
 - Swizzle knows that lemons are lemon juice, that sugar and water are syrup, and that water, ice, sugar and salt are at home unless you say they are out.
 - Every drink shows whether you can make it, and each line of its recipe what is missing, where to fetch it, or how to make it.
 - Shopping: what has run out, and which purchase would open up the most drinks.
 - Want to make: a list for the household of drinks to try, or a beer or wine by name. Swizzle marks a drink there when you can make it, and sends the event `swizzle_want_ready`.
+- Famous shots: 15 of them, layered, dropped into a glass, or served with a beer, a brine or salt and lime beside them.
+- Welcome drinks: 32 drinks are marked as one, with a filter for them in Tonight and Drinks. Mark your own drinks the same way.
+- Drinks for many: a punch for a bowl, and glögg and mulled wine heated in a pot, with the amounts for the whole batch and how many it serves.
 - Sensors for drinks ready to make, drinks one purchase away, what is running low and what is out.
 - Log and Menus are still empty.

@@ -65,7 +65,9 @@ async def test_the_built_in_ingredients(send) -> None:
     builtin = await _ok(send("builtin"))
     assert len(builtin["ingredients"]) == len(INGREDIENTS)
     assert builtin["kinds"][0] == "spirit"
-    assert (len(builtin["drinks"]), builtin["lists"]["units"][0]) == (119, "ml")
+    assert (len(builtin["drinks"]), builtin["lists"]["units"][0]) == (150, "ml")
+    assert builtin["lists"]["occasions"] == ["welcome"]
+    assert next(d for d in builtin["drinks"] if d["id"] == "bellini")["occasions"] == ["welcome"]
 
 
 async def test_a_refusal_says_why(send) -> None:

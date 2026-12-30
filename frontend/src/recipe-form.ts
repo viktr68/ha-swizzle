@@ -82,7 +82,7 @@ class RecipeForm extends LitElement {
       serves: version?.serves ?? 1,
       notes: version?.notes ?? null,
     };
-    this._drink = { name: drink?.name ?? "", aliases: drink?.aliases ?? [], families: drink?.families ?? [], riff_of: drink?.riff_of ?? null };
+    this._drink = { name: drink?.name ?? "", aliases: drink?.aliases ?? [], families: drink?.families ?? [], occasions: drink?.occasions ?? [], riff_of: drink?.riff_of ?? null };
     this._pick = undefined;
   }
 
@@ -130,6 +130,14 @@ class RecipeForm extends LitElement {
           ${book.lists.families.map((one) => {
             const on = drink.families.includes(one);
             return html`<button type="button" aria-pressed=${on} @click=${() => put({ families: on ? drink.families.filter((other) => other !== one) : [...drink.families, one] })}>${t(`family.${one}` as Key)}</button>`;
+          })}
+        </div>
+      </div>
+      <div class="field">${t("edit.occasions")}
+        <div class="choices families" role="group" aria-label=${t("edit.occasions")}>
+          ${book.lists.occasions.map((one) => {
+            const on = drink.occasions.includes(one);
+            return html`<button type="button" aria-pressed=${on} @click=${() => put({ occasions: on ? drink.occasions.filter((other) => other !== one) : [...drink.occasions, one] })}>${t(`occasion.${one}` as Key)}</button>`;
           })}
         </div>
       </div>

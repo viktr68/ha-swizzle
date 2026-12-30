@@ -5,6 +5,8 @@ export default {
   search: "Sök en drink eller en ingrediens",
   family: "Sorts drink",
   allFamilies: "Alla sorter",
+  occasion: "Tillfälle",
+  allOccasions: "Alla tillfällen",
   spirit: "Görs på",
   allSpirits: "Vilken sprit som helst",
   add: "Ny drink",

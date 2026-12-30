@@ -4,6 +4,8 @@ export default {
   search: "Search a drink or an ingredient",
   family: "Kind of drink",
   allFamilies: "All kinds",
+  occasion: "Occasion",
+  allOccasions: "Any occasion",
   spirit: "Made on",
   allSpirits: "Any spirit",
   add: "New drink",

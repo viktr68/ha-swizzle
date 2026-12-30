@@ -53,6 +53,9 @@ class SwizzleStore(Store[dict[str, Any]]):
                     item.setdefault("glass_text", None)
                 for ingredient in data["ingredients"].values():
                     ingredient.setdefault("glass", None)
+            if old_minor_version < 5:
+                for drink in data["drinks"].values():
+                    drink.setdefault("occasions", [])
         return data
 
 

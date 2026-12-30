@@ -124,6 +124,7 @@ DRINK_FIELDS = {
     vol.Optional("name"): NAME,
     vol.Optional("aliases"): vol.All([vol.All(NAME, vol.NotIn([None]))], vol.Length(max=20)),
     vol.Optional("families"): vol.All([vol.In(catalog.LISTS["families"])], vol.Unique()),
+    vol.Optional("occasions"): vol.All([vol.In(catalog.LISTS["occasions"])], vol.Unique()),
     vol.Optional("riff_of"): vol.Any(None, ID),
 }
 

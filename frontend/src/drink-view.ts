@@ -53,6 +53,8 @@ class DrinkView extends LitElement {
     const base = book.version(version.based_on);
     const changes = base ? differences(base, version, book, units) : [];
     const make = toPath("drinks", "make", version.id);
+    // Not the name it already has here: a Glühwein is "also called" that only in English.
+    const also = drink.aliases.filter((alias) => alias.localeCompare(drink.name, undefined, { sensitivity: "base" }) !== 0);
     const facts = [t(`method.${version.method}` as Key), t(`ice.${version.ice}` as Key), strengthText(version, book), version.serves > 1 ? `${t("recipe.serves")} ${version.serves}` : ""];
     return html`
       ${drink.hidden
@@ -60,8 +62,8 @@ class DrinkView extends LitElement {
         : nothing}
       <div class="card">
         <h2>${drink.name}</h2>
-        <p class="muted">${drink.families.map((one) => t(`family.${one}` as Key)).join(" · ")}</p>
-        ${drink.aliases.length ? html`<p class="muted">${t("drinks.alsoCalled", { names: drink.aliases.join(", ") })}</p>` : nothing}
+        <p class="muted">${[...drink.families.map((one) => t(`family.${one}` as Key)), ...drink.occasions.map((one) => t(`occasion.${one}` as Key))].join(" · ")}</p>
+        ${also.length ? html`<p class="muted">${t("drinks.alsoCalled", { names: also.join(", ") })}</p>` : nothing}
         ${riffOf ? html`<p class="muted">${t("drinks.riffOf")} ${this.link(riffOf)}</p>` : nothing}
         ${riffs.length ? html`<p class="muted">${t("drinks.riffs")}: ${riffs.map((one, i) => html`${i ? ", " : ""}${this.link(one)}`)}</p>` : nothing}
         ${drink.versions.length > 1

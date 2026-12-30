@@ -33,9 +33,17 @@ async def test_a_tweak_is_saved_as_a_version(send, hass_admin_user) -> None:  # 
 
 async def test_a_drink_of_ones_own(send) -> None:  # noqa: F811
     made = await _ok(send("drink/add", name="Porch", aliases=["P"], families=["sour"], version=VERSION))
-    await _ok(send("drink/save", drink_id=made["id"], name="Patio", riff_of="negroni"))
+    assert made["occasions"] == []
+    await _ok(send("drink/save", drink_id=made["id"], name="Patio", riff_of="negroni", occasions=["welcome"]))
     data = await _ok(send("data"))
     assert (data["drinks"][0]["name"], data["drinks"][0]["aliases"]) == ("Patio", ["P"])
+    assert (data["drinks"][0]["families"], data["drinks"][0]["occasions"]) == (["sour"], ["welcome"])
+    for wrong in (["brunch"], ["welcome", "welcome"], ["sour"]):
+        reply = await send("drink/save", drink_id=made["id"], occasions=wrong)
+        assert reply["error"]["code"] == "invalid_format"
+    welcome = await _ok(send("drink/add", name="Door", occasions=["welcome"], version=VERSION))
+    assert welcome["occasions"] == ["welcome"]
+    await _ok(send("drink/delete", drink_id=welcome["id"]))
     assert data["versions"][0]["drink_id"] == made["id"]
     await _ok(send("drink/delete", drink_id=made["id"]))
     data = await _ok(send("data"))
