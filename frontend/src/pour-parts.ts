@@ -88,7 +88,7 @@ export function pastPours(app: App, pours: Pour[], what: string, showAll: (what:
   if (!pours.length) return nothing;
   const rated = app.log.rated(pours);
   return html`<div class="card list">
-    <div class="past">
+    <div class="sofar">
       <h3>${t("log.past")}</h3>
       <p class="muted">${t("log.times", { count: pours.length })}</p>
       ${rated ? html`<p class="rated">${starsOf(rated.stars, 20)} <span class="muted">${t("log.ratings", { count: rated.count })}</span></p>` : nothing}
@@ -113,15 +113,15 @@ export const pourStyles = css`
     -webkit-line-clamp: 2;
     overflow: hidden;
   }
-  .past {
+  .sofar {
     padding: 16px 16px 8px;
   }
-  .past h3 {
+  .sofar h3 {
     margin: 0;
     font-size: 17px;
     font-weight: 500;
   }
-  .past p {
+  .sofar p {
     margin: 0;
   }
   .rated {

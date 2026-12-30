@@ -196,7 +196,8 @@ class BackupView(HomeAssistantView):
         users = {one.id: one.name for one in await hass.auth.async_get_users() if one.name}
         app_version = str((await async_get_integration(hass, DOMAIN)).version)
         now = dt_util.now()
-        whole = backup(store.data, users, app_version, now)
+        # With what was never chosen too, such as the units: it may be something else where this ends up.
+        whole = backup({**store.data, "settings": store.settings}, users, app_version, now)
         name = f"swizzle-backup-{now.date().isoformat()}"
         if request.query.get("photos") == "0":
             return web.Response(body=_bytes(_without_photos(whole)), headers=_headers(f"{name}.json", "application/json"))

@@ -6,7 +6,7 @@ export default {
   for: "For",
   fetch: "fetch something",
   dismiss: "Not now",
-  dismissed: "{name} is left out until it is bought or opened again",
+  dismissed: "{name}: left out until the next buying or opening",
   isDismissed: "It is left out of Use these first.",
   undismiss: "Show it there again",
   pastTitle: "Past its best",

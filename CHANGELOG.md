@@ -35,5 +35,12 @@ The first public release. Not published yet.
 - The shopping list: pick a to-do list in Settings, and add what is out, or what is worth buying next, with one tap. What is already on it isn't added twice.
 - Dashboard cards: Tonight as a list or as tiles, Bar status, and A drink. Each has a settings form and can be for one bar.
 - Voice: ask Assist what you can make, how to make a drink and what you have, and tell it what you are out of or what you made. In English and Swedish. It needs a file copied once, see the readme; AI agents get the same as tools.
+- How long things keep: Swizzle says when something is past its best or close to it, and why ("opened 4 months ago"), on the bottle and on the drinks that use it. It still counts as there; you decide. The days are set for you and can be changed for every ingredient. They are a hint about taste, not food-safety advice.
+- "Opened today" and "Bought today": one tap in the Bar.
+- Use these first: what is close to its best-before day and what to make with it, at the top of Tonight and as a dashboard card. The Bar status card shows what is past its best, and so does a new sensor, `sensor.swizzle_past_best`.
+- Swaps: say once that bourbon will do for rye, and drinks that need rye can be made, always with the swap named. Swizzle never swaps by itself.
+- A "flavoured" switch on your own ingredients: a pepper vodka of your own no longer counts as plain vodka.
+- Who may only look: an admin picks those who can see everything and log their own drinks, but change nothing else.
+- Backup and files: save everything in Swizzle as a file, and share a recipe as one, without names, notes or ratings unless you tick them. Importing shows what will be added first, deletes nothing, and keeps what you have unless you say otherwise.
 - Actions for automations: `swizzle.what_can_i_make`, `swizzle.get_recipe`, `swizzle.log_pour`, `swizzle.set_item_status` and `swizzle.add_to_shopping_list`.
 - Menus is still empty.

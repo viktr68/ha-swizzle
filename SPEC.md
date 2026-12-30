@@ -240,6 +240,7 @@ Settled while building it (Phase 3):
 - **A swap is always named:** at the line in the recipe, under the drink's name in every list and card, in the sensor, in what Assist says and in what the actions answer.
 - **Buy next and what to buy** are about the real thing: a purchase isn't credited with what it would only open as a swap. A drink that can be made with a swap isn't short of anything, so it is in neither.
 - **Can be made now** (the sensor `ready`, the event `swizzle_want_ready`, §8c) means ready, or ready with a swap: the user has said that it will do.
+- **Where it is said.** In Settings, with all the swaps there are, and on a drink's page for what the drink lacks ("Will something else do?"). Both can be undone.
 - **A stand-in that goes away.** Deleting one of the user's own ingredients takes it off every list of swaps.
 - A `count` isn't compared with what a recipe needs: two limes and a recipe for three is still "have".
 
@@ -329,7 +330,7 @@ Built in Phase 6. Nothing here stops anybody from using anything (Q8).
 - **`best_before`** counts for everything, opened or not. When there is both, the first of the two days counts.
 - **Past its best** from the day after its last good day. **Close to it** when no more than a third of the window is left, at least 1 day and at most 14; and for something that has a `best_before` but no window, 14 days before it.
 - **What is marked out** is neither, also when there is an unopened spare.
-- **One tap.** In the Bar and on the item's page, whatever has a window but not the day it counts from has a button: "Opened today", "Bought today", and "Opened or made today" for syrups and juices. What is past its best or close to it has the same button, for a new one; when there is a spare, it is "Opened a new one". The tap can be undone. Fresh things are noted as bought today when they are added to a bar, and can be corrected.
+- **One tap.** In the Bar and on the item's page, whatever has a window but not the day it counts from has a button: "Opened today", "Bought today", and "Opened or made today" for syrups and juices. What is past its best or close to it has the same button, for a new one; when there is a spare, it is "Opened a new one". What only has a `best_before` and no window, such as a beer, has no button: its day is on the label. The tap can be undone. Fresh things are noted as bought today when they are added to a bar, and can be corrected.
 - **Bought or opened again** clears an old `best_before`, which was on the last one, except when a spare is opened.
 - **Midnight.** A day can pass without anything being changed, so the panel, the sensors and the cards are told when it does, in the home's time zone.
 - **Editing.** On an item's page, under its dates: how many days, "it keeps", or back to Swizzle's own figure. It is said of the ingredient, so it holds for every bottle of it. The user's own ingredients have it with their other fields in Settings too.
@@ -388,7 +389,7 @@ With several bars, each card's settings say which bar it is for, so the tablet a
 
 - **Ready at once:** Home Assistant loads the cards itself while Swizzle is set up. No resource to add by hand.
 - **They only show.** A tap opens the drink or the item in the panel, where §10 decides what the user can change. So a read-only user sees the same cards.
-- Tonight takes only what is ready without fetching anything, with or without a swap, which it names. A long list can be cut ("and 9 more", which opens Tonight), but never to leave out a single row.
+- Tonight takes only what is ready without fetching anything, with or without a swap, which it names. A long list can be cut ("and 9 more", which opens Tonight), but never to leave out a single row. What is past its best isn't mentioned here, since the card is also the guests' menu; it is on the drink's card and in the panel.
 - All the cards on a page share one load of the data and follow changes together. One that finds no Swizzle says so.
 
 ### 7b. The guest page
@@ -446,7 +447,7 @@ Nine ideas carried over from Vitola on 2026-12-30, fitted to drinks. All are wor
 
 **Use these first.** What is about to go past its best, soonest first, each with the drinks that would use it: limes bought eight days ago, vermouth opened two months ago, beers close to their date. Drinks that are ready come first, and those that use up more than one thing before the others. Shown at the top of Tonight and as a dashboard card. An item can be dismissed until its next purchase or opening.
 
-Settled while building it (Phase 6): it lists what is *close to* past its best (§6b), not what is past it. Swizzle doesn't push old eggs; those are in the Bar, on the Bar status card and in the sensor. It is about one bar and what is shared, as Tonight is, and in use only. Up to three drinks are named for each, those that can be made now without fetching first; a drink that would use it but is short of something isn't. A drink counts as using it when its recipe is poured or made from that very item, a garnish included. What is served as it is, such as a beer, is there without a drink. Dismissing is for the household and can be undone; a read-only user can't.
+Settled while building it (Phase 6): it lists what is *close to* past its best (§6b), not what is past it. Swizzle doesn't push old eggs; those are in the Bar, on the Bar status card and in the sensor. It is about one bar and what is shared, as Tonight is, and in use only. Up to three drinks are named for each, those that can be made now without fetching first; a drink that would use it but is short of something isn't. A drink counts as using it when its recipe is poured or made from that very item, a garnish included. What is served as it is, such as a beer, is there without a drink. Dismissing is for the household and can be undone, at once or later on the item's page; a read-only user can't. In Tonight it is left out while a filter is on.
 
 **More like this.** On a drink's page, up to five other drinks most like it, those that are ready first, each with a line of why ("same base, also bitter and stirred"). How alike two drinks are comes from their base spirit, families, shared ingredients (nearness in the tree counts) and tastes. A drink's tastes are its ingredients' `tastes`, weighed by amount. "Something like…" is also a filter in Tonight, and beers and wines are matched with each other the same way.
 
@@ -602,7 +603,7 @@ Built in Phase 6. Two kinds of file, both JSON with `format` (`swizzle`), `kind`
 - **First a look.** The file is read and checked in full, and the panel shows how many bars, items, drinks and so on are new, which are here already, and which are here but say something else, by name. The look is kept for 15 minutes, for the one who made it. If anything in Swizzle changed meanwhile it is looked at again, and a different answer is shown before anything is written.
 - **What is new is added.** What is here already stays. What differs **stays as it is here**, unless the user ticks "take the file's". Things are the same thing when they have the same id.
 - **Into a new, empty Swizzle** the backup is put back whole: the one bar that every home starts with gives way when nothing was ever put in it.
-- **Settings** (units, places, glasses, the shopping list and the scale) are taken into an empty Swizzle or with "take the file's". New places are always added, since items stand in them.
+- **Settings** (units, places, glasses, the shopping list and the scale) are in a backup as they are in use, also those nobody has chosen, since those follow Home Assistant and could be something else where the file ends up. They are taken into an empty Swizzle or with "take the file's". New places are always added, since items stand in them.
 - **Read-only users** can be added by a backup, never let loose by one: those in the file who are users here stay or become read-only.
 - **People.** When the file has users that this Home Assistant doesn't, the panel names them, and the admin can say who each one is here. Their pours, ratings and favourites then belong to that user. Left alone, they stay under the old id, as those of a user who was deleted do. Where both have rated the same pour, the rating that is here stays.
 - **The Want to make list** has a drink once: one that is on it here already isn't added again.

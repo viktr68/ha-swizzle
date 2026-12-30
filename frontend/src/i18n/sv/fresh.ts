@@ -7,7 +7,7 @@ export default {
   for: "Till",
   fetch: "hämta något",
   dismiss: "Inte nu",
-  dismissed: "{name} visas inte förrän det köps eller öppnas igen",
+  dismissed: "{name}: visas inte förrän nästa köp eller öppning",
   isDismissed: "Visas inte under Använd de här först.",
   undismiss: "Visa där igen",
   pastTitle: "Passerat bästa tiden",

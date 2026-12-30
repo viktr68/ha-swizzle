@@ -169,7 +169,7 @@ class DrinkView extends LitElement {
     const lines = [...version.lines, ...version.garnish];
     const of = [...new Set(lines.filter((_, i) => ["missing", "not_enough"].includes(found[i]?.how ?? "")).map((line) => line.ingredient_id))];
     if (!of.length) return nothing;
-    return html`<details class="swap">
+    return html`<details class="allow">
       <summary>${t("swap.offer")}</summary>
       <p class="muted">${t("swap.offerHint")}</p>
       <swizzle-swap-form .app=${this.app} .of=${of}></swizzle-swap-form>
@@ -318,17 +318,17 @@ class DrinkView extends LitElement {
       .main {
         margin-top: 16px;
       }
-      .swap {
+      .allow {
         margin-top: 12px;
       }
-      .swap summary {
+      .allow summary {
         min-height: 32px;
         line-height: 32px;
         font-size: 14px;
         color: var(--primary-color);
         cursor: pointer;
       }
-      .swap .muted {
+      .allow .muted {
         margin-bottom: 12px;
       }
       .changes {

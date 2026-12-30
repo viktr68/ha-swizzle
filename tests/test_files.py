@@ -455,6 +455,33 @@ async def test_the_whole_way_with_photos(hass, hass_client, admin, store, own_fo
     assert store.looks == {}
 
 
+async def test_settings_never_chosen_are_in_the_file_too(hass, hass_client, admin, store, own_folder) -> None:
+    """They depend on Home Assistant, so where the file ends up they could be something else."""
+    client = await hass_client()
+    whole = await (await client.get(f"{outgoing.URL}/backup?photos=0")).read()
+    assert "units" not in store.data["settings"] and json.loads(whole)["data"]["settings"]["units"] == "ml"
+
+    async def look() -> dict[str, Any]:
+        return await (await client.post(incoming.URL, data=whole)).json()
+
+    await _ok(admin("item/save", bar_id=None, ingredient_id="cola"))
+    assert (await look())["settings"] == []  # it is the same, though nobody chose it
+    await _ok(admin("settings/save", units="oz"))
+    assert (found := await look())["settings"] == ["units"]
+    await _ok(admin("import/apply", token=found["token"], theirs=True))
+    assert store.settings["units"] == "ml"
+
+    # Put back into an empty Swizzle where the same was chosen, it is still what the file says.
+    store.data.clear()
+    store.data.update(_fresh())
+    store.data["settings"]["units"] = "oz"
+    oz = json.loads(whole)
+    oz["data"]["settings"]["units"] = "oz"
+    whole = json.dumps(oz).encode()
+    await _ok(admin("import/apply", token=(await look())["token"]))
+    assert store.data["settings"]["units"] == "oz"
+
+
 async def test_a_photo_that_is_no_photo_is_left_out(hass, hass_client, admin, store, full) -> None:
     photo_id = next(one["photo_ids"][0] for one in full["items"].values() if one["photo_ids"])
     whole = _zip(**{"swizzle_dot_json": json.dumps(_backup(full)).encode(), f"photos__{photo_id}_dot_jpg": b"<svg>"})

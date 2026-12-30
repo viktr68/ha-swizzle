@@ -148,11 +148,13 @@ def merge(
     users: list[Record] | None = None,
     photo_ids: frozenset[str] = frozenset(),
     theirs: bool = False,
+    in_use: Record | None = None,
 ) -> tuple[Data, Record, set[str]]:
     """A backup put into what is here: the data as it would be, what to tell of it, and which photos to
     take from the file. What differs stays as it is here, unless `theirs`.
 
-    `people` are users in the file by who they are here, and `users` the ones who are here.
+    `people` are users in the file by who they are here, and `users` the ones who are here. `in_use` are
+    the settings here with those that were never chosen.
     """
     new, given = deepcopy(data), deepcopy(given)
     if empty := is_empty(data):
@@ -217,9 +219,9 @@ def merge(
             new["favourites"][one] = [*mine, *more]
 
     settings, ours_settings = given["settings"], new["settings"]
-    chosen = [key for key in CHOICES if key in settings and settings[key] != ours_settings.get(key)]
+    chosen = [key for key in CHOICES if key in settings and settings[key] != (in_use or ours_settings).get(key)]
     if theirs or empty:
-        ours_settings |= {key: settings[key] for key in chosen}
+        ours_settings |= {key: settings[key] for key in (CHOICES if empty else chosen) if key in settings}
     can_be = {one["id"]: one["name"] for one in users or () if not one["admin"]}
     limited = list(ours_settings.get(access.SETTING) or ())
     more_limited = [one for one in dict.fromkeys(settings["read_only_users"]) if one in can_be and one not in limited]
@@ -462,7 +464,7 @@ async def _tell(store: SwizzleData, look: Look, user: User) -> Record:
         del report["opens"]  # only so once it is there
         return report
     users = await access.async_people(store.hass)
-    report = merge(store.data, look.data, language=look.language, users=users, photo_ids=look.photo_ids)[1]
+    report = merge(store.data, look.data, language=look.language, users=users, photo_ids=look.photo_ids, in_use=store.settings)[1]
     here = {one["id"] for one in users}
     from_there = {one: name for one, name in look.people.items() if one not in here}
     return {
@@ -524,7 +526,14 @@ async def async_apply(store: SwizzleData, user: User, token: str, theirs: bool, 
 
         def merged(photo_ids: frozenset[str]) -> tuple[Data, Record, set[str]]:
             return merge(
-                store.data, look.data, language=look.language, people=people, users=users, photo_ids=photo_ids, theirs=theirs
+                store.data,
+                look.data,
+                language=look.language,
+                people=people,
+                users=users,
+                photo_ids=photo_ids,
+                theirs=theirs,
+                in_use=store.settings,
             )
 
         wanted = merged(look.photo_ids)[2]

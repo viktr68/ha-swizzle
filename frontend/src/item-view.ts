@@ -159,7 +159,7 @@ class ItemView extends LitElement {
     if (!fresh?.state && !begin) return nothing;
     return html`<div class="card fresh">
       ${fresh?.state
-        ? html`<p><ha-icon class=${fresh.state} icon="mdi:clock-alert-outline"></ha-icon><span>${t(fresh.state === "past" ? "fresh.past" : "fresh.close", { reason: reason(item, fresh, catalog) })}</span></p>
+        ? html`<p><ha-icon icon="mdi:clock-alert-outline"></ha-icon><span>${t(fresh.state === "past" ? "fresh.past" : "fresh.close", { reason: reason(item, fresh, catalog) })}</span></p>
             <p class="muted">${t("fresh.hint")}</p>`
         : nothing}
       ${fresh?.state && item.not_first ? html`<p class="muted">${t("fresh.isDismissed")}</p>` : nothing}

@@ -40,14 +40,24 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 - **Make**: the recipe in large type for a phone or tablet at the bar, for one or several drinks, in ml, cl or oz.
 - **Bar**: have, low or out for everything you keep at home, in one or more bars.
 - **Log**: tap Made it, and give the drink stars, a note and photos. Log a beer or a glass of wine too. Made it differently? Save it as a version.
+- **Use these first**: what won't keep much longer, and what to make with it. Swizzle tells you what is past its best and why, and still lets you use it. The days are a hint about taste, not food-safety advice, and you can change them.
+- **Swaps**: say once that bourbon will do for rye. Swizzle then counts it, and always says so.
 - **How much is left**, if you want to know: type it, set it by eye, or weigh the bottle, also with a scale in Home Assistant. Drinks you log lower it.
+- **Who may only look**: an admin can pick people at home who see everything and log their own drinks, but change nothing else.
+
+## Backup and sharing
+
+- **Save a backup** (Settings in the panel, for admins): everything in Swizzle in one file, with or without the photos. It holds the names and ratings of those at home, so keep it to yourself.
+- **Share a recipe** (on the drink's page): a small file that another Swizzle can import. Nobody's name is in it, and notes, source and rating only when you tick them.
+- **Import a file** (Settings in the panel): you see what is new and what differs before anything is written. Nothing is deleted, and what you have stays as it is unless you choose the file's.
 
 ## Dashboard cards
 
-Three cards, ready in the card picker as soon as Swizzle is set up. There is no resource to add.
+Four cards, ready in the card picker as soon as Swizzle is set up. There is no resource to add.
 
 - **Swizzle: Tonight**: what can be made now, as a list or as tiles. On a tablet by the bar it is a menu for your guests.
-- **Swizzle: Bar status**: what is out and what is running low.
+- **Swizzle: Bar status**: what is past its best, what is out and what is running low.
+- **Swizzle: Use these first**: what won't keep much longer, and what to make with it.
 - **Swizzle: A drink**: one recipe, such as the drink of the week.
 
 Each has a settings form. With several bars, pick which one the card is for.
@@ -95,6 +105,7 @@ data:
 | `sensor.swizzle_ready` | Drinks you can make now; their names, by bar, in the attribute `bars` |
 | `sensor.swizzle_one_short` | Drinks one purchase away; the best purchases in `buy_next` |
 | `sensor.swizzle_low`, `sensor.swizzle_out` | How many things are running low or out; their names in `items` |
+| `sensor.swizzle_past_best` | How many things are past their best; their names in `items`, and what is close to it in `close` |
 | Event `swizzle_pour_logged` | Something was logged: `drink` and `version`, or `item`; `servings`, `bar`, `who` |
 | Event `swizzle_want_ready` | A drink on the Want to make list can now be made: `drink`, `drink_id`, `bars` |
 
