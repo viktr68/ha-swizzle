@@ -1,5 +1,6 @@
 // Every English area. The area name is the first part of a key.
 
+import access from "./access.ts";
 import add from "./add.ts";
 import amount from "./amount.ts";
 import bar from "./bar.ts";
@@ -10,6 +11,8 @@ import drinks from "./drinks.ts";
 import edit from "./edit.ts";
 import empty from "./empty.ts";
 import family from "./family.ts";
+import files from "./files.ts";
+import fresh from "./fresh.ts";
 import glassGroup from "./glassGroup.ts";
 import how from "./how.ts";
 import ice from "./ice.ts";
@@ -27,10 +30,11 @@ import recipe from "./recipe.ts";
 import served from "./served.ts";
 import settings from "./settings.ts";
 import shopping from "./shopping.ts";
+import swap from "./swap.ts";
 import tonight from "./tonight.ts";
 import unit from "./unit.ts";
 import unitName from "./unitName.ts";
 import unitOf from "./unitOf.ts";
 import want from "./want.ts";
 
-export const en = { add, amount, bar, card, common, diff, drinks, edit, empty, family, glassGroup, how, ice, item, kind, log, made, make, method, nav, occasion, photos, ready, recipe, served, settings, shopping, tonight, unit, unitName, unitOf, want };
+export const en = { access, add, amount, bar, card, common, diff, drinks, edit, empty, family, files, fresh, glassGroup, how, ice, item, kind, log, made, make, method, nav, occasion, photos, ready, recipe, served, settings, shopping, swap, tonight, unit, unitName, unitOf, want };

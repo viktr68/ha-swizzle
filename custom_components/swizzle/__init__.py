@@ -13,10 +13,10 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import async_track_time_change, async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
 
-from . import photos, services, spoken, websocket_api
+from . import incoming, outgoing, photos, services, spoken, websocket_api
 from .const import (
     CARD_FILENAME,
     DOMAIN,
@@ -51,6 +51,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register things that live for the whole HA run (no way to remove them)."""
     websocket_api.async_register(hass)
     photos.async_register(hass)
+    outgoing.async_register(hass)
+    incoming.async_register(hass)
     await spoken.async_load(hass)
     services.async_register(hass)
     await hass.http.async_register_static_paths(
@@ -74,6 +76,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> b
 
     sweep()
     entry.async_on_unload(async_track_time_interval(hass, sweep, timedelta(days=1)))
+
+    @callback
+    def new_day(_now: datetime) -> None:
+        store.async_new_day()
+
+    entry.async_on_unload(async_track_time_change(hass, new_day, hour=0, minute=0, second=0))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     await panel_custom.async_register_panel(
@@ -97,7 +105,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> 
     """Save, then remove the sensors and the panel."""
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
-    await entry.runtime_data.store.async_flush()
+    store = entry.runtime_data.store
+    for look in store.looks.values():
+        look.close()
+    store.looks.clear()
+    await store.async_flush()
     frontend.async_remove_panel(hass, PANEL_URL_PATH)
     return True
 

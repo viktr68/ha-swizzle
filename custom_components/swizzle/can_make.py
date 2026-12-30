@@ -84,13 +84,21 @@ def ready_drinks(data: Data, matches: Record, bar_id: str | None = None) -> list
     return found
 
 
+def swaps(names: Names, matches: Record, bar_id: str, version_id: str) -> list[dict[str, str]]:
+    """What stands in for what in a drink that can be made with a swap, by name (SPEC §5)."""
+    return [
+        {"for": names.ingredient(one["for"]), "use": names.ingredient(one["use"])}
+        for one in matches["bars"][bar_id]["versions"][version_id]["swaps"]
+    ]
+
+
 def entries(data: Data, matches: Record, language: str) -> list[dict[str, Any]]:
     """Everything that can be had now, the best guess at what to show first at the top: drinks, then
     what is served as it is, then the bottles."""
     names = Names(data, language)
     found: list[dict[str, Any]] = []
 
-    for drink_id, version_id, _ in ready_drinks(data, matches):
+    for drink_id, version_id, places in ready_drinks(data, matches):
         version = recipes.version(data, version_id)
         percent = strength.of_drink(data, version)
         found.append(
@@ -102,6 +110,7 @@ def entries(data: Data, matches: Record, language: str) -> list[dict[str, Any]]:
                 "abv": None if percent is None else round(percent),
                 "alcohol": strength.has_alcohol(data, version),
                 "path": path_to("drinks", "drink", drink_id),
+                "swaps": swaps(names, matches, places[0], version_id),
             }
         )
 
@@ -118,6 +127,7 @@ def entries(data: Data, matches: Record, language: str) -> list[dict[str, Any]]:
             "abv": _abv(percent),
             "alcohol": kind in strength.ALCOHOLIC if percent is None else percent >= strength.WITHOUT,
             "path": path_to("bar", "item", item["id"]),
+            "swaps": [],
         }
 
     # The same thing at two bars is one thing here: nothing says which bar.
@@ -143,7 +153,7 @@ def entries(data: Data, matches: Record, language: str) -> list[dict[str, Any]]:
         found.append(
             {
                 **{"type": "served", "name": names.ingredient(WATER), "families": [], "base": [WATER]},
-                **{"abv": 0, "alcohol": False, "path": f"/{PANEL_URL_PATH}"},
+                **{"abv": 0, "alcohol": False, "path": f"/{PANEL_URL_PATH}", "swaps": []},
             }
         )
 

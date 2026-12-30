@@ -15,7 +15,7 @@ from homeassistant.components.http.auth import async_sign_path
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from custom_components.swizzle import photos
+from custom_components.swizzle import catalog, photos
 from custom_components.swizzle.const import EVENT_POUR_LOGGED
 
 type Send = Any
@@ -131,6 +131,7 @@ async def test_a_read_only_user_logs_and_rates_their_own_and_nothing_else(admin,
         ("settings/save", {"weights": "oz"}),
         ("photos/set", {"of": "drink", "id_of": "negroni", "photo_ids": []}),
         ("photos/set", {"of": "item", "id_of": item["id"], "photo_ids": []}),
+        ("photos/set", {"of": "version", "id_of": "negroni.classic", "photo_ids": []}),
         ("version/add", {"drink_id": "daiquiri", "pour_id": mine["id"], "name": "A", "glass": "coupe",
                          "lines": [{"ingredient_id": "rum", "amount": 60}]}),
     ):
@@ -300,3 +301,83 @@ async def test_a_photo_is_put_somewhere_by_who_took_it(hass, hass_client, admin,
     assert await _key(guest("photos/set", of="pour", id_of=other["id"], photo_ids=[mine["id"]])) == "not_found"
     await _ok(guest("pour/delete", pour_id=pour["id"]))
     assert not (await _ok(admin("data"))).get("photos")
+
+
+RECIPE = {
+    "name": "Ours",
+    "lines": [{"ingredient_id": "gin", "amount": 40, "unit": "ml"}],
+    "method": "stir",
+    "glass": "rocks",
+}
+
+
+async def test_a_version_has_photos_of_its_own(hass, hass_client, admin, store, photo_folder, hass_storage) -> None:
+    client = await hass_client()
+
+    async def photo() -> str:
+        return (await (await _upload(client, _picture(size=(20, 20)))).json())["id"]
+
+    built_in = {"of": "version", "id_of": "negroni.classic"}
+    before = str(catalog.VERSIONS["negroni.classic"])
+    of_drink, of_classic, of_ours = [await photo() for _ in range(3)]
+    await _ok(admin("photos/set", of="drink", id_of="negroni", photo_ids=[of_drink]))
+    await _ok(admin("photos/set", **built_in, photo_ids=[of_classic]))
+    ours = await _ok(admin("version/add", drink_id="negroni", based_on="negroni.classic", **RECIPE))
+    assert ours["photo_ids"] == []  # not those of the one it is based on
+    await _ok(admin("photos/set", of="version", id_of=ours["id"], photo_ids=[of_ours]))
+    child = await _ok(admin("version/add", drink_id="negroni", based_on=ours["id"], **RECIPE))
+    assert child["photo_ids"] == []
+
+    # Each is where it was put, also after a restart, and the recipe is as it was.
+    def kept() -> Any:
+        data = hass.config_entries.async_loaded_entries("swizzle")[0].runtime_data.store.data
+        return (
+            data["drink_overrides"]["negroni"]["photo_ids"],
+            data["version_overrides"],
+            data["versions"][ours["id"]]["photo_ids"],
+        )
+
+    there = ([of_drink], {"negroni.classic": {"id": "negroni.classic", "photo_ids": [of_classic]}}, [of_ours])
+    assert kept() == there and str(catalog.VERSIONS["negroni.classic"]) == before
+    assert await hass.config_entries.async_reload(hass.config_entries.async_entries("swizzle")[0].entry_id)
+    await hass.async_block_till_done()
+    assert kept() == there
+    assert hass_storage["swizzle.data"]["data"]["version_overrides"] == there[1]
+    assert (await _ok(admin("data")))["version_overrides"] == list(there[1].values())
+    store = hass.config_entries.async_loaded_entries("swizzle")[0].runtime_data.store
+    assert set(store.data["photos"]) == {of_drink, of_classic, of_ours}
+
+    # Changing the recipe leaves its photos; one photo is in one place; 20 are enough.
+    await _ok(admin("version/save", version_id=ours["id"], **{**RECIPE, "name": "Ours, drier"}))
+    assert store.data["versions"][ours["id"]]["photo_ids"] == [of_ours]
+    assert await _key(admin("photos/set", **built_in, photo_ids=[of_classic, of_ours])) == "not_found"
+    assert await _key(admin("photos/set", **built_in, photo_ids=[f"p{n}" for n in range(21)])) == "photos_enough"
+    assert await _key(admin("photos/set", of="version", id_of="nope", photo_ids=[])) == "not_found"
+
+    # Taken away, or gone with the version: the files go too.
+    await _ok(admin("photos/set", **built_in, photo_ids=[]))
+    assert store.data["version_overrides"] == {}
+    await _ok(admin("version/delete", version_id=ours["id"]))
+    await hass.async_block_till_done()
+    assert set(store.data["photos"]) == {of_drink} and len(list(photo_folder.iterdir())) == 2
+
+
+async def test_a_drinks_versions_take_their_photos_along(hass, hass_client, admin, store, photo_folder) -> None:
+    """The first version of the user's own drink stands in as its classic for a photo, and is still changed
+    and deleted like any other."""
+    client = await hass_client()
+    drink = await _ok(admin("drink/add", name="Porch", version=RECIPE))
+    first = next(iter(store.data["versions"].values()))
+    assert (first["drink_id"], first["photo_ids"]) == (drink["id"], [])
+    second = await _ok(admin("version/add", drink_id=drink["id"], **{**RECIPE, "name": "Second"}))
+    for version in (first, second):
+        photo = (await (await _upload(client, _picture(size=(20, 20)))).json())["id"]
+        await _ok(admin("photos/set", of="version", id_of=version["id"], photo_ids=[photo]))
+    await _ok(admin("version/save", version_id=first["id"], **{**RECIPE, "name": "Changed"}))
+    assert store.data["versions"][first["id"]]["name"] == "Changed"
+    await _ok(admin("version/delete", version_id=first["id"]))
+    await hass.async_block_till_done()
+    assert len(store.data["photos"]) == 1
+    await _ok(admin("drink/delete", drink_id=drink["id"]))
+    await hass.async_block_till_done()
+    assert store.data["photos"] == {} and list(photo_folder.iterdir()) == []

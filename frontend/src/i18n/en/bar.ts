@@ -16,7 +16,6 @@ export default {
   count: { one: "{count} left", other: "{count} left" },
   opened: "opened {date}",
   bestBefore: "best before {date}",
-  past: "past its best before, {date}",
   sparesLeft: { one: "There is a spare.", other: "There are {count} spares." },
   openSpare: "Open one",
   statusSet: "{name}: {status}",

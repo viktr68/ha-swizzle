@@ -406,3 +406,12 @@ def test_the_sentence_files_name_real_intents(language: str) -> None:
 
 def test_the_texts_are_loaded_with_the_errors() -> None:
     assert spoken._load()["sv"]["errors"]["read_only"].startswith("En administratör")
+
+
+async def test_a_swap_is_named(store, ask, add) -> None:
+    add("gin", "aperol", "sweet_vermouth", "orange")
+    assert "Negroni" not in (await ask("WhatCanIMake"))[0]
+    bars.set_swaps(store.data, "campari", ["aperol"])
+    store.async_changed()
+    assert "Negroni with Aperol instead of Campari" in (await ask("WhatCanIMake"))[0]
+    assert "Negroni med Aperol i stället för Campari" in (await ask("WhatCanIMake", language="sv"))[0]

@@ -134,16 +134,29 @@ def what_can_i_make(store: SwizzleData, t: Texts, thing: str | None, bar: str | 
         name = asked.named(things)
     stock = matching.Stock(data)
 
-    def fits(version_id: str) -> bool:
-        lines = recipes.version(data, version_id)["lines"]
-        return not wanted or any(_uses(data, stock, line["ingredient_id"], one) for line in lines for one in wanted)
+    def swapped(version_id: str, bar_id: str) -> list[Record]:
+        return matches["bars"][bar_id]["versions"][version_id]["swaps"]
+
+    def fits(version_id: str, bar_id: str) -> bool:
+        asks = [line["ingredient_id"] for line in recipes.version(data, version_id)["lines"]]
+        asks += [swap["use"] for swap in swapped(version_id, bar_id)]
+        return not wanted or any(_uses(data, stock, ask, one) for ask in asks for one in wanted)
+
+    def told(drink_id: str, version_id: str, bar_id: str) -> str:
+        """The drink, and what stands in for what in it: that is never left out (SPEC §5)."""
+        swaps = [t("instead", use=names.inline(one["use"]), what=names.inline(one["for"])) for one in swapped(version_id, bar_id)]
+        name = names.drink(drink_id)
+        return t("with_swap", drink=name, swaps=t.join(swaps)) if swaps else name
 
     said = []
     for bar_id in [asked.bar_id] if asked.bar_id else asked.used if asked.tell_bar else [None]:
         found = [
-            names.drink(drink_id)
-            for drink_id, version_id, _ in can_make.ready_drinks(data, matches, bar_id)
-            if fits(matches["bars"][bar_id]["drinks"][drink_id] if bar_id else version_id)
+            told(drink_id, best, at)
+            for drink_id, version_id, there in can_make.ready_drinks(data, matches, bar_id)
+            if fits(
+                best := matches["bars"][bar_id]["drinks"][drink_id] if bar_id else version_id,
+                at := bar_id or there[0],
+            )
         ]
         if found:
             key = f"make{'_with' if name else ''}{'_at' if bar_id else ''}_{'one' if len(found) == 1 else 'other'}"

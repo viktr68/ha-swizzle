@@ -10,9 +10,9 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import SwizzleConfigEntry, catalog
+from . import SwizzleConfigEntry, can_make, catalog, fresh
 from .const import DOMAIN, NAME, SIGNAL_CHANGED
-from .matching import READY, SHORT
+from .matching import SHORT
 from .naming import Names
 from .storage import SwizzleData
 
@@ -23,9 +23,9 @@ BEST_PURCHASES = 5
 async def async_setup_entry(
     hass: HomeAssistant, entry: SwizzleConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
-    """Add the sensors. Past its best comes with the freshness windows (Phase 6)."""
+    """Add the sensors."""
     store = entry.runtime_data.store
-    async_add_entities(kind(store, entry) for kind in (ReadySensor, OneShortSensor, LowSensor, OutSensor))
+    async_add_entities(kind(store, entry) for kind in (ReadySensor, OneShortSensor, LowSensor, OutSensor, PastBestSensor))
 
 
 class SwizzleSensor(SensorEntity):
@@ -65,7 +65,8 @@ class SwizzleSensor(SensorEntity):
 
 
 class ReadySensor(SwizzleSensor):
-    """Drinks that can be made now, at one bar or more. Beer, wine and the like are not counted."""
+    """Drinks that can be made now, at one bar or more, also with a swap. Beer, wine and the like are
+    not counted."""
 
     _attr_translation_key = "ready"
     _unrecorded_attributes = frozenset({"bars"})
@@ -74,18 +75,30 @@ class ReadySensor(SwizzleSensor):
         ready = {
             drink_id: one["at"]
             for drink_id, one in self._store.matches["drinks"].items()
-            if one["state"] == READY and not one["hidden"]
+            if one["state"] in can_make.NOW and not one["hidden"]
         }
+        names, matches = self._names, self._store.matches
+
+        def with_a_swap(bar_id: str) -> list[dict[str, Any]]:
+            found = [
+                {"drink": names.drink(drink_id), "swaps": swaps}
+                for drink_id, at in ready.items()
+                for one in at
+                if one["bar_id"] == bar_id and (swaps := can_make.swaps(names, matches, bar_id, one["version_id"]))
+            ]
+            return sorted(found, key=lambda one: one["drink"])
+
         self._attr_native_value = len(ready)
         self._attr_extra_state_attributes = {
             "bars": [
                 {
                     "bar": self._store.data["bars"][bar_id]["name"],
                     "drinks": sorted(
-                        self._names.drink(drink_id) for drink_id, at in ready.items() if any(o["bar_id"] == bar_id for o in at)
+                        names.drink(drink_id) for drink_id, at in ready.items() if any(o["bar_id"] == bar_id for o in at)
                     ),
+                    "with_a_swap": with_a_swap(bar_id),
                 }
-                for bar_id in self._store.matches["bars"]
+                for bar_id in matches["bars"]
             ]
         }
 
@@ -120,18 +133,17 @@ class ItemsSensor(SwizzleSensor):
     def _items(self) -> list[dict[str, Any]]:
         raise NotImplementedError
 
+    def _told(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        bars = self._store.data["bars"]
+        return [
+            {"name": self._names.item(item), "bar": bars[item["bar_id"]]["name"] if item["bar_id"] else None}
+            for item in items
+        ]
+
     def _refresh(self) -> None:
-        items, bars = self._items(), self._store.data["bars"]
+        items = self._items()
         self._attr_native_value = len(items)
-        self._attr_extra_state_attributes = {
-            "items": [
-                {
-                    "name": self._names.item(item),
-                    "bar": bars[item["bar_id"]]["name"] if item["bar_id"] else None,
-                }
-                for item in items
-            ]
-        }
+        self._attr_extra_state_attributes = {"items": self._told(items)}
 
 
 class LowSensor(ItemsSensor):
@@ -151,3 +163,23 @@ class OutSensor(ItemsSensor):
 
     def _items(self) -> list[dict[str, Any]]:
         return [self._store.data["items"][one["item_id"]] for one in self._store.matches["out"]]
+
+
+class PastBestSensor(ItemsSensor):
+    """What is past its best, and what is close to it (SPEC §6b). A hint: it all still counts."""
+
+    _attr_translation_key = "past_best"
+    _unrecorded_attributes = frozenset({"items", "close"})
+
+    def _refresh(self) -> None:
+        said, items = self._store.fresh, self._store.data["items"]
+        in_use = (None, *self._store.matches["bars"])
+
+        def those(state: str) -> list[dict[str, Any]]:
+            found = [items[one] for one, about in said.items() if about["state"] == state and items[one]["bar_id"] in in_use]
+            found.sort(key=lambda item: said[item["id"]]["until"])
+            return [{**told, "until": said[item["id"]]["until"]} for told, item in zip(self._told(found), found, strict=True)]
+
+        past = those(fresh.PAST)
+        self._attr_native_value = len(past)
+        self._attr_extra_state_attributes = {"items": past, "close": those(fresh.CLOSE)}

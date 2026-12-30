@@ -6,6 +6,7 @@ import { MEASURES, type Measure } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
+import { stateLine, stateStyles } from "./drink-parts";
 import { t, type Key } from "./i18n/index.ts";
 import { follow, replacePage, toPath } from "./nav";
 import { glassBlock, lineRows } from "./recipe-parts";
@@ -31,7 +32,8 @@ class MakeView extends LitElement {
     if (!version || !drink) return html`<div class="card"><p class="muted">${t("drinks.gone")}</p></div>`;
     const measure = this._measure ?? data.settings.units;
     const choice = ready.pick(rememberedBar());
-    const { match } = ready.version(version.id, choice);
+    const found = ready.version(version.id, choice);
+    const { match } = found;
     const tweak = toPath("drinks", "tweak", version.id);
     return html`
       <div class="card">
@@ -39,6 +41,7 @@ class MakeView extends LitElement {
           <h2>${drink.name}</h2>
           ${drink.versions.length > 1 ? html`<span class="about">${version.name}</span>` : nothing}
         </div>
+        ${match.state === "swap" ? stateLine(this.app, found, choice) : nothing}
         <div class="controls">
           <div class="choices" role="group" aria-label=${t("make.times")}>
             ${TIMES.map((times) => html`<button aria-pressed=${times === this._times} @click=${() => (this._times = times)}>×${times}</button>`)}
@@ -108,7 +111,12 @@ class MakeView extends LitElement {
   static styles = [
     shared,
     recipeStyles,
+    stateStyles,
     css`
+      .state {
+        margin-bottom: 12px;
+        font-size: 16px;
+      }
       .made {
         min-height: 56px;
         padding: 0 28px;

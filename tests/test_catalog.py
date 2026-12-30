@@ -16,11 +16,13 @@ def test_the_tree() -> None:
     for record in raw:
         assert set(record) <= {
             "id", "kind", "parent_id", "abv", "staple", "aliases", "glass", "serve", "fizzy", "foams",
-            "from", "made", "flavoured", "density",
+            "from", "made", "flavoured", "density", "fresh_days", "fresh_from",
         }, record
         assert record.get("glass", "rocks") in catalog.GLASS_IDS
         assert record["kind"] in catalog.KINDS
         assert 0 <= record.get("abv", 0) <= 75
+        assert isinstance(record.get("fresh_days", 0), int) and 0 <= record.get("fresh_days", 0) <= 3650
+        assert record.get("fresh_from", "opened") in ("opened", "bought")
         if (parent := record.get("parent_id")) is not None:
             assert parent in seen, f"{record['id']}: its parent comes first, which also rules out a loop"
             assert catalog.INGREDIENTS[parent]["kind"] == record["kind"]

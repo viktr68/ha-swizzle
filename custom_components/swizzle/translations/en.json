@@ -163,6 +163,33 @@
     },
     "several_alike": {
       "message": "There are several called {name} there. Use the id of the right one"
+    },
+    "admins_only": {
+      "message": "Only an admin can do this"
+    },
+    "swap_itself": {
+      "message": "An ingredient can't stand in for itself"
+    },
+    "import_not_ours": {
+      "message": "This isn't a file from Swizzle"
+    },
+    "import_damaged": {
+      "message": "This file is damaged or was changed by hand, so nothing was imported"
+    },
+    "import_newer": {
+      "message": "This file comes from a newer version of Swizzle. Update Swizzle here first"
+    },
+    "import_too_big": {
+      "message": "This file is too big"
+    },
+    "import_unknown_ingredient": {
+      "message": "This file uses an ingredient that this version of Swizzle doesn't have: {name}. Update Swizzle and try again"
+    },
+    "import_loop": {
+      "message": "With this file, {name} would be placed under itself. Nothing was imported"
+    },
+    "import_gone": {
+      "message": "It was too long ago that this file was chosen. Choose it again"
     }
   },
   "entity": {
@@ -181,6 +208,10 @@
       },
       "out": {
         "name": "Out",
+        "unit_of_measurement": "things"
+      },
+      "past_best": {
+        "name": "Past its best",
         "unit_of_measurement": "things"
       }
     }

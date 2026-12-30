@@ -16,5 +16,7 @@ export default {
   ownUnder: "What is it?",
   ownPick: "Choose…",
   ownOther: "{kind}: something else",
+  flavoured: "Flavoured",
+  flavouredHint: "Like a pepper vodka. A recipe that asks for {name} then isn't met by it, only one that asks for this.",
   ownHint: "Choose what it is closest to. A recipe asking for gin is then met by your own gin too.",
 };

@@ -1,7 +1,12 @@
-// Photos of a drink, a bottle or a pour (SPEC §3).
+// Photos of a drink, a bottle or a pour (SPEC §3), or of a version of a drink (§4).
 
 export default {
   add: "Add a photo",
+  addToDrink: "Add a photo of the drink",
+  addToVersion: "Add a photo of this version",
+  ofVersion: "This photo is of {name}. This version has none of its own.",
+  ofDrink: "This photo is of the drink. This version has none of its own.",
+  delete: "Delete the photo",
   adding: "Adding…",
   open: "Open photo {n} of {all}",
   photo: "Photo",

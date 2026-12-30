@@ -1,10 +1,13 @@
-var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",read_only:"An admin has made you read-only, so you can't change this",not_found:"That no longer exists. Someone may have removed it",name_missing:"Give it a name first",kind_missing:"Choose what kind of ingredient it is",last_bar:"At least one bar has to stay in use",bar_has_items:"Move, share or delete what is in this bar first",ingredient_in_use:"Something still uses this ingredient",under_itself:"An ingredient can't be placed under itself",no_spares:"There are no spares left",same_bar:"It is already there",bad_quantity:"There aren't that many to move",amount_missing:"Say how much of each ingredient",lines_missing:"A recipe needs at least one ingredient",glass_missing:"Choose a glass, or describe it in a few words",riff_of_itself:"A drink can't be a riff on itself",last_version:"This is the drink's only version. Delete the drink instead",want_missing:"Pick a drink, or write what you want to try",not_yours:"You can only change what you logged yourself",in_the_future:"That is in the future. Check the date and time",not_measured:"Only what is poured can be measured: spirits, liqueurs, wine, beer, syrups, juice and mixers",counted:"This is counted in whole ones. Clear the count first to keep track of how much is left in one",size_missing:"Say how big the bottle is first",more_than_full:"That is more than the bottle holds",empty_unknown:"Swizzle doesn't know what the empty bottle weighs yet. Weigh one when it is new, or when it is empty",weight_too_low:"That is less than the empty bottle weighs. Is it the right bottle, and is the scale set to zero?",weight_too_high:"That is more than the bottle weighs when it is full. Is it the right bottle and size?",looks_empty:"That is what the empty bottle weighs. Is it out?",weight_not_full:"A full bottle of this size weighs more than that",weight_too_heavy:"No bottle of this size is that heavy. Check the weight and the size",weights_disagree:"The full and the empty weight don't fit together for a bottle of this size. Check them both",no_scale:"Pick a scale in Settings first",scale_silent:"The scale isn't answering. Check it in Home Assistant",scale_nothing:"The scale shows nothing. Put the bottle on it and try again",photo_unreadable:"That isn't a photo Swizzle can read. Use a JPEG, PNG or WebP",photo_too_big:"That photo is too big",photos_enough:"There is no room for more photos here",no_list:"Pick a shopping list in Settings first",list_gone:"The shopping list picked in Settings no longer exists in Home Assistant. Pick another one",list_silent:"The shopping list isn't answering. Check it in Home Assistant",list_locked:"Nothing can be added to the list picked in Settings. Pick another one",list_failed:"Home Assistant couldn't add to the shopping list. Try again",drink_unknown:"There is no drink called {name}",version_unknown:"Say which version of {drink}: {list}",item_unknown:"There is nothing called {name}",bar_unknown:"There is no bar called {name}",bar_away:"{bar} is put away",which_drink:"{name} could be {list}. Say which",which_bar:"Say which bar: {list}",which_item:"{name} could be {list}. Say which",several_alike:"There are several called {name} there. Use the id of the right one"},Ki={whiskey:"Whiskey",bourbon:"Bourbon",rye_whiskey:"Rye whiskey",tennessee_whiskey:"Tennessee whiskey",irish_whiskey:"Irish whiskey",canadian_whisky:"Canadian whisky",japanese_whisky:"Japanese whisky",scotch:"Scotch",blended_scotch:"Blended Scotch",single_malt_scotch:"Single malt Scotch",islay_scotch:"Smoky Islay Scotch",gin:"Gin",london_dry_gin:"London dry gin",plymouth_gin:"Plymouth gin",old_tom_gin:"Old Tom gin",navy_strength_gin:"Navy strength gin",genever:"Genever",vodka:"Vodka",citrus_vodka:"Citrus vodka",vanilla_vodka:"Vanilla vodka",rum:"Rum",white_rum:"White rum",aged_rum:"Aged rum",dark_rum:"Dark rum",jamaican_rum:"Jamaican rum",overproof_rum:"Overproof rum",spiced_rum:"Spiced rum",rhum_agricole:"Rhum agricole",cachaca:"Cacha\xE7a",agave_spirit:"Agave spirit",tequila:"Tequila",blanco_tequila:"Blanco tequila",reposado_tequila:"Reposado tequila",anejo_tequila:"A\xF1ejo tequila",mezcal:"Mezcal",brandy:"Brandy",cognac:"Cognac",armagnac:"Armagnac",pisco:"Pisco",grappa:"Grappa",apple_brandy:"Apple brandy",calvados:"Calvados",fruit_brandy:"Fruit brandy (eau de vie)",kirsch:"Kirsch",aquavit:"Aquavit",absinthe:"Absinthe",pastis:"Pastis",shochu:"Shochu",orange_liqueur:"Orange liqueur",triple_sec:"Triple sec",dry_curacao:"Dry cura\xE7ao",blue_curacao:"Blue cura\xE7ao",cognac_orange_liqueur:"Cognac orange liqueur",bitter_aperitif:"Bitter aperitif",campari:"Campari",aperol:"Aperol",amaro:"Amaro",fernet:"Fernet",cynar:"Cynar",herbal_liqueur:"Herbal liqueur",green_chartreuse:"Green Chartreuse",yellow_chartreuse:"Yellow Chartreuse",benedictine:"B\xE9n\xE9dictine",galliano:"Galliano",drambuie:"Drambuie",licor_43:"Licor 43",jagermeister:"J\xE4germeister",fruit_liqueur:"Fruit liqueur",cherry_liqueur:"Cherry liqueur",maraschino_liqueur:"Maraschino liqueur",creme_de_cassis:"Cr\xE8me de cassis",creme_de_mure:"Cr\xE8me de m\xFBre",raspberry_liqueur:"Raspberry liqueur",peach_liqueur:"Peach liqueur",apricot_liqueur:"Apricot liqueur",melon_liqueur:"Melon liqueur",banana_liqueur:"Banana liqueur",passion_fruit_liqueur:"Passion fruit liqueur",sloe_gin:"Sloe gin",limoncello:"Limoncello",apple_liqueur:"Sour apple liqueur",pimms:"Pimm's No. 1",elderflower_liqueur:"Elderflower liqueur",creme_de_violette:"Cr\xE8me de violette",creme_de_cacao:"Cr\xE8me de cacao",creme_de_menthe:"Cr\xE8me de menthe",coffee_liqueur:"Coffee liqueur",amaretto:"Amaretto",hazelnut_liqueur:"Hazelnut liqueur",ginger_liqueur:"Ginger liqueur",coconut_liqueur:"Coconut liqueur",allspice_dram:"Allspice dram",falernum:"Falernum",swedish_punsch:"Swedish punsch",sambuca:"Sambuca",cream_liqueur:"Cream liqueur",irish_cream:"Irish cream",advocaat:"Advocaat",vermouth:"Vermouth",sweet_vermouth:"Sweet vermouth",dry_vermouth:"Dry vermouth",bianco_vermouth:"Bianco vermouth",aromatized_wine:"Aperitif wine",lillet_blanc:"Lillet Blanc",cocchi_americano:"Cocchi Americano",sherry:"Sherry",fino_sherry:"Fino sherry",amontillado_sherry:"Amontillado sherry",oloroso_sherry:"Oloroso sherry",px_sherry:"Pedro Xim\xE9nez sherry",port:"Port",ruby_port:"Ruby port",tawny_port:"Tawny port",white_port:"White port",madeira:"Madeira",marsala:"Marsala",red_wine:"Red wine",cabernet_sauvignon:"Cabernet Sauvignon",merlot:"Merlot",syrah:"Syrah / Shiraz",rioja:"Rioja",malbec:"Malbec",sangiovese:"Sangiovese (Chianti)",nebbiolo:"Nebbiolo (Barolo)",pinot_noir:"Pinot Noir",gamay:"Gamay (Beaujolais)",white_wine:"White wine",riesling:"Riesling",sauvignon_blanc:"Sauvignon Blanc",chardonnay:"Chardonnay",pinot_grigio:"Pinot Grigio",rose_wine:"Ros\xE9",sparkling_wine:"Sparkling wine",champagne:"Champagne",cremant:"Cr\xE9mant",cava:"Cava",prosecco:"Prosecco",dessert_wine:"Dessert wine",sake:"Sake",mulled_wine:"Mulled wine",alcohol_free_wine:"Alcohol-free wine",alcohol_free_sparkling_wine:"Alcohol-free sparkling wine",beer:"Beer",lager:"Lager",pilsner:"Pilsner",dark_lager:"Dark lager",marzen:"M\xE4rzen",ale:"Ale",pale_ale:"Pale ale",ipa:"IPA",bitter_ale:"Bitter",brown_ale:"Brown ale",kolsch:"K\xF6lsch",altbier:"Altbier",wheat_beer:"Wheat beer",saison:"Saison",belgian_strong_ale:"Belgian strong ale",dubbel:"Dubbel",tripel:"Tripel",quadrupel:"Quadrupel",barley_wine:"Barley wine",sour_beer:"Sour beer",porter:"Porter",stout:"Stout",imperial_stout:"Imperial stout",alcohol_free_beer:"Alcohol-free beer",cider:"Cider",pear_cider:"Pear cider",aromatic_bitters:"Aromatic bitters",orange_bitters:"Orange bitters",peychauds_bitters:"Peychaud's bitters",chocolate_bitters:"Chocolate bitters",celery_bitters:"Celery bitters",grapefruit_bitters:"Grapefruit bitters",simple_syrup:"Simple syrup",rich_simple_syrup:"Rich simple syrup",demerara_syrup:"Demerara syrup",honey_syrup:"Honey syrup",agave_syrup:"Agave syrup",maple_syrup:"Maple syrup",grenadine:"Grenadine",orgeat:"Orgeat",ginger_syrup:"Ginger syrup",cinnamon_syrup:"Cinnamon syrup",vanilla_syrup:"Vanilla syrup",raspberry_syrup:"Raspberry syrup",passion_fruit_syrup:"Passion fruit syrup",elderflower_cordial:"Elderflower cordial",lime_cordial:"Lime cordial",lemon_juice:"Lemon juice",lime_juice:"Lime juice",orange_juice:"Orange juice",grapefruit_juice:"Grapefruit juice",pineapple_juice:"Pineapple juice",cranberry_juice:"Cranberry juice",tomato_juice:"Tomato juice",apple_juice:"Apple juice",pomegranate_juice:"Pomegranate juice",blackcurrant_juice:"Blackcurrant juice",peach_puree:"Peach pur\xE9e",strawberry_puree:"Strawberry pur\xE9e",passion_fruit_puree:"Passion fruit pur\xE9e",soda_water:"Soda water",tonic_water:"Tonic water",ginger_beer:"Ginger beer",ginger_ale:"Ginger ale",cola:"Cola",lemon_lime_soda:"Lemon-lime soda",grapefruit_soda:"Grapefruit soda",root_beer:"Root beer",energy_drink:"Energy drink",still_water:"Bottled still water",sparkling_water:"Sparkling water",coconut_water:"Coconut water",sour_mix:"Sour mix",coffee:"Coffee",espresso:"Espresso",milk_coffee:"Coffee with milk",tea:"Tea",black_tea:"Black tea",smoked_tea:"Smoked tea",green_tea:"Green tea",mate:"Mate",hot_chocolate:"Hot chocolate",lemon:"Lemons",lime:"Limes",orange:"Oranges",grapefruit:"Grapefruit",mint:"Mint",basil:"Basil",rosemary:"Rosemary",thyme:"Thyme",cucumber:"Cucumber",ginger:"Fresh ginger",celery:"Celery",chili:"Chili",pineapple:"Pineapple",strawberry:"Strawberries",raspberry:"Raspberries",blackberry:"Blackberries",blueberry:"Blueberries",apple:"Apples",peach:"Peaches",banana:"Bananas",passion_fruit:"Passion fruit",watermelon:"Watermelon",egg:"Eggs",egg_white:"Egg white",cream:"Cream",milk:"Milk",butter:"Butter",egg_yolk:"Egg yolk",sugar:"Sugar",sugar_cube:"Sugar cubes",demerara_sugar:"Demerara sugar",salt:"Salt",honey:"Honey",vanilla_sugar:"Vanilla sugar",vanilla_extract:"Vanilla extract",orange_flower_water:"Orange flower water",olive:"Olives",olive_brine:"Olive brine",pickle_brine:"Pickle brine",cocktail_cherry:"Cocktail cherries",cocktail_onion:"Cocktail onions",candied_ginger:"Candied ginger",coconut_cream:"Cream of coconut",coconut_milk:"Coconut milk",hot_sauce:"Hot sauce",worcestershire_sauce:"Worcestershire sauce",black_pepper:"Black pepper",celery_salt:"Celery salt",nutmeg:"Nutmeg",cinnamon_stick:"Cinnamon sticks",clove:"Cloves",star_anise:"Star anise",cardamom:"Cardamom pods",bitter_orange_peel:"Dried bitter orange peel",dried_ginger:"Dried ginger",raisin:"Raisins",almond:"Blanched almonds",cocoa_powder:"Cocoa powder",coffee_beans:"Coffee beans",aquafaba:"Aquafaba",water:"Water",hot_water:"Hot water",ice:"Ice",lemon_sorbet:"Lemon sorbet"},Yi={one:{lemon:"Lemon",lime:"Lime",orange:"Orange",strawberry:"Strawberry",raspberry:"Raspberry",blackberry:"Blackberry",blueberry:"Blueberry",apple:"Apple",peach:"Peach",banana:"Banana",egg:"Egg",sugar_cube:"Sugar cube",olive:"Olive",cocktail_cherry:"Cocktail cherry",cocktail_onion:"Cocktail onion",cinnamon_stick:"Cinnamon stick",clove:"Clove",coffee_beans:"Coffee bean",celery:"Celery stalk",candied_ginger:"Piece of candied ginger",cardamom:"Cardamom pod",bitter_orange_peel:"Piece of dried bitter orange peel",dried_ginger:"Piece of dried ginger"},capital:["tennessee_whiskey","irish_whiskey","canadian_whisky","japanese_whisky","scotch","london_dry_gin","plymouth_gin","old_tom_gin","campari","aperol","cynar","benedictine","galliano","drambuie","licor_43","jagermeister","pimms","swedish_punsch","irish_cream","lillet_blanc","cocchi_americano","px_sherry","cabernet_sauvignon","merlot","syrah","rioja","malbec","sangiovese","nebbiolo","pinot_noir","gamay","riesling","sauvignon_blanc","chardonnay","pinot_grigio","champagne","jamaican_rum","ipa","marzen","kolsch","belgian_strong_ale","peychauds_bitters","worcestershire_sauce"],drinks:{americano:"Americano",daiquiri:"Daiquiri",dry_martini:"Dry Martini",manhattan:"Manhattan",negroni:"Negroni",boulevardier:"Boulevardier",old_fashioned:"Old Fashioned",sazerac:"Sazerac",whiskey_sour:"Whiskey Sour",sidecar:"Sidecar",margarita:"Margarita",cosmopolitan:"Cosmopolitan",clover_club:"Clover Club",last_word:"Last Word",pisco_sour:"Pisco Sour",penicillin:"Penicillin",bramble:"Bramble",caipirinha:"Caipirinha",mai_tai:"Mai Tai",queens_park_swizzle:"Queen's Park Swizzle",pina_colada:"Pi\xF1a Colada",gin_and_tonic:"Gin and Tonic",tom_collins:"Tom Collins",gin_fizz:"Gin Fizz",mojito:"Mojito",moscow_mule:"Moscow Mule",dark_n_stormy:"Dark 'n' Stormy",cuba_libre:"Cuba Libre",paloma:"Paloma",bloody_mary:"Bloody Mary",mint_julep:"Mint Julep",aperol_spritz:"Aperol Spritz",french_75:"French 75",bellini:"Bellini",espresso_martini:"Espresso Martini",white_russian:"White Russian",irish_coffee:"Irish Coffee",shirley_temple:"Shirley Temple",virgin_mojito:"Virgin Mojito",virgin_mary:"Virgin Mary",alexander:"Alexander",aviation:"Aviation",bees_knees:"Bee's Knees",between_the_sheets:"Between the Sheets",black_russian:"Black Russian",brandy_crusta:"Brandy Crusta",champagne_cocktail:"Champagne Cocktail",chartreuse_swizzle:"Chartreuse Swizzle",corpse_reviver_2:"Corpse Reviver No. 2",fernandito:"Fernandito",french_connection:"French Connection",french_martini:"French Martini",garibaldi:"Garibaldi",gin_basil_smash:"Gin Basil Smash",grasshopper:"Grasshopper",hanky_panky:"Hanky Panky",hemingway_special:"Hemingway Special",horses_neck:"Horse's Neck",jungle_bird:"Jungle Bird",kir:"Kir",lemon_drop:"Lemon Drop",long_island_iced_tea:"Long Island Iced Tea",martinez:"Martinez",mary_pickford:"Mary Pickford",mimosa:"Mimosa",monkey_gland:"Monkey Gland",naked_and_famous:"Naked and Famous",new_york_sour:"New York Sour",old_cuban:"Old Cuban",paper_plane:"Paper Plane",passion_fruit_martini:"Passion Fruit Martini",porto_flip:"Porto Flip",ramos_fizz:"Ramos Gin Fizz",russian_spring_punch:"Russian Spring Punch",rusty_nail:"Rusty Nail",sea_breeze:"Sea Breeze",sex_on_the_beach:"Sex on the Beach",singapore_sling:"Singapore Sling",south_side:"South Side",stinger:"Stinger",suffering_bastard:"Suffering Bastard",tequila_sunrise:"Tequila Sunrise",tipperary:"Tipperary",tommys_margarita:"Tommy's Margarita",vesper:"Vesper",vieux_carre:"Vieux Carr\xE9",white_lady:"White Lady",zombie:"Zombie",amaretto_sour:"Amaretto Sour",b_52:"B-52",dirty_martini:"Dirty Martini",eggnog:"Eggnog",frozen_margarita:"Frozen Margarita",gimlet:"Gimlet",gold_rush:"Gold Rush",hot_toddy:"Hot Toddy",hugo_spritz:"Hugo Spritz",kamikaze:"Kamikaze",kir_royale:"Kir Royale",michelada:"Michelada",negroni_sbagliato:"Negroni Sbagliato",oaxaca_old_fashioned:"Oaxaca Old Fashioned",pimms_cup:"Pimm's Cup",planters_punch:"Planter's Punch",rob_roy:"Rob Roy",sangria:"Sangria",sherry_cobbler:"Sherry Cobbler",strawberry_daiquiri:"Strawberry Daiquiri",whisky_highball:"Whisky Highball",lemon_drop_shot:"Lemon Drop Shot",tequila_salt_lime:"Tequila with Salt and Lime",tequila_slammer:"Tequila Slammer",jagerbomb:"J\xE4gerbomb",baby_guinness:"Baby Guinness",green_tea_shot:"Green Tea Shot",pickleback:"Pickleback",washington_apple:"Washington Apple",mind_eraser:"Mind Eraser",chocolate_cake_shot:"Chocolate Cake Shot",boilermaker:"Boilermaker",hot_shot:"Hot Shot",kopstootje:"Kopstootje",rossini:"Rossini",limoncello_spritz:"Limoncello Spritz",campari_spritz:"Campari Spritz",bicicletta:"Bicicletta",tinto_de_verano:"Tinto de Verano",rebujito:"Rebujito",white_port_and_tonic:"White Port and Tonic",vermouth_and_soda:"Vermouth and Soda",poinsettia:"Poinsettia",sgroppino:"Sgroppino",black_velvet:"Black Velvet",lillet_spritz:"Lillet Spritz",rum_punch:"Rum Punch",mulled_wine:"Mulled Wine",glogg:"Gl\xF6gg",cinderella:"Cinderella",espresso_tonic:"Espresso Tonic",fresh_lime_soda:"Fresh Lime Soda",hot_ginger_and_lemon:"Hot Ginger and Lemon",iced_tea_lemonade:"Iced Tea Lemonade",lemonade:"Lemonade",roy_rogers:"Roy Rogers",virgin_hugo:"Virgin Hugo",virgin_pina_colada:"Virgin Pi\xF1a Colada",virgin_strawberry_daiquiri:"Virgin Strawberry Daiquiri",virgin_bellini:"Virgin Bellini",fruit_punch:"Fruit Punch",virgin_glogg:"Alcohol-free Gl\xF6gg"},versions:{classic:"Classic",fifty_fifty:"Fifty-fifty",perfect:"Perfect (sweet and dry)",rye:"With rye",fresh_lime:"With fresh lime",bucks_fizz:"Buck's Fizz"},sources:{iba:"After the IBA's official recipe",common:"The way it is commonly made"},glasses:{rocks:"Rocks glass",double_rocks:"Double rocks glass",highball:"Highball glass",collins:"Collins glass",coupe:"Coupe",nick_nora:"Nick & Nora glass",cocktail:"Martini glass",shot:"Shot glass",julep_cup:"Julep cup",copper_mug:"Copper mug",hurricane:"Hurricane glass",tiki_mug:"Tiki mug",punch_cup:"Punch cup",heatproof:"Heatproof glass",coffee_mug:"Coffee mug",snifter:"Snifter",whisky_nosing:"Whisky nosing glass",pint:"Pint glass",pilsner:"Pilsner glass",lager:"Straight lager glass",mug:"Beer mug",wheat_beer:"Wheat beer glass",tulip:"Beer tulip",goblet:"Beer goblet",stange:"Small cylinder (stange)",ipa:"IPA glass",all_purpose:"All-purpose wine glass",large_red:"Large red wine glass (Bordeaux)",wide_red:"Wide red wine glass (Burgundy)",small_white:"Small white wine glass",wide_white:"Wide white wine glass",flute:"Flute",sparkling_tulip:"Sparkling wine tulip",dessert_wine:"Dessert wine glass",port:"Port glass",sherry:"Sherry glass (copita)"}};var Ji={title:"Add to the bar",to:"Add to",search:"Search, e.g. gin or limes",addOne:"Add {name}",there:"In the bar",thereOut:"Out",added:"{name} added",details:"Details",staple:"assumed to be at home",noMatch:"Nothing by that name.",own:"Add \u201C{name}\u201D as your own",ownName:"Name",ownUnder:"What is it?",ownPick:"Choose\u2026",ownOther:"{kind}: something else",ownHint:"Choose what it is closest to. A recipe asking for gin is then met by your own gin too."};var Xi={title:"How much is left",hint:"If you want to keep track, say how big the bottle is. Drinks you log then lower what is left.",sizeTitle:"Size",sizeHintCounted:"How big each one is, so that drinks you log take the right number.",size:"Size of the bottle, {unit}",sizeEach:"Size of each, {unit}",unknown:"Not set yet",of:"About {left} of {size}",byEye:"By eye",typed:"Or type it, {unit}",stop:"Stop keeping track",now:"As it is now",nowLeft:"{name}: {amount} left",new:"New, unopened",empty:"Empty",weigh:"Weigh it",which:"What you are weighing",emptyKnown:"The empty bottle weighs {weight}.",emptyWorkedOut:"The empty bottle weighs about {weight}, worked out from a full one.",emptyUnknown:"Weigh the bottle once when it is new, or when it is empty. After that, its weight says how much is left.",grams:"{n} g",ounces:"{n} oz",shownGrams:"What the scale shows, g",shownOunces:"What the scale shows, oz (weight)",read:"Read the scale",looksEmpty:"That is what the empty bottle weighs. Is it out?",markOut:"Mark as out",alike:"Weigh it the same way each time: with or without the cap or pourer.",density:"How heavy it is",densityHint:"Used to turn weight into ml. It holds for all {name}.",perMl:"Grams per ml",densityUsual:"Back to the usual"};var Qi={which:"Which bar",all:"Everything",add:"Add",groupBy:"Group by",byKind:"By kind",byPlace:"By place",noPlace:"No place set",have:"Have",low:"Low",out:"Out",statusOf:"How much there is of {name}",spares:{one:"{count} spare",other:"{count} spares"},count:{one:"{count} left",other:"{count} left"},opened:"opened {date}",bestBefore:"best before {date}",past:"past its best before, {date}",sparesLeft:{one:"There is a spare.",other:"There are {count} spares."},openSpare:"Open one",statusSet:"{name}: {status}",emptyTitle:"This bar is empty",emptyText:"Add what you have: bottles, mixers, limes. Tap once for each.",emptyAdd:"Add the first things",awayTitle:"Put away",awayNote:"This bar is put away. What is in it counts nowhere until it is back.",bringBack:"Bring it back",broughtBack:"{name} is back. Check what is still good.",items:{one:"{count} thing",other:"{count} things"},left:"{amount} left"};var Zi={notLoaded:"Swizzle isn't running. Check it under Devices & services.",barAway:"{bar} is put away. What is in it counts nowhere until it is back.",barGone:"The bar this card was for is gone. Pick another one in the card's settings.",gone:"No longer there",more:{one:"and {count} more",other:"and {count} more"},nothingReady:"Nothing can be made right now.",nothingWrong:"Nothing is out or running low.",nothingOut:"Nothing has run out.",nothingLow:"Nothing is running low.",tonightName:"Swizzle: Tonight",tonightAbout:"What can be made now, as a list or as a menu for guests",barName:"Swizzle: Bar status",barAbout:"What is out and what is running low",drinkName:"Swizzle: A drink",drinkAbout:"One recipe, such as the drink of the week",bar:"Bar",title:"Title",titleHint:"Leave empty for the usual one.",rows:"Show at most",rowsHint:"Leave empty to show all.",view:"Show the drinks as",viewList:"A list",viewTiles:"Tiles",showServed:"Show what is served as it is",showOut:"Show what is out",showLow:"Show what is running low",drink:"Drink",drinkNone:"Pick a drink",drinkPick:"Pick a drink in the card's settings.",drinkGone:"This drink is no longer here. Pick another one in the card's settings.",version:"Version",versionHouse:"The house version",showIngredients:"Show the ingredients",showSteps:"Show how to make it"};var es={loading:"Loading\u2026",back:"Back",save:"Save",cancel:"Cancel",undo:"Undo",delete:"Delete",deleteSure:"Delete for good?",keep:"Keep it",none:"None",shared:"Shared by all bars"};var ts={about:"{what}: {change}",nowOptional:"now optional",notOptional:"no longer optional",noNote:"note removed",anyBottle:"any bottle",from:"Changed from {name}",none:"No difference in the recipe.",compare:"Compare with",nothing:"Nothing"};var is={search:"Search a drink or an ingredient",family:"Kind of drink",allFamilies:"All kinds",occasion:"Occasion",allOccasions:"Any occasion",spirit:"Made on",allSpirits:"Any spirit",add:"New drink",noMatch:"No drink matches.",found:{one:"{count} drink",other:"{count} drinks"},versions:{one:"{count} version",other:"{count} versions"},hidden:{one:"{count} hidden drink",other:"{count} hidden drinks"},gone:"This drink is no longer here.",which:"Versions",house:"house version",setHouse:"Set as house version",houseSet:"{name} is now the house version",alsoCalled:"Also called {names}",riffOf:"A riff on",riffs:"Riffs on it",by:"By {name}",make:"Make",tweak:"New version",editVersion:"Edit version",editDrink:"Edit name and kind",deleteVersion:"Delete this version",deleteDrink:"Delete the drink and its versions",versionDeleted:"{name} deleted",hide:"Hide this drink",show:"Show again",isHidden:"{name} is hidden",hiddenNote:"This drink is hidden from the list.",favourite:"Favourite",favourites:"Favourites",unmade:"Not made yet"};var ss={newDrink:"New drink",editDrink:"Edit {name}",newVersion:"New version of {name}",basedOn:"Starts from {name}. Change what you like; the original stays as it is.",name:"Name",aliases:"Other names, with commas between",families:"Kind of drink",occasions:"Served as",riffOf:"A riff on",versionName:"Name of this version",versionHint:"e.g. Less sweet",firstVersion:"House",addLine:"Add an ingredient",addGarnish:"Add a garnish",amount:"Amount",unit:"Unit",badAmount:"Write a number, like 22.5 or 3/4",swap:"Swap {name}",more:"More about {name}",remove:"Remove {name}",up:"Move up",how:"What to do with it",optional:"Can be left out",note:"Comment, e.g. chilled",bottle:"Which bottle",anyBottle:"Any",pick:"Which ingredient?",glassText:"Which glass, in your own words",source:"Where it comes from",sourceHint:"A book, a bar, a person",changes:"What you have changed",save:"Save the version",saveDrink:"Save the drink",saved:"{name} saved",readOnly:"Only someone who can edit the bar can change recipes.",howMade:"How {name} was made",howMadeHint:"Change what was different this time. The recipe stays as it is."};var ns={title:"Nothing here yet",menus:"Your menus will show here."};var as={sour:"Sour",stirred_strong:"Stirred and strong",highball:"Highball",fizz:"Fizz",spritz:"Spritz",tiki:"Tiki",flip:"Flip",punch:"Punch",frozen:"Frozen",creamy:"Creamy and coffee",hot:"Hot",shot:"Shot",non_alcoholic:"Alcohol-free"};var rs={mixed:"Mixed drinks and spirits",beer:"Beer",wine:"Wine"};var os={none:"Goes in with the rest",muddle:"Muddled",float:"Floated on top",rim:"On the rim of the glass",drop:"Dropped in, in a shot glass",beside:"Served beside the drink"};var ls={none:"No ice in the glass",cubes:"Ice cubes",one_large:"One large ice cube",crushed:"Crushed ice"};var ds={gone:"This is no longer in the bar.",label:"Name on the label",labelHint:"e.g. Absolut",producer:"Producer",vintage:"Vintage",ingredient:"What it is",status:"How much there is",spares:"Unopened spares",count:"How many",countHint:"Leave empty if you don't count them",place:"Place",bought:"Bought or made",opened:"Opened",bestBefore:"Best before",abv:"Strength, %",serve:"Served as it is",serveHint:"Like a beer, a glass of wine or a cola. It can still go into a drink.",notes:"Notes",saved:"Saved",move:"Move",moveTo:"Move to",moveHow:"How much of it",moveAll:"All of it",moveSpares:{one:"{count} spare",other:"{count} spares"},moveCount:{one:"{count} of them",other:"{count} of them"},moved:"{name} moved to {bar}",nowShared:"{name} is shared by all bars",deleteHint:"If it has only run out, mark it as out instead.",deleted:"{name} deleted",glass:"Glass",glassAuto:"As usual for it: {glass}",glassEvery:"For all {name}, not only this one"};var ps={spirit:"Spirits",liqueur:"Liqueurs",fortified_wine:"Fortified wine",wine:"Wine",beer_cider:"Beer and cider",bitters:"Bitters",syrup:"Syrups",juice:"Juices",mixer:"Mixers",fresh:"Fruit and herbs",dairy_egg:"Dairy and eggs",pantry:"Pantry",other:"Other"};var cs={emptyTitle:"Nothing in the log yet",emptyText:"Tap Made it when you have made a drink, and it shows here.",what:"What",everything:"Everything",allDrinks:"All drinks",allServed:"Everything served as it is",who:"Made by",anyone:"Anyone",rating:"Rating",anyRating:"Any rating",stars:"{n} stars",andUp:"{n} stars and up",unrated:"Not rated by you",found:"{count} in the log",noMatch:"Nothing in the log matches.",more:"Show more",today:"Today",yesterday:"Yesterday",someone:"someone",drinks:{one:"{count} drink",other:"{count} drinks"},glasses:{one:"{count} glass",other:"{count} glasses"},bottles:{one:"{count} bottle or can",other:"{count} bottles or cans"},forWhom:"for {name}",changed:"made differently",madeIt:"Made it",log:"Log",logGlass:"Log a glass",logBottle:"Log a bottle or can",logGlassOf:"Log a glass of {name}",logBottleOf:"Log a bottle or can of {name}",logged:"{name} is in the log",deleted:"{name} is out of the log",gone:"This is no longer in the log.",yourRating:"Your rating",notRated:"not rated",unrate:"Remove your rating",for:"Who it was for",forHint:"e.g. a guest",when:"When",howManyDrinks:"How many drinks",howMany:"How many",serving:"Served as",glass:"A glass",bottle:"A bottle or can",version:"Which version",where:"At which bar",asRecipe:"Made as the recipe says",differently:"Made differently",differentlyHint:"Changed something this time? Write it down, and it can become a version of its own.",addChanges:"I made it differently",editChanges:"Edit what was different",noChanges:"It was as the recipe says",keep:"Save as a new version",took:"Taken from the bar",whole:{one:"{count} whole",other:"{count} whole"},deleteHint:"Deleting this puts back what it took from the bar.",past:"In the log",times:{one:"Logged {count} time",other:"Logged {count} times"},ratings:{one:"{count} rating",other:"{count} ratings"},showAll:"Show all"};var hs={squeeze:"squeeze {from}",equal_parts:"make it: equal parts {from}",two_to_one:"make it: two parts {a} to one part {b}",blend:"blend {from} until smooth",separate:"take the white from {from}",spoon:"a teaspoon of {from} does the same",other:"make it from {from}"};var us={title:"Make",times:"How many times the recipe",total:{one:"Makes {count} drink",other:"Makes {count} drinks"},optional:"{name} (optional)",warm:"Warm the glass with hot water, then empty it.",chill:"Chill the glass.",rim:"Moisten the rim of the glass and dip it in {list}.",rinse:"Rinse the glass with {list} and pour out what is left.",muddleGlass:"Muddle {list} gently in the glass.",muddleMixing:"Muddle {list} in the mixing glass.",muddleShaker:"Muddle {list} in the shaker.",add:"Add {list}.",pour:"Pour {list} into the glass.",fill_cubes:"Fill the glass with ice.",fill_one_large:"Put one large ice cube in the glass.",fill_crushed:"Fill the glass with crushed ice.",swizzle:"Fill the glass with ice and swizzle until it frosts on the outside.",swizzleCrushed:"Fill the glass with crushed ice and swizzle until it frosts on the outside.",top:"Top up with {list}.",stirGently:"Stir gently.",shake:"Shake {list} with ice until the shaker is cold.",dryShake:"Shake {list} hard without ice.",shakeAgain:"Add ice and shake again until the shaker is cold.",stir:"Stir {list} with ice until cold.",throw:"Pour {list} with ice back and forth between two shakers until cold.",blend:"Blend {list} with ice until smooth.",pourOut:"Pour into the glass.",strain_none:"Strain into the glass.",strain_cubes:"Fill the glass with fresh ice and strain into it.",strain_one_large:"Strain into the glass over one large ice cube.",strain_crushed:"Fill the glass with crushed ice and strain into it.",float:"Float {list} on top: pour it slowly over the back of a spoon.",drop:"Pour {list} into a shot glass and drop it into the drink, glass and all.",beside:"Serve {list} beside it.",heat:"Heat {list} gently in a pot until it steams. Do not let it boil.",steep:"Take the pot off the heat and let it stand for a while, then strain.",bowl:"Mix {list} in a bowl or a jug.",bowlTop:"Add {list} just before serving.",serveMany:"Serve in the glasses.",serveManyIce:"Serve in glasses filled with ice.",garnish:"Garnish with {list}."};var ms={shake:"Shaken",stir:"Stirred",build:"Built in the glass",blend:"Blended",muddle:"Muddled in the glass",swizzle:"Swizzled",throw:"Thrown",heat:"Heated in a pot"};var gs={label:"Swizzle sections",tonight:"Tonight",drinks:"Drinks",bar:"Bar",shopping:"Shopping",log:"Log",menus:"Menus",settings:"Settings"};var fs={welcome:"Welcome drinks"};var bs={add:"Add a photo",adding:"Adding\u2026",open:"Open photo {n} of {all}",photo:"Photo",close:"Close"};var vs={ready:"Ready",readyAt:"Ready at {bars}",fetch:"Fetch {list}",fetchAt:"At {bar}: fetch {list}",from:"{names} from {bar}",fetchFrom:"fetch from {bar}",short:{one:"One short: {list}",other:"Short by {count}: {list}"},missing:"not at home",missingBuy:"not at home: buy {name}",instead:"with {name} instead",strength:"Strong or light",anyStrength:"Strong and light",strong:"Strong, {percent}% and up",light:"Light, under {percent}%",notEnough:"not enough: {left} left"};var ys={method:"Method",glass:"Glass",ice:"Ice",garnish:"Garnish",ingredients:"Ingredients",steps:"How to make it",notes:"Notes",serves:"Serves",strength:"about {percent}%, estimated",noAlcohol:"without alcohol",optional:"optional",standIn:"or: {glass}",other:"Something else",measure:"Measure in"};var ws={beer:"Beer and cider",wine:"Wine",soft:"Soft drinks and water",other:"Other",tapWater:"A glass of water"};var _s={bars:"Bars",barsHint:"A cabinet, a bar cart, a bar on the patio. Each has its own bottles.",barName:"Name",barIcon:"Icon",addBar:"Add a bar",editBar:"Edit {name}",putAway:"Put away",away:"Put away",bringBack:"Bring back",deleteBar:"Delete {name}",places:"Places",placesHint:"Where things stand in a bar. The list is the same for all bars.",placeName:"Place",addPlace:"Add a place",removePlace:"Remove {name}",own:"Your own ingredients",ownHint:"Those you have added yourself. One that is used can't be deleted.",ownNone:"None yet. You can add one when you add something to a bar.",readOnly:"Only someone who can edit the bar can change this.",units:"Measure in",unitsHint:"Recipes are shown in this. What you write is kept as you wrote it.",amounts:"How much is left",amountsHint:"For those who keep track of how much is left in the bottles.",weights:"Weigh in",weight_g:"grams",weight_oz:"ounces (weight)",scale:"Scale",scaleHint:"It is read only when you tap Read the scale.",scaleNone:"Home Assistant has no sensor for weight. You can type what your scale shows.",glasses:"A glass of something served as it is, {unit}",glass_wine:"Wine",glass_fortified:"Fortified wine",glass_spirit:"Spirits and liqueurs",glass_beer:"Beer and cider",glass_soft:"Soft drinks, juice and water",shopping:"Shopping list",shoppingHint:"Swizzle keeps no list of its own. Pick a to-do list in Home Assistant, and what runs out can be added to it.",list:"To-do list",listNone:"Home Assistant has no to-do list that things can be added to. The Local to-do integration gives you one.",listGone:"This list no longer exists in Home Assistant. Pick another one.",listSilent:"This list isn't answering. Check it in Home Assistant.",listLow:"Offer it for what is running low too"};var $s={out:"Out",outNone:"Nothing has run out.",has:"{bar} has {name}",sharedHas:"There is {name} for all bars",bought:"Bought",boughtOne:"{name} is back",next:"Buy next",nextHint:"What a single purchase would let you make, the most first.",nextNone:"No single purchase would open up another drink.",opens:{one:"Opens up {count} recipe",other:"Opens up {count} recipes"},away:"There is some at {bar}, which is put away",all:"Show all {count}",add:"Add to the shopping list",listed:"{name} is on the shopping list",listedAlready:"{name} was already on the shopping list"};var xs={which:"Which bar",all:"All bars",ready:"Ready now",readyNone:"Nothing can be made here right now.",fetch:"Ready if you fetch something",short:"One short",filter:"Filter",surprise:"Surprise me",how:"How about this one?",another:"Another one",emptyTitle:"Your bar is empty",emptyText:"Add what you have at home, and the drinks you can make show here.",emptyAdd:"Fill the bar",noMatch:"Nothing that can be made matches the filter."};var ks={ml:"{n} ml",cl:"{n} cl",oz:"{n} oz",dash:{one:"{n} dash",other:"{n} dashes"},drop:{one:"{n} drop",other:"{n} drops"},barspoon:{one:"{n} barspoon",other:"{n} barspoons"},tsp:"{n} tsp",tbsp:"{n} tbsp",piece:"{n}",slice:{one:"{n} slice",other:"{n} slices"},wedge:{one:"{n} wedge",other:"{n} wedges"},twist:{one:"{n} twist",other:"{n} twists"},leaf:{one:"{n} leaf",other:"{n} leaves"},sprig:{one:"{n} sprig",other:"{n} sprigs"},pinch:{one:"{n} pinch",other:"{n} pinches"},top_up:"top up",rinse:"rinse"};var Ss={ml:"ml",cl:"cl",oz:"oz",dash:"dashes",drop:"drops",barspoon:"barspoons",tsp:"tsp",tbsp:"tbsp",piece:"pieces",slice:"slices",wedge:"wedges",twist:"twists of peel",leaf:"leaves",sprig:"sprigs",pinch:"pinches",top_up:"top up",rinse:"rinse the glass"};var zs={slice:{one:"{n} {name} slice",other:"{n} {name} slices"},wedge:{one:"{n} {name} wedge",other:"{n} {name} wedges"},twist:{one:"{n} {name} twist",other:"{n} {name} twists"},leaf:{one:"{n} {name} leaf",other:"{n} {name} leaves"},sprig:{one:"{n} {name} sprig",other:"{n} {name} sprigs"}};var As={title:"Want to make",hint:"Drinks to try, and beers and wines too. A drink here is marked in Tonight when it can be made.",none:"Nothing on the list yet.",listed:"On the Want to make list",what:"A drink, a beer, a wine\u2026",note:"Note",add:"Add",done:"Done",doneOn:"Done {date}",again:"Want again",remove:"Take {name} off the list",removed:"{name} is off the list",ticked:"{name} is done",added:"{name} is on the list",by:"Added by {name}",doneList:{one:"{count} done",other:"{count} done"}};var Es={add:Ji,amount:Xi,bar:Qi,card:Zi,common:es,diff:ts,drinks:is,edit:ss,empty:ns,family:as,glassGroup:rs,how:os,ice:ls,item:ds,kind:ps,log:cs,made:hs,make:us,method:ms,nav:gs,occasion:fs,photos:bs,ready:vs,recipe:ys,served:ws,settings:_s,shopping:$s,tonight:xs,unit:ks,unitName:Ss,unitOf:zs,want:As};var Ps=["sv"];var O={language:"en",texts:{}};function Ze(n,t){O.texts[n]=t}var Ts=n=>Ps.find(t=>t.toLowerCase()===n);function ea(n){let t=(n||"en").toLowerCase().replace("_","-");return Ts(t)??Ts(t.split("-")[0])??"en"}var Ft;function Ls(n){Ft=n}function Cs(n){return n?ta(n.locale?.language||n.language):void 0}function ta(n){let t=ea(n);if(Ft)return Ft.use(t);O.language=t}function Ms(n,t){let e=t.indexOf(".");return O.texts[n]?.areas[t.slice(0,e)]?.[t.slice(e+1)]}function ia(n,t){return t?n.replace(/\{(\w+)\}/g,(e,i)=>{let s=t[i];return s==null?e:String(s)}):n}function r(n,t){let e=O.language,i=Ms(e,n);return i===void 0&&(i=Ms(e="en",n)),i===void 0?n:(typeof i!="string"&&(i=i[new Intl.PluralRules(e).select(Number(t?.count??0))]??i.other),ia(i,t))}function et(n,t=O.language){return O.texts[t]?.ingredients?.[n]??O.texts.en?.ingredients?.[n]??n}function Is(n){return O.texts[O.language]?.names?.one[n]??et(n)}var Os=n=>(O.texts[O.language]??O.texts.en)?.names?.capital.includes(n)??!1;function ze(n,t,e=O.language){return O.texts[e]?.names?.[n][t]??O.texts.en?.names?.[n][t]??t}var I=()=>O.language;function Wt(n){if(n&&typeof n=="object"){let t=n;if(t.translation_domain==="swizzle"&&t.translation_key){let e=O.texts[O.language]?.exceptions[t.translation_key]??O.texts.en?.exceptions[t.translation_key];if(e)return e}if("message"in t)return String(t.message)}return String(n)}var sa=4e3,na=15e3,aa=6e5,tt=class{constructor(t,e=sa,i=na,s=ra){this.loaded=new Set;this.busy=new Set;this.attempts=new Map;this.waits=new Map;this.wanted="en";this.fetch=t,this.patience=e,this.retry=i,this.changed=s}use(t){if(this.wanted=t,t==="en"||this.loaded.has(t)){this.apply(t);return}let e=this.waits.get(t);if(e)return e;if(this.attempts.has(t)){this.apply(t),this.busy.has(t)||this.start(t);return}let i,s=Promise.race([this.start(t),new Promise(a=>i=setTimeout(a,this.patience))]).then(()=>{clearTimeout(i),this.waits.delete(t),this.wanted===t&&this.apply(t)});return this.waits.set(t,s),s}async start(t){let e=(this.attempts.get(t)??0)+1;this.attempts.set(t,e),this.busy.add(t);try{Ze(t,await this.fetch(t,e))}catch(i){console.warn(`Swizzle: couldn't load the "${t}" texts, showing English`,i),setTimeout(()=>{this.wanted===t?this.start(t):this.busy.delete(t)},Math.min(this.retry*2**(e-1),aa));return}this.busy.delete(t),this.loaded.add(t),!this.waits.has(t)&&this.wanted===t&&(this.apply(t),this.changed())}apply(t){O.language=O.texts[t]?t:"en"}};function ra(){let n=t=>{for(let e of t.querySelectorAll("*"))e.localName.startsWith("swizzle-")&&e.requestUpdate?.(),e.shadowRoot&&n(e.shadowRoot)};n(document)}var Hs=async(n,t)=>{let e=`panel-${n}`,i=t>1?`&try=${t}`:"";return(await import(new URL(`./languages/${e}.js?v=${v[e]}${i}`,import.meta.url).href)).default};Ze("en",{areas:Es,exceptions:Gi,ingredients:Ki,names:Yi});Ls(new tt(Hs));var it=globalThis,st=it.ShadowRoot&&(it.ShadyCSS===void 0||it.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,qt=Symbol(),Ds=new WeakMap,He=class{constructor(t,e,i){if(this._$cssResult$=!0,i!==qt)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e}get styleSheet(){let t=this.o,e=this.t;if(st&&t===void 0){let i=e!==void 0&&e.length===1;i&&(t=Ds.get(e)),t===void 0&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),i&&Ds.set(e,t))}return t}toString(){return this.cssText}},Bs=n=>new He(typeof n=="string"?n:n+"",void 0,qt),$=(n,...t)=>{let e=n.length===1?n[0]:t.reduce((i,s,a)=>i+(o=>{if(o._$cssResult$===!0)return o.cssText;if(typeof o=="number")return o;throw Error("Value passed to 'css' function must be a 'css' function result: "+o+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+n[a+1],n[0]);return new He(e,n,qt)},Rs=(n,t)=>{if(st)n.adoptedStyleSheets=t.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of t){let i=document.createElement("style"),s=it.litNonce;s!==void 0&&i.setAttribute("nonce",s),i.textContent=e.cssText,n.appendChild(i)}},jt=st?n=>n:n=>n instanceof CSSStyleSheet?(t=>{let e="";for(let i of t.cssRules)e+=i.cssText;return Bs(e)})(n):n;var{is:oa,defineProperty:la,getOwnPropertyDescriptor:da,getOwnPropertyNames:pa,getOwnPropertySymbols:ca,getPrototypeOf:ha}=Object,nt=globalThis,Ns=nt.trustedTypes,ua=Ns?Ns.emptyScript:"",ma=nt.reactiveElementPolyfillSupport,De=(n,t)=>n,Vt={toAttribute(n,t){switch(t){case Boolean:n=n?ua:null;break;case Object:case Array:n=n==null?n:JSON.stringify(n)}return n},fromAttribute(n,t){let e=n;switch(t){case Boolean:e=n!==null;break;case Number:e=n===null?null:Number(n);break;case Object:case Array:try{e=JSON.parse(n)}catch{e=null}}return e}},Ws=(n,t)=>!oa(n,t),Fs={attribute:!0,type:String,converter:Vt,reflect:!1,useDefault:!1,hasChanged:Ws};Symbol.metadata??=Symbol("metadata"),nt.litPropertyMetadata??=new WeakMap;var ie=class extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,e=Fs){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(t)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(t,e),!e.noAccessor){let i=Symbol(),s=this.getPropertyDescriptor(t,i,e);s!==void 0&&la(this.prototype,t,s)}}static getPropertyDescriptor(t,e,i){let{get:s,set:a}=da(this.prototype,t)??{get(){return this[e]},set(o){this[e]=o}};return{get:s,set(o){let l=s?.call(this);a?.call(this,o),this.requestUpdate(t,l,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.get(t)??Fs}static _$Ei(){if(this.hasOwnProperty(De("elementProperties")))return;let t=ha(this);t.finalize(),t.l!==void 0&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty(De("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(De("properties"))){let e=this.properties,i=[...pa(e),...ca(e)];for(let s of i)this.createProperty(s,e[s])}let t=this[Symbol.metadata];if(t!==null){let e=litPropertyMetadata.get(t);if(e!==void 0)for(let[i,s]of e)this.elementProperties.set(i,s)}this._$Eh=new Map;for(let[e,i]of this.elementProperties){let s=this._$Eu(e,i);s!==void 0&&this._$Eh.set(s,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(t){let e=[];if(Array.isArray(t)){let i=new Set(t.flat(1/0).reverse());for(let s of i)e.unshift(jt(s))}else t!==void 0&&e.push(jt(t));return e}static _$Eu(t,e){let i=e.attribute;return i===!1?void 0:typeof i=="string"?i:typeof t=="string"?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this))}addController(t){(this._$EO??=new Set).add(t),this.renderRoot!==void 0&&this.isConnected&&t.hostConnected?.()}removeController(t){this._$EO?.delete(t)}_$E_(){let t=new Map,e=this.constructor.elementProperties;for(let i of e.keys())this.hasOwnProperty(i)&&(t.set(i,this[i]),delete this[i]);t.size>0&&(this._$Ep=t)}createRenderRoot(){let t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return Rs(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(t=>t.hostConnected?.())}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.())}attributeChangedCallback(t,e,i){this._$AK(t,i)}_$ET(t,e){let i=this.constructor.elementProperties.get(t),s=this.constructor._$Eu(t,i);if(s!==void 0&&i.reflect===!0){let a=(i.converter?.toAttribute!==void 0?i.converter:Vt).toAttribute(e,i.type);this._$Em=t,a==null?this.removeAttribute(s):this.setAttribute(s,a),this._$Em=null}}_$AK(t,e){let i=this.constructor,s=i._$Eh.get(t);if(s!==void 0&&this._$Em!==s){let a=i.getPropertyOptions(s),o=typeof a.converter=="function"?{fromAttribute:a.converter}:a.converter?.fromAttribute!==void 0?a.converter:Vt;this._$Em=s;let l=o.fromAttribute(e,a.type);this[s]=l??this._$Ej?.get(s)??l,this._$Em=null}}requestUpdate(t,e,i,s=!1,a){if(t!==void 0){let o=this.constructor;if(s===!1&&(a=this[t]),i??=o.getPropertyOptions(t),!((i.hasChanged??Ws)(a,e)||i.useDefault&&i.reflect&&a===this._$Ej?.get(t)&&!this.hasAttribute(o._$Eu(t,i))))return;this.C(t,e,i)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(t,e,{useDefault:i,reflect:s,wrapped:a},o){i&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,o??e??this[t]),a!==!0||o!==void 0)||(this._$AL.has(t)||(this.hasUpdated||i||(e=void 0),this._$AL.set(t,e)),s===!0&&this._$Em!==t&&(this._$Eq??=new Set).add(t))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let t=this.scheduleUpdate();return t!=null&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[s,a]of this._$Ep)this[s]=a;this._$Ep=void 0}let i=this.constructor.elementProperties;if(i.size>0)for(let[s,a]of i){let{wrapped:o}=a,l=this[s];o!==!0||this._$AL.has(s)||l===void 0||this.C(s,void 0,a,l)}}let t=!1,e=this._$AL;try{t=this.shouldUpdate(e),t?(this.willUpdate(e),this._$EO?.forEach(i=>i.hostUpdate?.()),this.update(e)):this._$EM()}catch(i){throw t=!1,this._$EM(),i}t&&this._$AE(e)}willUpdate(t){}_$AE(t){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return!0}update(t){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(t){}firstUpdated(t){}};ie.elementStyles=[],ie.shadowRootOptions={mode:"open"},ie[De("elementProperties")]=new Map,ie[De("finalized")]=new Map,ma?.({ReactiveElement:ie}),(nt.reactiveElementVersions??=[]).push("2.1.2");var Gt=globalThis,qs=n=>n,at=Gt.trustedTypes,js=at?at.createPolicy("lit-html",{createHTML:n=>n}):void 0,Kt="$lit$",se=`lit$${Math.random().toFixed(9).slice(2)}$`,Yt="?"+se,ga=`<${Yt}>`,ye=document,Re=()=>ye.createComment(""),Ne=n=>n===null||typeof n!="object"&&typeof n!="function",Jt=Array.isArray,Js=n=>Jt(n)||typeof n?.[Symbol.iterator]=="function",Ut=`[ 	
-\f\r]`,Be=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,Vs=/-->/g,Us=/>/g,be=RegExp(`>|${Ut}(?:([^\\s"'>=/]+)(${Ut}*=${Ut}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),Gs=/'/g,Ks=/"/g,Xs=/^(?:script|style|textarea|title)$/i,Xt=n=>(t,...e)=>({_$litType$:n,strings:t,values:e}),d=Xt(1),$e=Xt(2),rl=Xt(3),F=Symbol.for("lit-noChange"),u=Symbol.for("lit-nothing"),Ys=new WeakMap,ve=ye.createTreeWalker(ye,129);function Qs(n,t){if(!Jt(n)||!n.hasOwnProperty("raw"))throw Error("invalid template strings array");return js!==void 0?js.createHTML(t):t}var Zs=(n,t)=>{let e=n.length-1,i=[],s,a=t===2?"<svg>":t===3?"<math>":"",o=Be;for(let l=0;l<e;l++){let p=n[l],c,g,h=-1,m=0;for(;m<p.length&&(o.lastIndex=m,g=o.exec(p),g!==null);)m=o.lastIndex,o===Be?g[1]==="!--"?o=Vs:g[1]!==void 0?o=Us:g[2]!==void 0?(Xs.test(g[2])&&(s=RegExp("</"+g[2],"g")),o=be):g[3]!==void 0&&(o=be):o===be?g[0]===">"?(o=s??Be,h=-1):g[1]===void 0?h=-2:(h=o.lastIndex-g[2].length,c=g[1],o=g[3]===void 0?be:g[3]==='"'?Ks:Gs):o===Ks||o===Gs?o=be:o===Vs||o===Us?o=Be:(o=be,s=void 0);let f=o===be&&n[l+1].startsWith("/>")?" ":"";a+=o===Be?p+ga:h>=0?(i.push(c),p.slice(0,h)+Kt+p.slice(h)+se+f):p+se+(h===-2?l:f)}return[Qs(n,a+(n[e]||"<?>")+(t===2?"</svg>":t===3?"</math>":"")),i]},Fe=class n{constructor({strings:t,_$litType$:e},i){let s;this.parts=[];let a=0,o=0,l=t.length-1,p=this.parts,[c,g]=Zs(t,e);if(this.el=n.createElement(c,i),ve.currentNode=this.el.content,e===2||e===3){let h=this.el.content.firstChild;h.replaceWith(...h.childNodes)}for(;(s=ve.nextNode())!==null&&p.length<l;){if(s.nodeType===1){if(s.hasAttributes())for(let h of s.getAttributeNames())if(h.endsWith(Kt)){let m=g[o++],f=s.getAttribute(h).split(se),b=/([.?@])?(.*)/.exec(m);p.push({type:1,index:a,name:b[2],strings:f,ctor:b[1]==="."?ot:b[1]==="?"?lt:b[1]==="@"?dt:_e}),s.removeAttribute(h)}else h.startsWith(se)&&(p.push({type:6,index:a}),s.removeAttribute(h));if(Xs.test(s.tagName)){let h=s.textContent.split(se),m=h.length-1;if(m>0){s.textContent=at?at.emptyScript:"";for(let f=0;f<m;f++)s.append(h[f],Re()),ve.nextNode(),p.push({type:2,index:++a});s.append(h[m],Re())}}}else if(s.nodeType===8)if(s.data===Yt)p.push({type:2,index:a});else{let h=-1;for(;(h=s.data.indexOf(se,h+1))!==-1;)p.push({type:7,index:a}),h+=se.length-1}a++}}static createElement(t,e){let i=ye.createElement("template");return i.innerHTML=t,i}};function we(n,t,e=n,i){if(t===F)return t;let s=i!==void 0?e._$Co?.[i]:e._$Cl,a=Ne(t)?void 0:t._$litDirective$;return s?.constructor!==a&&(s?._$AO?.(!1),a===void 0?s=void 0:(s=new a(n),s._$AT(n,e,i)),i!==void 0?(e._$Co??=[])[i]=s:e._$Cl=s),s!==void 0&&(t=we(n,s._$AS(n,t.values),s,i)),t}var rt=class{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){let{el:{content:e},parts:i}=this._$AD,s=(t?.creationScope??ye).importNode(e,!0);ve.currentNode=s;let a=ve.nextNode(),o=0,l=0,p=i[0];for(;p!==void 0;){if(o===p.index){let c;p.type===2?c=new Ae(a,a.nextSibling,this,t):p.type===1?c=new p.ctor(a,p.name,p.strings,this,t):p.type===6&&(c=new pt(a,this,t)),this._$AV.push(c),p=i[++l]}o!==p?.index&&(a=ve.nextNode(),o++)}return ve.currentNode=ye,s}p(t){let e=0;for(let i of this._$AV)i!==void 0&&(i.strings!==void 0?(i._$AI(t,i,e),e+=i.strings.length-2):i._$AI(t[e])),e++}},Ae=class n{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,i,s){this.type=2,this._$AH=u,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=i,this.options=s,this._$Cv=s?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode,e=this._$AM;return e!==void 0&&t?.nodeType===11&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){t=we(this,t,e),Ne(t)?t===u||t==null||t===""?(this._$AH!==u&&this._$AR(),this._$AH=u):t!==this._$AH&&t!==F&&this._(t):t._$litType$!==void 0?this.$(t):t.nodeType!==void 0?this.T(t):Js(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==u&&Ne(this._$AH)?this._$AA.nextSibling.data=t:this.T(ye.createTextNode(t)),this._$AH=t}$(t){let{values:e,_$litType$:i}=t,s=typeof i=="number"?this._$AC(t):(i.el===void 0&&(i.el=Fe.createElement(Qs(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===s)this._$AH.p(e);else{let a=new rt(s,this),o=a.u(this.options);a.p(e),this.T(o),this._$AH=a}}_$AC(t){let e=Ys.get(t.strings);return e===void 0&&Ys.set(t.strings,e=new Fe(t)),e}k(t){Jt(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,i,s=0;for(let a of t)s===e.length?e.push(i=new n(this.O(Re()),this.O(Re()),this,this.options)):i=e[s],i._$AI(a),s++;s<e.length&&(this._$AR(i&&i._$AB.nextSibling,s),e.length=s)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){let i=qs(t).nextSibling;qs(t).remove(),t=i}}setConnected(t){this._$AM===void 0&&(this._$Cv=t,this._$AP?.(t))}},_e=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,i,s,a){this.type=1,this._$AH=u,this._$AN=void 0,this.element=t,this.name=e,this._$AM=s,this.options=a,i.length>2||i[0]!==""||i[1]!==""?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=u}_$AI(t,e=this,i,s){let a=this.strings,o=!1;if(a===void 0)t=we(this,t,e,0),o=!Ne(t)||t!==this._$AH&&t!==F,o&&(this._$AH=t);else{let l=t,p,c;for(t=a[0],p=0;p<a.length-1;p++)c=we(this,l[i+p],e,p),c===F&&(c=this._$AH[p]),o||=!Ne(c)||c!==this._$AH[p],c===u?t=u:t!==u&&(t+=(c??"")+a[p+1]),this._$AH[p]=c}o&&!s&&this.j(t)}j(t){t===u?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}},ot=class extends _e{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===u?void 0:t}},lt=class extends _e{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==u)}},dt=class extends _e{constructor(t,e,i,s,a){super(t,e,i,s,a),this.type=5}_$AI(t,e=this){if((t=we(this,t,e,0)??u)===F)return;let i=this._$AH,s=t===u&&i!==u||t.capture!==i.capture||t.once!==i.once||t.passive!==i.passive,a=t!==u&&(i===u||s);s&&this.element.removeEventListener(this.name,this,i),a&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}},pt=class{constructor(t,e,i){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(t){we(this,t)}},en={M:Kt,P:se,A:Yt,C:1,L:Zs,R:rt,D:Js,V:we,I:Ae,H:_e,N:lt,U:dt,B:ot,F:pt},fa=Gt.litHtmlPolyfillSupport;fa?.(Fe,Ae),(Gt.litHtmlVersions??=[]).push("3.3.3");var tn=(n,t,e)=>{let i=e?.renderBefore??t,s=i._$litPart$;if(s===void 0){let a=e?.renderBefore??null;i._$litPart$=s=new Ae(t.insertBefore(Re(),a),a,void 0,e??{})}return s._$AI(n),s};var Qt=globalThis,x=class extends ie{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=tn(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return F}};x._$litElement$=!0,x.finalized=!0,Qt.litElementHydrateSupport?.({LitElement:x});var ba=Qt.litElementPolyfillSupport;ba?.({LitElement:x});(Qt.litElementVersions??=[]).push("4.2.2");var ct=["have","low","out"],ht=["ml","cl","oz"],sn=["g","oz"],nn=["wine","fortified","spirit","beer","soft"],Zt=["ready","swap","fetch","short"],z=(n,t)=>(e,...i)=>e.callWS({type:`swizzle/${n}`,...t(...i)}),y={data:z("data",()=>({})),builtin:z("builtin",()=>({})),saveBar:z("bar/save",(n,t)=>({...n,...t&&{bar_id:t}})),putAway:z("bar/put_away",(n,t)=>({bar_id:n,away:t})),deleteBar:z("bar/delete",n=>({bar_id:n})),addItem:z("item/save",n=>n),saveItem:z("item/save",(n,t)=>({...t,item_id:n})),setStatus:z("item/status",(n,t)=>({item_id:n,status:t})),openSpare:z("item/open_spare",n=>({item_id:n})),moveItem:z("item/move",(n,t,e)=>({item_id:n,bar_id:t,...e&&{quantity:e}})),deleteItem:z("item/delete",n=>({item_id:n})),saveIngredient:z("ingredient/save",(n,t)=>({...n,...t&&{ingredient_id:t}})),deleteIngredient:z("ingredient/delete",n=>({ingredient_id:n})),setGlass:z("ingredient/glass",(n,t)=>({ingredient_id:n,glass:t})),addDrink:z("drink/add",(n,t)=>({...n,version:t})),saveDrink:z("drink/save",(n,t)=>({...t,drink_id:n})),deleteDrink:z("drink/delete",n=>({drink_id:n})),hideDrink:z("drink/hide",(n,t)=>({drink_id:n,hidden:t})),setHouse:z("drink/house",n=>({version_id:n})),addVersion:z("version/add",(n,t,e,i)=>({...e,drink_id:n,based_on:t,...i&&{pour_id:i}})),saveVersion:z("version/save",(n,t)=>({...t,version_id:n})),deleteVersion:z("version/delete",n=>({version_id:n})),addWant:z("want/add",n=>n),saveWant:z("want/save",(n,t)=>({...t,want_id:n})),tickWant:z("want/tick",(n,t)=>({want_id:n,done:t})),deleteWant:z("want/delete",n=>({want_id:n})),setAmount:z("item/amount",(n,t)=>({item_id:n,remaining_ml:t})),weigh:z("item/amount",(n,t,e)=>({item_id:n,grams:t,weighed:e})),readScale:z("scale/read",()=>({})),setDensity:z("ingredient/density",(n,t)=>({ingredient_id:n,density:t})),logPour:z("pour/log",n=>n),savePour:z("pour/save",(n,t)=>({...t,pour_id:n})),ratePour:z("pour/rate",(n,t)=>({pour_id:n,rating:t})),deletePour:z("pour/delete",n=>({pour_id:n})),setFavourite:z("drink/favourite",(n,t)=>({drink_id:n,on:t})),setPhotos:z("photos/set",(n,t,e)=>({of:n,id_of:t,photo_ids:e})),addToList:z("shopping/add",n=>n),saveSettings:z("settings/save",n=>n),savePlaces:z("locations/save",n=>({locations:n}))};function A(n,t){customElements.get(n)||customElements.define(n,t)}var ei=n=>{try{return localStorage.getItem(n)}catch{return null}},ti=(n,t)=>{try{localStorage.setItem(n,t)}catch{}},an="swizzle-bar",rn="swizzle-bar-group",on="swizzle-tonight-closed",N=()=>ei(an),ut=n=>ti(an,n),ln=()=>ei(rn)==="place"?"place":"kind",dn=n=>ti(rn,n),pn=()=>new Set((ei(on)??"").split(",").filter(Boolean)),cn=n=>ti(on,[...n].join(","));var ii="kind:",mt=n=>n.startsWith(ii)?{parent_id:null,kind:n.slice(ii.length)}:{parent_id:n};function Ee(n,t,e=!1){return d`${t?u:d`<option value="" selected disabled>${r("add.ownPick")}</option>`}
-  ${n.kinds.map(i=>{let s=r(`kind.${i}`);return d`<optgroup label=${s}>
-      ${n.tree(i).map(({one:a,depth:o})=>d`<option value=${a.id} ?selected=${a.id===t}>${"\u2003".repeat(o)}${a.name}</option>`)}
-      ${e?d`<option value=${ii+i}>${r("add.ownOther",{kind:s})}</option>`:u}
-    </optgroup>`})}`}var K=n=>n.normalize("NFD").replace(/[\p{M}'’]/gu,"").toLowerCase(),xe=(n,t)=>n.name.localeCompare(t.name,I()),si=n=>n.split(/[^\p{L}\p{N}]+/u);function ni(n){let t=K(n.trim()),e=si(t).filter(Boolean);return i=>{let s=K(i);if(!(!e.length||!e.every(a=>si(s).some(o=>o.startsWith(a)))))return s===t?0:e.every(a=>si(s).includes(a))?1:s.startsWith(t)?2:3}}function ft(n,t){let e=t.map(n).filter(i=>i!==void 0);return e.length?Math.min(...e):void 0}var gt=class{constructor(t,e,i=[]){this.all=new Map;this.below=new Map;this.kinds=t.kinds,this.kindGlass=t.lists.kind_glass;for(let s of t.ingredients)this.all.set(s.id,{...s,name:et(s.id),builtin:!0});for(let s of e)this.all.set(s.id,{...s,name:s.name??"",builtin:!1});for(let{id:s,glass:a}of i){let o=this.all.get(s);o&&a&&this.all.set(s,{...o,glass:a})}for(let s of this.all.values()){let a=s.parent_id??null;this.below.set(a,[...this.below.get(a)??[],s])}for(let s of this.below.values())s.sort(xe)}get(t){return this.all.get(t)}name(t){return this.all.get(t)?.name??""}own(){return[...this.all.values()].filter(t=>!t.builtin).sort(xe)}above(t){let e=[];for(let i=this.up(this.all.get(t));i;i=this.up(i))e.unshift(i.name);return e}up(t){return t?.parent_id?this.all.get(t.parent_id):void 0}tree(t){let e=[],i=(s,a)=>{for(let o of s)e.push({one:o,depth:a}),i(this.below.get(o.id)??[],a+1)};return i((this.below.get(null)??[]).filter(s=>s.kind===t),0),e}search(t){let e=ni(t),i=[];for(let s of this.all.values()){let a=ft(e,this.names(s.id));if(a!==void 0){i.push({one:s,rank:a});continue}let o=s.aliases?.find(l=>e(l)!==void 0);o&&i.push({one:s,alias:o,rank:e(o)})}return i.sort((s,a)=>s.rank-a.rank||xe(s.one,a.one)).map(({one:s,alias:a})=>({one:s,alias:a}))}names(t){let e=this.all.get(t);return e?[e.name,...e.builtin?[et(t,"en")]:[]]:[]}one(t){return this.all.get(t)?.builtin?Is(t):this.name(t)}inline(t,e=this.name(t)){return this.all.get(t)?.builtin&&!Os(t)?e.charAt(0).toLocaleLowerCase(I())+e.slice(1):e}line(t){let e=[];for(let i=this.all.get(t);i;i=this.up(i))e.push(i);return e}root(t){return this.line(t).at(-1)}abv(t){return this.line(t).find(e=>e.abv!=null)?.abv??null}is(t,e){return this.line(t).some(i=>i[e])}glass(t){let e=this.line(t);return e.find(i=>i.glass)?.glass??this.kindGlass[e[0]?.kind]??null}};function P(n,t){let e=n.label??t.name(n.ingredient_id);return n.vintage?`${e} ${n.vintage}`:e}var le=({status:n,count:t,spares:e,size_ml:i,remaining_ml:s,amount_at:a,bought_on:o,opened_on:l,best_before:p})=>({status:n,count:t,spares:e,size_ml:i,remaining_ml:s,amount_at:a,bought_on:o,opened_on:l,best_before:p}),bt=n=>["spirit","liqueur","fortified_wine","wine","beer_cider","syrup","juice","mixer"].includes(n??""),j=n=>n.bars.filter(t=>!t.away),D="all";function We(n,t){return t===D&&j(n).length>1?D:n.bars.find(e=>e.id===t)?.id??j(n)[0]?.id??""}function hn(n,t){let e=We(n,t);return e===D||j(n).some(i=>i.id===e)?e:j(n)[0]?.id??""}function un(n,t){let e=j(n),i=o=>n.items.filter(l=>l.bar_id===o);if(t===D)return[...e.map(o=>({bar:o,items:i(o.id)})),{bar:null,items:i(null)}].filter(o=>o.items.length);let s=n.bars.find(o=>o.id===t);if(!s)return[];if(s.away)return[{items:i(s.id)}];if(e.length===1)return[{items:[...i(s.id),...i(null)]}];let a=i(null);return[{items:i(s.id)},...a.length?[{bar:null,items:a}]:[]]}function mn(n,t,e,i){let s=t==="kind"?i.kinds:[...e.settings.locations.map(l=>l.id),""],a=l=>t==="kind"?i.get(l.ingredient_id)?.kind??"other":l.location??"",o=new Map(n.map(l=>[l.id,P(l,i)]));return s.map(l=>({key:l,items:n.filter(p=>a(p)===l).sort((p,c)=>o.get(p.id).localeCompare(o.get(c.id),I()))})).filter(l=>l.items.length)}function ai(n,t=new Date){let e=s=>String(s).padStart(2,"0"),i=`${t.getFullYear()}-${e(t.getMonth()+1)}-${e(t.getDate())}`;return n.status!=="out"&&n.best_before!==null&&n.best_before<i}function gn(n){let t=["beer_cider","mixer","fresh","dairy_egg"].includes(n);return{count:t,spares:!t,abv:["spirit","liqueur","fortified_wine","wine","beer_cider","bitters"].includes(n),serve:["spirit","liqueur","fortified_wine","wine","beer_cider","bitters","juice","mixer"].includes(n),label:n!=="fresh",maker:["spirit","fortified_wine","wine","beer_cider"].includes(n),vintage:["fortified_wine","wine"].includes(n),opened:n!=="fresh"}}var qe=["tonight","drinks","bar","shopping","log","menus","settings"],va="/swizzle",T=(n,...t)=>[va,...n===qe[0]?[]:[n],...t.map(encodeURIComponent)].join("/"),fn=n=>n.split("/").filter(Boolean);function bn(n){let t=fn(n)[0];return qe.find(e=>e===t)??qe[0]}function ri(n){try{return fn(n).slice(1).map(decodeURIComponent)}catch{return[]}}function oi(n,t){t?history.replaceState(history.state,"",n):history.pushState({swizzle:!0},"",n),window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:t}}))}function je(n){oi(T(n),!0)}function Pe(n){oi(n,!1)}function Te(n){oi(n,!0)}function R(n){history.state?.swizzle?history.back():je(n)}var li=n=>n.ctrlKey||n.metaKey||n.shiftKey;function L(n,t,e=Pe){li(n)||(n.preventDefault(),e(t))}var E=$`
+var v={"panel-sv":"8e8eac838300"};var os={not_loaded:"Swizzle is not loaded",read_only:"An admin has made you read-only, so you can't change this",not_found:"That no longer exists. Someone may have removed it",name_missing:"Give it a name first",kind_missing:"Choose what kind of ingredient it is",last_bar:"At least one bar has to stay in use",bar_has_items:"Move, share or delete what is in this bar first",ingredient_in_use:"Something still uses this ingredient",under_itself:"An ingredient can't be placed under itself",no_spares:"There are no spares left",same_bar:"It is already there",bad_quantity:"There aren't that many to move",amount_missing:"Say how much of each ingredient",lines_missing:"A recipe needs at least one ingredient",glass_missing:"Choose a glass, or describe it in a few words",riff_of_itself:"A drink can't be a riff on itself",last_version:"This is the drink's only version. Delete the drink instead",want_missing:"Pick a drink, or write what you want to try",not_yours:"You can only change what you logged yourself",in_the_future:"That is in the future. Check the date and time",not_measured:"Only what is poured can be measured: spirits, liqueurs, wine, beer, syrups, juice and mixers",counted:"This is counted in whole ones. Clear the count first to keep track of how much is left in one",size_missing:"Say how big the bottle is first",more_than_full:"That is more than the bottle holds",empty_unknown:"Swizzle doesn't know what the empty bottle weighs yet. Weigh one when it is new, or when it is empty",weight_too_low:"That is less than the empty bottle weighs. Is it the right bottle, and is the scale set to zero?",weight_too_high:"That is more than the bottle weighs when it is full. Is it the right bottle and size?",looks_empty:"That is what the empty bottle weighs. Is it out?",weight_not_full:"A full bottle of this size weighs more than that",weight_too_heavy:"No bottle of this size is that heavy. Check the weight and the size",weights_disagree:"The full and the empty weight don't fit together for a bottle of this size. Check them both",no_scale:"Pick a scale in Settings first",scale_silent:"The scale isn't answering. Check it in Home Assistant",scale_nothing:"The scale shows nothing. Put the bottle on it and try again",photo_unreadable:"That isn't a photo Swizzle can read. Use a JPEG, PNG or WebP",photo_too_big:"That photo is too big",photos_enough:"There is no room for more photos here",no_list:"Pick a shopping list in Settings first",list_gone:"The shopping list picked in Settings no longer exists in Home Assistant. Pick another one",list_silent:"The shopping list isn't answering. Check it in Home Assistant",list_locked:"Nothing can be added to the list picked in Settings. Pick another one",list_failed:"Home Assistant couldn't add to the shopping list. Try again",drink_unknown:"There is no drink called {name}",version_unknown:"Say which version of {drink}: {list}",item_unknown:"There is nothing called {name}",bar_unknown:"There is no bar called {name}",bar_away:"{bar} is put away",which_drink:"{name} could be {list}. Say which",which_bar:"Say which bar: {list}",which_item:"{name} could be {list}. Say which",several_alike:"There are several called {name} there. Use the id of the right one",admins_only:"Only an admin can do this",swap_itself:"An ingredient can't stand in for itself",import_not_ours:"This isn't a file from Swizzle",import_damaged:"This file is damaged or was changed by hand, so nothing was imported",import_newer:"This file comes from a newer version of Swizzle. Update Swizzle here first",import_too_big:"This file is too big",import_unknown_ingredient:"This file uses an ingredient that this version of Swizzle doesn't have: {name}. Update Swizzle and try again",import_loop:"With this file, {name} would be placed under itself. Nothing was imported",import_gone:"It was too long ago that this file was chosen. Choose it again"},ls={whiskey:"Whiskey",bourbon:"Bourbon",rye_whiskey:"Rye whiskey",tennessee_whiskey:"Tennessee whiskey",irish_whiskey:"Irish whiskey",canadian_whisky:"Canadian whisky",japanese_whisky:"Japanese whisky",scotch:"Scotch",blended_scotch:"Blended Scotch",single_malt_scotch:"Single malt Scotch",islay_scotch:"Smoky Islay Scotch",gin:"Gin",london_dry_gin:"London dry gin",plymouth_gin:"Plymouth gin",old_tom_gin:"Old Tom gin",navy_strength_gin:"Navy strength gin",genever:"Genever",vodka:"Vodka",citrus_vodka:"Citrus vodka",vanilla_vodka:"Vanilla vodka",rum:"Rum",white_rum:"White rum",aged_rum:"Aged rum",dark_rum:"Dark rum",jamaican_rum:"Jamaican rum",overproof_rum:"Overproof rum",spiced_rum:"Spiced rum",rhum_agricole:"Rhum agricole",cachaca:"Cacha\xE7a",agave_spirit:"Agave spirit",tequila:"Tequila",blanco_tequila:"Blanco tequila",reposado_tequila:"Reposado tequila",anejo_tequila:"A\xF1ejo tequila",mezcal:"Mezcal",brandy:"Brandy",cognac:"Cognac",armagnac:"Armagnac",pisco:"Pisco",grappa:"Grappa",apple_brandy:"Apple brandy",calvados:"Calvados",fruit_brandy:"Fruit brandy (eau de vie)",kirsch:"Kirsch",aquavit:"Aquavit",absinthe:"Absinthe",pastis:"Pastis",shochu:"Shochu",orange_liqueur:"Orange liqueur",triple_sec:"Triple sec",dry_curacao:"Dry cura\xE7ao",blue_curacao:"Blue cura\xE7ao",cognac_orange_liqueur:"Cognac orange liqueur",bitter_aperitif:"Bitter aperitif",campari:"Campari",aperol:"Aperol",amaro:"Amaro",fernet:"Fernet",cynar:"Cynar",herbal_liqueur:"Herbal liqueur",green_chartreuse:"Green Chartreuse",yellow_chartreuse:"Yellow Chartreuse",benedictine:"B\xE9n\xE9dictine",galliano:"Galliano",drambuie:"Drambuie",licor_43:"Licor 43",jagermeister:"J\xE4germeister",fruit_liqueur:"Fruit liqueur",cherry_liqueur:"Cherry liqueur",maraschino_liqueur:"Maraschino liqueur",creme_de_cassis:"Cr\xE8me de cassis",creme_de_mure:"Cr\xE8me de m\xFBre",raspberry_liqueur:"Raspberry liqueur",peach_liqueur:"Peach liqueur",apricot_liqueur:"Apricot liqueur",melon_liqueur:"Melon liqueur",banana_liqueur:"Banana liqueur",passion_fruit_liqueur:"Passion fruit liqueur",sloe_gin:"Sloe gin",limoncello:"Limoncello",apple_liqueur:"Sour apple liqueur",pimms:"Pimm's No. 1",elderflower_liqueur:"Elderflower liqueur",creme_de_violette:"Cr\xE8me de violette",creme_de_cacao:"Cr\xE8me de cacao",creme_de_menthe:"Cr\xE8me de menthe",coffee_liqueur:"Coffee liqueur",amaretto:"Amaretto",hazelnut_liqueur:"Hazelnut liqueur",ginger_liqueur:"Ginger liqueur",coconut_liqueur:"Coconut liqueur",allspice_dram:"Allspice dram",falernum:"Falernum",swedish_punsch:"Swedish punsch",sambuca:"Sambuca",cream_liqueur:"Cream liqueur",irish_cream:"Irish cream",advocaat:"Advocaat",vermouth:"Vermouth",sweet_vermouth:"Sweet vermouth",dry_vermouth:"Dry vermouth",bianco_vermouth:"Bianco vermouth",aromatized_wine:"Aperitif wine",lillet_blanc:"Lillet Blanc",cocchi_americano:"Cocchi Americano",sherry:"Sherry",fino_sherry:"Fino sherry",amontillado_sherry:"Amontillado sherry",oloroso_sherry:"Oloroso sherry",px_sherry:"Pedro Xim\xE9nez sherry",port:"Port",ruby_port:"Ruby port",tawny_port:"Tawny port",white_port:"White port",madeira:"Madeira",marsala:"Marsala",red_wine:"Red wine",cabernet_sauvignon:"Cabernet Sauvignon",merlot:"Merlot",syrah:"Syrah / Shiraz",rioja:"Rioja",malbec:"Malbec",sangiovese:"Sangiovese (Chianti)",nebbiolo:"Nebbiolo (Barolo)",pinot_noir:"Pinot Noir",gamay:"Gamay (Beaujolais)",white_wine:"White wine",riesling:"Riesling",sauvignon_blanc:"Sauvignon Blanc",chardonnay:"Chardonnay",pinot_grigio:"Pinot Grigio",rose_wine:"Ros\xE9",sparkling_wine:"Sparkling wine",champagne:"Champagne",cremant:"Cr\xE9mant",cava:"Cava",prosecco:"Prosecco",dessert_wine:"Dessert wine",sake:"Sake",mulled_wine:"Mulled wine",alcohol_free_wine:"Alcohol-free wine",alcohol_free_sparkling_wine:"Alcohol-free sparkling wine",beer:"Beer",lager:"Lager",pilsner:"Pilsner",dark_lager:"Dark lager",marzen:"M\xE4rzen",ale:"Ale",pale_ale:"Pale ale",ipa:"IPA",bitter_ale:"Bitter",brown_ale:"Brown ale",kolsch:"K\xF6lsch",altbier:"Altbier",wheat_beer:"Wheat beer",saison:"Saison",belgian_strong_ale:"Belgian strong ale",dubbel:"Dubbel",tripel:"Tripel",quadrupel:"Quadrupel",barley_wine:"Barley wine",sour_beer:"Sour beer",porter:"Porter",stout:"Stout",imperial_stout:"Imperial stout",alcohol_free_beer:"Alcohol-free beer",cider:"Cider",pear_cider:"Pear cider",aromatic_bitters:"Aromatic bitters",orange_bitters:"Orange bitters",peychauds_bitters:"Peychaud's bitters",chocolate_bitters:"Chocolate bitters",celery_bitters:"Celery bitters",grapefruit_bitters:"Grapefruit bitters",simple_syrup:"Simple syrup",rich_simple_syrup:"Rich simple syrup",demerara_syrup:"Demerara syrup",honey_syrup:"Honey syrup",agave_syrup:"Agave syrup",maple_syrup:"Maple syrup",grenadine:"Grenadine",orgeat:"Orgeat",ginger_syrup:"Ginger syrup",cinnamon_syrup:"Cinnamon syrup",vanilla_syrup:"Vanilla syrup",raspberry_syrup:"Raspberry syrup",passion_fruit_syrup:"Passion fruit syrup",elderflower_cordial:"Elderflower cordial",lime_cordial:"Lime cordial",lemon_juice:"Lemon juice",lime_juice:"Lime juice",orange_juice:"Orange juice",grapefruit_juice:"Grapefruit juice",pineapple_juice:"Pineapple juice",cranberry_juice:"Cranberry juice",tomato_juice:"Tomato juice",apple_juice:"Apple juice",pomegranate_juice:"Pomegranate juice",blackcurrant_juice:"Blackcurrant juice",peach_puree:"Peach pur\xE9e",strawberry_puree:"Strawberry pur\xE9e",passion_fruit_puree:"Passion fruit pur\xE9e",soda_water:"Soda water",tonic_water:"Tonic water",ginger_beer:"Ginger beer",ginger_ale:"Ginger ale",cola:"Cola",lemon_lime_soda:"Lemon-lime soda",grapefruit_soda:"Grapefruit soda",root_beer:"Root beer",energy_drink:"Energy drink",still_water:"Bottled still water",sparkling_water:"Sparkling water",coconut_water:"Coconut water",sour_mix:"Sour mix",coffee:"Coffee",espresso:"Espresso",milk_coffee:"Coffee with milk",tea:"Tea",black_tea:"Black tea",smoked_tea:"Smoked tea",green_tea:"Green tea",mate:"Mate",hot_chocolate:"Hot chocolate",lemon:"Lemons",lime:"Limes",orange:"Oranges",grapefruit:"Grapefruit",mint:"Mint",basil:"Basil",rosemary:"Rosemary",thyme:"Thyme",cucumber:"Cucumber",ginger:"Fresh ginger",celery:"Celery",chili:"Chili",pineapple:"Pineapple",strawberry:"Strawberries",raspberry:"Raspberries",blackberry:"Blackberries",blueberry:"Blueberries",apple:"Apples",peach:"Peaches",banana:"Bananas",passion_fruit:"Passion fruit",watermelon:"Watermelon",egg:"Eggs",egg_white:"Egg white",cream:"Cream",milk:"Milk",butter:"Butter",egg_yolk:"Egg yolk",sugar:"Sugar",sugar_cube:"Sugar cubes",demerara_sugar:"Demerara sugar",salt:"Salt",honey:"Honey",vanilla_sugar:"Vanilla sugar",vanilla_extract:"Vanilla extract",orange_flower_water:"Orange flower water",olive:"Olives",olive_brine:"Olive brine",pickle_brine:"Pickle brine",cocktail_cherry:"Cocktail cherries",cocktail_onion:"Cocktail onions",candied_ginger:"Candied ginger",coconut_cream:"Cream of coconut",coconut_milk:"Coconut milk",hot_sauce:"Hot sauce",worcestershire_sauce:"Worcestershire sauce",black_pepper:"Black pepper",celery_salt:"Celery salt",nutmeg:"Nutmeg",cinnamon_stick:"Cinnamon sticks",clove:"Cloves",star_anise:"Star anise",cardamom:"Cardamom pods",bitter_orange_peel:"Dried bitter orange peel",dried_ginger:"Dried ginger",raisin:"Raisins",almond:"Blanched almonds",cocoa_powder:"Cocoa powder",coffee_beans:"Coffee beans",aquafaba:"Aquafaba",water:"Water",hot_water:"Hot water",ice:"Ice",lemon_sorbet:"Lemon sorbet"},ds={one:{lemon:"Lemon",lime:"Lime",orange:"Orange",strawberry:"Strawberry",raspberry:"Raspberry",blackberry:"Blackberry",blueberry:"Blueberry",apple:"Apple",peach:"Peach",banana:"Banana",egg:"Egg",sugar_cube:"Sugar cube",olive:"Olive",cocktail_cherry:"Cocktail cherry",cocktail_onion:"Cocktail onion",cinnamon_stick:"Cinnamon stick",clove:"Clove",coffee_beans:"Coffee bean",celery:"Celery stalk",candied_ginger:"Piece of candied ginger",cardamom:"Cardamom pod",bitter_orange_peel:"Piece of dried bitter orange peel",dried_ginger:"Piece of dried ginger"},capital:["tennessee_whiskey","irish_whiskey","canadian_whisky","japanese_whisky","scotch","london_dry_gin","plymouth_gin","old_tom_gin","campari","aperol","cynar","benedictine","galliano","drambuie","licor_43","jagermeister","pimms","swedish_punsch","irish_cream","lillet_blanc","cocchi_americano","px_sherry","cabernet_sauvignon","merlot","syrah","rioja","malbec","sangiovese","nebbiolo","pinot_noir","gamay","riesling","sauvignon_blanc","chardonnay","pinot_grigio","champagne","jamaican_rum","ipa","marzen","kolsch","belgian_strong_ale","peychauds_bitters","worcestershire_sauce"],drinks:{americano:"Americano",daiquiri:"Daiquiri",dry_martini:"Dry Martini",manhattan:"Manhattan",negroni:"Negroni",boulevardier:"Boulevardier",old_fashioned:"Old Fashioned",sazerac:"Sazerac",whiskey_sour:"Whiskey Sour",sidecar:"Sidecar",margarita:"Margarita",cosmopolitan:"Cosmopolitan",clover_club:"Clover Club",last_word:"Last Word",pisco_sour:"Pisco Sour",penicillin:"Penicillin",bramble:"Bramble",caipirinha:"Caipirinha",mai_tai:"Mai Tai",queens_park_swizzle:"Queen's Park Swizzle",pina_colada:"Pi\xF1a Colada",gin_and_tonic:"Gin and Tonic",tom_collins:"Tom Collins",gin_fizz:"Gin Fizz",mojito:"Mojito",moscow_mule:"Moscow Mule",dark_n_stormy:"Dark 'n' Stormy",cuba_libre:"Cuba Libre",paloma:"Paloma",bloody_mary:"Bloody Mary",mint_julep:"Mint Julep",aperol_spritz:"Aperol Spritz",french_75:"French 75",bellini:"Bellini",espresso_martini:"Espresso Martini",white_russian:"White Russian",irish_coffee:"Irish Coffee",shirley_temple:"Shirley Temple",virgin_mojito:"Virgin Mojito",virgin_mary:"Virgin Mary",alexander:"Alexander",aviation:"Aviation",bees_knees:"Bee's Knees",between_the_sheets:"Between the Sheets",black_russian:"Black Russian",brandy_crusta:"Brandy Crusta",champagne_cocktail:"Champagne Cocktail",chartreuse_swizzle:"Chartreuse Swizzle",corpse_reviver_2:"Corpse Reviver No. 2",fernandito:"Fernandito",french_connection:"French Connection",french_martini:"French Martini",garibaldi:"Garibaldi",gin_basil_smash:"Gin Basil Smash",grasshopper:"Grasshopper",hanky_panky:"Hanky Panky",hemingway_special:"Hemingway Special",horses_neck:"Horse's Neck",jungle_bird:"Jungle Bird",kir:"Kir",lemon_drop:"Lemon Drop",long_island_iced_tea:"Long Island Iced Tea",martinez:"Martinez",mary_pickford:"Mary Pickford",mimosa:"Mimosa",monkey_gland:"Monkey Gland",naked_and_famous:"Naked and Famous",new_york_sour:"New York Sour",old_cuban:"Old Cuban",paper_plane:"Paper Plane",passion_fruit_martini:"Passion Fruit Martini",porto_flip:"Porto Flip",ramos_fizz:"Ramos Gin Fizz",russian_spring_punch:"Russian Spring Punch",rusty_nail:"Rusty Nail",sea_breeze:"Sea Breeze",sex_on_the_beach:"Sex on the Beach",singapore_sling:"Singapore Sling",south_side:"South Side",stinger:"Stinger",suffering_bastard:"Suffering Bastard",tequila_sunrise:"Tequila Sunrise",tipperary:"Tipperary",tommys_margarita:"Tommy's Margarita",vesper:"Vesper",vieux_carre:"Vieux Carr\xE9",white_lady:"White Lady",zombie:"Zombie",amaretto_sour:"Amaretto Sour",b_52:"B-52",dirty_martini:"Dirty Martini",eggnog:"Eggnog",frozen_margarita:"Frozen Margarita",gimlet:"Gimlet",gold_rush:"Gold Rush",hot_toddy:"Hot Toddy",hugo_spritz:"Hugo Spritz",kamikaze:"Kamikaze",kir_royale:"Kir Royale",michelada:"Michelada",negroni_sbagliato:"Negroni Sbagliato",oaxaca_old_fashioned:"Oaxaca Old Fashioned",pimms_cup:"Pimm's Cup",planters_punch:"Planter's Punch",rob_roy:"Rob Roy",sangria:"Sangria",sherry_cobbler:"Sherry Cobbler",strawberry_daiquiri:"Strawberry Daiquiri",whisky_highball:"Whisky Highball",lemon_drop_shot:"Lemon Drop Shot",tequila_salt_lime:"Tequila with Salt and Lime",tequila_slammer:"Tequila Slammer",jagerbomb:"J\xE4gerbomb",baby_guinness:"Baby Guinness",green_tea_shot:"Green Tea Shot",pickleback:"Pickleback",washington_apple:"Washington Apple",mind_eraser:"Mind Eraser",chocolate_cake_shot:"Chocolate Cake Shot",boilermaker:"Boilermaker",hot_shot:"Hot Shot",kopstootje:"Kopstootje",rossini:"Rossini",limoncello_spritz:"Limoncello Spritz",campari_spritz:"Campari Spritz",bicicletta:"Bicicletta",tinto_de_verano:"Tinto de Verano",rebujito:"Rebujito",white_port_and_tonic:"White Port and Tonic",vermouth_and_soda:"Vermouth and Soda",poinsettia:"Poinsettia",sgroppino:"Sgroppino",black_velvet:"Black Velvet",lillet_spritz:"Lillet Spritz",rum_punch:"Rum Punch",mulled_wine:"Mulled Wine",glogg:"Gl\xF6gg",cinderella:"Cinderella",espresso_tonic:"Espresso Tonic",fresh_lime_soda:"Fresh Lime Soda",hot_ginger_and_lemon:"Hot Ginger and Lemon",iced_tea_lemonade:"Iced Tea Lemonade",lemonade:"Lemonade",roy_rogers:"Roy Rogers",virgin_hugo:"Virgin Hugo",virgin_pina_colada:"Virgin Pi\xF1a Colada",virgin_strawberry_daiquiri:"Virgin Strawberry Daiquiri",virgin_bellini:"Virgin Bellini",fruit_punch:"Fruit Punch",virgin_glogg:"Alcohol-free Gl\xF6gg"},versions:{classic:"Classic",fifty_fifty:"Fifty-fifty",perfect:"Perfect (sweet and dry)",rye:"With rye",fresh_lime:"With fresh lime",bucks_fizz:"Buck's Fizz"},sources:{iba:"After the IBA's official recipe",common:"The way it is commonly made"},glasses:{rocks:"Rocks glass",double_rocks:"Double rocks glass",highball:"Highball glass",collins:"Collins glass",coupe:"Coupe",nick_nora:"Nick & Nora glass",cocktail:"Martini glass",shot:"Shot glass",julep_cup:"Julep cup",copper_mug:"Copper mug",hurricane:"Hurricane glass",tiki_mug:"Tiki mug",punch_cup:"Punch cup",heatproof:"Heatproof glass",coffee_mug:"Coffee mug",snifter:"Snifter",whisky_nosing:"Whisky nosing glass",pint:"Pint glass",pilsner:"Pilsner glass",lager:"Straight lager glass",mug:"Beer mug",wheat_beer:"Wheat beer glass",tulip:"Beer tulip",goblet:"Beer goblet",stange:"Small cylinder (stange)",ipa:"IPA glass",all_purpose:"All-purpose wine glass",large_red:"Large red wine glass (Bordeaux)",wide_red:"Wide red wine glass (Burgundy)",small_white:"Small white wine glass",wide_white:"Wide white wine glass",flute:"Flute",sparkling_tulip:"Sparkling wine tulip",dessert_wine:"Dessert wine glass",port:"Port glass",sherry:"Sherry glass (copita)"}};var ps={title:"Who may only look",hint:"Those you tick see everything and can log and rate their own drinks, and change nothing else.",nobody:"There is nobody in this Home Assistant but admins.",admins:"Admins can always change everything: {names}",looking:"You can look at everything and log your own drinks. An admin decides who can change the rest."};var cs={title:"Add to the bar",to:"Add to",search:"Search, e.g. gin or limes",addOne:"Add {name}",there:"In the bar",thereOut:"Out",added:"{name} added",details:"Details",staple:"assumed to be at home",noMatch:"Nothing by that name.",own:"Add \u201C{name}\u201D as your own",ownName:"Name",ownUnder:"What is it?",ownPick:"Choose\u2026",ownOther:"{kind}: something else",flavoured:"Flavoured",flavouredHint:"Like a pepper vodka. A recipe that asks for {name} then isn't met by it, only one that asks for this.",ownHint:"Choose what it is closest to. A recipe asking for gin is then met by your own gin too."};var hs={title:"How much is left",hint:"If you want to keep track, say how big the bottle is. Drinks you log then lower what is left.",sizeTitle:"Size",sizeHintCounted:"How big each one is, so that drinks you log take the right number.",size:"Size of the bottle, {unit}",sizeEach:"Size of each, {unit}",unknown:"Not set yet",of:"About {left} of {size}",byEye:"By eye",typed:"Or type it, {unit}",stop:"Stop keeping track",now:"As it is now",nowLeft:"{name}: {amount} left",new:"New, unopened",empty:"Empty",weigh:"Weigh it",which:"What you are weighing",emptyKnown:"The empty bottle weighs {weight}.",emptyWorkedOut:"The empty bottle weighs about {weight}, worked out from a full one.",emptyUnknown:"Weigh the bottle once when it is new, or when it is empty. After that, its weight says how much is left.",grams:"{n} g",ounces:"{n} oz",shownGrams:"What the scale shows, g",shownOunces:"What the scale shows, oz (weight)",read:"Read the scale",looksEmpty:"That is what the empty bottle weighs. Is it out?",markOut:"Mark as out",alike:"Weigh it the same way each time: with or without the cap or pourer.",density:"How heavy it is",densityHint:"Used to turn weight into ml. It holds for all {name}.",perMl:"Grams per ml",densityUsual:"Back to the usual"};var us={which:"Which bar",all:"Everything",add:"Add",groupBy:"Group by",byKind:"By kind",byPlace:"By place",noPlace:"No place set",have:"Have",low:"Low",out:"Out",statusOf:"How much there is of {name}",spares:{one:"{count} spare",other:"{count} spares"},count:{one:"{count} left",other:"{count} left"},opened:"opened {date}",bestBefore:"best before {date}",sparesLeft:{one:"There is a spare.",other:"There are {count} spares."},openSpare:"Open one",statusSet:"{name}: {status}",emptyTitle:"This bar is empty",emptyText:"Add what you have: bottles, mixers, limes. Tap once for each.",emptyAdd:"Add the first things",awayTitle:"Put away",awayNote:"This bar is put away. What is in it counts nowhere until it is back.",bringBack:"Bring it back",broughtBack:"{name} is back. Check what is still good.",items:{one:"{count} thing",other:"{count} things"},left:"{amount} left"};var ms={notLoaded:"Swizzle isn't running. Check it under Devices & services.",barAway:"{bar} is put away. What is in it counts nowhere until it is back.",barGone:"The bar this card was for is gone. Pick another one in the card's settings.",gone:"No longer there",more:{one:"and {count} more",other:"and {count} more"},nothingReady:"Nothing can be made right now.",nothingAtAll:"Nothing is out, running low or past its best.",nothingPast:"Nothing is past its best.",nothingWrong:"Nothing is out or running low.",nothingOut:"Nothing has run out.",nothingLow:"Nothing is running low.",tonightName:"Swizzle: Tonight",tonightAbout:"What can be made now, as a list or as a menu for guests",barName:"Swizzle: Bar status",barAbout:"What is out, running low or past its best",firstName:"Swizzle: Use these first",firstAbout:"What is close to past its best, and what to make with it",drinkName:"Swizzle: A drink",drinkAbout:"One recipe, such as the drink of the week",bar:"Bar",title:"Title",titleHint:"Leave empty for the usual one.",rows:"Show at most",rowsHint:"Leave empty to show all.",view:"Show the drinks as",viewList:"A list",viewTiles:"Tiles",showServed:"Show what is served as it is",showPast:"Show what is past its best",showOut:"Show what is out",showLow:"Show what is running low",drink:"Drink",drinkNone:"Pick a drink",drinkPick:"Pick a drink in the card's settings.",drinkGone:"This drink is no longer here. Pick another one in the card's settings.",version:"Version",versionHouse:"The house version",showIngredients:"Show the ingredients",showSteps:"Show how to make it"};var gs={loading:"Loading\u2026",back:"Back",save:"Save",cancel:"Cancel",undo:"Undo",delete:"Delete",deleteSure:"Delete for good?",keep:"Keep it",none:"None",shared:"Shared by all bars"};var fs={about:"{what}: {change}",nowOptional:"now optional",notOptional:"no longer optional",noNote:"note removed",anyBottle:"any bottle",from:"Changed from {name}",none:"No difference in the recipe.",compare:"Compare with",nothing:"Nothing"};var bs={search:"Search a drink or an ingredient",family:"Kind of drink",allFamilies:"All kinds",occasion:"Occasion",allOccasions:"Any occasion",spirit:"Made on",allSpirits:"Any spirit",add:"New drink",noMatch:"No drink matches.",found:{one:"{count} drink",other:"{count} drinks"},versions:{one:"{count} version",other:"{count} versions"},hidden:{one:"{count} hidden drink",other:"{count} hidden drinks"},gone:"This drink is no longer here.",which:"Versions",house:"house version",setHouse:"Set as house version",houseSet:"{name} is now the house version",alsoCalled:"Also called {names}",riffOf:"A riff on",riffs:"Riffs on it",by:"By {name}",make:"Make",tweak:"New version",editVersion:"Edit version",editDrink:"Edit name and kind",deleteVersion:"Delete this version",deleteDrink:"Delete the drink and its versions",versionDeleted:"{name} deleted",hide:"Hide this drink",show:"Show again",isHidden:"{name} is hidden",hiddenNote:"This drink is hidden from the list.",favourite:"Favourite",favourites:"Favourites",unmade:"Not made yet"};var vs={newDrink:"New drink",editDrink:"Edit {name}",newVersion:"New version of {name}",basedOn:"Starts from {name}. Change what you like; the original stays as it is.",name:"Name",aliases:"Other names, with commas between",families:"Kind of drink",occasions:"Served as",riffOf:"A riff on",versionName:"Name of this version",versionHint:"e.g. Less sweet",firstVersion:"House",addLine:"Add an ingredient",addGarnish:"Add a garnish",amount:"Amount",unit:"Unit",badAmount:"Write a number, like 22.5 or 3/4",swap:"Swap {name}",more:"More about {name}",remove:"Remove {name}",up:"Move up",how:"What to do with it",optional:"Can be left out",note:"Comment, e.g. chilled",bottle:"Which bottle",anyBottle:"Any",pick:"Which ingredient?",glassText:"Which glass, in your own words",source:"Where it comes from",sourceHint:"A book, a bar, a person",changes:"What you have changed",save:"Save the version",saveDrink:"Save the drink",saved:"{name} saved",readOnly:"Only someone who can edit the bar can change recipes.",howMade:"How {name} was made",howMadeHint:"Change what was different this time. The recipe stays as it is."};var ws={title:"Nothing here yet",menus:"Your menus will show here."};var ys={sour:"Sour",stirred_strong:"Stirred and strong",highball:"Highball",fizz:"Fizz",spritz:"Spritz",tiki:"Tiki",flip:"Flip",punch:"Punch",frozen:"Frozen",creamy:"Creamy and coffee",hot:"Hot",shot:"Shot",non_alcoholic:"Alcohol-free"};var $s={title:"Backup and files",backupHint:"A copy of everything in Swizzle: bars, bottles, recipes and the log, with the names and ratings of those in the household. Keep it to yourselves.",withPhotos:"With the photos",backup:"Save a backup",import:"Import a file",importHint:"A backup, or a recipe somebody has shared. You see what is in it before anything is written.",importRecipe:"A recipe somebody has shared. You see what is in it before anything is written. A backup can only be put back by an admin.",pick:"Pick a file",reading:"Reading it\u2026",look:"What is in the file",isBackup:"A backup",isRecipe:"A recipe",again:"Something changed here meanwhile. This is what the file would do now.",doImport:"Import",importing:"Importing\u2026",done:"Imported.",nothing:"Everything in it is here already.",onlyDiffers:"There is nothing new in it.",empty:"Your Swizzle is empty, so everything in the file is put back.",new:"This is added",here:{one:"{count} thing is here already, just the same.",other:"{count} things are here already, just the same."},differs:"This is here, but says something else",theirs:"Take the file's",theirsHint:"Unticked, it stays as it is here.",bars:{one:"{count} bar",other:"{count} bars"},items:{one:"{count} thing in the bars",other:"{count} things in the bars"},ingredients:{one:"{count} ingredient of your own",other:"{count} ingredients of your own"},changes:{one:"{count} change to what is built in",other:"{count} changes to what is built in"},drinks:{one:"{count} drink",other:"{count} drinks"},versions:{one:"{count} version",other:"{count} versions"},pours:{one:"{count} entry in the log",other:"{count} entries in the log"},wants:{one:"{count} on the Want to make list",other:"{count} on the Want to make list"},places:"Places: {names}",favourites:{one:"{count} favourite",other:"{count} favourites"},photos:{one:"{count} photo",other:"{count} photos"},missing:{one:"{count} photo isn't in the file and is left out.",other:"{count} photos aren't in the file and are left out."},readOnly:"May only look from now on: {names}",settings:"Settings",set_units:"what recipes are measured in",set_weights:"what is weighed in",set_scale:"the scale",set_shopping_list:"the shopping list",set_shopping_low:"what is offered for the shopping list",set_glass_ml:"how much is in a glass",people:"People who aren't here",peopleHint:"Say who they are here, and their drinks, ratings and favourites follow along.",who:"{name} is",nobody:"Nobody here",newDrink:"{name} is added, with {versions}.",newVersions:"{name} is here already and gets {versions}.",sameName:"You already have another drink called {name}. Both are kept.",newIngredients:"New ingredients: {names}",source:"From: {source}",rating:{one:"Rated {stars} by whoever shared it, once",other:"Rated {stars} on average where it comes from, {count} times"},share:"Share as a file",shareHint:"{version}, as a file another Swizzle can import. Nobody's name is in it, and no photos. Notes and the like only when you tick them.",shareAll:"All versions",shareNotes:"The notes",shareSource:"Where it is from",shareRating:"The rating, without whose it is",shareSave:"Save the file"};var _s={title:"Use these first",none:"Nothing needs using up right now.",for:"For",fetch:"fetch something",dismiss:"Not now",dismissed:"{name}: left out until the next buying or opening",isDismissed:"It is left out of Use these first.",undismiss:"Show it there again",pastTitle:"Past its best",past:"Past its best: {reason}",close:"Use it soon: {reason}",one:"{name}, {reason}",opened:"opened {ago}",made:"opened or made {ago}",bought:"bought {ago}",bestBefore:"best before {date}",openedToday:"Opened today",madeToday:"Opened or made today",boughtToday:"Bought today",openedNew:"Opened a new one",keeps:"How long it keeps",keepsFor:"{name}, kept cold and closed",usual:"As Swizzle has it: {days}",itKeeps:"it keeps",ownDays:"A number of days",howMany:"How many days",days:{one:"{count} day",other:"{count} days"},hint:"A hint about taste, not food-safety advice. What the label says goes first."};var ks={mixed:"Mixed drinks and spirits",beer:"Beer",wine:"Wine"};var xs={none:"Goes in with the rest",muddle:"Muddled",float:"Floated on top",rim:"On the rim of the glass",drop:"Dropped in, in a shot glass",beside:"Served beside the drink"};var Ss={none:"No ice in the glass",cubes:"Ice cubes",one_large:"One large ice cube",crushed:"Crushed ice"};var zs={gone:"This is no longer in the bar.",label:"Name on the label",labelHint:"e.g. Absolut",producer:"Producer",vintage:"Vintage",ingredient:"What it is",status:"How much there is",spares:"Unopened spares",count:"How many",countHint:"Leave empty if you don't count them",place:"Place",bought:"Bought or made",opened:"Opened",bestBefore:"Best before",abv:"Strength, %",serve:"Served as it is",serveHint:"Like a beer, a glass of wine or a cola. It can still go into a drink.",notes:"Notes",saved:"Saved",move:"Move",moveTo:"Move to",moveHow:"How much of it",moveAll:"All of it",moveSpares:{one:"{count} spare",other:"{count} spares"},moveCount:{one:"{count} of them",other:"{count} of them"},moved:"{name} moved to {bar}",nowShared:"{name} is shared by all bars",deleteHint:"If it has only run out, mark it as out instead.",deleted:"{name} deleted",glass:"Glass",glassAuto:"As usual for it: {glass}",glassEvery:"For all {name}, not only this one"};var As={spirit:"Spirits",liqueur:"Liqueurs",fortified_wine:"Fortified wine",wine:"Wine",beer_cider:"Beer and cider",bitters:"Bitters",syrup:"Syrups",juice:"Juices",mixer:"Mixers",fresh:"Fruit and herbs",dairy_egg:"Dairy and eggs",pantry:"Pantry",other:"Other"};var Es={emptyTitle:"Nothing in the log yet",emptyText:"Tap Made it when you have made a drink, and it shows here.",what:"What",everything:"Everything",allDrinks:"All drinks",allServed:"Everything served as it is",who:"Made by",anyone:"Anyone",rating:"Rating",anyRating:"Any rating",stars:"{n} stars",andUp:"{n} stars and up",unrated:"Not rated by you",found:"{count} in the log",noMatch:"Nothing in the log matches.",more:"Show more",today:"Today",yesterday:"Yesterday",someone:"someone",drinks:{one:"{count} drink",other:"{count} drinks"},glasses:{one:"{count} glass",other:"{count} glasses"},bottles:{one:"{count} bottle or can",other:"{count} bottles or cans"},forWhom:"for {name}",changed:"made differently",madeIt:"Made it",log:"Log",logGlass:"Log a glass",logBottle:"Log a bottle or can",logGlassOf:"Log a glass of {name}",logBottleOf:"Log a bottle or can of {name}",logged:"{name} is in the log",deleted:"{name} is out of the log",gone:"This is no longer in the log.",yourRating:"Your rating",notRated:"not rated",unrate:"Remove your rating",for:"Who it was for",forHint:"e.g. a guest",when:"When",howManyDrinks:"How many drinks",howMany:"How many",serving:"Served as",glass:"A glass",bottle:"A bottle or can",version:"Which version",where:"At which bar",asRecipe:"Made as the recipe says",differently:"Made differently",differentlyHint:"Changed something this time? Write it down, and it can become a version of its own.",addChanges:"I made it differently",editChanges:"Edit what was different",noChanges:"It was as the recipe says",keep:"Save as a new version",took:"Taken from the bar",whole:{one:"{count} whole",other:"{count} whole"},deleteHint:"Deleting this puts back what it took from the bar.",past:"In the log",times:{one:"Logged {count} time",other:"Logged {count} times"},ratings:{one:"{count} rating",other:"{count} ratings"},showAll:"Show all"};var Ts={squeeze:"squeeze {from}",equal_parts:"make it: equal parts {from}",two_to_one:"make it: two parts {a} to one part {b}",blend:"blend {from} until smooth",separate:"take the white from {from}",spoon:"a teaspoon of {from} does the same",other:"make it from {from}"};var Ps={title:"Make",times:"How many times the recipe",total:{one:"Makes {count} drink",other:"Makes {count} drinks"},optional:"{name} (optional)",warm:"Warm the glass with hot water, then empty it.",chill:"Chill the glass.",rim:"Moisten the rim of the glass and dip it in {list}.",rinse:"Rinse the glass with {list} and pour out what is left.",muddleGlass:"Muddle {list} gently in the glass.",muddleMixing:"Muddle {list} in the mixing glass.",muddleShaker:"Muddle {list} in the shaker.",add:"Add {list}.",pour:"Pour {list} into the glass.",fill_cubes:"Fill the glass with ice.",fill_one_large:"Put one large ice cube in the glass.",fill_crushed:"Fill the glass with crushed ice.",swizzle:"Fill the glass with ice and swizzle until it frosts on the outside.",swizzleCrushed:"Fill the glass with crushed ice and swizzle until it frosts on the outside.",top:"Top up with {list}.",stirGently:"Stir gently.",shake:"Shake {list} with ice until the shaker is cold.",dryShake:"Shake {list} hard without ice.",shakeAgain:"Add ice and shake again until the shaker is cold.",stir:"Stir {list} with ice until cold.",throw:"Pour {list} with ice back and forth between two shakers until cold.",blend:"Blend {list} with ice until smooth.",pourOut:"Pour into the glass.",strain_none:"Strain into the glass.",strain_cubes:"Fill the glass with fresh ice and strain into it.",strain_one_large:"Strain into the glass over one large ice cube.",strain_crushed:"Fill the glass with crushed ice and strain into it.",float:"Float {list} on top: pour it slowly over the back of a spoon.",drop:"Pour {list} into a shot glass and drop it into the drink, glass and all.",beside:"Serve {list} beside it.",heat:"Heat {list} gently in a pot until it steams. Do not let it boil.",steep:"Take the pot off the heat and let it stand for a while, then strain.",bowl:"Mix {list} in a bowl or a jug.",bowlTop:"Add {list} just before serving.",serveMany:"Serve in the glasses.",serveManyIce:"Serve in glasses filled with ice.",garnish:"Garnish with {list}."};var Ms={shake:"Shaken",stir:"Stirred",build:"Built in the glass",blend:"Blended",muddle:"Muddled in the glass",swizzle:"Swizzled",throw:"Thrown",heat:"Heated in a pot"};var Ls={label:"Swizzle sections",tonight:"Tonight",drinks:"Drinks",bar:"Bar",shopping:"Shopping",log:"Log",menus:"Menus",settings:"Settings"};var Is={welcome:"Welcome drinks"};var Cs={add:"Add a photo",addToDrink:"Add a photo of the drink",addToVersion:"Add a photo of this version",ofVersion:"This photo is of {name}. This version has none of its own.",ofDrink:"This photo is of the drink. This version has none of its own.",delete:"Delete the photo",adding:"Adding\u2026",open:"Open photo {n} of {all}",photo:"Photo",close:"Close"};var Ds={ready:"Ready",readyAt:"Ready at {bars}",fetch:"Fetch {list}",fetchAt:"At {bar}: fetch {list}",from:"{names} from {bar}",fetchFrom:"fetch from {bar}",short:{one:"One short: {list}",other:"Short by {count}: {list}"},missing:"not at home",missingBuy:"not at home: buy {name}",instead:"with {name} instead",strength:"Strong or light",anyStrength:"Strong and light",strong:"Strong, {percent}% and up",light:"Light, under {percent}%",notEnough:"not enough: {left} left"};var Hs={method:"Method",glass:"Glass",ice:"Ice",garnish:"Garnish",ingredients:"Ingredients",steps:"How to make it",notes:"Notes",serves:"Serves",strength:"about {percent}%, estimated",noAlcohol:"without alcohol",optional:"optional",standIn:"or: {glass}",other:"Something else",measure:"Measure in"};var Os={beer:"Beer and cider",wine:"Wine",soft:"Soft drinks and water",other:"Other",tapWater:"A glass of water"};var Rs={bars:"Bars",barsHint:"A cabinet, a bar cart, a bar on the patio. Each has its own bottles.",barName:"Name",barIcon:"Icon",addBar:"Add a bar",editBar:"Edit {name}",putAway:"Put away",away:"Put away",bringBack:"Bring back",deleteBar:"Delete {name}",places:"Places",placesHint:"Where things stand in a bar. The list is the same for all bars.",placeName:"Place",addPlace:"Add a place",removePlace:"Remove {name}",own:"Your own ingredients",ownHint:"Those you have added yourself. One that is used can't be deleted.",flavoured:"flavoured",ownNone:"None yet. You can add one when you add something to a bar.",units:"Measure in",unitsHint:"Recipes are shown in this. What you write is kept as you wrote it.",amounts:"How much is left",amountsHint:"For those who keep track of how much is left in the bottles.",weights:"Weigh in",weight_g:"grams",weight_oz:"ounces (weight)",scale:"Scale",scaleHint:"It is read only when you tap Read the scale.",scaleNone:"Home Assistant has no sensor for weight. You can type what your scale shows.",glasses:"A glass of something served as it is, {unit}",glass_wine:"Wine",glass_fortified:"Fortified wine",glass_spirit:"Spirits and liqueurs",glass_beer:"Beer and cider",glass_soft:"Soft drinks, juice and water",shopping:"Shopping list",shoppingHint:"Swizzle keeps no list of its own. Pick a to-do list in Home Assistant, and what runs out can be added to it.",list:"To-do list",listNone:"Home Assistant has no to-do list that things can be added to. The Local to-do integration gives you one.",listGone:"This list no longer exists in Home Assistant. Pick another one.",listSilent:"This list isn't answering. Check it in Home Assistant.",listLow:"Offer it for what is running low too"};var Bs={out:"Out",outNone:"Nothing has run out.",has:"{bar} has {name}",sharedHas:"There is {name} for all bars",bought:"Bought",boughtOne:"{name} is back",next:"Buy next",nextHint:"What a single purchase would let you make, the most first.",nextNone:"No single purchase would open up another drink.",opens:{one:"Opens up {count} recipe",other:"Opens up {count} recipes"},away:"There is some at {bar}, which is put away",all:"Show all {count}",add:"Add to the shopping list",listed:"{name} is on the shopping list",listedAlready:"{name} was already on the shopping list"};var Ns={title:"Ready with a swap",one:"{use} for {for}",with:"With a swap: {list}",withAt:"At {bar}, with a swap: {list}",line:"swapped for {name}",settings:"Swaps",hint:"What may stand in for what in a recipe. Swizzle never swaps by itself, and always says when it does. With several for the same thing, the first one that is there is used.",asks:"When a recipe asks for",use:"this will do",atHome:"In your bars",allow:"Allow the swap",allowed:"{use} will do for {for}",removed:"{use} no longer stands in for {for}",offer:"Will something else do?",offerHint:"It is remembered and holds for every recipe. You can take it back in Settings."};var Fs={which:"Which bar",all:"All bars",ready:"Ready now",readyNone:"Nothing can be made here right now.",fetch:"Ready if you fetch something",short:"One short",filter:"Filter",surprise:"Surprise me",how:"How about this one?",another:"Another one",emptyTitle:"Your bar is empty",emptyText:"Add what you have at home, and the drinks you can make show here.",emptyAdd:"Fill the bar",noMatch:"Nothing that can be made matches the filter."};var Ws={ml:"{n} ml",cl:"{n} cl",oz:"{n} oz",dash:{one:"{n} dash",other:"{n} dashes"},drop:{one:"{n} drop",other:"{n} drops"},barspoon:{one:"{n} barspoon",other:"{n} barspoons"},tsp:"{n} tsp",tbsp:"{n} tbsp",piece:"{n}",slice:{one:"{n} slice",other:"{n} slices"},wedge:{one:"{n} wedge",other:"{n} wedges"},twist:{one:"{n} twist",other:"{n} twists"},leaf:{one:"{n} leaf",other:"{n} leaves"},sprig:{one:"{n} sprig",other:"{n} sprigs"},pinch:{one:"{n} pinch",other:"{n} pinches"},top_up:"top up",rinse:"rinse"};var js={ml:"ml",cl:"cl",oz:"oz",dash:"dashes",drop:"drops",barspoon:"barspoons",tsp:"tsp",tbsp:"tbsp",piece:"pieces",slice:"slices",wedge:"wedges",twist:"twists of peel",leaf:"leaves",sprig:"sprigs",pinch:"pinches",top_up:"top up",rinse:"rinse the glass"};var Us={slice:{one:"{n} {name} slice",other:"{n} {name} slices"},wedge:{one:"{n} {name} wedge",other:"{n} {name} wedges"},twist:{one:"{n} {name} twist",other:"{n} {name} twists"},leaf:{one:"{n} {name} leaf",other:"{n} {name} leaves"},sprig:{one:"{n} {name} sprig",other:"{n} {name} sprigs"}};var qs={title:"Want to make",hint:"Drinks to try, and beers and wines too. A drink here is marked in Tonight when it can be made.",none:"Nothing on the list yet.",listed:"On the Want to make list",what:"A drink, a beer, a wine\u2026",note:"Note",add:"Add",done:"Done",doneOn:"Done {date}",again:"Want again",remove:"Take {name} off the list",removed:"{name} is off the list",ticked:"{name} is done",added:"{name} is on the list",by:"Added by {name}",doneList:{one:"{count} done",other:"{count} done"}};var Vs={access:ps,add:cs,amount:hs,bar:us,card:ms,common:gs,diff:fs,drinks:bs,edit:vs,empty:ws,family:ys,files:$s,fresh:_s,glassGroup:ks,how:xs,ice:Ss,item:zs,kind:As,log:Es,made:Ts,make:Ps,method:Ms,nav:Ls,occasion:Is,photos:Cs,ready:Ds,recipe:Hs,served:Os,settings:Rs,shopping:Bs,swap:Ns,tonight:Fs,unit:Ws,unitName:js,unitOf:Us,want:qs};var Gs=["sv"];var H={language:"en",texts:{}};function rt(n,t){H.texts[n]=t}var Ks=n=>Gs.find(t=>t.toLowerCase()===n);function Ea(n){let t=(n||"en").toLowerCase().replace("_","-");return Ks(t)??Ks(t.split("-")[0])??"en"}var Qt;function Js(n){Qt=n}function Xs(n){return n?Ta(n.locale?.language||n.language):void 0}function Ta(n){let t=Ea(n);if(Qt)return Qt.use(t);H.language=t}function Ys(n,t){let e=t.indexOf(".");return H.texts[n]?.areas[t.slice(0,e)]?.[t.slice(e+1)]}function Qs(n,t){return t?n.replace(/\{(\w+)\}/g,(e,i)=>{let s=t[i];return s==null?e:String(s)}):n}function r(n,t){let e=H.language,i=Ys(e,n);return i===void 0&&(i=Ys(e="en",n)),i===void 0?n:(typeof i!="string"&&(i=i[new Intl.PluralRules(e).select(Number(t?.count??0))]??i.other),Qs(i,t))}function ot(n,t=H.language){return H.texts[t]?.ingredients?.[n]??H.texts.en?.ingredients?.[n]??n}function Zs(n){return H.texts[H.language]?.names?.one[n]??ot(n)}var en=n=>(H.texts[H.language]??H.texts.en)?.names?.capital.includes(n)??!1;function Me(n,t,e=H.language){return H.texts[e]?.names?.[n][t]??H.texts.en?.names?.[n][t]??t}var L=()=>H.language;function Zt(n){if(n&&typeof n=="object"){let t=n;if(t.translation_domain==="swizzle"&&t.translation_key){let e=H.texts[H.language]?.exceptions[t.translation_key]??H.texts.en?.exceptions[t.translation_key];if(e)return Qs(e,t.translation_placeholders??void 0)}if("message"in t)return String(t.message)}return String(n)}var Pa=4e3,Ma=15e3,La=6e5,lt=class{constructor(t,e=Pa,i=Ma,s=Ia){this.loaded=new Set;this.busy=new Set;this.attempts=new Map;this.waits=new Map;this.wanted="en";this.fetch=t,this.patience=e,this.retry=i,this.changed=s}use(t){if(this.wanted=t,t==="en"||this.loaded.has(t)){this.apply(t);return}let e=this.waits.get(t);if(e)return e;if(this.attempts.has(t)){this.apply(t),this.busy.has(t)||this.start(t);return}let i,s=Promise.race([this.start(t),new Promise(a=>i=setTimeout(a,this.patience))]).then(()=>{clearTimeout(i),this.waits.delete(t),this.wanted===t&&this.apply(t)});return this.waits.set(t,s),s}async start(t){let e=(this.attempts.get(t)??0)+1;this.attempts.set(t,e),this.busy.add(t);try{rt(t,await this.fetch(t,e))}catch(i){console.warn(`Swizzle: couldn't load the "${t}" texts, showing English`,i),setTimeout(()=>{this.wanted===t?this.start(t):this.busy.delete(t)},Math.min(this.retry*2**(e-1),La));return}this.busy.delete(t),this.loaded.add(t),!this.waits.has(t)&&this.wanted===t&&(this.apply(t),this.changed())}apply(t){H.language=H.texts[t]?t:"en"}};function Ia(){let n=t=>{for(let e of t.querySelectorAll("*"))e.localName.startsWith("swizzle-")&&e.requestUpdate?.(),e.shadowRoot&&n(e.shadowRoot)};n(document)}var tn=async(n,t)=>{let e=`panel-${n}`,i=t>1?`&try=${t}`:"";return(await import(new URL(`./languages/${e}.js?v=${v[e]}${i}`,import.meta.url).href)).default};rt("en",{areas:Vs,exceptions:os,ingredients:ls,names:ds});Js(new lt(tn));var dt=globalThis,pt=dt.ShadowRoot&&(dt.ShadyCSS===void 0||dt.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,ei=Symbol(),sn=new WeakMap,Fe=class{constructor(t,e,i){if(this._$cssResult$=!0,i!==ei)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e}get styleSheet(){let t=this.o,e=this.t;if(pt&&t===void 0){let i=e!==void 0&&e.length===1;i&&(t=sn.get(e)),t===void 0&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),i&&sn.set(e,t))}return t}toString(){return this.cssText}},nn=n=>new Fe(typeof n=="string"?n:n+"",void 0,ei),$=(n,...t)=>{let e=n.length===1?n[0]:t.reduce((i,s,a)=>i+(o=>{if(o._$cssResult$===!0)return o.cssText;if(typeof o=="number")return o;throw Error("Value passed to 'css' function must be a 'css' function result: "+o+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+n[a+1],n[0]);return new Fe(e,n,ei)},an=(n,t)=>{if(pt)n.adoptedStyleSheets=t.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of t){let i=document.createElement("style"),s=dt.litNonce;s!==void 0&&i.setAttribute("nonce",s),i.textContent=e.cssText,n.appendChild(i)}},ti=pt?n=>n:n=>n instanceof CSSStyleSheet?(t=>{let e="";for(let i of t.cssRules)e+=i.cssText;return nn(e)})(n):n;var{is:Ca,defineProperty:Da,getOwnPropertyDescriptor:Ha,getOwnPropertyNames:Oa,getOwnPropertySymbols:Ra,getPrototypeOf:Ba}=Object,ct=globalThis,rn=ct.trustedTypes,Na=rn?rn.emptyScript:"",Fa=ct.reactiveElementPolyfillSupport,We=(n,t)=>n,ii={toAttribute(n,t){switch(t){case Boolean:n=n?Na:null;break;case Object:case Array:n=n==null?n:JSON.stringify(n)}return n},fromAttribute(n,t){let e=n;switch(t){case Boolean:e=n!==null;break;case Number:e=n===null?null:Number(n);break;case Object:case Array:try{e=JSON.parse(n)}catch{e=null}}return e}},ln=(n,t)=>!Ca(n,t),on={attribute:!0,type:String,converter:ii,reflect:!1,useDefault:!1,hasChanged:ln};Symbol.metadata??=Symbol("metadata"),ct.litPropertyMetadata??=new WeakMap;var le=class extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,e=on){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(t)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(t,e),!e.noAccessor){let i=Symbol(),s=this.getPropertyDescriptor(t,i,e);s!==void 0&&Da(this.prototype,t,s)}}static getPropertyDescriptor(t,e,i){let{get:s,set:a}=Ha(this.prototype,t)??{get(){return this[e]},set(o){this[e]=o}};return{get:s,set(o){let l=s?.call(this);a?.call(this,o),this.requestUpdate(t,l,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.get(t)??on}static _$Ei(){if(this.hasOwnProperty(We("elementProperties")))return;let t=Ba(this);t.finalize(),t.l!==void 0&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty(We("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(We("properties"))){let e=this.properties,i=[...Oa(e),...Ra(e)];for(let s of i)this.createProperty(s,e[s])}let t=this[Symbol.metadata];if(t!==null){let e=litPropertyMetadata.get(t);if(e!==void 0)for(let[i,s]of e)this.elementProperties.set(i,s)}this._$Eh=new Map;for(let[e,i]of this.elementProperties){let s=this._$Eu(e,i);s!==void 0&&this._$Eh.set(s,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(t){let e=[];if(Array.isArray(t)){let i=new Set(t.flat(1/0).reverse());for(let s of i)e.unshift(ti(s))}else t!==void 0&&e.push(ti(t));return e}static _$Eu(t,e){let i=e.attribute;return i===!1?void 0:typeof i=="string"?i:typeof t=="string"?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this))}addController(t){(this._$EO??=new Set).add(t),this.renderRoot!==void 0&&this.isConnected&&t.hostConnected?.()}removeController(t){this._$EO?.delete(t)}_$E_(){let t=new Map,e=this.constructor.elementProperties;for(let i of e.keys())this.hasOwnProperty(i)&&(t.set(i,this[i]),delete this[i]);t.size>0&&(this._$Ep=t)}createRenderRoot(){let t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return an(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(t=>t.hostConnected?.())}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.())}attributeChangedCallback(t,e,i){this._$AK(t,i)}_$ET(t,e){let i=this.constructor.elementProperties.get(t),s=this.constructor._$Eu(t,i);if(s!==void 0&&i.reflect===!0){let a=(i.converter?.toAttribute!==void 0?i.converter:ii).toAttribute(e,i.type);this._$Em=t,a==null?this.removeAttribute(s):this.setAttribute(s,a),this._$Em=null}}_$AK(t,e){let i=this.constructor,s=i._$Eh.get(t);if(s!==void 0&&this._$Em!==s){let a=i.getPropertyOptions(s),o=typeof a.converter=="function"?{fromAttribute:a.converter}:a.converter?.fromAttribute!==void 0?a.converter:ii;this._$Em=s;let l=o.fromAttribute(e,a.type);this[s]=l??this._$Ej?.get(s)??l,this._$Em=null}}requestUpdate(t,e,i,s=!1,a){if(t!==void 0){let o=this.constructor;if(s===!1&&(a=this[t]),i??=o.getPropertyOptions(t),!((i.hasChanged??ln)(a,e)||i.useDefault&&i.reflect&&a===this._$Ej?.get(t)&&!this.hasAttribute(o._$Eu(t,i))))return;this.C(t,e,i)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(t,e,{useDefault:i,reflect:s,wrapped:a},o){i&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,o??e??this[t]),a!==!0||o!==void 0)||(this._$AL.has(t)||(this.hasUpdated||i||(e=void 0),this._$AL.set(t,e)),s===!0&&this._$Em!==t&&(this._$Eq??=new Set).add(t))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let t=this.scheduleUpdate();return t!=null&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[s,a]of this._$Ep)this[s]=a;this._$Ep=void 0}let i=this.constructor.elementProperties;if(i.size>0)for(let[s,a]of i){let{wrapped:o}=a,l=this[s];o!==!0||this._$AL.has(s)||l===void 0||this.C(s,void 0,a,l)}}let t=!1,e=this._$AL;try{t=this.shouldUpdate(e),t?(this.willUpdate(e),this._$EO?.forEach(i=>i.hostUpdate?.()),this.update(e)):this._$EM()}catch(i){throw t=!1,this._$EM(),i}t&&this._$AE(e)}willUpdate(t){}_$AE(t){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return!0}update(t){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(t){}firstUpdated(t){}};le.elementStyles=[],le.shadowRootOptions={mode:"open"},le[We("elementProperties")]=new Map,le[We("finalized")]=new Map,Fa?.({ReactiveElement:le}),(ct.reactiveElementVersions??=[]).push("2.1.2");var ni=globalThis,dn=n=>n,ht=ni.trustedTypes,pn=ht?ht.createPolicy("lit-html",{createHTML:n=>n}):void 0,ai="$lit$",de=`lit$${Math.random().toFixed(9).slice(2)}$`,ri="?"+de,Wa=`<${ri}>`,ke=document,Ue=()=>ke.createComment(""),qe=n=>n===null||typeof n!="object"&&typeof n!="function",oi=Array.isArray,fn=n=>oi(n)||typeof n?.[Symbol.iterator]=="function",si=`[ 	
+\f\r]`,je=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,cn=/-->/g,hn=/>/g,$e=RegExp(`>|${si}(?:([^\\s"'>=/]+)(${si}*=${si}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),un=/'/g,mn=/"/g,bn=/^(?:script|style|textarea|title)$/i,li=n=>(t,...e)=>({_$litType$:n,strings:t,values:e}),p=li(1),ze=li(2),Jl=li(3),V=Symbol.for("lit-noChange"),h=Symbol.for("lit-nothing"),gn=new WeakMap,_e=ke.createTreeWalker(ke,129);function vn(n,t){if(!oi(n)||!n.hasOwnProperty("raw"))throw Error("invalid template strings array");return pn!==void 0?pn.createHTML(t):t}var wn=(n,t)=>{let e=n.length-1,i=[],s,a=t===2?"<svg>":t===3?"<math>":"",o=je;for(let l=0;l<e;l++){let d=n[l],c,m,u=-1,g=0;for(;g<d.length&&(o.lastIndex=g,m=o.exec(d),m!==null);)g=o.lastIndex,o===je?m[1]==="!--"?o=cn:m[1]!==void 0?o=hn:m[2]!==void 0?(bn.test(m[2])&&(s=RegExp("</"+m[2],"g")),o=$e):m[3]!==void 0&&(o=$e):o===$e?m[0]===">"?(o=s??je,u=-1):m[1]===void 0?u=-2:(u=o.lastIndex-m[2].length,c=m[1],o=m[3]===void 0?$e:m[3]==='"'?mn:un):o===mn||o===un?o=$e:o===cn||o===hn?o=je:(o=$e,s=void 0);let f=o===$e&&n[l+1].startsWith("/>")?" ":"";a+=o===je?d+Wa:u>=0?(i.push(c),d.slice(0,u)+ai+d.slice(u)+de+f):d+de+(u===-2?l:f)}return[vn(n,a+(n[e]||"<?>")+(t===2?"</svg>":t===3?"</math>":"")),i]},Ve=class n{constructor({strings:t,_$litType$:e},i){let s;this.parts=[];let a=0,o=0,l=t.length-1,d=this.parts,[c,m]=wn(t,e);if(this.el=n.createElement(c,i),_e.currentNode=this.el.content,e===2||e===3){let u=this.el.content.firstChild;u.replaceWith(...u.childNodes)}for(;(s=_e.nextNode())!==null&&d.length<l;){if(s.nodeType===1){if(s.hasAttributes())for(let u of s.getAttributeNames())if(u.endsWith(ai)){let g=m[o++],f=s.getAttribute(u).split(de),b=/([.?@])?(.*)/.exec(g);d.push({type:1,index:a,name:b[2],strings:f,ctor:b[1]==="."?mt:b[1]==="?"?gt:b[1]==="@"?ft:Se}),s.removeAttribute(u)}else u.startsWith(de)&&(d.push({type:6,index:a}),s.removeAttribute(u));if(bn.test(s.tagName)){let u=s.textContent.split(de),g=u.length-1;if(g>0){s.textContent=ht?ht.emptyScript:"";for(let f=0;f<g;f++)s.append(u[f],Ue()),_e.nextNode(),d.push({type:2,index:++a});s.append(u[g],Ue())}}}else if(s.nodeType===8)if(s.data===ri)d.push({type:2,index:a});else{let u=-1;for(;(u=s.data.indexOf(de,u+1))!==-1;)d.push({type:7,index:a}),u+=de.length-1}a++}}static createElement(t,e){let i=ke.createElement("template");return i.innerHTML=t,i}};function xe(n,t,e=n,i){if(t===V)return t;let s=i!==void 0?e._$Co?.[i]:e._$Cl,a=qe(t)?void 0:t._$litDirective$;return s?.constructor!==a&&(s?._$AO?.(!1),a===void 0?s=void 0:(s=new a(n),s._$AT(n,e,i)),i!==void 0?(e._$Co??=[])[i]=s:e._$Cl=s),s!==void 0&&(t=xe(n,s._$AS(n,t.values),s,i)),t}var ut=class{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){let{el:{content:e},parts:i}=this._$AD,s=(t?.creationScope??ke).importNode(e,!0);_e.currentNode=s;let a=_e.nextNode(),o=0,l=0,d=i[0];for(;d!==void 0;){if(o===d.index){let c;d.type===2?c=new Le(a,a.nextSibling,this,t):d.type===1?c=new d.ctor(a,d.name,d.strings,this,t):d.type===6&&(c=new bt(a,this,t)),this._$AV.push(c),d=i[++l]}o!==d?.index&&(a=_e.nextNode(),o++)}return _e.currentNode=ke,s}p(t){let e=0;for(let i of this._$AV)i!==void 0&&(i.strings!==void 0?(i._$AI(t,i,e),e+=i.strings.length-2):i._$AI(t[e])),e++}},Le=class n{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,i,s){this.type=2,this._$AH=h,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=i,this.options=s,this._$Cv=s?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode,e=this._$AM;return e!==void 0&&t?.nodeType===11&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){t=xe(this,t,e),qe(t)?t===h||t==null||t===""?(this._$AH!==h&&this._$AR(),this._$AH=h):t!==this._$AH&&t!==V&&this._(t):t._$litType$!==void 0?this.$(t):t.nodeType!==void 0?this.T(t):fn(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==h&&qe(this._$AH)?this._$AA.nextSibling.data=t:this.T(ke.createTextNode(t)),this._$AH=t}$(t){let{values:e,_$litType$:i}=t,s=typeof i=="number"?this._$AC(t):(i.el===void 0&&(i.el=Ve.createElement(vn(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===s)this._$AH.p(e);else{let a=new ut(s,this),o=a.u(this.options);a.p(e),this.T(o),this._$AH=a}}_$AC(t){let e=gn.get(t.strings);return e===void 0&&gn.set(t.strings,e=new Ve(t)),e}k(t){oi(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,i,s=0;for(let a of t)s===e.length?e.push(i=new n(this.O(Ue()),this.O(Ue()),this,this.options)):i=e[s],i._$AI(a),s++;s<e.length&&(this._$AR(i&&i._$AB.nextSibling,s),e.length=s)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){let i=dn(t).nextSibling;dn(t).remove(),t=i}}setConnected(t){this._$AM===void 0&&(this._$Cv=t,this._$AP?.(t))}},Se=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,i,s,a){this.type=1,this._$AH=h,this._$AN=void 0,this.element=t,this.name=e,this._$AM=s,this.options=a,i.length>2||i[0]!==""||i[1]!==""?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=h}_$AI(t,e=this,i,s){let a=this.strings,o=!1;if(a===void 0)t=xe(this,t,e,0),o=!qe(t)||t!==this._$AH&&t!==V,o&&(this._$AH=t);else{let l=t,d,c;for(t=a[0],d=0;d<a.length-1;d++)c=xe(this,l[i+d],e,d),c===V&&(c=this._$AH[d]),o||=!qe(c)||c!==this._$AH[d],c===h?t=h:t!==h&&(t+=(c??"")+a[d+1]),this._$AH[d]=c}o&&!s&&this.j(t)}j(t){t===h?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}},mt=class extends Se{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===h?void 0:t}},gt=class extends Se{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==h)}},ft=class extends Se{constructor(t,e,i,s,a){super(t,e,i,s,a),this.type=5}_$AI(t,e=this){if((t=xe(this,t,e,0)??h)===V)return;let i=this._$AH,s=t===h&&i!==h||t.capture!==i.capture||t.once!==i.once||t.passive!==i.passive,a=t!==h&&(i===h||s);s&&this.element.removeEventListener(this.name,this,i),a&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}},bt=class{constructor(t,e,i){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(t){xe(this,t)}},yn={M:ai,P:de,A:ri,C:1,L:wn,R:ut,D:fn,V:xe,I:Le,H:Se,N:gt,U:ft,B:mt,F:bt},ja=ni.litHtmlPolyfillSupport;ja?.(Ve,Le),(ni.litHtmlVersions??=[]).push("3.3.3");var $n=(n,t,e)=>{let i=e?.renderBefore??t,s=i._$litPart$;if(s===void 0){let a=e?.renderBefore??null;i._$litPart$=s=new Le(t.insertBefore(Ue(),a),a,void 0,e??{})}return s._$AI(n),s};var di=globalThis,_=class extends le{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=$n(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return V}};_._$litElement$=!0,_.finalized=!0,di.litElementHydrateSupport?.({LitElement:_});var Ua=di.litElementPolyfillSupport;Ua?.({LitElement:_});(di.litElementVersions??=[]).push("4.2.2");var vt=["have","low","out"],wt=["ml","cl","oz"],_n=["g","oz"],kn=["wine","fortified","spirit","beer","soft"],Ge=["ready","swap","fetch","short"],yt=["bars","items","ingredients","changes","drinks","versions","pours","wants"],z=(n,t)=>(e,...i)=>e.callWS({type:`swizzle/${n}`,...t(...i)}),w={data:z("data",()=>({})),builtin:z("builtin",()=>({})),saveBar:z("bar/save",(n,t)=>({...n,...t&&{bar_id:t}})),putAway:z("bar/put_away",(n,t)=>({bar_id:n,away:t})),deleteBar:z("bar/delete",n=>({bar_id:n})),addItem:z("item/save",n=>n),saveItem:z("item/save",(n,t)=>({...t,item_id:n})),setStatus:z("item/status",(n,t)=>({item_id:n,status:t})),begin:z("item/begin",n=>({item_id:n})),openSpare:z("item/open_spare",n=>({item_id:n})),moveItem:z("item/move",(n,t,e)=>({item_id:n,bar_id:t,...e&&{quantity:e}})),deleteItem:z("item/delete",n=>({item_id:n})),saveIngredient:z("ingredient/save",(n,t)=>({...n,...t&&{ingredient_id:t}})),deleteIngredient:z("ingredient/delete",n=>({ingredient_id:n})),setGlass:z("ingredient/glass",(n,t)=>({ingredient_id:n,glass:t})),setFresh:z("ingredient/fresh",(n,t)=>({ingredient_id:n,days:t})),setSwaps:z("ingredient/swaps",(n,t)=>({ingredient_id:n,substitutes:t})),addDrink:z("drink/add",(n,t)=>({...n,version:t})),saveDrink:z("drink/save",(n,t)=>({...t,drink_id:n})),deleteDrink:z("drink/delete",n=>({drink_id:n})),hideDrink:z("drink/hide",(n,t)=>({drink_id:n,hidden:t})),setHouse:z("drink/house",n=>({version_id:n})),addVersion:z("version/add",(n,t,e,i)=>({...e,drink_id:n,based_on:t,...i&&{pour_id:i}})),saveVersion:z("version/save",(n,t)=>({...t,version_id:n})),deleteVersion:z("version/delete",n=>({version_id:n})),addWant:z("want/add",n=>n),saveWant:z("want/save",(n,t)=>({...t,want_id:n})),tickWant:z("want/tick",(n,t)=>({want_id:n,done:t})),deleteWant:z("want/delete",n=>({want_id:n})),setAmount:z("item/amount",(n,t)=>({item_id:n,remaining_ml:t})),weigh:z("item/amount",(n,t,e)=>({item_id:n,grams:t,weighed:e})),readScale:z("scale/read",()=>({})),setDensity:z("ingredient/density",(n,t)=>({ingredient_id:n,density:t})),logPour:z("pour/log",n=>n),savePour:z("pour/save",(n,t)=>({...t,pour_id:n})),ratePour:z("pour/rate",(n,t)=>({pour_id:n,rating:t})),deletePour:z("pour/delete",n=>({pour_id:n})),setFavourite:z("drink/favourite",(n,t)=>({drink_id:n,on:t})),setPhotos:z("photos/set",(n,t,e)=>({of:n,id_of:t,photo_ids:e})),addToList:z("shopping/add",n=>n),saveSettings:z("settings/save",n=>n),savePlaces:z("locations/save",n=>({locations:n})),users:z("access/users",()=>({})),saveReadOnly:z("access/save",n=>({read_only_users:n})),applyImport:z("import/apply",(n,t,e)=>({token:n,theirs:t,people:e}))};function x(n,t){customElements.get(n)||customElements.define(n,t)}var pi=n=>{try{return localStorage.getItem(n)}catch{return null}},ci=(n,t)=>{try{localStorage.setItem(n,t)}catch{}},xn="swizzle-bar",Sn="swizzle-bar-group",zn="swizzle-tonight-closed",F=()=>pi(xn),$t=n=>ci(xn,n),An=()=>pi(Sn)==="place"?"place":"kind",En=n=>ci(Sn,n),Tn=()=>new Set((pi(zn)??"").split(",").filter(Boolean)),Pn=n=>ci(zn,[...n].join(","));var Ke="kind:",Ae=n=>n.startsWith(Ke)?{parent_id:null,kind:n.slice(Ke.length)}:{parent_id:n},Mn=n=>n.parent_id??Ke+n.kind;function Z(n,t,e=!1){return p`${t?h:p`<option value="" selected disabled>${r("add.ownPick")}</option>`}
+  ${n.kinds.map(i=>{let s=r(`kind.${i}`);return p`<optgroup label=${s}>
+      ${n.tree(i).map(({one:a,depth:o})=>p`<option value=${a.id} ?selected=${a.id===t}>${"\u2003".repeat(o)}${a.name}</option>`)}
+      ${e?p`<option value=${Ke+i} ?selected=${Ke+i===t}>${r("add.ownOther",{kind:s})}</option>`:h}
+    </optgroup>`})}`}function _t(n,t,e=!1){let{parent_id:i}=t?Ae(t):{parent_id:null};return i?p`<label class="check">
+    <input type="checkbox" name="flavoured" .defaultChecked=${e} />
+    <span>${r("add.flavoured")}<span class="hint">${r("add.flavouredHint",{name:n.inline(i)})}</span></span>
+  </label>`:h}var ee=n=>n.normalize("NFD").replace(/[\p{M}'’]/gu,"").toLowerCase(),ne=(n,t)=>n.name.localeCompare(t.name,L()),hi=n=>n.split(/[^\p{L}\p{N}]+/u);function ui(n){let t=ee(n.trim()),e=hi(t).filter(Boolean);return i=>{let s=ee(i);if(!(!e.length||!e.every(a=>hi(s).some(o=>o.startsWith(a)))))return s===t?0:e.every(a=>hi(s).includes(a))?1:s.startsWith(t)?2:3}}function xt(n,t){let e=t.map(n).filter(i=>i!==void 0);return e.length?Math.min(...e):void 0}var kt=class{constructor(t,e,i=[]){this.builtinDays=new Map;this.all=new Map;this.below=new Map;this.kinds=t.kinds,this.kindGlass=t.lists.kind_glass,this.kindDays=t.lists.kind_fresh_days;for(let s of t.ingredients)this.all.set(s.id,{...s,name:ot(s.id),builtin:!0});for(let s of e)this.all.set(s.id,{...s,name:s.name??"",builtin:!1});for(let{id:s,glass:a,fresh_days:o,substitutes:l}of i){let d=this.all.get(s);d&&(o!=null&&this.builtinDays.set(s,d.fresh_days??null),this.all.set(s,{...d,...a&&{glass:a},...o!=null&&{fresh_days:o},...l&&{substitutes:l}}))}for(let s of this.all.values()){let a=s.parent_id??null;this.below.set(a,[...this.below.get(a)??[],s])}for(let s of this.below.values())s.sort(ne)}get(t){return this.all.get(t)}name(t){return this.all.get(t)?.name??""}own(){return[...this.all.values()].filter(t=>!t.builtin).sort(ne)}above(t){let e=[];for(let i=this.up(this.all.get(t));i;i=this.up(i))e.unshift(i.name);return e}up(t){return t?.parent_id?this.all.get(t.parent_id):void 0}tree(t){let e=[],i=(s,a)=>{for(let o of s)e.push({one:o,depth:a}),i(this.below.get(o.id)??[],a+1)};return i((this.below.get(null)??[]).filter(s=>s.kind===t),0),e}search(t){let e=ui(t),i=[];for(let s of this.all.values()){let a=xt(e,this.names(s.id));if(a!==void 0){i.push({one:s,rank:a});continue}let o=s.aliases?.find(l=>e(l)!==void 0);o&&i.push({one:s,alias:o,rank:e(o)})}return i.sort((s,a)=>s.rank-a.rank||ne(s.one,a.one)).map(({one:s,alias:a})=>({one:s,alias:a}))}names(t){let e=this.all.get(t);return e?[e.name,...e.builtin?[ot(t,"en")]:[]]:[]}one(t){return this.all.get(t)?.builtin?Zs(t):this.name(t)}inline(t,e=this.name(t)){return this.all.get(t)?.builtin&&!en(t)?e.charAt(0).toLocaleLowerCase(L())+e.slice(1):e}line(t){let e=[];for(let i=this.all.get(t);i;i=this.up(i))e.push(i);return e}root(t){return this.line(t).at(-1)}abv(t){return this.line(t).find(e=>e.abv!=null)?.abv??null}is(t,e){return this.line(t).some(i=>i[e])}keeps(t){return this.nearestDays(this.line(t))}saidKeeps(t){let e=this.all.get(t);return e&&(!e.builtin||this.builtinDays.has(t))?e.fresh_days??void 0:void 0}usuallyKeeps(t){let[e,...i]=this.line(t);if(!e)return null;let s=this.builtinDays.has(t)?this.builtinDays.get(t):e.builtin?e.fresh_days:null;return this.nearestDays([{...e,fresh_days:s},...i])}nearestDays(t){let e=t.find(i=>i.fresh_days!=null)?.fresh_days;return e===void 0?this.kindDays[t[0]?.kind]??null:e||null}swaps(t){return(this.all.get(t)?.substitutes??[]).flatMap(e=>this.all.get(e)??[])}swapped(){return[...this.all.values()].filter(t=>t.substitutes?.length).sort(ne)}glass(t){let e=this.line(t);return e.find(i=>i.glass)?.glass??this.kindGlass[e[0]?.kind]??null}};function A(n,t){let e=n.label??t.name(n.ingredient_id);return n.vintage?`${e} ${n.vintage}`:e}var Y=({status:n,count:t,spares:e,size_ml:i,remaining_ml:s,amount_at:a,bought_on:o,opened_on:l,best_before:d,not_first:c})=>({status:n,count:t,spares:e,size_ml:i,remaining_ml:s,amount_at:a,bought_on:o,opened_on:l,best_before:d,not_first:c}),St=n=>["spirit","liqueur","fortified_wine","wine","beer_cider","syrup","juice","mixer"].includes(n??""),j=n=>n.bars.filter(t=>!t.away),O="all";function Ye(n,t){return t===O&&j(n).length>1?O:n.bars.find(e=>e.id===t)?.id??j(n)[0]?.id??""}function Ln(n,t){let e=Ye(n,t);return e===O||j(n).some(i=>i.id===e)?e:j(n)[0]?.id??""}function In(n,t){let e=j(n),i=o=>n.items.filter(l=>l.bar_id===o);if(t===O)return[...e.map(o=>({bar:o,items:i(o.id)})),{bar:null,items:i(null)}].filter(o=>o.items.length);let s=n.bars.find(o=>o.id===t);if(!s)return[];if(s.away)return[{items:i(s.id)}];if(e.length===1)return[{items:[...i(s.id),...i(null)]}];let a=i(null);return[{items:i(s.id)},...a.length?[{bar:null,items:a}]:[]]}function Cn(n,t,e,i){let s=t==="kind"?i.kinds:[...e.settings.locations.map(l=>l.id),""],a=l=>t==="kind"?i.get(l.ingredient_id)?.kind??"other":l.location??"",o=new Map(n.map(l=>[l.id,A(l,i)]));return s.map(l=>({key:l,items:n.filter(d=>a(d)===l).sort((d,c)=>o.get(d.id).localeCompare(o.get(c.id),L()))})).filter(l=>l.items.length)}function Dn(n){let t=["beer_cider","mixer","fresh","dairy_egg"].includes(n);return{count:t,spares:!t,abv:["spirit","liqueur","fortified_wine","wine","beer_cider","bitters"].includes(n),serve:["spirit","liqueur","fortified_wine","wine","beer_cider","bitters","juice","mixer"].includes(n),label:n!=="fresh",maker:["spirit","fortified_wine","wine","beer_cider"].includes(n),vintage:["fortified_wine","wine"].includes(n),opened:n!=="fresh"}}var Je=["tonight","drinks","bar","shopping","log","menus","settings"],qa="/swizzle",T=(n,...t)=>[qa,...n===Je[0]?[]:[n],...t.map(encodeURIComponent)].join("/"),Hn=n=>n.split("/").filter(Boolean);function On(n){let t=Hn(n)[0];return Je.find(e=>e===t)??Je[0]}function mi(n){try{return Hn(n).slice(1).map(decodeURIComponent)}catch{return[]}}function gi(n,t){t?history.replaceState(history.state,"",n):history.pushState({swizzle:!0},"",n),window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:t}}))}function Xe(n){gi(T(n),!0)}function ue(n){gi(n,!1)}function Ie(n){gi(n,!0)}function B(n){history.state?.swizzle?history.back():Xe(n)}var fi=n=>n.ctrlKey||n.metaKey||n.shiftKey;function I(n,t,e=ue){fi(n)||(n.preventDefault(),e(t))}var S=$`
   :host {
     display: block;
     color: var(--primary-text-color);
@@ -132,6 +135,25 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
     font-size: 13px;
     color: var(--secondary-text-color);
   }
+  .keeps {
+    margin: 0 0 14px;
+  }
+  .keeps summary {
+    min-height: 32px;
+    line-height: 32px;
+    font-size: 14px;
+    color: var(--secondary-text-color);
+    cursor: pointer;
+  }
+  .keeps .pair {
+    margin-top: 4px;
+  }
+  .keeps .hint {
+    margin: 0;
+  }
+  [hidden] {
+    display: none !important;
+  }
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -143,7 +165,7 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     column-gap: 12px;
   }
-`,de=$`
+`,me=$`
   h2,
   h3 {
     overflow-wrap: anywhere;
@@ -208,15 +230,15 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
     text-align: center;
     font-size: 15px;
   }
-`;var di="shared",pi=class extends x{constructor(){super(...arguments);this._to="";this._query="";this._own=!1;this._busy=new Set}static{this.properties={app:{attribute:!1},_to:{state:!0},_query:{state:!0},_own:{state:!0},_busy:{state:!0}}}willUpdate(){if(this._to)return;let e=We(this.app.data,N());this._to=e===D?j(this.app.data)[0].id:e}get barId(){return this._to===di?null:this._to}render(){let{data:e,catalog:i}=this.app,s=this._query.trim(),a=i.search(s),o=e.bars.filter(l=>!l.away||l.id===this._to);return d`
+`;var bi="shared",vi=class extends _{constructor(){super(...arguments);this._to="";this._query="";this._own=!1;this._under="";this._busy=new Set}static{this.properties={app:{attribute:!1},_to:{state:!0},_query:{state:!0},_own:{state:!0},_under:{state:!0},_busy:{state:!0}}}willUpdate(){if(this._to)return;let e=Ye(this.app.data,F());this._to=e===O?j(this.app.data)[0].id:e}get barId(){return this._to===bi?null:this._to}render(){let{data:e,catalog:i}=this.app,s=this._query.trim(),a=i.search(s),o=e.bars.filter(l=>!l.away||l.id===this._to);return p`
       <div class="card">
         <h2>${r("add.title")}</h2>
-        ${e.bars.length>1?d`<label>${r("add.to")}
+        ${e.bars.length>1?p`<label>${r("add.to")}
               <select @change=${l=>this._to=l.target.value}>
-                ${o.map(l=>d`<option value=${l.id} ?selected=${l.id===this._to}>${l.name}</option>`)}
-                <option value=${di} ?selected=${this._to===di}>${r("common.shared")}</option>
+                ${o.map(l=>p`<option value=${l.id} ?selected=${l.id===this._to}>${l.name}</option>`)}
+                <option value=${bi} ?selected=${this._to===bi}>${r("common.shared")}</option>
               </select>
-            </label>`:u}
+            </label>`:h}
         <input
           type="search"
           autocomplete="off"
@@ -226,35 +248,36 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
           @input=${l=>{this._query=l.target.value,this._own=!1}}
         />
       </div>
-      ${s?d`
-            ${a.length?d`<div class="card list">${a.map(({one:l,alias:p})=>this.row(l,0,[...i.above(l.id),...p?[l.name]:[]].join(" \u203A "),p))}</div>`:d`<p class="muted none">${r("add.noMatch")}</p>`}
-            ${this._own?this.ownForm(s):a.some(({one:l,alias:p})=>K(p??l.name)===K(s))?u:d`<button class="own" @click=${()=>this._own=!0}><ha-icon icon="mdi:plus"></ha-icon>${r("add.own",{name:s})}</button>`}
-          `:i.kinds.map(l=>d`<details class="card list">
+      ${s?p`
+            ${a.length?p`<div class="card list">${a.map(({one:l,alias:d})=>this.row(l,0,[...i.above(l.id),...d?[l.name]:[]].join(" \u203A "),d))}</div>`:p`<p class="muted none">${r("add.noMatch")}</p>`}
+            ${this._own?this.ownForm(s):a.some(({one:l,alias:d})=>ee(d??l.name)===ee(s))?h:p`<button class="own" @click=${()=>(this._own=!0,this._under="")}><ha-icon icon="mdi:plus"></ha-icon>${r("add.own",{name:s})}</button>`}
+          `:i.kinds.map(l=>p`<details class="card list">
               <summary>${r(`kind.${l}`)}</summary>
-              ${i.tree(l).map(({one:p,depth:c})=>this.row(p,c))}
+              ${i.tree(l).map(({one:d,depth:c})=>this.row(d,c))}
             </details>`)}
-    `}there(e){return this.app.data.items.filter(i=>i.ingredient_id===e.id&&i.bar_id===this.barId)}row(e,i,s="",a){let o=a??e.name,l=this.there(e);return d`<div class="row" style=${`padding-inline-start: ${16+i*20}px`}>
+    `}there(e){return this.app.data.items.filter(i=>i.ingredient_id===e.id&&i.bar_id===this.barId)}row(e,i,s="",a){let o=a??e.name,l=this.there(e);return p`<div class="row" style=${`padding-inline-start: ${16+i*20}px`}>
       <div class="what">
         <span>${o}</span>
-        ${s||e.staple?d`<span class="muted">${[s,e.staple?r("add.staple"):""].filter(Boolean).join(" \xB7 ")}</span>`:u}
-        ${l.map(p=>{let c=T("bar","item",p.id);return d`<button class="there" @click=${()=>Pe(c)}>
-            ${p.status==="out"?r("add.thereOut"):d`✓ ${p.label?P(p,this.app.catalog):r("add.there")}`} · ${r("add.details")}
+        ${s||e.staple?p`<span class="muted">${[s,e.staple?r("add.staple"):""].filter(Boolean).join(" \xB7 ")}</span>`:h}
+        ${l.map(d=>{let c=T("bar","item",d.id);return p`<button class="there" @click=${()=>ue(c)}>
+            ${d.status==="out"?r("add.thereOut"):p`✓ ${d.label?A(d,this.app.catalog):r("add.there")}`} · ${r("add.details")}
           </button>`})}
       </div>
       <button class="plus" aria-label=${r("add.addOne",{name:o})} ?disabled=${this._busy.has(e.id)} @click=${()=>this.add(e,a)}>
         <ha-icon icon="mdi:plus"></ha-icon>
       </button>
-    </div>`}async add(e,i){let{hass:s,run:a,say:o}=this.app;this._busy=new Set(this._busy).add(e.id);let l=this.there(e).filter(g=>!i||g.label===i),p=l.length===1&&l[0].status==="out"?l[0]:void 0,c=await a(p?y.setStatus(s,p.id,"have"):y.addItem(s,{ingredient_id:e.id,bar_id:this.barId,...i&&{label:i}}));this._busy=new Set([...this._busy].filter(g=>g!==e.id)),c&&o(r("add.added",{name:i??e.name}),()=>{a(p?y.saveItem(s,c.id,le(p)):y.deleteItem(s,c.id))})}ownForm(e){return d`<form class="card" @submit=${this.addOwn}>
+    </div>`}async add(e,i){let{hass:s,run:a,say:o}=this.app;this._busy=new Set(this._busy).add(e.id);let l=this.there(e).filter(m=>!i||m.label===i),d=l.length===1&&l[0].status==="out"?l[0]:void 0,c=await a(d?w.setStatus(s,d.id,"have"):w.addItem(s,{ingredient_id:e.id,bar_id:this.barId,...i&&{label:i}}));this._busy=new Set([...this._busy].filter(m=>m!==e.id)),c&&o(r("add.added",{name:i??e.name}),()=>{a(d?w.saveItem(s,c.id,Y(d)):w.deleteItem(s,c.id))})}ownForm(e){return p`<form class="card" @submit=${this.addOwn}>
       <label>${r("add.ownName")}<input name="name" required maxlength="80" .value=${e} /></label>
       <label>${r("add.ownUnder")}
-        <select name="under" required>${Ee(this.app.catalog,"",!0)}</select>
+        <select name="under" required @change=${i=>this._under=i.target.value}>${Z(this.app.catalog,"",!0)}</select>
         <span class="hint">${r("add.ownHint")}</span>
       </label>
+      ${_t(this.app.catalog,this._under)}
       <div class="actions">
         <button class="primary">${r("bar.add")}</button>
         <button type="button" @click=${()=>this._own=!1}>${r("common.cancel")}</button>
       </div>
-    </form>`}async addOwn(e){e.preventDefault();let i=new FormData(e.target),{hass:s,run:a,say:o}=this.app,l=String(i.get("name")).trim(),p=await a(y.saveIngredient(s,{name:l,...mt(String(i.get("under")))}));if(!p)return;let c=await a(y.addItem(s,{ingredient_id:p.id,bar_id:this.barId}));this._own=!1,c&&(this._query="",o(r("add.added",{name:l})))}firstUpdated(){matchMedia("(pointer: fine)").matches&&this.renderRoot.querySelector("input")?.focus()}static{this.styles=[E,$`
+    </form>`}async addOwn(e){e.preventDefault();let i=new FormData(e.target),{hass:s,run:a,say:o}=this.app,l=String(i.get("name")).trim(),d=await a(w.saveIngredient(s,{name:l,...Ae(String(i.get("under"))),flavoured:i.has("flavoured")}));if(!d)return;let c=await a(w.addItem(s,{ingredient_id:d.id,bar_id:this.barId}));this._own=!1,c&&(this._query="",o(r("add.added",{name:l})))}firstUpdated(){matchMedia("(pointer: fine)").matches&&this.renderRoot.querySelector("input")?.focus()}static{this.styles=[S,$`
       h2 {
         margin-bottom: 12px;
       }
@@ -311,56 +334,273 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
       .own {
         margin-bottom: 12px;
       }
-    `]}};A("swizzle-add-view",pi);var Y={ml:1,cl:10,oz:30},Ve=n=>n in Y,ke=n=>n!=="top_up"&&n!=="rinse",pe=n=>Math.round(n*1e4)/1e4;function ce({amount:n,unit:t},e,i=1){if(n===null)return{amount:n,unit:t};let s=pe(n*i);if(!Ve(t)||t===e)return{amount:s,unit:t};let a=s*Y[t];if(t!=="oz"&&e!=="oz")return{amount:pe(a/Y[e]),unit:e};let o=e==="oz"?Y.oz/4:2.5;return{amount:pe(Math.max(1,Math.round(pe(a/o)))*o/Y[e]),unit:e}}var ya={...Y,dash:1,drop:.05,barspoon:5,tsp:5,tbsp:15,rinse:2,top_up:60},ci=({amount:n,unit:t})=>(ke(t)?n??0:1)*(ya[t]??0),vn=(n,t)=>n.unit===t.unit?n.amount===t.amount:Ve(n.unit)&&Ve(t.unit)&&pe((n.amount??0)*Y[n.unit])===pe((t.amount??0)*Y[t.unit]),ne=(n,t)=>t==="ml"?Math.round(n):Math.round(n/Y[t]*10)/10,hi=(n,t)=>Math.round(n/Y[t]*100)/100,Me=(n,t)=>pe(n*Y[t]),yn=28.349523125,ui=(n,t)=>t==="g"?Math.round(n):Math.round(n/yn*100)/100,wn=(n,t)=>t==="g"?n:n*yn,_n=[[1/8,"\u215B"],[1/4,"\xBC"],[1/3,"\u2153"],[1/2,"\xBD"],[2/3,"\u2154"],[3/4,"\xBE"]];function W(n,t){if(t!=="ml"&&t!=="cl"){let e=Math.floor(n),i=_n.find(([s])=>Math.abs(n-e-s)<.004);if(i)return`${e||""}${i[1]}`}return n.toLocaleString(I(),{maximumFractionDigits:2,useGrouping:!1})}function J(n){let t=n.trim().replace(",",".").replace("\u2044","/");for(let[a,o]of _n)t.endsWith(o)&&(t=`${t.slice(0,-1).trim()||0} ${a}`);let e=/^(?:(\d+)\s+)?(\d*\.?\d+|\d+\.)(?:\/(\d+))?$/.exec(t);if(!e)return;let i=pe(Number(e[1]??0)+Number(e[2])/Number(e[3]??1)),s=e[1]!==void 0&&e[3]===void 0&&Number(e[2])>=1;return i>0&&Number.isFinite(i)&&!s?i:void 0}var X="other",vt=class{constructor(t,e,i){this.byId=new Map;this.versions=new Map;this.catalog=i,this.lists=t.lists,this.data=e,this.made=new Set(e.pours.map(l=>l.drink_id)),this.glasses=new Map(t.lists.glasses.map(l=>[l.id,l]));let s=new Map(e.drink_overrides.map(l=>[l.id,l])),a=[...t.versions.map(l=>({...l,name:ze("versions",l.name),source:l.source&&ze("sources",l.source),builtin:!0})),...e.versions.map(l=>({...l,builtin:!1,by:e.people[l.created_by??""]}))],o=new Map;for(let l of a)this.versions.set(l.id,l),o.set(l.drink_id,[...o.get(l.drink_id)??[],l]);for(let l of[...t.drinks,...e.drinks]){let p=o.get(l.id);if(!p)continue;let c=s.get(l.id),g=c?.house_version_id??l.house_version_id,h=p.find(m=>m.id===g)??p[0];this.byId.set(l.id,{id:l.id,name:l.name??ze("drinks",l.id),aliases:l.aliases,families:l.families,occasions:l.occasions??[],riff_of:l.riff_of,builtin:l.name==null,hidden:c?.hidden??!1,photo_ids:(l.name==null?c?.photo_ids:l.photo_ids)??[],versions:[h,...p.filter(m=>m!==h)],house:h})}this.drinks=[...this.byId.values()].sort(xe)}drink(t){return t?this.byId.get(t):void 0}version(t){return t?this.versions.get(t):void 0}riffs(t){return this.drinks.filter(e=>e.riff_of===t&&!e.hidden)}spirits(t){let e=t.versions.flatMap(i=>i.lines.filter(s=>s.unit!=="rinse").map(s=>this.catalog.root(s.ingredient_id)));return[...new Set(e)].filter(i=>i?.kind==="spirit")}search(t,{family:e="",occasion:i="",spirit:s="",strong:a="",favourite:o=!1,unmade:l=!1}={}){let p=this.drinks.filter(h=>!h.hidden&&(!o||this.data.favourites.includes(h.id))&&(!l||!this.made.has(h.id))&&(!e||h.families.includes(e))&&(!i||h.occasions.includes(i))&&(!s||this.spirits(h).some(m=>m.id===s))&&(!a||h.versions.some(m=>$a(m,this)===a)));if(!t.trim())return p;let c=ni(t),g=h=>{let m=ft(c,[h.name,...h.builtin?[ze("drinks",h.id,"en")]:[],...h.aliases]);if(m!==void 0)return m;let f=h.versions.flatMap(b=>b.lines.flatMap(w=>this.catalog.names(w.ingredient_id)));return ft(c,f)===void 0?void 0:10};return p.map(h=>({drink:h,rank:g(h)})).filter(h=>h.rank!==void 0).sort((h,m)=>h.rank-m.rank).map(({drink:h})=>h)}glassName(t,e=null){return t===X?e??"":t?ze("glasses",t):""}standIn(t){return this.glasses.get(t??"")?.stand_in}bottle(t){let e=t.item_id?this.data.items.find(i=>i.id===t.item_id):void 0;return e?P(e,this.catalog):""}},mi=n=>n!==null&&n<=1?1:n??1;function B({amount:n,unit:t}){return r(`unit.${t}`,{count:mi(n),n:n===null?"":W(n,t)})}function Z(n,t,e=n.amount){return(n.unit==="piece"?mi(e)>1:!["slice","wedge","twist","leaf","sprig"].includes(n.unit))?t.name(n.ingredient_id):t.one(n.ingredient_id)}function yt(n,t,e,i=1){let s=ce(n,e,i),a=t.inline(n.ingredient_id,Z(n,t,s.amount));return ke(n.unit)?["slice","wedge","twist","leaf","sprig"].includes(n.unit)?r(`unitOf.${n.unit}`,{count:mi(s.amount),n:W(s.amount??1,n.unit),name:a}):`${B(s)} ${a}`:a}var he=n=>new Intl.ListFormat(I(),{type:"conjunction"}).format(n);function gi(n,t,e){let i=[...t],s=p=>{let c=i.findIndex(p);return c<0?void 0:i.splice(c,1)[0]},a=n.map(p=>({from:p,to:s(c=>c.ingredient_id===p.ingredient_id)})),o=p=>e.root(p.ingredient_id)?.id,l=p=>e.get(p.ingredient_id)?.kind;for(let p of[o,l])for(let c of a)c.to??=s(g=>p(g)===p(c.from));return[...a,...i.map(p=>({to:p}))]}function Le(n,t,e,i){let{catalog:s}=e,a=[],o=(g,h)=>`${g} \u2192 ${h}`,l=(g,h)=>r("diff.about",{what:g,change:h}),p=(g,h)=>gi(g,h,s).flatMap(({from:m,to:f})=>{if(!m)return[`+ ${yt(f,s,i)}`];if(!f)return[`\u2212 ${yt(m,s,i)}`];let b=[],w=Z(f,s),[k,_]=[ce(m,i),ce(f,i)],M=vn(m,f);if(!M&&B(k)===B(_)&&([k,_]=[m,f]),m.ingredient_id!==f.ingredient_id){let U=Z(m,s);b.push(M?o(U,w):o(`${U} ${B(k)}`,`${w} ${B(_)}`))}else if(!M){let U=k.unit===_.unit&&Ve(_.unit)?W(k.amount??0,k.unit):B(k);b.push(`${w} ${o(U,B(_))}`)}let H=U=>r(`how.${U.how??"none"}`);return m.how!==f.how&&b.push(l(w,o(H(m),H(f)))),m.optional!==f.optional&&b.push(l(w,r(f.optional?"diff.nowOptional":"diff.notOptional"))),m.note!==f.note&&b.push(l(w,f.note??r("diff.noNote"))),e.bottle(m)!==e.bottle(f)&&b.push(l(w,e.bottle(f)||r("diff.anyBottle"))),b});a.push(...p(n.lines,t.lines)),a.push(...p(n.garnish,t.garnish).map(g=>l(r("recipe.garnish"),g))),n.method!==t.method&&a.push(l(r("recipe.method"),o(r(`method.${n.method}`),r(`method.${t.method}`))));let c=g=>e.glassName(g.glass,g.glass_text);return c(n)!==c(t)&&a.push(l(r("recipe.glass"),o(c(n),c(t)))),n.ice!==t.ice&&a.push(l(r("recipe.ice"),o(r(`ice.${n.ice}`),r(`ice.${t.ice}`)))),n.serves!==t.serves&&a.push(l(r("recipe.serves"),o(String(n.serves),String(t.serves)))),a}var wa={shake:.25,stir:.2,throw:.2,blend:.4,swizzle:.35,build:.1,muddle:.1,heat:0},_a=["spirit","liqueur","fortified_wine","wine","beer_cider"];function $n(n,t){let{catalog:e}=t,[i,s]=[0,0];for(let l of n.lines){let p=e.get(l.ingredient_id)?.kind;if(!p||p==="fresh"||p==="pantry"||l.optional||l.how==="beside")continue;let c=e.abv(l.ingredient_id);if(c===null&&_a.includes(p))return;let g=ci(l);i+=g,s+=g*(c??0)/100}if(!i)return;let a=n.ice!=="none"||["shake","stir","throw","blend"].includes(n.method),o=n.lines.filter(l=>!xn(l,e)&&l.how!=="beside").reduce((l,p)=>l+ci(p),0);return 100*s/(i+(a?o*wa[n.method]:0))}var wt=15;function $a(n,t){let e=$n(n,t);return e===void 0?void 0:e<wt?"light":"strong"}function Ue(n,t){let e=$n(n,t);return e===void 0?"":e<.5?r("recipe.noAlcohol"):r("recipe.strength",{percent:Math.round(e)})}var xa=["piece","slice","wedge","twist","leaf","sprig"],xn=(n,t)=>!n.how&&(n.unit==="top_up"||n.unit!=="rinse"&&t.is(n.ingredient_id,"fizzy"));function _t(n,t,e,i=1){let{catalog:s}=t,{method:a,ice:o,lines:l,garnish:p}=n,c=[],g=S=>he(S.map(te=>{let Ui=s.inline(te.ingredient_id,Z({...te,unit:te.unit==="piece"?"piece":"ml"},s,(te.amount??1)*i));return te.optional?r("make.optional",{name:Ui}):Ui})),h=(S,te)=>{te?te.length&&c.push(r(S,{list:g(te)})):c.push(r(S))},m=a==="heat",f=!["shake","stir","throw","blend","heat"].includes(a),b=a==="build"&&n.serves>1,w=n.glass==="heatproof"||n.glass==="coffee_mug",k=w||m||t.drink(n.drink_id)?.families.includes("hot"),_=S=>s.get(S.ingredient_id)?.kind,M=l.filter(S=>S.how==="muddle"&&a!=="blend");a==="muddle"&&!M.length&&(M=l.filter(S=>!S.how&&(_(S)==="fresh"||s.root(S.ingredient_id)?.id==="sugar")));let H=l.filter(S=>S.unit==="rinse"),U=l.filter(S=>S.how==="float"),C=[...l,...p.map(S=>({...S,optional:!1}))].filter(S=>S.how==="rim"),Qe=l.filter(S=>S.how==="drop"),Nt=l.filter(S=>S.how==="beside"),oe=m?[]:l.filter(S=>xn(S,s)&&!M.includes(S)),G=l.filter(S=>![...M,...H,...U,...C,...Qe,...Nt,...oe].includes(S));f&&o==="none"&&!G.length&&!M.length&&([G,oe]=[oe.slice(0,1),oe.slice(1)]),w&&!m&&!b?h("make.warm"):o==="none"&&!k&&!b&&h("make.chill"),h("make.rim",C),h("make.rinse",H),m||h(f?"make.muddleGlass":a==="stir"?"make.muddleMixing":"make.muddleShaker",M),m?(h("make.heat",G),G.some(S=>xa.includes(S.unit))&&h("make.steep"),h(n.serves>1?"make.serveMany":"make.pourOut")):b?(h("make.bowl",G),h("make.bowlTop",oe),h(o==="none"?"make.serveMany":"make.serveManyIce")):f?(h(M.length?"make.add":"make.pour",G),a==="swizzle"?h(o==="crushed"||o==="none"?"make.swizzleCrushed":"make.swizzle"):o!=="none"&&h(`make.fill_${o}`),h("make.top",oe),a!=="swizzle"&&G.length+M.length+oe.length>1&&G.length+M.length>0&&h("make.stirGently")):(a==="shake"&&G.some(S=>s.is(S.ingredient_id,"foams"))?(h("make.dryShake",G),h("make.shakeAgain")):h(`make.${a}`,G),h(a==="blend"?"make.pourOut":`make.strain_${o}`),h("make.top",oe)),h("make.float",U),h("make.drop",Qe),Nt.length&&c.push(r("make.beside",{list:he(Nt.map(S=>yt(S,s,e,i)))}));let Vi=p.filter(S=>S.how!=="rim").map(S=>yt(S,s,e,i));return Vi.length&&c.push(r("make.garnish",{list:he(Vi)})),c}var Ge=n=>n.canEdit&&n.data.settings.shopping_list!==null,fi=(n,t)=>Ge(n)&&(t==="out"||t==="low"&&n.data.settings.shopping_low);async function Se(n,t){let e=await n.run(y.addToList(n.hass,t));if(!e)return;let[i]=[...e.added,...e.already];i&&n.say(r(e.added.length?"shopping.listed":"shopping.listedAlready",{name:i}))}var $t=(n,t,e)=>fi(n,e)&&!t.spares?{text:r("shopping.add"),run:()=>{Se(n,{item_ids:[t.id]})}}:void 0;var Q=n=>new Date(`${n}T12:00:00`).toLocaleDateString(I(),{day:"numeric",month:"short",year:"numeric"}),bi=class extends x{constructor(){super(...arguments);this._choice=N();this._by=ln()}static{this.properties={app:{attribute:!1},_choice:{state:!0},_by:{state:!0}}}pick(e){this._choice=e,ut(e)}group(e){this._by=e,dn(e)}render(){let{data:e,canEdit:i}=this.app,s=We(e,this._choice),a=j(e),o=e.bars.filter(g=>g.away),l=e.bars.find(g=>g.id===s),p=un(e,s),c=!p.some(g=>g.items.length);return d`
-      ${a.length>1||l?.away?d`<div class="choices pick" role="group" aria-label=${r("bar.which")}>
-            ${a.map(g=>this.choice(g.id,s,d`<ha-icon .icon=${g.icon}></ha-icon>${g.name}`))}
-            ${l?.away?this.choice(l.id,s,d`<ha-icon .icon=${l.icon}></ha-icon>${l.name}`):u}
-            ${a.length>1?this.choice(D,s,r("bar.all")):u}
-          </div>`:u}
-      ${l?.away?d`<div class="card note">
+    `]}};x("swizzle-add-view",vi);var G=n=>new Date(`${n}T12:00:00`).toLocaleDateString(L(),{day:"numeric",month:"short",year:"numeric"}),Va=24*3600*1e3;function Rn(n,t=new Date){let[e,i,s]=n.split("-").map(Number),a=Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(e,i-1,s))/Va),o=new Intl.RelativeTimeFormat(L(),{numeric:"auto"});return a<14?o.format(-a,"day"):a<60?o.format(-Math.floor(a/7),"week"):a<730?o.format(-Math.floor(a/30.44),"month"):o.format(-Math.floor(a/365.25),"year")}var Bn=(n,t)=>["syrup","juice"].includes(t.get(n.ingredient_id)?.kind??"");function Ee(n,t,e,i){return t.why==="best_before"?r("fresh.bestBefore",{date:G(t.until)}):t.why==="bought"?r("fresh.bought",{ago:Rn(n.bought_on,i)}):t.why==="opened"?r(Bn(n,e)?"fresh.made":"fresh.opened",{ago:Rn(n.opened_on,i)}):""}function Nn(n,t,e,i){return n.flatMap(s=>{let[a,o]=[t.items.find(d=>d.id===s),t.fresh[s]];if(!a||!o)return[];let l=a.label?A(a,e):e.inline(a.ingredient_id);return[r("fresh.one",{name:l,reason:Ee(a,o,e,i)})]}).join("; ")}function zt(n,t,e){if(!t?.days||n.status==="out")return;let i=t.from==="opened"?n.opened_on:n.bought_on;if(i&&!t.state)return;let s=t.from==="bought"?"fresh.boughtToday":i&&n.spares?"fresh.openedNew":Bn(n,e)?"fresh.madeToday":"fresh.openedToday";return r(s)}var te={ml:1,cl:10,oz:30},Qe=n=>n in te,Te=n=>n!=="top_up"&&n!=="rinse",ge=n=>Math.round(n*1e4)/1e4;function fe({amount:n,unit:t},e,i=1){if(n===null)return{amount:n,unit:t};let s=ge(n*i);if(!Qe(t)||t===e)return{amount:s,unit:t};let a=s*te[t];if(t!=="oz"&&e!=="oz")return{amount:ge(a/te[e]),unit:e};let o=e==="oz"?te.oz/4:2.5;return{amount:ge(Math.max(1,Math.round(ge(a/o)))*o/te[e]),unit:e}}var Ga={...te,dash:1,drop:.05,barspoon:5,tsp:5,tbsp:15,rinse:2,top_up:60},wi=({amount:n,unit:t})=>(Te(t)?n??0:1)*(Ga[t]??0),Fn=(n,t)=>n.unit===t.unit?n.amount===t.amount:Qe(n.unit)&&Qe(t.unit)&&ge((n.amount??0)*te[n.unit])===ge((t.amount??0)*te[t.unit]),pe=(n,t)=>t==="ml"?Math.round(n):Math.round(n/te[t]*10)/10,yi=(n,t)=>Math.round(n/te[t]*100)/100,Ce=(n,t)=>ge(n*te[t]),Wn=28.349523125,$i=(n,t)=>t==="g"?Math.round(n):Math.round(n/Wn*100)/100,jn=(n,t)=>t==="g"?n:n*Wn,Un=[[1/8,"\u215B"],[1/4,"\xBC"],[1/3,"\u2153"],[1/2,"\xBD"],[2/3,"\u2154"],[3/4,"\xBE"]];function W(n,t){if(t!=="ml"&&t!=="cl"){let e=Math.floor(n),i=Un.find(([s])=>Math.abs(n-e-s)<.004);if(i)return`${e||""}${i[1]}`}return n.toLocaleString(L(),{maximumFractionDigits:2,useGrouping:!1})}function ie(n){let t=n.trim().replace(",",".").replace("\u2044","/");for(let[a,o]of Un)t.endsWith(o)&&(t=`${t.slice(0,-1).trim()||0} ${a}`);let e=/^(?:(\d+)\s+)?(\d*\.?\d+|\d+\.)(?:\/(\d+))?$/.exec(t);if(!e)return;let i=ge(Number(e[1]??0)+Number(e[2])/Number(e[3]??1)),s=e[1]!==void 0&&e[3]===void 0&&Number(e[2])>=1;return i>0&&Number.isFinite(i)&&!s?i:void 0}var se="other",At=class{constructor(t,e,i){this.byId=new Map;this.versions=new Map;this.catalog=i,this.lists=t.lists,this.data=e,this.made=new Set(e.pours.map(d=>d.drink_id)),this.glasses=new Map(t.lists.glasses.map(d=>[d.id,d]));let s=new Map(e.drink_overrides.map(d=>[d.id,d])),a=new Map(e.version_overrides.map(d=>[d.id,d.photo_ids??[]])),o=[...t.versions.map(d=>({...d,name:Me("versions",d.name),source:d.source&&Me("sources",d.source),photo_ids:a.get(d.id)??[],builtin:!0})),...e.versions.map(d=>({...d,photo_ids:d.photo_ids??[],builtin:!1,by:e.people[d.created_by??""]}))],l=new Map;for(let d of o)this.versions.set(d.id,d),l.set(d.drink_id,[...l.get(d.drink_id)??[],d]);for(let d of[...t.drinks,...e.drinks]){let c=l.get(d.id);if(!c)continue;let m=s.get(d.id),u=m?.house_version_id??d.house_version_id,g=c.find(f=>f.id===u)??c[0];this.byId.set(d.id,{id:d.id,name:d.name??Me("drinks",d.id),aliases:d.aliases,families:d.families,occasions:d.occasions??[],riff_of:d.riff_of,builtin:d.name==null,hidden:m?.hidden??!1,photo_ids:(d.name==null?m?.photo_ids:d.photo_ids)??[],versions:[g,...c.filter(f=>f!==g)],house:g,classic:c[0]})}this.drinks=[...this.byId.values()].sort(ne)}drink(t){return t?this.byId.get(t):void 0}version(t){return t?this.versions.get(t):void 0}borrowed(t){let e=this.byId.get(t.drink_id);if(!(!e||t.photo_ids.length))return e.classic.photo_ids.length?{id:e.classic.photo_ids[0],of:e.classic}:e.photo_ids.length?{id:e.photo_ids[0],of:null}:void 0}riffs(t){return this.drinks.filter(e=>e.riff_of===t&&!e.hidden)}spirits(t){let e=t.versions.flatMap(i=>i.lines.filter(s=>s.unit!=="rinse").map(s=>this.catalog.root(s.ingredient_id)));return[...new Set(e)].filter(i=>i?.kind==="spirit")}search(t,{family:e="",occasion:i="",spirit:s="",strong:a="",favourite:o=!1,unmade:l=!1}={}){let d=this.drinks.filter(u=>!u.hidden&&(!o||this.data.favourites.includes(u.id))&&(!l||!this.made.has(u.id))&&(!e||u.families.includes(e))&&(!i||u.occasions.includes(i))&&(!s||this.spirits(u).some(g=>g.id===s))&&(!a||u.versions.some(g=>Ja(g,this)===a)));if(!t.trim())return d;let c=ui(t),m=u=>{let g=xt(c,[u.name,...u.builtin?[Me("drinks",u.id,"en")]:[],...u.aliases]);if(g!==void 0)return g;let f=u.versions.flatMap(b=>b.lines.flatMap(y=>this.catalog.names(y.ingredient_id)));return xt(c,f)===void 0?void 0:10};return d.map(u=>({drink:u,rank:m(u)})).filter(u=>u.rank!==void 0).sort((u,g)=>u.rank-g.rank).map(({drink:u})=>u)}glassName(t,e=null){return t===se?e??"":t?Me("glasses",t):""}standIn(t){return this.glasses.get(t??"")?.stand_in}bottle(t){let e=t.item_id?this.data.items.find(i=>i.id===t.item_id):void 0;return e?A(e,this.catalog):""}},_i=n=>n!==null&&n<=1?1:n??1;function R({amount:n,unit:t}){return r(`unit.${t}`,{count:_i(n),n:n===null?"":W(n,t)})}function ae(n,t,e=n.amount){return(n.unit==="piece"?_i(e)>1:!["slice","wedge","twist","leaf","sprig"].includes(n.unit))?t.name(n.ingredient_id):t.one(n.ingredient_id)}function Et(n,t,e,i=1){let s=fe(n,e,i),a=t.inline(n.ingredient_id,ae(n,t,s.amount));return Te(n.unit)?["slice","wedge","twist","leaf","sprig"].includes(n.unit)?r(`unitOf.${n.unit}`,{count:_i(s.amount),n:W(s.amount??1,n.unit),name:a}):`${R(s)} ${a}`:a}var U=n=>new Intl.ListFormat(L(),{type:"conjunction"}).format(n);function ki(n,t,e){let i=[...t],s=d=>{let c=i.findIndex(d);return c<0?void 0:i.splice(c,1)[0]},a=n.map(d=>({from:d,to:s(c=>c.ingredient_id===d.ingredient_id)})),o=d=>e.root(d.ingredient_id)?.id,l=d=>e.get(d.ingredient_id)?.kind;for(let d of[o,l])for(let c of a)c.to??=s(m=>d(m)===d(c.from));return[...a,...i.map(d=>({to:d}))]}function De(n,t,e,i){let{catalog:s}=e,a=[],o=(m,u)=>`${m} \u2192 ${u}`,l=(m,u)=>r("diff.about",{what:m,change:u}),d=(m,u)=>ki(m,u,s).flatMap(({from:g,to:f})=>{if(!g)return[`+ ${Et(f,s,i)}`];if(!f)return[`\u2212 ${Et(g,s,i)}`];let b=[],y=ae(f,s),[E,D]=[fe(g,i),fe(f,i)],C=Fn(g,f);if(!C&&R(E)===R(D)&&([E,D]=[g,f]),g.ingredient_id!==f.ingredient_id){let k=ae(g,s);b.push(C?o(k,y):o(`${k} ${R(E)}`,`${y} ${R(D)}`))}else if(!C){let k=E.unit===D.unit&&Qe(D.unit)?W(E.amount??0,E.unit):R(E);b.push(`${y} ${o(k,R(D))}`)}let q=k=>r(`how.${k.how??"none"}`);return g.how!==f.how&&b.push(l(y,o(q(g),q(f)))),g.optional!==f.optional&&b.push(l(y,r(f.optional?"diff.nowOptional":"diff.notOptional"))),g.note!==f.note&&b.push(l(y,f.note??r("diff.noNote"))),e.bottle(g)!==e.bottle(f)&&b.push(l(y,e.bottle(f)||r("diff.anyBottle"))),b});a.push(...d(n.lines,t.lines)),a.push(...d(n.garnish,t.garnish).map(m=>l(r("recipe.garnish"),m))),n.method!==t.method&&a.push(l(r("recipe.method"),o(r(`method.${n.method}`),r(`method.${t.method}`))));let c=m=>e.glassName(m.glass,m.glass_text);return c(n)!==c(t)&&a.push(l(r("recipe.glass"),o(c(n),c(t)))),n.ice!==t.ice&&a.push(l(r("recipe.ice"),o(r(`ice.${n.ice}`),r(`ice.${t.ice}`)))),n.serves!==t.serves&&a.push(l(r("recipe.serves"),o(String(n.serves),String(t.serves)))),a}var Ka={shake:.25,stir:.2,throw:.2,blend:.4,swizzle:.35,build:.1,muddle:.1,heat:0},Ya=["spirit","liqueur","fortified_wine","wine","beer_cider"];function qn(n,t){let{catalog:e}=t,[i,s]=[0,0];for(let l of n.lines){let d=e.get(l.ingredient_id)?.kind;if(!d||d==="fresh"||d==="pantry"||l.optional||l.how==="beside")continue;let c=e.abv(l.ingredient_id);if(c===null&&Ya.includes(d))return;let m=wi(l);i+=m,s+=m*(c??0)/100}if(!i)return;let a=n.ice!=="none"||["shake","stir","throw","blend"].includes(n.method),o=n.lines.filter(l=>!Vn(l,e)&&l.how!=="beside").reduce((l,d)=>l+wi(d),0);return 100*s/(i+(a?o*Ka[n.method]:0))}var Tt=15;function Ja(n,t){let e=qn(n,t);return e===void 0?void 0:e<Tt?"light":"strong"}function Ze(n,t){let e=qn(n,t);return e===void 0?"":e<.5?r("recipe.noAlcohol"):r("recipe.strength",{percent:Math.round(e)})}var Xa=["piece","slice","wedge","twist","leaf","sprig"],Vn=(n,t)=>!n.how&&(n.unit==="top_up"||n.unit!=="rinse"&&t.is(n.ingredient_id,"fizzy"));function Pt(n,t,e,i=1){let{catalog:s}=t,{method:a,ice:o,lines:l,garnish:d}=n,c=[],m=P=>U(P.map(oe=>{let rs=s.inline(oe.ingredient_id,ae({...oe,unit:oe.unit==="piece"?"piece":"ml"},s,(oe.amount??1)*i));return oe.optional?r("make.optional",{name:rs}):rs})),u=(P,oe)=>{oe?oe.length&&c.push(r(P,{list:m(oe)})):c.push(r(P))},g=a==="heat",f=!["shake","stir","throw","blend","heat"].includes(a),b=a==="build"&&n.serves>1,y=n.glass==="heatproof"||n.glass==="coffee_mug",E=y||g||t.drink(n.drink_id)?.families.includes("hot"),D=P=>s.get(P.ingredient_id)?.kind,C=l.filter(P=>P.how==="muddle"&&a!=="blend");a==="muddle"&&!C.length&&(C=l.filter(P=>!P.how&&(D(P)==="fresh"||s.root(P.ingredient_id)?.id==="sugar")));let q=l.filter(P=>P.unit==="rinse"),k=l.filter(P=>P.how==="float"),N=[...l,...d.map(P=>({...P,optional:!1}))].filter(P=>P.how==="rim"),M=l.filter(P=>P.how==="drop"),Ne=l.filter(P=>P.how==="beside"),he=g?[]:l.filter(P=>Vn(P,s)&&!C.includes(P)),Q=l.filter(P=>![...C,...q,...k,...N,...M,...Ne,...he].includes(P));f&&o==="none"&&!Q.length&&!C.length&&([Q,he]=[he.slice(0,1),he.slice(1)]),y&&!g&&!b?u("make.warm"):o==="none"&&!E&&!b&&u("make.chill"),u("make.rim",N),u("make.rinse",q),g||u(f?"make.muddleGlass":a==="stir"?"make.muddleMixing":"make.muddleShaker",C),g?(u("make.heat",Q),Q.some(P=>Xa.includes(P.unit))&&u("make.steep"),u(n.serves>1?"make.serveMany":"make.pourOut")):b?(u("make.bowl",Q),u("make.bowlTop",he),u(o==="none"?"make.serveMany":"make.serveManyIce")):f?(u(C.length?"make.add":"make.pour",Q),a==="swizzle"?u(o==="crushed"||o==="none"?"make.swizzleCrushed":"make.swizzle"):o!=="none"&&u(`make.fill_${o}`),u("make.top",he),a!=="swizzle"&&Q.length+C.length+he.length>1&&Q.length+C.length>0&&u("make.stirGently")):(a==="shake"&&Q.some(P=>s.is(P.ingredient_id,"foams"))?(u("make.dryShake",Q),u("make.shakeAgain")):u(`make.${a}`,Q),u(a==="blend"?"make.pourOut":`make.strain_${o}`),u("make.top",he)),u("make.float",k),u("make.drop",M),Ne.length&&c.push(r("make.beside",{list:U(Ne.map(P=>Et(P,s,e,i)))}));let as=d.filter(P=>P.how!=="rim").map(P=>Et(P,s,e,i));return as.length&&c.push(r("make.garnish",{list:U(as)})),c}var be={half:75,height:245},Yn={rocks:{bowl:[[40,85],[36,0]],level:52},double_rocks:{bowl:[[46,98],[41,0]],level:62},highball:{bowl:[[34,142],[31,0]],level:116},collins:{bowl:[[30,165],[29,0]],level:138},coupe:{bowl:[[49,142],[47,124],[34,106],[15,98],[3,94]],round:!0,foot:36,level:128},nick_nora:{bowl:[[31,150],[34,128],[31,106],[17,90],[3,84]],round:!0,foot:33,level:132},cocktail:{bowl:[[56,165],[3,106]],foot:38,level:152},shot:{bowl:[[24,62],[18,0]],level:48},julep_cup:{bowl:[[42,105],[33,0]],level:92,bands:[99,6]},copper_mug:{bowl:[[41,98],[44,60],[42,12],[36,0]],round:!0,handle:[82,22,28],level:84},hurricane:{bowl:[[38,205],[32,172],[27,140],[35,96],[30,52],[9,30],[5,20]],round:!0,foot:34,level:176},tiki_mug:{bowl:[[36,160],[38,120],[35,80],[38,40],[35,0]],round:!0,level:145,bands:[122,82,40]},punch_cup:{bowl:[[42,68],[42,40],[32,12],[22,0]],round:!0,handle:[56,20,22],level:52},heatproof:{bowl:[[38,150],[38,100],[32,62],[14,42],[6,34]],round:!0,foot:33,handle:[126,66,26],level:128},coffee_mug:{bowl:[[41,96],[40,0]],handle:[80,20,28],level:80},snifter:{bowl:[[29,135],[41,104],[50,70],[38,40],[14,26],[4,22]],round:!0,foot:34,level:66},whisky_nosing:{bowl:[[22,118],[24,92],[33,56],[28,32],[12,20],[9,14]],round:!0,foot:24,level:50},pint:{bowl:[[44,150],[31,0]],level:134},pilsner:{bowl:[[36,215],[31,150],[24,80],[14,26],[10,14]],round:!0,foot:32,level:188},lager:{bowl:[[35,170],[31,60],[29,0]],round:!0,level:150},mug:{bowl:[[44,145],[46,0]],handle:[120,30,28],level:122,bands:[16]},wheat_beer:{bowl:[[38,238],[41,200],[35,130],[27,62],[29,20],[33,0]],round:!0,level:206},tulip:{bowl:[[41,175],[35,152],[44,110],[36,74],[13,56],[4,50]],round:!0,foot:36,level:142},goblet:{bowl:[[50,175],[54,140],[46,100],[22,76],[6,68]],round:!0,foot:39,level:156},stange:{bowl:[[25,172],[24,0]],level:152},ipa:{bowl:[[31,192],[41,150],[36,108],[24,78],[26,60],[23,44],[25,26],[28,0]],round:!0,level:158,bands:[60,26]},all_purpose:{bowl:[[33,212],[42,168],[39,132],[20,106],[3,98]],round:!0,foot:36,level:146},large_red:{bowl:[[35,238],[47,180],[45,140],[24,110],[3,100]],round:!0,foot:40,level:150},wide_red:{bowl:[[36,228],[50,186],[57,152],[38,114],[3,98]],round:!0,foot:41,level:142},small_white:{bowl:[[29,200],[36,160],[32,126],[16,106],[3,98]],round:!0,foot:33,level:142},wide_white:{bowl:[[41,202],[49,164],[45,130],[24,106],[3,98]],round:!0,foot:38,level:142},flute:{bowl:[[25,232],[28,180],[23,128],[10,100],[3,92]],round:!0,foot:32,level:208},sparkling_tulip:{bowl:[[24,238],[35,190],[30,140],[12,106],[3,96]],round:!0,foot:34,level:194},dessert_wine:{bowl:[[25,165],[32,134],[28,106],[13,90],[3,84]],round:!0,foot:30,level:122},port:{bowl:[[22,155],[30,122],[27,98],[13,82],[3,76]],round:!0,foot:29,level:112},sherry:{bowl:[[18,162],[26,118],[23,94],[11,78],[3,72]],round:!0,foot:27,level:114}},et=n=>Math.round(n*10)/10,Gn=10;function Qa({bowl:n,round:t}){if(!t)return[...n];let e=n.slice(1).map(([o,l],d)=>Math.hypot(o-n[d][0],l-n[d][1])),i=e.map((o,l)=>[0,1].map(d=>(n[l+1][d]-n[l][d])/o)),s=n.map((o,l)=>{let[d,c]=[i[l-1],i[l]];return!d||!c?d??c:[0,1].map(m=>(d[m]*e[l]+c[m]*e[l-1])/(e[l-1]+e[l]))}),a=[n[0]];return e.forEach((o,l)=>{for(let d=1;d<=Gn;d++){let c=d/Gn,m=u=>(2*c**3-3*c**2+1)*n[l][u]+(c**3-2*c**2+c)*o*s[l][u]+(3*c**2-2*c**3)*n[l+1][u]+(c**3-c**2)*o*s[l+1][u];a.push([Math.max(0,m(0)),m(1)])}}),a}function xi(n,t){let e=n.findIndex(([,l])=>l<=t);if(e<=0)return n;let[[i,s],[a,o]]=[n[e-1],n[e]];return[[i+(a-i)*(s-t)/(s-o||1),t],...n.slice(e)]}var Kn=n=>[...n,...n.slice().reverse().map(([t,e])=>[-t,e])].map(([t,e],i)=>`${i?"L":"M"}${et(t)} ${et(be.height-e)}`).join("");function Jn(n){let t=Qa(n),e=o=>et(be.height-o),[i]=t[0],s=t.at(-1),a=`${Kn(t)}M${-i} ${e(t[0][1])}H${i}`;if(n.foot&&(a+=`M0 ${e(s[1])}V${e(5)}M${-n.foot} ${e(1)}Q0 ${e(8)} ${n.foot} ${e(1)}Z`),n.handle){let[o,l,d]=n.handle,c=m=>et(xi(t,m)[0][0]);a+=`M${c(o)} ${e(o)}C${c(o)+d*1.3} ${e(o)} ${c(l)+d*1.3} ${e(l)} ${c(l)} ${e(l)}`}for(let o of n.bands??[]){let l=et(xi(t,o)[0][0]);a+=`M${-l} ${e(o)}H${l}`}return{drink:`${Kn(xi(t,n.level))}Z`,glass:a}}function K(n,t){let e=Yn[n??""];if(!e)return h;let{drink:i,glass:s}=Jn(e);return p`<svg class="glass" aria-hidden="true" height=${t} width=${t*be.half*2/be.height} viewBox=${`${-be.half} -3 ${be.half*2} ${be.height+6}`}>
+    ${ze`<path d=${i} fill="var(--primary-color)" fill-opacity="0.35" />
+    <path d=${s} fill="none" stroke="currentColor" stroke-width=${t<80?4:2.5} stroke-linejoin="round" stroke-linecap="round" />`}
+  </svg>`}var Si={what:"",who:"",rating:""},Xn=({ingredient_id:n,label:t,producer:e,vintage:i})=>`thing:${JSON.stringify([n,t,e,i])}`,Mt=class{constructor(t,e,i){this.data=t,this.catalog=e,this.book=i,this.pours=[...t.pours].sort((s,a)=>Date.parse(a.made_on)-Date.parse(s.made_on))}pour(t){return this.pours.find(e=>e.id===t)}item(t){return t.item_id?this.data.items.find(e=>e.id===t.item_id):void 0}thing(t){let{ingredient_id:e,label:i=null,producer:s=null,vintage:a=null}=t.gone??{};return this.item(t)??(e?{ingredient_id:e,label:i,producer:s,vintage:a}:void 0)}what(t){let e=this.thing(t);return e?Xn(e):`drink:${t.drink_id??t.gone?.drink??""}`}name(t){let e=this.thing(t);return e?A(e,this.catalog):this.book.drink(t.drink_id)?.name??t.gone?.drink??""}versionName(t){let e=this.book.version(t.version_id);return e?this.book.drink(e.drink_id).versions.length>1?e.name:"":t.gone?.version??""}glass(t){let e=this.thing(t);return e?this.item(t)?.glass??this.catalog.glass(e.ingredient_id):(this.book.version(t.version_id)??this.book.drink(t.drink_id)?.house)?.glass??null}barName(t){return this.data.bars.find(e=>e.id===t.bar_id)?.name??t.gone?.bar??""}howMany(t){let e=t.servings;return t.serving?r(t.serving==="bottle"?"log.bottles":"log.glasses",{count:e}):e>1?r("log.drinks",{count:e}):""}person(t){return t&&this.data.people[t]||r("log.someone")}canChange(t){let{read_only:e,user_id:i}=this.data.access;return!e||i!==null&&t.made_by===i}own(t){return t.ratings[this.data.access.user_id??""]??null}rated(t){let e=t.flatMap(i=>Object.values(i.ratings));return e.length?{stars:e.reduce((i,s)=>i+s,0)/e.length,count:e.length}:void 0}ofDrink(t){return this.pours.filter(e=>e.drink_id===t)}ofThing(t){let e=Xn(t);return this.pours.filter(i=>this.what(i)===e)}whats(t){let e=new Map;for(let i of this.pours)!!this.thing(i)===t&&e.set(this.what(i),this.name(i));return[...e].map(([i,s])=>({what:i,name:s})).sort((i,s)=>i.name.localeCompare(s.name))}makers(){return[...new Set(this.pours.map(t=>t.made_by))].filter(t=>t!==null).map(t=>({id:t,name:this.person(t)}))}filter({what:t,who:e,rating:i}){return this.pours.filter(s=>{if(t==="drinks"||t==="served"){if(!!this.thing(s)!=(t==="served"))return!1}else if(t&&this.what(s)!==t)return!1;return e&&s.made_by!==e?!1:i==="none"?this.own(s)===null:!i||(this.rated([s])?.stars??0)>=Number(i)})}made(t){let e=this.book.version(t.version_id);return e&&{...e,...t.changes}}},Lt=n=>String(n).padStart(2,"0"),ve=n=>{let t=new Date(n);return`${t.getFullYear()}-${Lt(t.getMonth()+1)}-${Lt(t.getDate())}`},zi=n=>{let t=new Date(n);return`${ve(n)}T${Lt(t.getHours())}:${Lt(t.getMinutes())}`},Qn=n=>new Date(n).toISOString();function Zn(n){let t=[];for(let e of n){let i=ve(e.made_on);t.at(-1)?.day===i?t.at(-1).pours.push(e):t.push({day:i,pours:[e]})}return t}var Ai=class extends _{constructor(){super(...arguments);this.label="";this.text="";this._asking=!1}static{this.properties={label:{},text:{},_asking:{state:!0}}}render(){return this._asking?p`<span class="actions" role="group" aria-label=${r("common.deleteSure")}>
+      <span>${r("common.deleteSure")}</span>
+      <button class="danger" @click=${this.confirmed}>${r("common.delete")}</button>
+      <button @click=${()=>this._asking=!1}>${r("common.keep")}</button>
+    </span>`:p`<button class="danger" aria-label=${this.label||this.text||r("common.delete")} @click=${()=>this._asking=!0}>${this.text||r("common.delete")}</button>`}confirmed(){this._asking=!1,this.dispatchEvent(new CustomEvent("confirmed"))}static{this.styles=S}};x("swizzle-delete-button",Ai);var ea="/api/swizzle/photos",Za=24*3600,er=12*3600*1e3,Ei=new Map;function tr(n,t,e){let i=`${ea}/${t}${e?"/thumb":""}`,s=Ei.get(i);if(s&&Date.now()-s.at<er)return s.url;let a=n.callWS({type:"auth/sign_path",path:i,expires:Za}).then(o=>o.path);return a.catch(()=>Ei.delete(i)),Ei.set(i,{at:Date.now(),url:a}),a}var ta=["image/jpeg","image/png","image/webp"],ir=15*1024*1024;async function sr(n){if(ta.includes(n.type)&&n.size<=ir)return n;try{let t=await createImageBitmap(n),e=Math.min(1,3e3/Math.max(t.width,t.height)),i=document.createElement("canvas");return[i.width,i.height]=[Math.round(t.width*e),Math.round(t.height*e)],i.getContext("2d").drawImage(t,0,0,i.width,i.height),await new Promise(s=>i.toBlob(a=>s(a??n),"image/jpeg",.9))}catch{return n}}async function nr(n,t){let e=new FormData;e.append("file",await sr(t),"photo");let i=await n.fetchWithAuth(ea,{method:"POST",body:e});if(i.ok)return(await i.json()).id;let s=await i.json().catch(()=>({}));throw{message:i.statusText,...s,translation_domain:"swizzle",translation_key:s.translation_key??(i.status===413?"photo_too_big":void 0)}}var Ti=class extends _{constructor(){super(...arguments);this.photoId="";this.small=!0;this._src="";this._of=""}static{this.properties={hass:{attribute:!1},photoId:{attribute:!1},small:{attribute:!1},_src:{state:!0}}}willUpdate(){let e=`${this.photoId}/${this.small}`;e!==this._of&&(this._of=e,this._src="",tr(this.hass,this.photoId,this.small).then(i=>{e===this._of&&(this._src=i)},()=>{}))}render(){return this._src?p`<img src=${this._src} alt="" />`:h}static{this.styles=$`
+    :host {
+      display: block;
+      overflow: hidden;
+      border-radius: 8px;
+      background: var(--secondary-background-color);
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: var(--swizzle-photo-fit, cover);
+    }
+  `}};x("swizzle-photo",Ti);var Pi=class extends _{constructor(){super(...arguments);this.of="pour";this.idOf="";this.ids=[];this.can=!1;this.text="";this._busy=!1;this._open="";this.close=()=>this.dialog.close();this.discard=async()=>{let e=this._open;this.close(),await this.app.run(w.setPhotos(this.app.hass,this.of,this.idOf,this.ids.filter(i=>i!==e)))}}static{this.properties={app:{attribute:!1},of:{attribute:!1},idOf:{attribute:!1},ids:{attribute:!1},can:{attribute:!1},text:{attribute:!1},borrowed:{attribute:!1},_busy:{state:!0},_open:{state:!0}}}render(){let{hass:e}=this.app;return p`
+      <div class="strip">
+        ${this.ids.map((i,s)=>p`<button class="photo" aria-label=${r("photos.open",{n:s+1,all:this.ids.length})} @click=${()=>this.open(i)}>
+            <swizzle-photo .hass=${e} .photoId=${i}></swizzle-photo>
+          </button>`)}
+        ${!this.ids.length&&this.borrowed?p`<div class="borrowed">
+              <button class="photo" aria-label=${r("photos.open",{n:1,all:1})} @click=${()=>this.open(this.borrowed.id)}>
+                <swizzle-photo .hass=${e} .photoId=${this.borrowed.id}></swizzle-photo>
+              </button>
+              <span class="muted">${this.borrowed.text}</span>
+            </div>`:h}
+        ${this.can?p`<label class="button ${this._busy?"busy":""}">
+              <ha-icon icon="mdi:camera-plus-outline"></ha-icon>${this._busy?r("photos.adding"):this.text||r("photos.add")}
+              <input type="file" accept=${ta.join(",")} multiple ?disabled=${this._busy} @change=${this.add} />
+            </label>`:h}
+      </div>
+      <dialog aria-label=${r("photos.photo")} @close=${()=>this._open=""} @click=${i=>i.target===i.currentTarget&&this.close()}>
+        ${this._open?p`<swizzle-photo class="large" .hass=${e} .photoId=${this._open} .small=${!1} @click=${this.close}></swizzle-photo>
+              <div class="actions">
+                <button autofocus @click=${this.close}>${r("photos.close")}</button>
+                ${this.can&&this.ids.includes(this._open)?p`<swizzle-delete-button text=${r("photos.delete")} @confirmed=${this.discard}></swizzle-delete-button>`:h}
+              </div>`:h}
+      </dialog>
+    `}get dialog(){return this.renderRoot.querySelector("dialog")}open(e){this._open=e,this.updateComplete.then(()=>this.dialog.showModal())}async add(e){let i=e.target,s=[...i.files??[]];i.value="";let{hass:a,run:o}=this.app;this._busy=!0;let l=this.ids;for(let d of s){let c=await o(nr(a,d));if(!c||await o(w.setPhotos(a,this.of,this.idOf,[...l,c]))===void 0)break;l=[...l,c]}this._busy=!1}static{this.styles=[S,$`
+      .strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      button.photo {
+        width: 96px;
+        height: 96px;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+      }
+      .borrowed {
+        display: flex;
+        flex: 1 1 100%;
+        align-items: center;
+        gap: 12px;
+      }
+      .borrowed button {
+        flex: none;
+      }
+      swizzle-photo {
+        width: 100%;
+        height: 100%;
+      }
+      label.button {
+        position: relative;
+        margin: 0;
+        color: var(--primary-color);
+      }
+      label.busy {
+        opacity: 0.5;
+      }
+      label input:not([type="checkbox"]) {
+        position: absolute;
+        inset: 0;
+        min-height: 0;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      label:focus-within {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+      }
+      ha-icon {
+        --mdc-icon-size: 20px;
+      }
+      dialog {
+        box-sizing: border-box;
+        max-width: min(96vw, 1100px);
+        max-height: 96vh;
+        max-height: 96dvh; /* what a phone's own bars leave: the buttons are at the bottom */
+        padding: 12px;
+        border: 0;
+        border-radius: 12px;
+        color: inherit;
+        background: var(--card-background-color);
+      }
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.8);
+      }
+      .large {
+        --swizzle-photo-fit: contain;
+        width: min(90vw, 1070px);
+        height: calc(92vh - 90px);
+        height: calc(92dvh - 90px);
+        margin-bottom: 10px;
+        background: none;
+      }
+    `]}};x("swizzle-photos",Pi);var ar="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z",ia=[0,1,2,3,4].map(n=>ze`<path d=${ar} transform=${`translate(${n*24} 0)`} />`),sa=n=>r("log.stars",{n:n.toLocaleString(L(),{maximumFractionDigits:1})});function na(n,t){return ze`<svg height=${t} width=${t*5} viewBox="0 0 120 24" aria-hidden="true">
+    <g fill="var(--divider-color)">${ia}</g>
+    <svg width=${n*24} height="24"><g fill="var(--swizzle-star-color, #f5a623)">${ia}</g></svg>
+  </svg>`}var tt=(n,t=16)=>p`<span role="img" aria-label=${sa(n)} style="display:inline-flex">${na(n,t)}</span>`,Mi=class extends _{constructor(){super(...arguments);this.value=null;this.disabled=!1;this._held=null}static{this.properties={value:{attribute:!1},disabled:{type:Boolean},_held:{state:!0}}}render(){let e=this._held??this.value??0;return p`<div class="line">
+      <span class="stars" @pointerdown=${this.down} @pointermove=${this.move} @pointerup=${this.up} @pointercancel=${()=>this._held=null}>
+        <input type="range" min="0" max="5" step="0.5" ?disabled=${this.disabled} aria-label=${r("log.yourRating")} aria-valuetext=${e?sa(e):r("log.notRated")}
+          .value=${String(e)} @change=${i=>this.rated(Number(i.target.value))} />
+        ${na(e,36)}
+      </span>
+      ${this.value!==null&&!this.disabled?p`<button aria-label=${r("log.unrate")} @click=${()=>this.rated(0)}><ha-icon icon="mdi:close"></ha-icon></button>`:h}
+    </div>`}at(e){let i=e.currentTarget.getBoundingClientRect(),s=Math.min(Math.max((e.clientX-i.left)/i.width,0),.999)*5;return Math.floor(s)+(s%1<.45?.5:1)}down(e){this.disabled||e.button||(e.currentTarget.setPointerCapture(e.pointerId),this._held=this.at(e))}move(e){this._held!==null&&(this._held=this.at(e))}up(e){if(this._held===null)return;let i=this.at(e);this._held=null,this.rated(i)}rated(e){let i=e||null;i!==this.value&&(this.value=i,this.dispatchEvent(new CustomEvent("rated",{detail:i})))}static{this.styles=[S,$`
+      .line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+      }
+      .stars {
+        position: relative;
+        line-height: 0;
+        cursor: pointer;
+        touch-action: pan-y;
+        border-radius: 8px;
+      }
+      .stars:has(input:disabled) {
+        cursor: default;
+      }
+      .stars:has(input:focus-visible) {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+      }
+      /* For the keyboard and screen readers; the stars are what is seen and tapped. */
+      input[type="range"] {
+        position: absolute;
+        inset: 0;
+        min-height: 0;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        opacity: 0;
+        pointer-events: none;
+      }
+      button {
+        width: 40px;
+        padding: 0;
+        border: 0;
+        color: var(--secondary-text-color);
+      }
+      ha-icon {
+        --mdc-icon-size: 20px;
+      }
+    `]}};x("swizzle-stars",Mi);var It=n=>T("log","pour",n);function aa({hass:n,run:t,say:e},i,s){e(r("log.logged",{name:s}),()=>{location.pathname===It(i.id)&&B("log"),t(w.deletePour(n,i.id))})}async function Ct(n,t,e,i=1,s=ue){let{hass:a,book:o,ready:l,run:d}=n,{bar:c}=l.version(t.id,e),m=await d(w.logPour(a,{bar_id:c.id,version_id:t.id,servings:i*t.serves}));m&&(s(It(m.id)),aa(n,m,o.drink(t.drink_id).name))}async function Dt({hass:n,catalog:t,run:e,say:i},s,a){await e(w.begin(n,s.id))&&i(`${A(s,t)}: ${a}`,()=>e(w.saveItem(n,s.id,Y(s))))}function Ht({catalog:n},t){return t.count!==null||n.get(t.ingredient_id)?.kind==="beer_cider"?"bottle":"glass"}var ra=({catalog:n},t)=>t.status!=="out"&&(t.serve||St(n.get(t.ingredient_id)?.kind));async function Ot(n,t,e,i,s=!0){let{hass:a,catalog:o,data:l,ready:d,run:c}=n,m=d.used.map(f=>f.id),u=t.bar_id??(m.includes(e)?e:m[0])??l.bars[0].id,g=await c(w.logPour(a,{bar_id:u,item_id:t.id,serving:i}));g&&(s&&ue(It(g.id)),aa(n,g,A(t,o)))}function Li(n,t,{dated:e=!1,named:i=!0}={}){let{log:s}=n,a=It(t.id),o=s.rated([t]),l=s.makers().length>1,d=[e?G(ve(t.made_on)):"",s.versionName(t),s.howMany(t),l&&t.made_by?r("drinks.by",{name:s.person(t.made_by)}):"",t.for?r("log.forWhom",{name:t.for}):"",t.changes?r("log.changed"):""].filter(Boolean);return p`<a class="row" href=${a} @click=${c=>I(c,a)}>
+    ${i||t.photo_ids.length?p`<span class="pic">${t.photo_ids.length?p`<swizzle-photo .hass=${n.hass} .photoId=${t.photo_ids[0]}></swizzle-photo>`:K(s.glass(t),56)}</span>`:h}
+    <span class="what">
+      ${i?p`<span>${s.name(t)}</span>`:h}
+      ${d.length?p`<span class="muted">${d.join(" \xB7 ")}</span>`:h}
+      ${t.notes?p`<span class="muted notes">${t.notes}</span>`:h}
+    </span>
+    ${o?tt(o.stars):h}
+  </a>`}function Rt(n,t,e,i){if(!t.length)return h;let s=n.log.rated(t);return p`<div class="card list">
+    <div class="sofar">
+      <h3>${r("log.past")}</h3>
+      <p class="muted">${r("log.times",{count:t.length})}</p>
+      ${s?p`<p class="rated">${tt(s.stars,20)} <span class="muted">${r("log.ratings",{count:s.count})}</span></p>`:h}
+    </div>
+    ${t.slice(0,5).map(a=>Li(n,a,{dated:!0,named:!1}))}
+    ${t.length>5?p`<button class="all" @click=${()=>i(e)}>${r("log.showAll")}</button>`:h}
+  </div>`}var He=$`
+  .row swizzle-photo {
+    width: 48px;
+    height: 56px;
+  }
+  .row .pic {
+    min-width: 48px;
+    text-align: center;
+  }
+  .row .notes {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .sofar {
+    padding: 16px 16px 8px;
+  }
+  .sofar h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .sofar p {
+    margin: 0;
+  }
+  .rated {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .all {
+    margin: 4px 16px 12px;
+  }
+`;var it=n=>n.canEdit&&n.data.settings.shopping_list!==null,Ii=(n,t)=>it(n)&&(t==="out"||t==="low"&&n.data.settings.shopping_low);async function Pe(n,t){let e=await n.run(w.addToList(n.hass,t));if(!e)return;let[i]=[...e.added,...e.already];i&&n.say(r(e.added.length?"shopping.listed":"shopping.listedAlready",{name:i}))}var Bt=(n,t,e)=>Ii(n,e)&&!t.spares?{text:r("shopping.add"),run:()=>{Pe(n,{item_ids:[t.id]})}}:void 0;var Ci=class extends _{constructor(){super(...arguments);this._choice=F();this._by=An()}static{this.properties={app:{attribute:!1},_choice:{state:!0},_by:{state:!0}}}pick(e){this._choice=e,$t(e)}group(e){this._by=e,En(e)}render(){let{data:e,canEdit:i}=this.app,s=Ye(e,this._choice),a=j(e),o=e.bars.filter(m=>m.away),l=e.bars.find(m=>m.id===s),d=In(e,s),c=!d.some(m=>m.items.length);return p`
+      ${a.length>1||l?.away?p`<div class="choices pick" role="group" aria-label=${r("bar.which")}>
+            ${a.map(m=>this.choice(m.id,s,p`<ha-icon .icon=${m.icon}></ha-icon>${m.name}`))}
+            ${l?.away?this.choice(l.id,s,p`<ha-icon .icon=${l.icon}></ha-icon>${l.name}`):h}
+            ${a.length>1?this.choice(O,s,r("bar.all")):h}
+          </div>`:h}
+      ${l?.away?p`<div class="card note">
             <p>${r("bar.awayNote")}</p>
-            ${i?d`<button class="primary" @click=${()=>this.bringBack(l)}>${r("bar.bringBack")}</button>`:u}
-          </div>`:u}
-      ${c&&!l?.away?this.empty():d`<div class="tools">
+            ${i?p`<button class="primary" @click=${()=>this.bringBack(l)}>${r("bar.bringBack")}</button>`:h}
+          </div>`:h}
+      ${c&&!l?.away?this.empty():p`<div class="tools">
               <div class="choices" role="group" aria-label=${r("bar.groupBy")}>
-                ${["kind","place"].map(g=>d`<button aria-pressed=${this._by===g} @click=${()=>this.group(g)}>${r(g==="kind"?"bar.byKind":"bar.byPlace")}</button>`)}
+                ${["kind","place"].map(m=>p`<button aria-pressed=${this._by===m} @click=${()=>this.group(m)}>${r(m==="kind"?"bar.byKind":"bar.byPlace")}</button>`)}
               </div>
-              ${i?this.addLink(r("bar.add")):u}
+              ${i?this.addLink(r("bar.add")):h}
             </div>
-            ${p.map(g=>this.section(g))}`}
-      ${o.length&&!l?.away?d`<h2 class="away">${r("bar.awayTitle")}</h2>
+            ${d.map(m=>this.section(m))}`}
+      ${o.length&&!l?.away?p`<h2 class="away">${r("bar.awayTitle")}</h2>
             <div class="card list">
-              ${o.map(g=>d`<button class="plain" @click=${()=>this.pick(g.id)}>
-                  <ha-icon .icon=${g.icon}></ha-icon><span>${g.name}</span>
-                  <span class="muted">${r("bar.items",{count:e.items.filter(h=>h.bar_id===g.id).length})}</span>
+              ${o.map(m=>p`<button class="plain" @click=${()=>this.pick(m.id)}>
+                  <ha-icon .icon=${m.icon}></ha-icon><span>${m.name}</span>
+                  <span class="muted">${r("bar.items",{count:e.items.filter(u=>u.bar_id===m.id).length})}</span>
                 </button>`)}
-            </div>`:u}
-    `}choice(e,i,s){return d`<button aria-pressed=${e===i} @click=${()=>this.pick(e)}>${s}</button>`}addLink(e){let i=T("bar","add");return d`<a class="button primary" href=${i} @click=${s=>L(s,i)}><ha-icon icon="mdi:plus"></ha-icon>${e}</a>`}empty(){return d`<div class="card empty">
+            </div>`:h}
+    `}choice(e,i,s){return p`<button aria-pressed=${e===i} @click=${()=>this.pick(e)}>${s}</button>`}addLink(e){let i=T("bar","add");return p`<a class="button primary" href=${i} @click=${s=>I(s,i)}><ha-icon icon="mdi:plus"></ha-icon>${e}</a>`}empty(){return p`<div class="card empty">
       <h2>${r("bar.emptyTitle")}</h2>
-      ${this.app.canEdit?d`<p class="muted">${r("bar.emptyText")}</p>
-            ${this.addLink(r("bar.emptyAdd"))}`:u}
-    </div>`}section({bar:e,items:i}){let{data:s,catalog:a}=this.app,o=mn(i,this._by,s,a),l=p=>this._by==="kind"?r(`kind.${p}`):s.settings.locations.find(c=>c.id===p)?.name??r("bar.noPlace");return d`
-      ${e===void 0?u:d`<h2>${e?e.name:r("common.shared")}</h2>`}
-      ${o.map(p=>d`<section class="card list">
-          <h3>${l(p.key)}</h3>
-          ${p.items.map(c=>this.row(c))}
+      ${this.app.canEdit?p`<p class="muted">${r("bar.emptyText")}</p>
+            ${this.addLink(r("bar.emptyAdd"))}`:h}
+    </div>`}section({bar:e,items:i}){let{data:s,catalog:a}=this.app,o=Cn(i,this._by,s,a),l=d=>this._by==="kind"?r(`kind.${d}`):s.settings.locations.find(c=>c.id===d)?.name??r("bar.noPlace");return p`
+      ${e===void 0?h:p`<h2>${e?e.name:r("common.shared")}</h2>`}
+      ${o.map(d=>p`<section class="card list">
+          <h3>${l(d.key)}</h3>
+          ${d.items.map(c=>this.row(c))}
         </section>`)}
-    `}row(e){let{catalog:i,canEdit:s}=this.app,a=P(e,i),o=T("bar","item",e.id),l=[e.label?i.name(e.ingredient_id):"",e.count?r("bar.count",{count:e.count}):"",e.remaining_ml&&e.status!=="out"?r("bar.left",{amount:this.amount(e.remaining_ml)}):"",e.spares&&e.status!=="out"?r("bar.spares",{count:e.spares}):"",e.opened_on&&e.status!=="out"?r("bar.opened",{date:Q(e.opened_on)}):"",e.best_before&&e.status!=="out"&&!ai(e)?r("bar.bestBefore",{date:Q(e.best_before)}):""].filter(Boolean);return d`<div class="row ${e.status}">
-      <a href=${o} @click=${p=>L(p,o)}>
-        <span class="name">${a}</span>
-        ${l.length?d`<span class="muted">${l.join(" \xB7 ")}</span>`:u}
-        ${ai(e)?d`<span class="past">${r("bar.past",{date:Q(e.best_before)})}</span>`:u}
+    `}row(e){let{catalog:i,canEdit:s,data:a}=this.app,o=A(e,i),l=a.fresh[e.id],d=l?.state?l.why:null,c=s?zt(e,l,i):void 0,m=T("bar","item",e.id),u=[e.label?i.name(e.ingredient_id):"",e.count?r("bar.count",{count:e.count}):"",e.remaining_ml&&e.status!=="out"?r("bar.left",{amount:this.amount(e.remaining_ml)}):"",e.spares&&e.status!=="out"?r("bar.spares",{count:e.spares}):"",e.opened_on&&d!=="opened"&&e.status!=="out"?r("bar.opened",{date:G(e.opened_on)}):"",e.best_before&&d!=="best_before"&&e.status!=="out"?r("bar.bestBefore",{date:G(e.best_before)}):""].filter(Boolean);return p`<div class="row ${e.status}">
+      <a href=${m} @click=${g=>I(g,m)}>
+        <span class="name">${o}</span>
+        ${u.length?p`<span class="muted">${u.join(" \xB7 ")}</span>`:h}
+        ${d?p`<span class=${l.state}>${r(l.state==="past"?"fresh.past":"fresh.close",{reason:Ee(e,l,i)})}</span>`:h}
       </a>
-      <div class="status" role="group" aria-label=${r("bar.statusOf",{name:a})}>
-        ${ct.map(p=>d`<button class=${p} aria-pressed=${e.status===p} ?disabled=${!s} @click=${()=>this.setStatus(e,p)}>
-            ${r(`bar.${p}`)}
+      <div class="status" role="group" aria-label=${r("bar.statusOf",{name:o})}>
+        ${vt.map(g=>p`<button class=${g} aria-pressed=${e.status===g} ?disabled=${!s} @click=${()=>this.setStatus(e,g)}>
+            ${r(`bar.${g}`)}
           </button>`)}
       </div>
-      ${e.status==="out"&&e.spares&&s?d`<div class="spare">
+      ${c?p`<div class="spare"><button aria-label=${`${c}: ${o}`} @click=${()=>Dt(this.app,e,c)}>${c}</button></div>`:h}
+      ${e.status==="out"&&e.spares&&s?p`<div class="spare">
             ${r("bar.sparesLeft",{count:e.spares})}
-            <button @click=${()=>this.app.run(y.openSpare(this.app.hass,e.id))}>${r("bar.openSpare")}</button>
-          </div>`:u}
-    </div>`}amount(e){let i=this.app.data.settings.units;return B({amount:ne(e,i),unit:i})}async setStatus(e,i){if(e.status===i)return;let{hass:s,catalog:a,run:o,say:l}=this.app;await o(y.setStatus(s,e.id,i))&&l(r("bar.statusSet",{name:P(e,a),status:r(`bar.${i}`)}),()=>o(y.saveItem(s,e.id,le(e))),$t(this.app,e,i))}async bringBack(e){await this.app.run(y.putAway(this.app.hass,e.id,!1))&&this.app.say(r("bar.broughtBack",{name:e.name}))}static{this.styles=[E,$`
+            <button @click=${()=>this.app.run(w.openSpare(this.app.hass,e.id))}>${r("bar.openSpare")}</button>
+          </div>`:h}
+    </div>`}amount(e){let i=this.app.data.settings.units;return R({amount:pe(e,i),unit:i})}async setStatus(e,i){if(e.status===i)return;let{hass:s,catalog:a,run:o,say:l}=this.app;await o(w.setStatus(s,e.id,i))&&l(r("bar.statusSet",{name:A(e,a),status:r(`bar.${i}`)}),()=>o(w.saveItem(s,e.id,Y(e))),Bt(this.app,e,i))}async bringBack(e){await this.app.run(w.putAway(this.app.hass,e.id,!1))&&this.app.say(r("bar.broughtBack",{name:e.name}))}static{this.styles=[S,$`
       .pick {
         margin-bottom: 12px;
       }
@@ -416,8 +656,11 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
       .row .muted {
         font-size: 13px;
       }
-      .row .past {
+      .row .past,
+      .row .close {
         font-size: 13px;
+      }
+      .row .past {
         color: var(--error-color, #db4437);
       }
       .row.out .name {
@@ -493,36 +736,30 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
       .empty p {
         margin: 0 0 16px;
       }
-    `]}};A("swizzle-bar-view",bi);var vi=class extends x{constructor(){super(...arguments);this.label="";this.text="";this._asking=!1}static{this.properties={label:{},text:{},_asking:{state:!0}}}render(){return this._asking?d`<span class="actions" role="group" aria-label=${r("common.deleteSure")}>
-      <span>${r("common.deleteSure")}</span>
-      <button class="danger" @click=${this.confirmed}>${r("common.delete")}</button>
-      <button @click=${()=>this._asking=!1}>${r("common.keep")}</button>
-    </span>`:d`<button class="danger" aria-label=${this.label||this.text||r("common.delete")} @click=${()=>this._asking=!0}>${this.text||r("common.delete")}</button>`}confirmed(){this._asking=!1,this.dispatchEvent(new CustomEvent("confirmed"))}static{this.styles=E}};A("swizzle-delete-button",vi);var ue={half:75,height:245},zn={rocks:{bowl:[[40,85],[36,0]],level:52},double_rocks:{bowl:[[46,98],[41,0]],level:62},highball:{bowl:[[34,142],[31,0]],level:116},collins:{bowl:[[30,165],[29,0]],level:138},coupe:{bowl:[[49,142],[47,124],[34,106],[15,98],[3,94]],round:!0,foot:36,level:128},nick_nora:{bowl:[[31,150],[34,128],[31,106],[17,90],[3,84]],round:!0,foot:33,level:132},cocktail:{bowl:[[56,165],[3,106]],foot:38,level:152},shot:{bowl:[[24,62],[18,0]],level:48},julep_cup:{bowl:[[42,105],[33,0]],level:92,bands:[99,6]},copper_mug:{bowl:[[41,98],[44,60],[42,12],[36,0]],round:!0,handle:[82,22,28],level:84},hurricane:{bowl:[[38,205],[32,172],[27,140],[35,96],[30,52],[9,30],[5,20]],round:!0,foot:34,level:176},tiki_mug:{bowl:[[36,160],[38,120],[35,80],[38,40],[35,0]],round:!0,level:145,bands:[122,82,40]},punch_cup:{bowl:[[42,68],[42,40],[32,12],[22,0]],round:!0,handle:[56,20,22],level:52},heatproof:{bowl:[[38,150],[38,100],[32,62],[14,42],[6,34]],round:!0,foot:33,handle:[126,66,26],level:128},coffee_mug:{bowl:[[41,96],[40,0]],handle:[80,20,28],level:80},snifter:{bowl:[[29,135],[41,104],[50,70],[38,40],[14,26],[4,22]],round:!0,foot:34,level:66},whisky_nosing:{bowl:[[22,118],[24,92],[33,56],[28,32],[12,20],[9,14]],round:!0,foot:24,level:50},pint:{bowl:[[44,150],[31,0]],level:134},pilsner:{bowl:[[36,215],[31,150],[24,80],[14,26],[10,14]],round:!0,foot:32,level:188},lager:{bowl:[[35,170],[31,60],[29,0]],round:!0,level:150},mug:{bowl:[[44,145],[46,0]],handle:[120,30,28],level:122,bands:[16]},wheat_beer:{bowl:[[38,238],[41,200],[35,130],[27,62],[29,20],[33,0]],round:!0,level:206},tulip:{bowl:[[41,175],[35,152],[44,110],[36,74],[13,56],[4,50]],round:!0,foot:36,level:142},goblet:{bowl:[[50,175],[54,140],[46,100],[22,76],[6,68]],round:!0,foot:39,level:156},stange:{bowl:[[25,172],[24,0]],level:152},ipa:{bowl:[[31,192],[41,150],[36,108],[24,78],[26,60],[23,44],[25,26],[28,0]],round:!0,level:158,bands:[60,26]},all_purpose:{bowl:[[33,212],[42,168],[39,132],[20,106],[3,98]],round:!0,foot:36,level:146},large_red:{bowl:[[35,238],[47,180],[45,140],[24,110],[3,100]],round:!0,foot:40,level:150},wide_red:{bowl:[[36,228],[50,186],[57,152],[38,114],[3,98]],round:!0,foot:41,level:142},small_white:{bowl:[[29,200],[36,160],[32,126],[16,106],[3,98]],round:!0,foot:33,level:142},wide_white:{bowl:[[41,202],[49,164],[45,130],[24,106],[3,98]],round:!0,foot:38,level:142},flute:{bowl:[[25,232],[28,180],[23,128],[10,100],[3,92]],round:!0,foot:32,level:208},sparkling_tulip:{bowl:[[24,238],[35,190],[30,140],[12,106],[3,96]],round:!0,foot:34,level:194},dessert_wine:{bowl:[[25,165],[32,134],[28,106],[13,90],[3,84]],round:!0,foot:30,level:122},port:{bowl:[[22,155],[30,122],[27,98],[13,82],[3,76]],round:!0,foot:29,level:112},sherry:{bowl:[[18,162],[26,118],[23,94],[11,78],[3,72]],round:!0,foot:27,level:114}},Ke=n=>Math.round(n*10)/10,kn=10;function ka({bowl:n,round:t}){if(!t)return[...n];let e=n.slice(1).map(([o,l],p)=>Math.hypot(o-n[p][0],l-n[p][1])),i=e.map((o,l)=>[0,1].map(p=>(n[l+1][p]-n[l][p])/o)),s=n.map((o,l)=>{let[p,c]=[i[l-1],i[l]];return!p||!c?p??c:[0,1].map(g=>(p[g]*e[l]+c[g]*e[l-1])/(e[l-1]+e[l]))}),a=[n[0]];return e.forEach((o,l)=>{for(let p=1;p<=kn;p++){let c=p/kn,g=h=>(2*c**3-3*c**2+1)*n[l][h]+(c**3-2*c**2+c)*o*s[l][h]+(3*c**2-2*c**3)*n[l+1][h]+(c**3-c**2)*o*s[l+1][h];a.push([Math.max(0,g(0)),g(1)])}}),a}function yi(n,t){let e=n.findIndex(([,l])=>l<=t);if(e<=0)return n;let[[i,s],[a,o]]=[n[e-1],n[e]];return[[i+(a-i)*(s-t)/(s-o||1),t],...n.slice(e)]}var Sn=n=>[...n,...n.slice().reverse().map(([t,e])=>[-t,e])].map(([t,e],i)=>`${i?"L":"M"}${Ke(t)} ${Ke(ue.height-e)}`).join("");function An(n){let t=ka(n),e=o=>Ke(ue.height-o),[i]=t[0],s=t.at(-1),a=`${Sn(t)}M${-i} ${e(t[0][1])}H${i}`;if(n.foot&&(a+=`M0 ${e(s[1])}V${e(5)}M${-n.foot} ${e(1)}Q0 ${e(8)} ${n.foot} ${e(1)}Z`),n.handle){let[o,l,p]=n.handle,c=g=>Ke(yi(t,g)[0][0]);a+=`M${c(o)} ${e(o)}C${c(o)+p*1.3} ${e(o)} ${c(l)+p*1.3} ${e(l)} ${c(l)} ${e(l)}`}for(let o of n.bands??[]){let l=Ke(yi(t,o)[0][0]);a+=`M${-l} ${e(o)}H${l}`}return{drink:`${Sn(yi(t,n.level))}Z`,glass:a}}function q(n,t){let e=zn[n??""];if(!e)return u;let{drink:i,glass:s}=An(e);return d`<svg class="glass" aria-hidden="true" height=${t} width=${t*ue.half*2/ue.height} viewBox=${`${-ue.half} -3 ${ue.half*2} ${ue.height+6}`}>
-    ${$e`<path d=${i} fill="var(--primary-color)" fill-opacity="0.35" />
-    <path d=${s} fill="none" stroke="currentColor" stroke-width=${t<80?4:2.5} stroke-linejoin="round" stroke-linecap="round" />`}
-  </svg>`}var xt={family:"",occasion:"",spirit:"",strong:"",favourite:!1,unmade:!1};function kt({book:n},{family:t,occasion:e,spirit:i,strong:s,favourite:a,unmade:o},l){let p=n.drinks.filter(f=>!f.hidden),c=[...new Set(p.flatMap(f=>n.spirits(f)))].sort(xe),g=n.lists.families.filter(f=>p.some(b=>b.families.includes(f))),h=n.lists.occasions.filter(f=>p.some(b=>b.occasions.includes(f))),m=(f,b,w,k,_)=>d`<select aria-label=${b} @change=${M=>l({[f]:M.target.value})}>
-      <option value="" ?selected=${!k}>${w}</option>
-      ${_.map(([M,H])=>d`<option value=${M} ?selected=${M===k}>${H}</option>`)}
-    </select>`;return d`<div class="filters">
-    ${m("family",r("drinks.family"),r("drinks.allFamilies"),t,g.map(f=>[f,r(`family.${f}`)]))}
-    ${m("occasion",r("drinks.occasion"),r("drinks.allOccasions"),e,h.map(f=>[f,r(`occasion.${f}`)]))}
-    ${m("spirit",r("drinks.spirit"),r("drinks.allSpirits"),i,c.map(f=>[f.id,f.name]))}
-    ${m("strong",r("ready.strength"),r("ready.anyStrength"),s,[["light",r("ready.light",{percent:wt})],["strong",r("ready.strong",{percent:wt})]])}
+    `]}};x("swizzle-bar-view",Ci);var Nt={family:"",occasion:"",spirit:"",strong:"",favourite:!1,unmade:!1};function Ft({book:n},{family:t,occasion:e,spirit:i,strong:s,favourite:a,unmade:o},l){let d=n.drinks.filter(f=>!f.hidden),c=[...new Set(d.flatMap(f=>n.spirits(f)))].sort(ne),m=n.lists.families.filter(f=>d.some(b=>b.families.includes(f))),u=n.lists.occasions.filter(f=>d.some(b=>b.occasions.includes(f))),g=(f,b,y,E,D)=>p`<select aria-label=${b} @change=${C=>l({[f]:C.target.value})}>
+      <option value="" ?selected=${!E}>${y}</option>
+      ${D.map(([C,q])=>p`<option value=${C} ?selected=${C===E}>${q}</option>`)}
+    </select>`;return p`<div class="filters">
+    ${g("family",r("drinks.family"),r("drinks.allFamilies"),t,m.map(f=>[f,r(`family.${f}`)]))}
+    ${g("occasion",r("drinks.occasion"),r("drinks.allOccasions"),e,u.map(f=>[f,r(`occasion.${f}`)]))}
+    ${g("spirit",r("drinks.spirit"),r("drinks.allSpirits"),i,c.map(f=>[f.id,f.name]))}
+    ${g("strong",r("ready.strength"),r("ready.anyStrength"),s,[["light",r("ready.light",{percent:Tt})],["strong",r("ready.strong",{percent:Tt})]])}
   </div>
   <div class="choices more">
     <button aria-pressed=${a} @click=${()=>l({favourite:!a})}>${r("drinks.favourites")}</button>
     <button aria-pressed=${o} @click=${()=>l({unmade:!o})}>${r("drinks.unmade")}</button>
-  </div>`}var Sa={ready:"mdi:check-circle",swap:"mdi:check-circle",fetch:"mdi:walk",short:"mdi:cart-outline"};function wi({ready:n},t,e){return d`<span class="state ${t.match.state}"><ha-icon icon=${Sa[t.match.state]}></ha-icon><span>${n.text(t,e)}</span></span>`}var Ye=()=>d`<span class="state want"><ha-icon icon="mdi:bookmark"></ha-icon><span>${r("want.listed")}</span></span>`;function ae(n,t,e,{quiet:i=!1,mark:s=!0}={}){let{catalog:a,data:o,ready:l}=n,p=l.drink(t,e),{version:c,match:g}=p,h=T("drinks","drink",t.id),m=c.lines.map(b=>a.inline(b.ingredient_id)).join(", "),f=i&&g.state==="ready"&&!(e===D&&l.used.length>1);return d`<a class="row" href=${h} @click=${b=>L(b,h)}>
-    <span class="pic">${q(c.glass,56)}</span>
+  </div>`}var rr={ready:"mdi:check-circle",swap:"mdi:swap-horizontal-circle",fetch:"mdi:walk",short:"mdi:cart-outline"};function st({ready:n},t,e){return p`<span class="state ${t.match.state}"><ha-icon icon=${rr[t.match.state]}></ha-icon><span>${n.text(t,e)}</span></span>`}function Di({ready:n},{match:t}){let e=n.past(t.past);return e?p`<span class="state past"><ha-icon icon="mdi:clock-alert-outline"></ha-icon><span>${e}</span></span>`:h}var nt=()=>p`<span class="state want"><ha-icon icon="mdi:bookmark"></ha-icon><span>${r("want.listed")}</span></span>`;function re(n,t,e,{quiet:i=!1,mark:s=!0}={}){let{catalog:a,data:o,ready:l}=n,d=l.drink(t,e),{version:c,match:m}=d,u=T("drinks","drink",t.id),g=c.lines.map(b=>a.inline(b.ingredient_id)).join(", "),f=i&&m.state==="ready"&&!(e===O&&l.used.length>1);return p`<a class="row" href=${u} @click=${b=>I(b,u)}>
+    <span class="pic">${K(c.glass,56)}</span>
     <span class="what">
-      <span>${t.name}${c!==t.house?d` <span class="muted">${c.name}</span>`:u}</span>
-      <span class="muted">${m.charAt(0).toLocaleUpperCase(I())+m.slice(1)}</span>
-      ${t.versions.length>1?d`<span class="muted">${r("drinks.versions",{count:t.versions.length})}</span>`:u}
-      ${f?u:wi(n,p,e)}
-      ${o.favourites.includes(t.id)?d`<span class="state want"><ha-icon icon="mdi:heart"></ha-icon><span>${r("drinks.favourite")}</span></span>`:u}
-      ${s&&l.want(t.id)?Ye():u}
+      <span>${t.name}${c!==t.house?p` <span class="muted">${c.name}</span>`:h}</span>
+      <span class="muted">${g.charAt(0).toLocaleUpperCase(L())+g.slice(1)}</span>
+      ${t.versions.length>1?p`<span class="muted">${r("drinks.versions",{count:t.versions.length})}</span>`:h}
+      ${f?h:st(n,d,e)}
+      ${Di(n,d)}
+      ${o.favourites.includes(t.id)?p`<span class="state want"><ha-icon icon="mdi:heart"></ha-icon><span>${r("drinks.favourite")}</span></span>`:h}
+      ${s&&l.want(t.id)?nt():h}
     </span>
-  </a>`}var ee=$`
+  </a>`}var J=$`
   .state {
     display: flex;
     align-items: flex-start;
@@ -538,13 +775,17 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
     align-items: center;
     color: var(--secondary-text-color);
   }
-  .state.ready ha-icon {
+  .state.past ha-icon {
+    color: var(--warning-color, #b45309);
+  }
+  .state.ready ha-icon,
+  .state.swap ha-icon {
     color: var(--success-color, #2e7d32);
   }
   .state.want ha-icon {
     color: var(--primary-color);
   }
-`,V=$`
+`,X=$`
   .filters {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -594,218 +835,67 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
   .row .what .muted {
     font-size: 13px;
   }
-`;var _i={what:"",who:"",rating:""},En=({ingredient_id:n,label:t,producer:e,vintage:i})=>`thing:${JSON.stringify([n,t,e,i])}`,St=class{constructor(t,e,i){this.data=t,this.catalog=e,this.book=i,this.pours=[...t.pours].sort((s,a)=>Date.parse(a.made_on)-Date.parse(s.made_on))}pour(t){return this.pours.find(e=>e.id===t)}item(t){return t.item_id?this.data.items.find(e=>e.id===t.item_id):void 0}thing(t){let{ingredient_id:e,label:i=null,producer:s=null,vintage:a=null}=t.gone??{};return this.item(t)??(e?{ingredient_id:e,label:i,producer:s,vintage:a}:void 0)}what(t){let e=this.thing(t);return e?En(e):`drink:${t.drink_id??t.gone?.drink??""}`}name(t){let e=this.thing(t);return e?P(e,this.catalog):this.book.drink(t.drink_id)?.name??t.gone?.drink??""}versionName(t){let e=this.book.version(t.version_id);return e?this.book.drink(e.drink_id).versions.length>1?e.name:"":t.gone?.version??""}glass(t){let e=this.thing(t);return e?this.item(t)?.glass??this.catalog.glass(e.ingredient_id):(this.book.version(t.version_id)??this.book.drink(t.drink_id)?.house)?.glass??null}barName(t){return this.data.bars.find(e=>e.id===t.bar_id)?.name??t.gone?.bar??""}howMany(t){let e=t.servings;return t.serving?r(t.serving==="bottle"?"log.bottles":"log.glasses",{count:e}):e>1?r("log.drinks",{count:e}):""}person(t){return t&&this.data.people[t]||r("log.someone")}canChange(t){let{read_only:e,user_id:i}=this.data.access;return!e||i!==null&&t.made_by===i}own(t){return t.ratings[this.data.access.user_id??""]??null}rated(t){let e=t.flatMap(i=>Object.values(i.ratings));return e.length?{stars:e.reduce((i,s)=>i+s,0)/e.length,count:e.length}:void 0}ofDrink(t){return this.pours.filter(e=>e.drink_id===t)}ofThing(t){let e=En(t);return this.pours.filter(i=>this.what(i)===e)}whats(t){let e=new Map;for(let i of this.pours)!!this.thing(i)===t&&e.set(this.what(i),this.name(i));return[...e].map(([i,s])=>({what:i,name:s})).sort((i,s)=>i.name.localeCompare(s.name))}makers(){return[...new Set(this.pours.map(t=>t.made_by))].filter(t=>t!==null).map(t=>({id:t,name:this.person(t)}))}filter({what:t,who:e,rating:i}){return this.pours.filter(s=>{if(t==="drinks"||t==="served"){if(!!this.thing(s)!=(t==="served"))return!1}else if(t&&this.what(s)!==t)return!1;return e&&s.made_by!==e?!1:i==="none"?this.own(s)===null:!i||(this.rated([s])?.stars??0)>=Number(i)})}made(t){let e=this.book.version(t.version_id);return e&&{...e,...t.changes}}},zt=n=>String(n).padStart(2,"0"),me=n=>{let t=new Date(n);return`${t.getFullYear()}-${zt(t.getMonth()+1)}-${zt(t.getDate())}`},$i=n=>{let t=new Date(n);return`${me(n)}T${zt(t.getHours())}:${zt(t.getMinutes())}`},Pn=n=>new Date(n).toISOString();function Tn(n){let t=[];for(let e of n){let i=me(e.made_on);t.at(-1)?.day===i?t.at(-1).pours.push(e):t.push({day:i,pours:[e]})}return t}var Mn="/api/swizzle/photos",za=24*3600,Aa=12*3600*1e3,xi=new Map;function Ea(n,t,e){let i=`${Mn}/${t}${e?"/thumb":""}`,s=xi.get(i);if(s&&Date.now()-s.at<Aa)return s.url;let a=n.callWS({type:"auth/sign_path",path:i,expires:za}).then(o=>o.path);return a.catch(()=>xi.delete(i)),xi.set(i,{at:Date.now(),url:a}),a}var Ln=["image/jpeg","image/png","image/webp"],Pa=15*1024*1024;async function Ta(n){if(Ln.includes(n.type)&&n.size<=Pa)return n;try{let t=await createImageBitmap(n),e=Math.min(1,3e3/Math.max(t.width,t.height)),i=document.createElement("canvas");return[i.width,i.height]=[Math.round(t.width*e),Math.round(t.height*e)],i.getContext("2d").drawImage(t,0,0,i.width,i.height),await new Promise(s=>i.toBlob(a=>s(a??n),"image/jpeg",.9))}catch{return n}}async function Ma(n,t){let e=new FormData;e.append("file",await Ta(t),"photo");let i=await n.fetchWithAuth(Mn,{method:"POST",body:e});if(i.ok)return(await i.json()).id;let s=await i.json().catch(()=>({}));throw{message:i.statusText,...s,translation_domain:"swizzle",translation_key:s.translation_key??(i.status===413?"photo_too_big":void 0)}}var ki=class extends x{constructor(){super(...arguments);this.photoId="";this.small=!0;this._src="";this._of=""}static{this.properties={hass:{attribute:!1},photoId:{attribute:!1},small:{attribute:!1},_src:{state:!0}}}willUpdate(){let e=`${this.photoId}/${this.small}`;e!==this._of&&(this._of=e,this._src="",Ea(this.hass,this.photoId,this.small).then(i=>{e===this._of&&(this._src=i)},()=>{}))}render(){return this._src?d`<img src=${this._src} alt="" />`:u}static{this.styles=$`
-    :host {
-      display: block;
-      overflow: hidden;
-      border-radius: 8px;
-      background: var(--secondary-background-color);
-    }
-    img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: var(--swizzle-photo-fit, cover);
-    }
-  `}};A("swizzle-photo",ki);var Si=class extends x{constructor(){super(...arguments);this.of="pour";this.idOf="";this.ids=[];this.can=!1;this._busy=!1;this._open="";this.close=()=>this.dialog.close();this.discard=async()=>{let e=this._open;this.close(),await this.app.run(y.setPhotos(this.app.hass,this.of,this.idOf,this.ids.filter(i=>i!==e)))}}static{this.properties={app:{attribute:!1},of:{attribute:!1},idOf:{attribute:!1},ids:{attribute:!1},can:{attribute:!1},_busy:{state:!0},_open:{state:!0}}}render(){let{hass:e}=this.app;return d`
-      <div class="strip">
-        ${this.ids.map((i,s)=>d`<button class="photo" aria-label=${r("photos.open",{n:s+1,all:this.ids.length})} @click=${()=>this.open(i)}>
-            <swizzle-photo .hass=${e} .photoId=${i}></swizzle-photo>
-          </button>`)}
-        ${this.can?d`<label class="button ${this._busy?"busy":""}">
-              <ha-icon icon="mdi:camera-plus-outline"></ha-icon>${r(this._busy?"photos.adding":"photos.add")}
-              <input type="file" accept=${Ln.join(",")} multiple ?disabled=${this._busy} @change=${this.add} />
-            </label>`:u}
+`;var or=60;async function Wt(n,t,e){let{path:i}=await n.callWS({type:"auth/sign_path",path:`/api/swizzle/export/${t}?${new URLSearchParams(e)}`,expires:or}),s=document.createElement("a");return s.href=i,s.download="",document.body.append(s),s.click(),s.remove(),!0}async function oa(n,t){let e=await n.fetchWithAuth(`/api/swizzle/import?language=${encodeURIComponent(L())}`,{method:"POST",body:t});if(e.ok)return e.json();let i=await e.json().catch(()=>({}));throw{message:e.statusText,...i,translation_domain:"swizzle",translation_key:i.translation_key??(e.status===413?"import_too_big":void 0)}}var Hi=class extends _{constructor(){super(...arguments);this._all=!1;this._busy=!1;this.save=async e=>{e.preventDefault();let i=new FormData(e.target),s=Object.fromEntries([...i.keys()].map(a=>[a,"1"]));this._busy=!0,await this.app.run(Wt(this.app.hass,`recipe/${encodeURIComponent(this.version.id)}`,{language:L(),...s})),this._busy=!1}}static{this.properties={app:{attribute:!1},drink:{attribute:!1},version:{attribute:!1},_all:{state:!0},_busy:{state:!0}}}render(){let{drink:e,version:i}=this,s=m=>[...m.lines,...m.garnish],a=this._all&&e.versions.length>1?e.versions:[i],o=m=>a.some(m),{log:l,data:d}=this.app,c=[["all","files.shareAll",e.versions.length>1],["notes","files.shareNotes",o(m=>m.notes||s(m).some(u=>u.note))],["source","files.shareSource",o(m=>m.source)],["rating","files.shareRating",!!l.rated(d.pours.filter(m=>o(u=>u.id===m.version_id)))]];return p`<details class="card">
+      <summary>${r("files.share")}</summary>
+      <form @submit=${this.save}>
+        <p class="muted">${r("files.shareHint",{version:i.name})}</p>
+        ${c.filter(([,,m])=>m).map(([m,u])=>p`<label class="check"><input type="checkbox" name=${m} @change=${g=>m==="all"&&(this._all=g.target.checked)} /><span>${r(u)}</span></label>`)}
+        <button ?disabled=${this._busy}><ha-icon icon="mdi:download"></ha-icon>${r("files.shareSave")}</button>
+      </form>
+    </details>`}static{this.styles=[S,$`
+      summary {
+        min-height: 32px;
+        line-height: 32px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      p {
+        margin: 4px 0 12px;
+      }
+      ha-icon {
+        --mdc-icon-size: 20px;
+      }
+    `]}};x("swizzle-share-card",Hi);async function Ri({hass:n,catalog:t,run:e,say:i},s,a,o){let l=t.swaps(s).map(d=>d.id);return await e(w.setSwaps(n,s,a))===void 0?!1:(i(o,()=>e(w.setSwaps(n,s,l))),!0)}var Oi=class extends _{constructor(){super(...arguments);this._for="";this.save=async e=>{e.preventDefault();let i=e.target,s=new FormData(i),[a,o]=[String(s.get("for")),String(s.get("use"))],{catalog:l}=this.app,d=l.swaps(a).map(c=>c.id);await Ri(this.app,a,[...new Set([...d,o])],r("swap.allowed",{use:l.name(o),for:l.inline(a)}))&&(this._for="",i.reset())}}static{this.properties={app:{attribute:!1},of:{attribute:!1},_for:{state:!0}}}render(){let{catalog:e,data:i}=this.app,s=this.of?.map(l=>e.get(l)),a=s?.length===1?s[0].id:this._for,o=[...new Set(i.items.filter(l=>l.status!=="out").map(l=>l.ingredient_id))].map(l=>e.get(l)).filter(l=>!!l&&l.id!==a).sort(ne);return p`<form @submit=${this.save}>
+      <div class="pair">
+        <label>${r("swap.asks")}
+          <select name="for" required @change=${l=>this._for=l.target.value}>
+            ${s?p`${s.length>1?p`<option value="" disabled ?selected=${!a}>${r("add.ownPick")}</option>`:h}
+                  ${s.map(l=>p`<option value=${l.id} ?selected=${l.id===a}>${l.name}</option>`)}`:Z(e,a)}
+          </select>
+        </label>
+        <label>${r("swap.use")}
+          <select name="use" required>
+            <option value="" disabled selected>${r("add.ownPick")}</option>
+            ${o.length?p`<optgroup label=${r("swap.atHome")}>${o.map(l=>p`<option value=${l.id}>${l.name}</option>`)}</optgroup>`:h}
+            ${Z(e,"-")}
+          </select>
+        </label>
       </div>
-      <dialog aria-label=${r("photos.photo")} @close=${()=>this._open=""} @click=${i=>i.target===i.currentTarget&&this.close()}>
-        ${this._open?d`<swizzle-photo class="large" .hass=${e} .photoId=${this._open} .small=${!1} @click=${this.close}></swizzle-photo>
-              <div class="actions">
-                <button autofocus @click=${this.close}>${r("photos.close")}</button>
-                ${this.can?d`<swizzle-delete-button @confirmed=${this.discard}></swizzle-delete-button>`:u}
-              </div>`:u}
-      </dialog>
-    `}get dialog(){return this.renderRoot.querySelector("dialog")}open(e){this._open=e,this.updateComplete.then(()=>this.dialog.showModal())}async add(e){let i=e.target,s=[...i.files??[]];i.value="";let{hass:a,run:o}=this.app;this._busy=!0;let l=this.ids;for(let p of s){let c=await o(Ma(a,p));if(!c||await o(y.setPhotos(a,this.of,this.idOf,[...l,c]))===void 0)break;l=[...l,c]}this._busy=!1}static{this.styles=[E,$`
-      .strip {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px;
+      <button>${r("swap.allow")}</button>
+    </form>`}static{this.styles=[S,$`
+      .pair {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       }
-      button.photo {
-        width: 96px;
-        height: 96px;
-        padding: 0;
-        border: 0;
-        border-radius: 8px;
-      }
-      swizzle-photo {
-        width: 100%;
-        height: 100%;
-      }
-      label.button {
-        position: relative;
-        margin: 0;
-        color: var(--primary-color);
-      }
-      label.busy {
-        opacity: 0.5;
-      }
-      label input:not([type="checkbox"]) {
-        position: absolute;
-        inset: 0;
-        min-height: 0;
-        margin: 0;
-        opacity: 0;
-        cursor: pointer;
-      }
-      label:focus-within {
-        outline: 2px solid var(--primary-color);
-        outline-offset: 2px;
-      }
-      ha-icon {
-        --mdc-icon-size: 20px;
-      }
-      dialog {
-        box-sizing: border-box;
-        max-width: min(96vw, 1100px);
-        max-height: 96vh;
-        padding: 12px;
-        border: 0;
-        border-radius: 12px;
-        color: inherit;
-        background: var(--card-background-color);
-      }
-      dialog::backdrop {
-        background: rgba(0, 0, 0, 0.8);
-      }
-      .large {
-        --swizzle-photo-fit: contain;
-        width: min(90vw, 1070px);
-        height: calc(92vh - 90px);
-        margin-bottom: 10px;
-        background: none;
-      }
-    `]}};A("swizzle-photos",Si);var La="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z",Cn=[0,1,2,3,4].map(n=>$e`<path d=${La} transform=${`translate(${n*24} 0)`} />`),In=n=>r("log.stars",{n:n.toLocaleString(I(),{maximumFractionDigits:1})});function On(n,t){return $e`<svg height=${t} width=${t*5} viewBox="0 0 120 24" aria-hidden="true">
-    <g fill="var(--divider-color)">${Cn}</g>
-    <svg width=${n*24} height="24"><g fill="var(--swizzle-star-color, #f5a623)">${Cn}</g></svg>
-  </svg>`}var Je=(n,t=16)=>d`<span role="img" aria-label=${In(n)} style="display:inline-flex">${On(n,t)}</span>`,zi=class extends x{constructor(){super(...arguments);this.value=null;this.disabled=!1;this._held=null}static{this.properties={value:{attribute:!1},disabled:{type:Boolean},_held:{state:!0}}}render(){let e=this._held??this.value??0;return d`<div class="line">
-      <span class="stars" @pointerdown=${this.down} @pointermove=${this.move} @pointerup=${this.up} @pointercancel=${()=>this._held=null}>
-        <input type="range" min="0" max="5" step="0.5" ?disabled=${this.disabled} aria-label=${r("log.yourRating")} aria-valuetext=${e?In(e):r("log.notRated")}
-          .value=${String(e)} @change=${i=>this.rated(Number(i.target.value))} />
-        ${On(e,36)}
-      </span>
-      ${this.value!==null&&!this.disabled?d`<button aria-label=${r("log.unrate")} @click=${()=>this.rated(0)}><ha-icon icon="mdi:close"></ha-icon></button>`:u}
-    </div>`}at(e){let i=e.currentTarget.getBoundingClientRect(),s=Math.min(Math.max((e.clientX-i.left)/i.width,0),.999)*5;return Math.floor(s)+(s%1<.45?.5:1)}down(e){this.disabled||e.button||(e.currentTarget.setPointerCapture(e.pointerId),this._held=this.at(e))}move(e){this._held!==null&&(this._held=this.at(e))}up(e){if(this._held===null)return;let i=this.at(e);this._held=null,this.rated(i)}rated(e){let i=e||null;i!==this.value&&(this.value=i,this.dispatchEvent(new CustomEvent("rated",{detail:i})))}static{this.styles=[E,$`
-      .line {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-height: 44px;
-      }
-      .stars {
-        position: relative;
-        line-height: 0;
-        cursor: pointer;
-        touch-action: pan-y;
-        border-radius: 8px;
-      }
-      .stars:has(input:disabled) {
-        cursor: default;
-      }
-      .stars:has(input:focus-visible) {
-        outline: 2px solid var(--primary-color);
-        outline-offset: 2px;
-      }
-      /* For the keyboard and screen readers; the stars are what is seen and tapped. */
-      input[type="range"] {
-        position: absolute;
-        inset: 0;
-        min-height: 0;
-        height: 100%;
-        margin: 0;
-        padding: 0;
-        opacity: 0;
-        pointer-events: none;
-      }
-      button {
-        width: 40px;
-        padding: 0;
-        border: 0;
-        color: var(--secondary-text-color);
-      }
-      ha-icon {
-        --mdc-icon-size: 20px;
-      }
-    `]}};A("swizzle-stars",zi);var At=n=>T("log","pour",n);function Hn({hass:n,run:t,say:e},i,s){e(r("log.logged",{name:s}),()=>{location.pathname===At(i.id)&&R("log"),t(y.deletePour(n,i.id))})}async function Et(n,t,e,i=1,s=Pe){let{hass:a,book:o,ready:l,run:p}=n,{bar:c}=l.version(t.id,e),g=await p(y.logPour(a,{bar_id:c.id,version_id:t.id,servings:i*t.serves}));g&&(s(At(g.id)),Hn(n,g,o.drink(t.drink_id).name))}function Pt({catalog:n},t){return t.count!==null||n.get(t.ingredient_id)?.kind==="beer_cider"?"bottle":"glass"}var Dn=({catalog:n},t)=>t.status!=="out"&&(t.serve||bt(n.get(t.ingredient_id)?.kind));async function Tt(n,t,e,i,s=!0){let{hass:a,catalog:o,data:l,ready:p,run:c}=n,g=p.used.map(f=>f.id),h=t.bar_id??(g.includes(e)?e:g[0])??l.bars[0].id,m=await c(y.logPour(a,{bar_id:h,item_id:t.id,serving:i}));m&&(s&&Pe(At(m.id)),Hn(n,m,P(t,o)))}function Ai(n,t,{dated:e=!1,named:i=!0}={}){let{log:s}=n,a=At(t.id),o=s.rated([t]),l=s.makers().length>1,p=[e?Q(me(t.made_on)):"",s.versionName(t),s.howMany(t),l&&t.made_by?r("drinks.by",{name:s.person(t.made_by)}):"",t.for?r("log.forWhom",{name:t.for}):"",t.changes?r("log.changed"):""].filter(Boolean);return d`<a class="row" href=${a} @click=${c=>L(c,a)}>
-    ${i||t.photo_ids.length?d`<span class="pic">${t.photo_ids.length?d`<swizzle-photo .hass=${n.hass} .photoId=${t.photo_ids[0]}></swizzle-photo>`:q(s.glass(t),56)}</span>`:u}
-    <span class="what">
-      ${i?d`<span>${s.name(t)}</span>`:u}
-      ${p.length?d`<span class="muted">${p.join(" \xB7 ")}</span>`:u}
-      ${t.notes?d`<span class="muted notes">${t.notes}</span>`:u}
-    </span>
-    ${o?Je(o.stars):u}
-  </a>`}function Mt(n,t,e,i){if(!t.length)return u;let s=n.log.rated(t);return d`<div class="card list">
-    <div class="past">
-      <h3>${r("log.past")}</h3>
-      <p class="muted">${r("log.times",{count:t.length})}</p>
-      ${s?d`<p class="rated">${Je(s.stars,20)} <span class="muted">${r("log.ratings",{count:s.count})}</span></p>`:u}
-    </div>
-    ${t.slice(0,5).map(a=>Ai(n,a,{dated:!0,named:!1}))}
-    ${t.length>5?d`<button class="all" @click=${()=>i(e)}>${r("log.showAll")}</button>`:u}
-  </div>`}var Ce=$`
-  .row swizzle-photo {
-    width: 48px;
-    height: 56px;
-  }
-  .row .pic {
-    min-width: 48px;
-    text-align: center;
-  }
-  .row .notes {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
-  .past {
-    padding: 16px 16px 8px;
-  }
-  .past h3 {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 500;
-  }
-  .past p {
-    margin: 0;
-  }
-  .rated {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .all {
-    margin: 4px 16px 12px;
-  }
-`;var Pi={..._i};function Lt(n){Object.assign(Pi,_i,{what:n}),je("log")}var Ei=100,Ti=class extends x{constructor(){super(...arguments);this._filters={...Pi};this._show=Ei}static{this.properties={app:{attribute:!1},_filters:{state:!0},_show:{state:!0}}}filter(e){this._filters={...Object.assign(Pi,e)},this._show=Ei}day(e){let i=s=>me(new Date(Date.now()-s*864e5).toISOString());return e===i(0)?r("log.today"):e===i(1)?r("log.yesterday"):Q(e)}render(){let{log:e}=this.app;if(!e.pours.length)return d`<div class="card empty"><h2>${r("log.emptyTitle")}</h2><p class="muted">${r("log.emptyText")}</p></div>`;let{what:i,who:s,rating:a}=this._filters,o=e.filter(this._filters),l=e.makers(),[p,c]=[e.whats(!1),e.whats(!0)],g=(m,f,b)=>d`<option value=${m} ?selected=${m===b}>${f}</option>`,h=(m,f,b)=>d`<select aria-label=${f} @change=${w=>this.filter({[m]:w.target.value})}>${b}</select>`;return d`
+    `]}};x("swizzle-swap-form",Oi);var Ni={...Si};function jt(n){Object.assign(Ni,Si,{what:n}),Xe("log")}var Bi=100,Fi=class extends _{constructor(){super(...arguments);this._filters={...Ni};this._show=Bi}static{this.properties={app:{attribute:!1},_filters:{state:!0},_show:{state:!0}}}filter(e){this._filters={...Object.assign(Ni,e)},this._show=Bi}day(e){let i=s=>ve(new Date(Date.now()-s*864e5).toISOString());return e===i(0)?r("log.today"):e===i(1)?r("log.yesterday"):G(e)}render(){let{log:e}=this.app;if(!e.pours.length)return p`<div class="card empty"><h2>${r("log.emptyTitle")}</h2><p class="muted">${r("log.emptyText")}</p></div>`;let{what:i,who:s,rating:a}=this._filters,o=e.filter(this._filters),l=e.makers(),[d,c]=[e.whats(!1),e.whats(!0)],m=(g,f,b)=>p`<option value=${g} ?selected=${g===b}>${f}</option>`,u=(g,f,b)=>p`<select aria-label=${f} @change=${y=>this.filter({[g]:y.target.value})}>${b}</select>`;return p`
       <div class="card find">
         <div class="filters">
-          ${h("what",r("log.what"),d`
-            ${g("",r("log.everything"),i)}
-            ${p.length&&c.length?d`${g("drinks",r("log.allDrinks"),i)}${g("served",r("log.allServed"),i)}`:u}
-            ${p.length?d`<optgroup label=${r("nav.drinks")}>${p.map(m=>g(m.what,m.name,i))}</optgroup>`:u}
-            ${c.length?d`<optgroup label=${r("item.serve")}>${c.map(m=>g(m.what,m.name,i))}</optgroup>`:u}`)}
-          ${l.length>1||s?h("who",r("log.who"),d`${g("",r("log.anyone"),s)}${l.map(m=>g(m.id,m.name,s))}`):u}
-          ${h("rating",r("log.rating"),d`
-            ${g("",r("log.anyRating"),a)}
-            ${["5","4","3"].map(m=>g(m,m==="5"?r("log.stars",{n:5}):r("log.andUp",{n:m}),a))}
-            ${g("none",r("log.unrated"),a)}`)}
+          ${u("what",r("log.what"),p`
+            ${m("",r("log.everything"),i)}
+            ${d.length&&c.length?p`${m("drinks",r("log.allDrinks"),i)}${m("served",r("log.allServed"),i)}`:h}
+            ${d.length?p`<optgroup label=${r("nav.drinks")}>${d.map(g=>m(g.what,g.name,i))}</optgroup>`:h}
+            ${c.length?p`<optgroup label=${r("item.serve")}>${c.map(g=>m(g.what,g.name,i))}</optgroup>`:h}`)}
+          ${l.length>1||s?u("who",r("log.who"),p`${m("",r("log.anyone"),s)}${l.map(g=>m(g.id,g.name,s))}`):h}
+          ${u("rating",r("log.rating"),p`
+            ${m("",r("log.anyRating"),a)}
+            ${["5","4","3"].map(g=>m(g,g==="5"?r("log.stars",{n:5}):r("log.andUp",{n:g}),a))}
+            ${m("none",r("log.unrated"),a)}`)}
         </div>
       </div>
       <p class="muted count" role="status">${o.length?r("log.found",{count:o.length}):r("log.noMatch")}</p>
-      ${Tn(o.slice(0,this._show)).map(({day:m,pours:f})=>d`<h2>${this.day(m)}</h2>
-          <div class="card list">${f.map(b=>Ai(this.app,b))}</div>`)}
-      ${o.length>this._show?d`<button @click=${()=>this._show+=Ei}>${r("log.more")}</button>`:u}
-    `}static{this.styles=[E,V,Ce,$`
+      ${Zn(o.slice(0,this._show)).map(({day:g,pours:f})=>p`<h2>${this.day(g)}</h2>
+          <div class="card list">${f.map(b=>Li(this.app,b))}</div>`)}
+      ${o.length>this._show?p`<button @click=${()=>this._show+=Bi}>${r("log.more")}</button>`:h}
+    `}static{this.styles=[S,X,He,$`
       h2 {
         margin: 16px 4px 8px;
         font-size: 16px;
@@ -830,95 +920,113 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
       .empty p {
         margin: 0;
       }
-    `]}};A("swizzle-log-view",Ti);function Ct(n,t){return d`${["mixed","beer","wine"].map(e=>d`<optgroup label=${r(`glassGroup.${e}`)}>
-        ${n.lists.glasses.filter(i=>i.group===e).map(i=>d`<option value=${i.id} ?selected=${i.id===t}>${n.glassName(i.id)}</option>`)}
+    `]}};x("swizzle-log-view",Fi);function Ut(n,t){return p`${["mixed","beer","wine"].map(e=>p`<optgroup label=${r(`glassGroup.${e}`)}>
+        ${n.lists.glasses.filter(i=>i.group===e).map(i=>p`<option value=${i.id} ?selected=${i.id===t}>${n.glassName(i.id)}</option>`)}
       </optgroup>`)}
-    <option value=${X} ?selected=${t===X}>${r("recipe.other")}</option>`}function ge(n,t,e,i=1,s){return n.map((a,o)=>{let l=s?.found[o],p=ce(a,e,i),c=[a.how?r(`how.${a.how}`):"",t.bottle(a),a.note,a.optional?r("recipe.optional"):""].filter(Boolean);return d`<li>
-      <span class="amount">${B(p)}</span>
-      <span class="what">${Z(a,t.catalog,p.amount)}${c.length?d` <span class="about">${c.join(" \xB7 ")}</span>`:u}
-        ${l?d`<span class="atbar ${l.how}">${s.ready.line(l,a.ingredient_id)}</span>`:u}</span>
-    </li>`})}function It(n,t,e){let i=t.standIn(n.glass);return d`<div class="glassblock">
-    ${q(n.glass,e)}
+    <option value=${se} ?selected=${t===se}>${r("recipe.other")}</option>`}function we(n,t,e,i=1,s){return n.map((a,o)=>{let l=s?.found[o],d=fe(a,e,i),c=[a.how?r(`how.${a.how}`):"",t.bottle(a),a.note,a.optional?r("recipe.optional"):""].filter(Boolean);return p`<li>
+      <span class="amount">${R(d)}</span>
+      <span class="what">${ae(a,t.catalog,d.amount)}${c.length?p` <span class="about">${c.join(" \xB7 ")}</span>`:h}
+        ${l&&l.how!=="there"?p`<span class="atbar ${l.how}">${s.ready.line(l,a.ingredient_id)}</span>`:h}
+        ${l?.past?p`<span class="atbar">${s.ready.past(l.past)}</span>`:h}</span>
+    </li>`})}function qt(n,t,e){let i=t.standIn(n.glass);return p`<div class="glassblock">
+    ${K(n.glass,e)}
     <span>${t.glassName(n.glass,n.glass_text)}</span>
-    ${i?d`<span class="about">${r("recipe.standIn",{glass:t.glassName(i)})}</span>`:u}
-  </div>`}var Mi=new Map,Ot=n=>{Mi.set(n.drink_id,n.id)},Li=class extends x{constructor(){super(...arguments);this.drinkId="";this._version="";this._other="";this._busy=!1}static{this.properties={app:{attribute:!1},drinkId:{attribute:!1},_version:{state:!0},_other:{state:!0},_busy:{state:!0}}}willUpdate(e){e.has("drinkId")&&(this._version=Mi.get(this.drinkId)??"",this._other="")}pick(e){this._version=e.id,this._other="",Ot(e)}render(){let{book:e,canEdit:i,data:s,log:a,ready:o}=this.app,l=e.drink(this.drinkId);if(!l)return d`<div class="card"><p class="muted">${r("drinks.gone")}</p></div>`;let p=l.versions.find(C=>C.id===this._version)??l.house,c=o.pick(N()),g=o.version(p.id,c),h=o.want(l.id),m=e.drink(l.riff_of),f=e.riffs(l.id),b=s.settings.units,w=e.version(p.based_on),k=w?Le(w,p,e,b):[],_=s.favourites.includes(l.id),M=T("drinks","make",p.id),H=l.aliases.filter(C=>C.localeCompare(l.name,void 0,{sensitivity:"base"})!==0),U=[r(`method.${p.method}`),r(`ice.${p.ice}`),Ue(p,e),p.serves>1?`${r("recipe.serves")} ${p.serves}`:""];return d`
-      ${l.hidden?d`<div class="card note"><p>${r("drinks.hiddenNote")}</p>${i?d`<button class="primary" @click=${()=>this.hide(l,!1)}>${r("drinks.show")}</button>`:u}</div>`:u}
+    ${i?p`<span class="about">${r("recipe.standIn",{glass:t.glassName(i)})}</span>`:h}
+  </div>`}var Wi=new Map,Oe=n=>{Wi.set(n.drink_id,n.id)},ji=class extends _{constructor(){super(...arguments);this.drinkId="";this._version="";this._other="";this._busy=!1}static{this.properties={app:{attribute:!1},drinkId:{attribute:!1},_version:{state:!0},_other:{state:!0},_busy:{state:!0}}}willUpdate(e){e.has("drinkId")&&(this._version=Wi.get(this.drinkId)??"",this._other="")}pick(e){this._version=e.id,this._other="",Oe(e)}render(){let{book:e,canEdit:i,data:s,log:a,ready:o}=this.app,l=e.drink(this.drinkId);if(!l)return p`<div class="card"><p class="muted">${r("drinks.gone")}</p></div>`;let d=l.versions.find(M=>M.id===this._version)??l.house,c=e.borrowed(d),m=o.pick(F()),u=o.version(d.id,m),g=o.want(l.id),f=e.drink(l.riff_of),b=e.riffs(l.id),y=s.settings.units,E=e.version(d.based_on),D=E?De(E,d,e,y):[],C=s.favourites.includes(l.id),q=T("drinks","make",d.id),k=l.aliases.filter(M=>M.localeCompare(l.name,void 0,{sensitivity:"base"})!==0),N=[r(`method.${d.method}`),r(`ice.${d.ice}`),Ze(d,e),d.serves>1?`${r("recipe.serves")} ${d.serves}`:""];return p`
+      ${l.hidden?p`<div class="card note"><p>${r("drinks.hiddenNote")}</p>${i?p`<button class="primary" @click=${()=>this.hide(l,!1)}>${r("drinks.show")}</button>`:h}</div>`:h}
       <div class="card">
         <div class="name">
           <h2>${l.name}</h2>
-          ${i?d`<button class="heart" aria-label=${r("drinks.favourite")} aria-pressed=${_} @click=${()=>this.app.run(y.setFavourite(this.app.hass,l.id,!_))}>
-                <ha-icon icon=${_?"mdi:heart":"mdi:heart-outline"}></ha-icon>
-              </button>`:_?d`<ha-icon icon="mdi:heart"></ha-icon>`:u}
+          ${i?p`<button class="heart" aria-label=${r("drinks.favourite")} aria-pressed=${C} @click=${()=>this.app.run(w.setFavourite(this.app.hass,l.id,!C))}>
+                <ha-icon icon=${C?"mdi:heart":"mdi:heart-outline"}></ha-icon>
+              </button>`:C?p`<ha-icon icon="mdi:heart"></ha-icon>`:h}
         </div>
-        <p class="muted">${[...l.families.map(C=>r(`family.${C}`)),...l.occasions.map(C=>r(`occasion.${C}`))].join(" \xB7 ")}</p>
-        ${H.length?d`<p class="muted">${r("drinks.alsoCalled",{names:H.join(", ")})}</p>`:u}
-        ${m?d`<p class="muted">${r("drinks.riffOf")} ${this.link(m)}</p>`:u}
-        ${f.length?d`<p class="muted">${r("drinks.riffs")}: ${f.map((C,Qe)=>d`${Qe?", ":""}${this.link(C)}`)}</p>`:u}
-        ${l.versions.length>1?d`<div class="choices versions" role="group" aria-label=${r("drinks.which")}>
-              ${l.versions.map(C=>d`<button aria-pressed=${C===p} @click=${()=>this.pick(C)}>
-                  ${C===l.house?d`<ha-icon icon="mdi:home"></ha-icon>`:u}${C.name}
+        <p class="muted">${[...l.families.map(M=>r(`family.${M}`)),...l.occasions.map(M=>r(`occasion.${M}`))].join(" \xB7 ")}</p>
+        ${k.length?p`<p class="muted">${r("drinks.alsoCalled",{names:k.join(", ")})}</p>`:h}
+        ${f?p`<p class="muted">${r("drinks.riffOf")} ${this.link(f)}</p>`:h}
+        ${b.length?p`<p class="muted">${r("drinks.riffs")}: ${b.map((M,Ne)=>p`${Ne?", ":""}${this.link(M)}`)}</p>`:h}
+        ${l.versions.length>1?p`<div class="choices versions" role="group" aria-label=${r("drinks.which")}>
+              ${l.versions.map(M=>p`<button aria-pressed=${M===d} @click=${()=>this.pick(M)}>
+                  ${M===l.house?p`<ha-icon icon="mdi:home"></ha-icon>`:h}${M.name}
                 </button>`)}
-            </div>`:u}
-        ${i||l.photo_ids.length?d`<swizzle-photos .app=${this.app} .of=${"drink"} .idOf=${l.id} .ids=${l.photo_ids} .can=${i}></swizzle-photos>`:u}
+            </div>`:h}
+        ${i||l.photo_ids.length?p`<swizzle-photos .app=${this.app} .of=${"drink"} .idOf=${l.id} .ids=${l.photo_ids} .text=${r("photos.addToDrink")} .can=${i}></swizzle-photos>`:h}
       </div>
 
       <div class="card">
         <div class="top">
           <div>
-            <h3>${p.name}${l.versions.length>1&&p===l.house?d` <span class="about">${r("drinks.house")}</span>`:u}</h3>
-            <p class="muted">${U.filter(Boolean).join(" \xB7 ")}</p>
-            ${wi(this.app,g,c)}
-            <ul class="lines">${ge(p.lines,e,b,1,{ready:o,found:g.match.lines})}</ul>
-            ${p.garnish.length?d`<h4>${r("recipe.garnish")}</h4>
-                  <ul class="lines">${ge(p.garnish.map(C=>({...C,optional:!1})),e,b,1,{ready:o,found:g.match.garnish})}</ul>`:u}
+            <h3>${d.name}${l.versions.length>1&&d===l.house?p` <span class="about">${r("drinks.house")}</span>`:h}</h3>
+            <p class="muted">${N.filter(Boolean).join(" \xB7 ")}</p>
+            ${st(this.app,u,m)}
+            ${Di(this.app,u)}
+            <ul class="lines">${we(d.lines,e,y,1,{ready:o,found:u.match.lines})}</ul>
+            ${d.garnish.length?p`<h4>${r("recipe.garnish")}</h4>
+                  <ul class="lines">${we(d.garnish.map(M=>({...M,optional:!1})),e,y,1,{ready:o,found:u.match.garnish})}</ul>`:h}
           </div>
-          ${It(p,e,150)}
+          ${qt(d,e,150)}
         </div>
+        ${i||d.photo_ids.length||c?p`<swizzle-photos
+              .app=${this.app}
+              .of=${"version"}
+              .idOf=${d.id}
+              .ids=${d.photo_ids}
+              .borrowed=${c&&{id:c.id,text:c.of?r("photos.ofVersion",{name:c.of.name}):r("photos.ofDrink")}}
+              .text=${r("photos.addToVersion")}
+              .can=${i}
+            ></swizzle-photos>`:h}
+        ${i?this.offerSwap(d,[...u.match.lines,...u.match.garnish]):h}
         <div class="actions main">
-          <a class="button primary" href=${M} @click=${C=>L(C,M)}><ha-icon icon="mdi:glass-cocktail"></ha-icon>${r("drinks.make")}</a>
-          <button ?disabled=${this._busy} @click=${()=>this.made(p,c)}><ha-icon icon="mdi:check"></ha-icon>${r("log.madeIt")}</button>
-          ${i?d`<button aria-pressed=${!!h} @click=${()=>this.toggleWant(l)}><ha-icon icon=${h?"mdi:bookmark":"mdi:bookmark-outline"}></ha-icon>${r(h?"want.listed":"want.title")}</button>`:h?Ye():u}
-          ${i?this.go("tweak",p.id,r("drinks.tweak")):u}
-          ${i&&p!==l.house?d`<button @click=${()=>this.setHouse(p)}>${r("drinks.setHouse")}</button>`:u}
+          <a class="button primary" href=${q} @click=${M=>I(M,q)}><ha-icon icon="mdi:glass-cocktail"></ha-icon>${r("drinks.make")}</a>
+          <button ?disabled=${this._busy} @click=${()=>this.made(d,m)}><ha-icon icon="mdi:check"></ha-icon>${r("log.madeIt")}</button>
+          ${i?p`<button aria-pressed=${!!g} @click=${()=>this.toggleWant(l)}><ha-icon icon=${g?"mdi:bookmark":"mdi:bookmark-outline"}></ha-icon>${r(g?"want.listed":"want.title")}</button>`:g?nt():h}
+          ${i?this.go("tweak",d.id,r("drinks.tweak")):h}
+          ${i&&d!==l.house?p`<button @click=${()=>this.setHouse(d)}>${r("drinks.setHouse")}</button>`:h}
         </div>
       </div>
 
-      ${w?d`<div class="card">
-            <h3>${r("diff.from",{name:w.name})}</h3>
-            ${k.length?d`<ul class="changes">${k.map(C=>d`<li>${C}</li>`)}</ul>`:d`<p class="muted">${r("diff.none")}</p>`}
-          </div>`:u}
+      ${E?p`<div class="card">
+            <h3>${r("diff.from",{name:E.name})}</h3>
+            ${D.length?p`<ul class="changes">${D.map(M=>p`<li>${M}</li>`)}</ul>`:p`<p class="muted">${r("diff.none")}</p>`}
+          </div>`:h}
 
       <div class="card">
         <h3>${r("recipe.steps")}</h3>
-        <ol class="steps">${_t(p,e,b).map(C=>d`<li>${C}</li>`)}</ol>
-        ${p.notes?d`<h4>${r("recipe.notes")}</h4><p class="notes">${p.notes}</p>`:u}
-        ${p.source||p.by?d`<p class="muted source">${[p.source,p.by?r("drinks.by",{name:p.by}):""].filter(Boolean).join(" \xB7 ")}</p>`:u}
+        <ol class="steps">${Pt(d,e,y).map(M=>p`<li>${M}</li>`)}</ol>
+        ${d.notes?p`<h4>${r("recipe.notes")}</h4><p class="notes">${d.notes}</p>`:h}
+        ${d.source||d.by?p`<p class="muted source">${[d.source,d.by?r("drinks.by",{name:d.by}):""].filter(Boolean).join(" \xB7 ")}</p>`:h}
       </div>
 
-      ${Mt(this.app,a.ofDrink(l.id),`drink:${l.id}`,Lt)}
+      ${Rt(this.app,a.ofDrink(l.id),`drink:${l.id}`,jt)}
 
-      ${l.versions.length>1?this.compare(l,p):u}
+      ${l.versions.length>1?this.compare(l,d):h}
 
-      ${i?d`<div class="card actions">
-            ${p.builtin?u:this.go("version",p.id,r("drinks.editVersion"))}
-            ${p.builtin||l.versions.length===1?u:d`<swizzle-delete-button text=${r("drinks.deleteVersion")} @confirmed=${()=>this.deleteVersion(p)}></swizzle-delete-button>`}
-            ${l.builtin?l.hidden?u:d`<button @click=${()=>this.hide(l,!0)}>${r("drinks.hide")}</button>`:d`${this.go("edit",l.id,r("drinks.editDrink"))}
+      <swizzle-share-card .app=${this.app} .drink=${l} .version=${d}></swizzle-share-card>
+
+      ${i?p`<div class="card actions">
+            ${d.builtin?h:this.go("version",d.id,r("drinks.editVersion"))}
+            ${d.builtin||l.versions.length===1?h:p`<swizzle-delete-button text=${r("drinks.deleteVersion")} @confirmed=${()=>this.deleteVersion(d)}></swizzle-delete-button>`}
+            ${l.builtin?l.hidden?h:p`<button @click=${()=>this.hide(l,!0)}>${r("drinks.hide")}</button>`:p`${this.go("edit",l.id,r("drinks.editDrink"))}
                   <swizzle-delete-button text=${r("drinks.deleteDrink")} @confirmed=${()=>this.deleteDrink(l)}></swizzle-delete-button>`}
-          </div>`:u}
-    `}async made(e,i){this._busy=!0,await Et(this.app,e,i),this._busy=!1}link(e){let i=T("drinks","drink",e.id);return d`<a href=${i} @click=${s=>L(s,i)}>${e.name}</a>`}go(e,i,s){let a=T("drinks",e,i);return d`<a class="button" href=${a} @click=${o=>L(o,a)}>${s}</a>`}compare(e,i){let{book:s,catalog:a,data:o}=this.app,l=o.settings.units,p=e.versions.find(m=>m.id===this._other),c=m=>m?d`${B(ce(m,l))} <span class="what">${Z(m,a)}</span>`:"\u2013",g=(m,f)=>gi(m,f,a).map(({from:b,to:w})=>[c(b),c(w),JSON.stringify(b)===JSON.stringify(w)]),h=m=>[m(p),m(i),m(p)===m(i)];return d`<div class="card">
+          </div>`:h}
+    `}offerSwap(e,i){let s=[...e.lines,...e.garnish],a=[...new Set(s.filter((o,l)=>["missing","not_enough"].includes(i[l]?.how??"")).map(o=>o.ingredient_id))];return a.length?p`<details class="allow">
+      <summary>${r("swap.offer")}</summary>
+      <p class="muted">${r("swap.offerHint")}</p>
+      <swizzle-swap-form .app=${this.app} .of=${a}></swizzle-swap-form>
+    </details>`:h}async made(e,i){this._busy=!0,await Ct(this.app,e,i),this._busy=!1}link(e){let i=T("drinks","drink",e.id);return p`<a href=${i} @click=${s=>I(s,i)}>${e.name}</a>`}go(e,i,s){let a=T("drinks",e,i);return p`<a class="button" href=${a} @click=${o=>I(o,a)}>${s}</a>`}compare(e,i){let{book:s,catalog:a,data:o}=this.app,l=o.settings.units,d=e.versions.find(g=>g.id===this._other),c=g=>g?p`${R(fe(g,l))} <span class="what">${ae(g,a)}</span>`:"\u2013",m=(g,f)=>ki(g,f,a).map(({from:b,to:y})=>[c(b),c(y),JSON.stringify(b)===JSON.stringify(y)]),u=g=>[g(d),g(i),g(d)===g(i)];return p`<div class="card">
       <label>${r("diff.compare")}
-        <select @change=${m=>this._other=m.target.value}>
-          <option value="" ?selected=${!p}>${r("diff.nothing")}</option>
-          ${e.versions.filter(m=>m!==i).map(m=>d`<option value=${m.id} ?selected=${m===p}>${m.name}</option>`)}
+        <select @change=${g=>this._other=g.target.value}>
+          <option value="" ?selected=${!d}>${r("diff.nothing")}</option>
+          ${e.versions.filter(g=>g!==i).map(g=>p`<option value=${g.id} ?selected=${g===d}>${g.name}</option>`)}
         </select>
       </label>
-      ${p?d`<table>
-            <thead><tr><th scope="col">${p.name}</th><th scope="col">${i.name}</th></tr></thead>
+      ${d?p`<table>
+            <thead><tr><th scope="col">${d.name}</th><th scope="col">${i.name}</th></tr></thead>
             <tbody>
-              ${[...g(p.lines,i.lines),...g(p.garnish,i.garnish),h(m=>r(`method.${m.method}`)),h(m=>s.glassName(m.glass,m.glass_text)),h(m=>r(`ice.${m.ice}`)),h(m=>Ue(m,s))].map(([m,f,b])=>d`<tr class=${b?"":"differs"}><td>${m}</td><td>${f}</td></tr>`)}
+              ${[...m(d.lines,i.lines),...m(d.garnish,i.garnish),u(g=>r(`method.${g.method}`)),u(g=>s.glassName(g.glass,g.glass_text)),u(g=>r(`ice.${g.ice}`)),u(g=>Ze(g,s))].map(([g,f,b])=>p`<tr class=${b?"":"differs"}><td>${g}</td><td>${f}</td></tr>`)}
             </tbody>
-          </table>`:u}
-    </div>`}async toggleWant(e){let{hass:i,run:s,say:a,ready:o}=this.app,l=o.want(e.id);(l?await s(y.deleteWant(i,l.id)):await s(y.addWant(i,{drink_id:e.id})))!==void 0&&a(r(l?"want.removed":"want.added",{name:e.name}))}async setHouse(e){let{hass:i,run:s,say:a}=this.app;await s(y.setHouse(i,e.id))!==void 0&&a(r("drinks.houseSet",{name:e.name}))}async hide(e,i){let{hass:s,run:a,say:o}=this.app;await a(y.hideDrink(s,e.id,i))===void 0||!i||(o(r("drinks.isHidden",{name:e.name}),()=>a(y.hideDrink(s,e.id,!1))),R("drinks"))}async deleteVersion(e){let{hass:i,run:s,say:a}=this.app;await s(y.deleteVersion(i,e.id))!==void 0&&(this._version="",Mi.delete(this.drinkId),a(r("drinks.versionDeleted",{name:e.name})))}async deleteDrink(e){let{hass:i,run:s,say:a}=this.app;await s(y.deleteDrink(i,e.id))!==void 0&&(a(r("drinks.versionDeleted",{name:e.name})),R("drinks"))}static{this.styles=[E,de,V,ee,Ce,$`
+          </table>`:h}
+    </div>`}async toggleWant(e){let{hass:i,run:s,say:a,ready:o}=this.app,l=o.want(e.id);(l?await s(w.deleteWant(i,l.id)):await s(w.addWant(i,{drink_id:e.id})))!==void 0&&a(r(l?"want.removed":"want.added",{name:e.name}))}async setHouse(e){let{hass:i,run:s,say:a}=this.app;await s(w.setHouse(i,e.id))!==void 0&&a(r("drinks.houseSet",{name:e.name}))}async hide(e,i){let{hass:s,run:a,say:o}=this.app;await a(w.hideDrink(s,e.id,i))===void 0||!i||(o(r("drinks.isHidden",{name:e.name}),()=>a(w.hideDrink(s,e.id,!1))),B("drinks"))}async deleteVersion(e){let{hass:i,run:s,say:a}=this.app;await s(w.deleteVersion(i,e.id))!==void 0&&(this._version="",Wi.delete(this.drinkId),a(r("drinks.versionDeleted",{name:e.name})))}async deleteDrink(e){let{hass:i,run:s,say:a}=this.app;await s(w.deleteDrink(i,e.id))!==void 0&&(a(r("drinks.versionDeleted",{name:e.name})),B("drinks"))}static{this.styles=[S,me,X,J,He,$`
       .name {
         display: flex;
         align-items: flex-start;
@@ -971,6 +1079,19 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
       .main {
         margin-top: 16px;
       }
+      .allow {
+        margin-top: 12px;
+      }
+      .allow summary {
+        min-height: 32px;
+        line-height: 32px;
+        font-size: 14px;
+        color: var(--primary-color);
+        cursor: pointer;
+      }
+      .allow .muted {
+        margin-bottom: 12px;
+      }
       .changes {
         margin: 0;
         padding-inline-start: 20px;
@@ -1006,22 +1127,22 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
       .differs td {
         background: color-mix(in srgb, var(--primary-color) 14%, transparent);
       }
-    `]}};A("swizzle-drink-view",Li);var Bn={typed:"",...xt},Ci=class extends x{constructor(){super(...arguments);this._find={...Bn}}static{this.properties={app:{attribute:!1},_find:{state:!0}}}set(e){this._find=Object.assign(Bn,e),this.requestUpdate()}render(){let{book:e,canEdit:i,ready:s}=this.app,{typed:a,...o}=this._find,l=e.search(a,o),p=s.pick(N()),c=e.drinks.filter(h=>h.hidden),g=T("drinks","add");return d`
+    `]}};x("swizzle-drink-view",ji);var la={typed:"",...Nt},Ui=class extends _{constructor(){super(...arguments);this._find={...la}}static{this.properties={app:{attribute:!1},_find:{state:!0}}}set(e){this._find=Object.assign(la,e),this.requestUpdate()}render(){let{book:e,canEdit:i,ready:s}=this.app,{typed:a,...o}=this._find,l=e.search(a,o),d=s.pick(F()),c=e.drinks.filter(u=>u.hidden),m=T("drinks","add");return p`
       <div class="card find">
         <input type="search" autocomplete="off" aria-label=${r("drinks.search")} placeholder=${r("drinks.search")} .value=${a}
-          @input=${h=>this.set({typed:h.target.value})} />
-        ${kt(this.app,o,h=>this.set(h))}
+          @input=${u=>this.set({typed:u.target.value})} />
+        ${Ft(this.app,o,u=>this.set(u))}
       </div>
       <div class="tools">
         <span class="muted" role="status">${l.length?r("drinks.found",{count:l.length}):r("drinks.noMatch")}</span>
-        ${i?d`<a class="button primary" href=${g} @click=${h=>L(h,g)}><ha-icon icon="mdi:plus"></ha-icon>${r("drinks.add")}</a>`:u}
+        ${i?p`<a class="button primary" href=${m} @click=${u=>I(u,m)}><ha-icon icon="mdi:plus"></ha-icon>${r("drinks.add")}</a>`:h}
       </div>
-      ${l.length?d`<div class="card list">${l.map(h=>ae(this.app,h,p))}</div>`:u}
-      ${c.length?d`<details class="card list">
+      ${l.length?p`<div class="card list">${l.map(u=>re(this.app,u,d))}</div>`:h}
+      ${c.length?p`<details class="card list">
             <summary>${r("drinks.hidden",{count:c.length})}</summary>
-            ${c.map(h=>ae(this.app,h,p))}
-          </details>`:u}
-    `}static{this.styles=[E,V,ee,$`
+            ${c.map(u=>re(this.app,u,d))}
+          </details>`:h}
+    `}static{this.styles=[S,X,J,$`
       .find {
         padding-bottom: 12px;
       }
@@ -1039,67 +1160,67 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
         gap: 8px;
         margin: 0 4px 12px;
       }
-    `]}};A("swizzle-drinks-view",Ci);var Rn="M24 4h12v26c0 8 14 12 14 26v78q0 6-6 6H16q-6 0-6-6V56c0-14 14-18 14-26z",[Ca,Nn]=[34,140],Ii=class extends x{constructor(){super(...arguments);this._weight="";this._askOut=!1;this._busy=!1;this._of="";this.type=e=>{let i=e.target,s=i.value.trim(),a=Number(s.replace(",","."))===0&&s?0:J(s);this._typed=i.value,this._left=a===void 0?void 0:Me(a,this.app.data.settings.units)};this.saveSize=async e=>{e.preventDefault();let i=e.target.elements.namedItem("size"),s=i.value.trim(),a=J(s);if(s&&a===void 0)return this.bad(i);await this.change(y.saveItem(this.app.hass,this.item.id,{size_ml:a===void 0?null:Me(a,this.sizeUnit)}))};this.saveLeft=async e=>{e.preventDefault(),this._left!==void 0&&await this.change(y.setAmount(this.app.hass,this.item.id,this._left))};this.stop=()=>this.change(y.saveItem(this.app.hass,this.item.id,{remaining_ml:null}));this.markOut=async()=>{await this.change(y.setStatus(this.app.hass,this.item.id,"out"))&&this.weightTyped("")};this.read=async()=>{let{hass:e,data:i,run:s}=this.app,a=await s(y.readScale(e));a&&this.weightTyped(W(ui(a.grams,i.settings.weights),"ml"))};this.saveDensity=async e=>{e.preventDefault();let i=e.target.elements.namedItem("density"),s=J(i.value);if(s===void 0)return this.bad(i);await this.density(s)}}static{this.properties={app:{attribute:!1},item:{attribute:!1},_left:{state:!0},_typed:{state:!0},_weight:{state:!0},_what:{state:!0},_askOut:{state:!0},_busy:{state:!0}}}willUpdate(e){!e.has("item")||this._of===this.item.id+this.item.amount_at||(this._of=this.item.id+this.item.amount_at,this._left=this._typed=void 0)}render(){let{item:e}=this,{canEdit:i,data:s}=this.app,a=e.size_ml;if(!i&&!a)return u;let o=e.count!==null;return d`<details class="card" ?open=${!!a&&!o}>
+    `]}};x("swizzle-drinks-view",Ui);var da="M24 4h12v26c0 8 14 12 14 26v78q0 6-6 6H16q-6 0-6-6V56c0-14 14-18 14-26z",[lr,pa]=[34,140],qi=class extends _{constructor(){super(...arguments);this._weight="";this._askOut=!1;this._busy=!1;this._of="";this.type=e=>{let i=e.target,s=i.value.trim(),a=Number(s.replace(",","."))===0&&s?0:ie(s);this._typed=i.value,this._left=a===void 0?void 0:Ce(a,this.app.data.settings.units)};this.saveSize=async e=>{e.preventDefault();let i=e.target.elements.namedItem("size"),s=i.value.trim(),a=ie(s);if(s&&a===void 0)return this.bad(i);await this.change(w.saveItem(this.app.hass,this.item.id,{size_ml:a===void 0?null:Ce(a,this.sizeUnit)}))};this.saveLeft=async e=>{e.preventDefault(),this._left!==void 0&&await this.change(w.setAmount(this.app.hass,this.item.id,this._left))};this.stop=()=>this.change(w.saveItem(this.app.hass,this.item.id,{remaining_ml:null}));this.markOut=async()=>{await this.change(w.setStatus(this.app.hass,this.item.id,"out"))&&this.weightTyped("")};this.read=async()=>{let{hass:e,data:i,run:s}=this.app,a=await s(w.readScale(e));a&&this.weightTyped(W($i(a.grams,i.settings.weights),"ml"))};this.saveDensity=async e=>{e.preventDefault();let i=e.target.elements.namedItem("density"),s=ie(i.value);if(s===void 0)return this.bad(i);await this.density(s)}}static{this.properties={app:{attribute:!1},item:{attribute:!1},_left:{state:!0},_typed:{state:!0},_weight:{state:!0},_what:{state:!0},_askOut:{state:!0},_busy:{state:!0}}}willUpdate(e){!e.has("item")||this._of===this.item.id+this.item.amount_at||(this._of=this.item.id+this.item.amount_at,this._left=this._typed=void 0)}render(){let{item:e}=this,{canEdit:i,data:s}=this.app,a=e.size_ml;if(!i&&!a)return h;let o=e.count!==null;return p`<details class="card" ?open=${!!a&&!o}>
       <summary>${r(o?"amount.sizeTitle":"amount.title")}</summary>
-      ${a?u:d`<p class="muted">${r(o?"amount.sizeHintCounted":"amount.hint")}</p>`}
-      ${i?this.sizeForm(a):u}
-      ${a&&!o?d`${this.level(a)}${i?this.scale(a,s.settings.weights):u}`:u}
-    </details>`}get sizeUnit(){return this.app.data.settings.units==="cl"?"cl":"ml"}sizeForm(e){let i=this.sizeUnit;return d`<form class="line" @submit=${this.saveSize}>
+      ${a?h:p`<p class="muted">${r(o?"amount.sizeHintCounted":"amount.hint")}</p>`}
+      ${i?this.sizeForm(a):h}
+      ${a&&!o?p`${this.level(a)}${i?this.scale(a,s.settings.weights):h}`:h}
+    </details>`}get sizeUnit(){return this.app.data.settings.units==="cl"?"cl":"ml"}sizeForm(e){let i=this.sizeUnit;return p`<form class="line" @submit=${this.saveSize}>
       <label>${r(this.item.count!==null?"amount.sizeEach":"amount.size",{unit:i})}
-        <input name="size" inputmode="decimal" autocomplete="off" placeholder=${i==="cl"?"70":"700"} .value=${e?W(Me(e,"ml")/(i==="cl"?10:1),i):""} />
+        <input name="size" inputmode="decimal" autocomplete="off" placeholder=${i==="cl"?"70":"700"} .value=${e?W(Ce(e,"ml")/(i==="cl"?10:1),i):""} />
       </label>
       <button ?disabled=${this._busy}>${r("common.save")}</button>
-    </form>`}level(e){let{canEdit:i,data:s}=this.app,a=s.settings.units,o=this._left??this.item.remaining_ml,l=o===null?0:Math.min(o/e,1),p=o===null?r("amount.unknown"):r("amount.of",{left:this.much(o),size:this.much(e)}),c=Nn-(Nn-Ca)*l;return d`<div class="level">
+    </form>`}level(e){let{canEdit:i,data:s}=this.app,a=s.settings.units,o=this._left??this.item.remaining_ml,l=o===null?0:Math.min(o/e,1),d=o===null?r("amount.unknown"):r("amount.of",{left:this.much(o),size:this.much(e)}),c=pa-(pa-lr)*l;return p`<div class="level">
       <svg viewBox="0 0 60 144" width="75" height="180" aria-hidden="true">
-        ${$e`<clipPath id="in"><path d=${Rn} /></clipPath>
+        ${ze`<clipPath id="in"><path d=${da} /></clipPath>
           <rect x="0" y=${c} width="60" height=${144-c} fill="var(--primary-color)" fill-opacity="0.4" clip-path="url(#in)" />
-          <path d=${Rn} fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />`}
+          <path d=${da} fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />`}
       </svg>
       <div>
-        <p class="left" role="status">${p}</p>
-        ${i?d`<label>${r("amount.byEye")}
-                <input type="range" min="0" max="10" step="1" .value=${String(Math.round(l*10))} aria-valuetext=${p}
-                  @input=${g=>this.set(Number(g.target.value)/10*e)} />
+        <p class="left" role="status">${d}</p>
+        ${i?p`<label>${r("amount.byEye")}
+                <input type="range" min="0" max="10" step="1" .value=${String(Math.round(l*10))} aria-valuetext=${d}
+                  @input=${m=>this.set(Number(m.target.value)/10*e)} />
               </label>
               <form class="line" @submit=${this.saveLeft}>
                 <label>${r("amount.typed",{unit:a})}
-                  <input inputmode="decimal" autocomplete="off" .value=${this._typed??(o===null?"":W(ne(o,a),"ml"))} @input=${this.type} />
+                  <input inputmode="decimal" autocomplete="off" .value=${this._typed??(o===null?"":W(pe(o,a),"ml"))} @input=${this.type} />
                 </label>
                 <button class="primary" ?disabled=${this._busy||this._left===void 0}>${r("common.save")}</button>
               </form>
-              ${this.item.remaining_ml===null?u:d`<button @click=${this.stop}>${r("amount.stop")}</button>`}`:u}
+              ${this.item.remaining_ml===null?h:p`<button @click=${this.stop}>${r("amount.stop")}</button>`}`:h}
       </div>
-    </div>`}much(e){let i=this.app.data.settings.units;return B({amount:ne(e,i),unit:i})}set(e){this._left=e,this._typed=void 0}scale(e,i){let{data:s,catalog:a}=this.app,o=s.weighing[this.item.id],l=this._what??(o?.empty_g!=null?"now":"new"),p=g=>r(i==="g"?"amount.grams":"amount.ounces",{n:W(ui(g,i),"ml")}),c=["now","new","empty"];return d`<h3>${r("amount.weigh")}</h3>
+    </div>`}much(e){let i=this.app.data.settings.units;return R({amount:pe(e,i),unit:i})}set(e){this._left=e,this._typed=void 0}scale(e,i){let{data:s,catalog:a}=this.app,o=s.weighing[this.item.id],l=this._what??(o?.empty_g!=null?"now":"new"),d=m=>r(i==="g"?"amount.grams":"amount.ounces",{n:W($i(m,i),"ml")}),c=["now","new","empty"];return p`<h3>${r("amount.weigh")}</h3>
       <p class="muted">
-        ${o?.empty_g!=null?r(this.item.empty_g!==null?"amount.emptyKnown":"amount.emptyWorkedOut",{weight:p(o.empty_g)}):r("amount.emptyUnknown")}
+        ${o?.empty_g!=null?r(this.item.empty_g!==null?"amount.emptyKnown":"amount.emptyWorkedOut",{weight:d(o.empty_g)}):r("amount.emptyUnknown")}
       </p>
       <div class="choices" role="group" aria-label=${r("amount.which")}>
-        ${c.map(g=>d`<button aria-pressed=${g===l} @click=${()=>this.choose(g)}>${r(`amount.${g}`)}</button>`)}
+        ${c.map(m=>p`<button aria-pressed=${m===l} @click=${()=>this.choose(m)}>${r(`amount.${m}`)}</button>`)}
       </div>
-      <form class="line" @submit=${g=>this.weigh(g,l)}>
+      <form class="line" @submit=${m=>this.weigh(m,l)}>
         <label>${r(i==="g"?"amount.shownGrams":"amount.shownOunces")}
-          <input name="weight" inputmode="decimal" autocomplete="off" required .value=${this._weight} @input=${g=>this.weightTyped(g.target.value)} />
+          <input name="weight" inputmode="decimal" autocomplete="off" required .value=${this._weight} @input=${m=>this.weightTyped(m.target.value)} />
         </label>
-        ${s.settings.scale?d`<button type="button" ?disabled=${this._busy} @click=${this.read}><ha-icon icon="mdi:scale"></ha-icon>${r("amount.read")}</button>`:u}
+        ${s.settings.scale?p`<button type="button" ?disabled=${this._busy} @click=${this.read}><ha-icon icon="mdi:scale"></ha-icon>${r("amount.read")}</button>`:h}
         <button class="primary" ?disabled=${this._busy}>${r("common.save")}</button>
       </form>
-      ${this._askOut?d`<div class="ask" role="alert">
+      ${this._askOut?p`<div class="ask" role="alert">
             <p>${r("amount.looksEmpty")}</p>
             <div class="actions">
               <button class="primary" @click=${this.markOut}>${r("amount.markOut")}</button>
               <button @click=${()=>this._askOut=!1}>${r("common.cancel")}</button>
             </div>
-          </div>`:u}
+          </div>`:h}
       <p class="muted">${r("amount.alike")}</p>
-      ${o?d`<details class="more">
+      ${o?p`<details class="more">
             <summary>${r("amount.density")}</summary>
             <p class="muted">${r("amount.densityHint",{name:a.name(this.item.ingredient_id)})}</p>
             <form class="line" @submit=${this.saveDensity}>
-              <label>${r("amount.perMl")}<input name="density" inputmode="decimal" autocomplete="off" .value=${o.density.toLocaleString(I(),{maximumFractionDigits:3})} /></label>
+              <label>${r("amount.perMl")}<input name="density" inputmode="decimal" autocomplete="off" .value=${o.density.toLocaleString(L(),{maximumFractionDigits:3})} /></label>
               <button ?disabled=${this._busy}>${r("common.save")}</button>
-              ${this.ownDensity===void 0?u:d`<button type="button" ?disabled=${this._busy} @click=${()=>this.density(null)}>${r("amount.densityUsual")}</button>`}
+              ${this.ownDensity===void 0?h:p`<button type="button" ?disabled=${this._busy} @click=${()=>this.density(null)}>${r("amount.densityUsual")}</button>`}
             </form>
-          </details>`:u}`}get ownDensity(){let e=this.item.ingredient_id;return this.app.data.ingredient_overrides.find(i=>i.id===e)?.density}choose(e){this._what=e,this._askOut=!1}weightTyped(e){this._weight=e,this._askOut=!1}async change(e,i){let{hass:s,run:a,say:o,catalog:l}=this.app,{empty_g:p,full_g:c}=this.item,g={...le(this.item),empty_g:p,full_g:c};this._busy=!0;let h=await a(e,i);if(this._busy=!1,!h)return!1;this._left=this._typed=void 0;let m=P(h,l),f=h.status==="out"?r("bar.statusSet",{name:m,status:r("bar.out")}):h.remaining_ml!==null?r("amount.nowLeft",{name:m,amount:this.much(h.remaining_ml)}):r("item.saved");return o(f,()=>{a(y.saveItem(s,h.id,g))}),!0}async weigh(e,i){e.preventDefault();let s=J(this._weight);if(s===void 0)return this.bad(e.target.elements.namedItem("weight"));let a=o=>o==="looks_empty"&&(this._askOut=!0);await this.change(y.weigh(this.app.hass,this.item.id,wn(s,this.app.data.settings.weights),i),a)&&(this._weight="",this._what=void 0)}async density(e){let{hass:i,run:s,say:a}=this.app;this._busy=!0;let o=await s(y.setDensity(i,this.item.ingredient_id,e));this._busy=!1,o!==void 0&&a(r("item.saved"))}bad(e){e.setCustomValidity(r("edit.badAmount")),e.reportValidity(),e.addEventListener("input",()=>e.setCustomValidity(""),{once:!0})}static{this.styles=[E,$`
+          </details>`:h}`}get ownDensity(){let e=this.item.ingredient_id;return this.app.data.ingredient_overrides.find(i=>i.id===e)?.density}choose(e){this._what=e,this._askOut=!1}weightTyped(e){this._weight=e,this._askOut=!1}async change(e,i){let{hass:s,run:a,say:o,catalog:l}=this.app,{empty_g:d,full_g:c}=this.item,m={...Y(this.item),empty_g:d,full_g:c};this._busy=!0;let u=await a(e,i);if(this._busy=!1,!u)return!1;this._left=this._typed=void 0;let g=A(u,l),f=u.status==="out"?r("bar.statusSet",{name:g,status:r("bar.out")}):u.remaining_ml!==null?r("amount.nowLeft",{name:g,amount:this.much(u.remaining_ml)}):r("item.saved");return o(f,()=>{a(w.saveItem(s,u.id,m))}),!0}async weigh(e,i){e.preventDefault();let s=ie(this._weight);if(s===void 0)return this.bad(e.target.elements.namedItem("weight"));let a=o=>o==="looks_empty"&&(this._askOut=!0);await this.change(w.weigh(this.app.hass,this.item.id,jn(s,this.app.data.settings.weights),i),a)&&(this._weight="",this._what=void 0)}async density(e){let{hass:i,run:s,say:a}=this.app;this._busy=!0;let o=await s(w.setDensity(i,this.item.ingredient_id,e));this._busy=!1,o!==void 0&&a(r("item.saved"))}bad(e){e.setCustomValidity(r("edit.badAmount")),e.reportValidity(),e.addEventListener("input",()=>e.setCustomValidity(""),{once:!0})}static{this.styles=[S,$`
       summary {
         font-size: 17px;
         font-weight: 500;
@@ -1165,97 +1286,132 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
       ha-icon {
         --mdc-icon-size: 20px;
       }
-    `]}};A("swizzle-amount-card",Ii);var Fn="shared",Oi=class extends x{constructor(){super(...arguments);this.itemId="";this._ingredient="";this._status="have";this._glass="";this._to="";this._busy=!1}static{this.properties={app:{attribute:!1},itemId:{attribute:!1},_ingredient:{state:!0},_status:{state:!0},_glass:{state:!0},_to:{state:!0},_busy:{state:!0}}}get item(){return this.app.data.items.find(e=>e.id===this.itemId)}willUpdate(e){this.item&&this.item.status!==this._stored&&(this._status=this._stored=this.item.status),e.has("itemId")&&(this._status=this._stored=this.item?.status??"have",this._ingredient=this.item?.ingredient_id??"",this._glass=this.item?.glass??"",this._to="")}render(){let e=this.item,{data:i,catalog:s,canEdit:a,log:o}=this.app;if(!e)return d`<div class="card"><p class="muted">${r("item.gone")}</p></div>`;let l=s.get(this._ingredient)?.kind??"other",p=gn(l),c=(b,w,k="")=>d`<label>${w}<input name=${b} maxlength="80" placeholder=${k} .defaultValue=${e[b]??""} /></label>`,g=(b,w)=>d`<label>${w}<input type="date" name=${b} .defaultValue=${e[b]??""} /></label>`,h=(b,w,k)=>d`<label>${w}
-        <input type="number" inputmode="decimal" name=${b} min=${k.min??0} max=${k.max} step=${k.step??"1"} placeholder=${k.placeholder??""}
+    `]}};x("swizzle-amount-card",qi);var ca=n=>n?r("fresh.days",{count:n}):r("fresh.itKeeps"),Vi="days";function Vt(n,t){let e=n.saidKeeps(t),i=n.keeps(t),s=n.usuallyKeeps(t),a=o=>{let l=o.target,d=l.closest("details").querySelector(".days");d.hidden=l.value!==Vi;let c=d.querySelector("input");c.disabled=d.hidden,d.hidden||c.focus()};return p`<details class="keeps">
+    <summary>${r("fresh.keeps")}: ${ca(i)}</summary>
+    <div class="pair">
+      <label>${r("fresh.keepsFor",{name:n.name(t)})}
+        <select name="keeps" @change=${a}>
+          <option value="" ?selected=${e===void 0}>${r("fresh.usual",{days:ca(s)})}</option>
+          <option value="0" ?selected=${e===0}>${r("fresh.itKeeps")}</option>
+          <option value=${Vi} ?selected=${!!e}>${r("fresh.ownDays")}</option>
+        </select>
+      </label>
+      <label class="days" ?hidden=${!e}>${r("fresh.howMany")}
+        <input type="number" inputmode="numeric" name="keeps_days" min="1" max="3650" required ?disabled=${!e} .defaultValue=${String(e||s||30)} />
+      </label>
+    </div>
+    <p class="hint">${r("fresh.hint")}</p>
+  </details>`}function Gt(n,t,e){if(!n.has("keeps"))return;let i=String(n.get("keeps")),s=i===Vi?Number(n.get("keeps_days")):i===""?null:0;return s===(t.saidKeeps(e)??null)?void 0:s}var ha="shared",Gi=class extends _{constructor(){super(...arguments);this.itemId="";this._ingredient="";this._status="have";this._glass="";this._to="";this._busy=!1}static{this.properties={app:{attribute:!1},itemId:{attribute:!1},_ingredient:{state:!0},_status:{state:!0},_glass:{state:!0},_to:{state:!0},_busy:{state:!0}}}get item(){return this.app.data.items.find(e=>e.id===this.itemId)}willUpdate(e){this.item&&this.item.status!==this._stored&&(this._status=this._stored=this.item.status),e.has("itemId")&&(this._status=this._stored=this.item?.status??"have",this._ingredient=this.item?.ingredient_id??"",this._glass=this.item?.glass??"",this._to="")}render(){let e=this.item,{data:i,catalog:s,canEdit:a,log:o}=this.app;if(!e)return p`<div class="card"><p class="muted">${r("item.gone")}</p></div>`;let l=s.get(this._ingredient)?.kind??"other",d=Dn(l),c=(b,y,E="")=>p`<label>${y}<input name=${b} maxlength="80" placeholder=${E} .defaultValue=${e[b]??""} /></label>`,m=(b,y)=>p`<label>${y}<input type="date" name=${b} .defaultValue=${e[b]??""} /></label>`,u=(b,y,E)=>p`<label>${y}
+        <input type="number" inputmode="decimal" name=${b} min=${E.min??0} max=${E.max} step=${E.step??"1"} placeholder=${E.placeholder??""}
           .defaultValue=${String(e[b]??"")} />
-        ${k.hint?d`<span class="hint">${k.hint}</span>`:u}
-      </label>`,m=s.get(this._ingredient)?.abv,f=o.ofThing(e);return d`
-      ${e.serve&&Dn(this.app,e)?this.pourButtons(e):u}
+        ${E.hint?p`<span class="hint">${E.hint}</span>`:h}
+      </label>`,g=s.get(this._ingredient)?.abv,f=o.ofThing(e);return p`
+      ${e.serve&&ra(this.app,e)?this.pourButtons(e):h}
+      ${this.freshness(e)}
       <form class="card" @submit=${this.save}>
-        <h2>${P(e,s)}</h2>
+        <h2>${A(e,s)}</h2>
         <fieldset ?disabled=${!a}>
           <div class="field">${r("item.status")}
             <div class="choices status" role="group" aria-label=${r("item.status")}>
-              ${ct.map(b=>d`<button type="button" aria-pressed=${this._status===b} @click=${()=>this._status=b}>${r(`bar.${b}`)}</button>`)}
+              ${vt.map(b=>p`<button type="button" aria-pressed=${this._status===b} @click=${()=>this._status=b}>${r(`bar.${b}`)}</button>`)}
             </div>
           </div>
-          ${p.label||e.label?c("label",r("item.label"),r("item.labelHint")):u}
+          ${d.label||e.label?c("label",r("item.label"),r("item.labelHint")):h}
           <label>${r("item.ingredient")}
             <select name="ingredient_id" @change=${b=>this._ingredient=b.target.value}>
-              ${Ee(s,this._ingredient)}
+              ${Z(s,this._ingredient)}
             </select>
           </label>
           <div class="pair">
-            ${p.maker||e.producer?c("producer",r("item.producer")):u}
-            ${p.vintage||e.vintage?h("vintage",r("item.vintage"),{min:1800,max:2200}):u}
+            ${d.maker||e.producer?c("producer",r("item.producer")):h}
+            ${d.vintage||e.vintage?u("vintage",r("item.vintage"),{min:1800,max:2200}):h}
           </div>
           <div class="pair">
-            ${p.count||e.count!==null?h("count",r("item.count"),{max:9999,hint:r("item.countHint")}):u}
-            ${p.spares||e.spares?h("spares",r("item.spares"),{max:999}):u}
+            ${d.count||e.count!==null?u("count",r("item.count"),{max:9999,hint:r("item.countHint")}):h}
+            ${d.spares||e.spares?u("spares",r("item.spares"),{max:999}):h}
             <label>${r("item.place")}
               <select name="location">
                 <option value="">${r("common.none")}</option>
-                ${i.settings.locations.map(b=>d`<option value=${b.id} ?selected=${b.id===e.location}>${b.name}</option>`)}
+                ${i.settings.locations.map(b=>p`<option value=${b.id} ?selected=${b.id===e.location}>${b.name}</option>`)}
               </select>
             </label>
           </div>
           <div class="pair">
-            ${g("bought_on",r("item.bought"))}
-            ${p.opened||e.opened_on?g("opened_on",r("item.opened")):u}
-            ${g("best_before",r("item.bestBefore"))}
+            ${m("bought_on",r("item.bought"))}
+            ${d.opened||e.opened_on?m("opened_on",r("item.opened")):h}
+            ${m("best_before",r("item.bestBefore"))}
           </div>
-          ${p.abv?h("abv",r("item.abv"),{max:100,step:"0.1",placeholder:m==null?"":String(m)}):u}
-          ${p.serve||e.serve?d`<label class="check">
+          ${Vt(s,this._ingredient)}
+          ${d.abv?u("abv",r("item.abv"),{max:100,step:"0.1",placeholder:g==null?"":String(g)}):h}
+          ${d.serve||e.serve?p`<label class="check">
                 <input type="checkbox" name="serve" .defaultChecked=${e.serve} />
                 <span>${r("item.serve")}<span class="hint">${r("item.serveHint")}</span></span>
-              </label>`:u}
-          ${s.glass(this._ingredient)||e.glass?this.glassField(e):u}
+              </label>`:h}
+          ${s.glass(this._ingredient)||e.glass?this.glassField(e):h}
           <label>${r("item.notes")}<textarea name="notes" rows="3" maxlength="2000" .defaultValue=${e.notes??""}></textarea></label>
         </fieldset>
-        ${a?d`<div class="actions">
+        ${a?p`<div class="actions">
               <button class="primary" ?disabled=${this._busy}>${r("common.save")}</button>
-              ${fi(this.app,e.status)?d`<button type="button" @click=${()=>Se(this.app,{item_ids:[e.id]})}><ha-icon icon="mdi:cart-plus"></ha-icon>${r("shopping.add")}</button>`:u}
-            </div>`:u}
+              ${Ii(this.app,e.status)?p`<button type="button" @click=${()=>Pe(this.app,{item_ids:[e.id]})}><ha-icon icon="mdi:cart-plus"></ha-icon>${r("shopping.add")}</button>`:h}
+            </div>`:h}
       </form>
-      ${bt(s.get(e.ingredient_id)?.kind)?d`<swizzle-amount-card .app=${this.app} .item=${e}></swizzle-amount-card>`:u}
-      ${a||e.photo_ids.length?d`<div class="card"><swizzle-photos .app=${this.app} .of=${"item"} .idOf=${e.id} .ids=${e.photo_ids} .can=${a}></swizzle-photos></div>`:u}
-      ${Mt(this.app,f,f.length?o.what(f[0]):"",Lt)}
-      ${a&&i.bars.length>1?this.moveForm(e):u}
-      ${a?d`<div class="card">
+      ${St(s.get(e.ingredient_id)?.kind)?p`<swizzle-amount-card .app=${this.app} .item=${e}></swizzle-amount-card>`:h}
+      ${a||e.photo_ids.length?p`<div class="card"><swizzle-photos .app=${this.app} .of=${"item"} .idOf=${e.id} .ids=${e.photo_ids} .can=${a}></swizzle-photos></div>`:h}
+      ${Rt(this.app,f,f.length?o.what(f[0]):"",jt)}
+      ${a&&i.bars.length>1?this.moveForm(e):h}
+      ${a?p`<div class="card">
             <p class="muted">${r("item.deleteHint")}</p>
             <swizzle-delete-button @confirmed=${()=>this.deleteItem(e)}></swizzle-delete-button>
-          </div>`:u}
-    `}pourButtons(e){let i=Pt(this.app,e);return d`<div class="actions pour">
-      ${(i==="bottle"?["bottle","glass"]:["glass","bottle"]).map(a=>d`<button class=${a===i?"primary":""} ?disabled=${this._busy} @click=${()=>this.pour(e,a)}>${r(a==="bottle"?"log.logBottle":"log.logGlass")}</button>`)}
-    </div>`}async pour(e,i){this._busy=!0,await Tt(this.app,e,this.app.ready.pick(N()),i),this._busy=!1}glassField(e){let{catalog:i,book:s}=this.app,a=i.glass(this._ingredient),o=this._glass||a,l=s.standIn(o);return d`<div class="glassfield">
-        ${q(o,120)}
+          </div>`:h}
+    `}freshness(e){let{data:i,catalog:s,canEdit:a,hass:o,run:l}=this.app,d=i.fresh[e.id],c=a?zt(e,d,s):void 0;return!d?.state&&!c?h:p`<div class="card fresh">
+      ${d?.state?p`<p><ha-icon icon="mdi:clock-alert-outline"></ha-icon><span>${r(d.state==="past"?"fresh.past":"fresh.close",{reason:Ee(e,d,s)})}</span></p>
+            <p class="muted">${r("fresh.hint")}</p>`:h}
+      ${d?.state&&e.not_first?p`<p class="muted">${r("fresh.isDismissed")}</p>`:h}
+      <div class="actions">
+        ${c?p`<button ?disabled=${this._busy} @click=${()=>Dt(this.app,e,c)}>${c}</button>`:h}
+        ${d?.state&&e.not_first&&a?p`<button @click=${()=>l(w.saveItem(o,e.id,{not_first:!1}))}>${r("fresh.undismiss")}</button>`:h}
+      </div>
+    </div>`}pourButtons(e){let i=Ht(this.app,e);return p`<div class="actions pour">
+      ${(i==="bottle"?["bottle","glass"]:["glass","bottle"]).map(a=>p`<button class=${a===i?"primary":""} ?disabled=${this._busy} @click=${()=>this.pour(e,a)}>${r(a==="bottle"?"log.logBottle":"log.logGlass")}</button>`)}
+    </div>`}async pour(e,i){this._busy=!0,await Ot(this.app,e,this.app.ready.pick(F()),i),this._busy=!1}glassField(e){let{catalog:i,book:s}=this.app,a=i.glass(this._ingredient),o=this._glass||a,l=s.standIn(o);return p`<div class="glassfield">
+        ${K(o,120)}
         <label>${r("item.glass")}
-          <select name="glass" @change=${p=>this._glass=p.target.value}>
+          <select name="glass" @change=${d=>this._glass=d.target.value}>
             <option value="" ?selected=${!this._glass}>${r("item.glassAuto",{glass:s.glassName(a)})}</option>
-            ${Ct(s,this._glass)}
+            ${Ut(s,this._glass)}
           </select>
-          ${l?d`<span class="hint">${r("recipe.standIn",{glass:s.glassName(l)})}</span>`:u}
+          ${l?p`<span class="hint">${r("recipe.standIn",{glass:s.glassName(l)})}</span>`:h}
         </label>
       </div>
-      ${this._glass===X?d`<label>${r("edit.glassText")}<input name="glass_text" required maxlength="80" .defaultValue=${e.glass_text??""} /></label>`:this._glass&&this.app.canEdit?d`<label class="check"><input type="checkbox" name="every" /><span>${r("item.glassEvery",{name:i.name(this._ingredient)})}</span></label>`:u}`}async save(e){e.preventDefault();let i=this.item;if(!i||this._busy)return;let s=new FormData(e.target),a={},o=(m,f)=>{f!==i[m]&&(a[m]=f)};for(let m of["label","producer","notes","bought_on","opened_on","best_before","location"])s.has(m)&&o(m,String(s.get(m)).trim()||null);for(let m of["vintage","count","abv"])s.has(m)&&o(m,s.get(m)===""?null:Number(s.get(m)));s.has("spares")&&o("spares",Number(s.get("spares"))),o("ingredient_id",this._ingredient),e.target.elements.namedItem("serve")&&o("serve",s.has("serve")),o("status",this._status);let{hass:l,run:p,say:c}=this.app,g=s.has("every");if(o("glass",g?null:this._glass||null),this._glass===X&&(o("glass_text",String(s.get("glass_text")).trim()),"glass_text"in a?a.glass=X:"glass"in a&&(a.glass_text=i.glass_text)),this._busy=!0,g&&await p(y.setGlass(l,this._ingredient,this._glass))===void 0){this._busy=!1;return}let h=Object.keys(a).length?await p(y.saveItem(l,i.id,a)):i;this._busy=!1,h&&(c(r("item.saved"),void 0,h.status===i.status?void 0:$t(this.app,h,h.status)),R("bar"))}moveForm(e){let{data:i}=this.app,s=[...i.bars.filter(l=>l.id!==e.bar_id),...e.bar_id===null?[]:[null]],a=e.count!==null,o=a?e.count-1:e.spares;return d`<form class="card" @submit=${this.move}>
+      ${this._glass===se?p`<label>${r("edit.glassText")}<input name="glass_text" required maxlength="80" .defaultValue=${e.glass_text??""} /></label>`:this._glass&&this.app.canEdit?p`<label class="check"><input type="checkbox" name="every" /><span>${r("item.glassEvery",{name:i.name(this._ingredient)})}</span></label>`:h}`}async save(e){e.preventDefault();let i=this.item;if(!i||this._busy)return;let s=new FormData(e.target),a={},o=(f,b)=>{b!==i[f]&&(a[f]=b)};for(let f of["label","producer","notes","bought_on","opened_on","best_before","location"])s.has(f)&&o(f,String(s.get(f)).trim()||null);for(let f of["vintage","count","abv"])s.has(f)&&o(f,s.get(f)===""?null:Number(s.get(f)));s.has("spares")&&o("spares",Number(s.get("spares"))),o("ingredient_id",this._ingredient),e.target.elements.namedItem("serve")&&o("serve",s.has("serve")),o("status",this._status);let{hass:l,run:d,say:c}=this.app,m=s.has("every");if(o("glass",m?null:this._glass||null),this._glass===se&&(o("glass_text",String(s.get("glass_text")).trim()),"glass_text"in a?a.glass=se:"glass"in a&&(a.glass_text=i.glass_text)),this._busy=!0,m&&await d(w.setGlass(l,this._ingredient,this._glass))===void 0){this._busy=!1;return}let u=Gt(s,this.app.catalog,this._ingredient);if(u!==void 0&&await d(w.setFresh(l,this._ingredient,u))===void 0){this._busy=!1;return}let g=Object.keys(a).length?await d(w.saveItem(l,i.id,a)):i;this._busy=!1,g&&(c(r("item.saved"),void 0,g.status===i.status?void 0:Bt(this.app,g,g.status)),B("bar"))}moveForm(e){let{data:i}=this.app,s=[...i.bars.filter(l=>l.id!==e.bar_id),...e.bar_id===null?[]:[null]],a=e.count!==null,o=a?e.count-1:e.spares;return p`<form class="card" @submit=${this.move}>
       <h2>${r("item.move")}</h2>
       <div class="pair">
         <label>${r("item.moveTo")}
           <select name="to">
-            ${s.map(l=>d`<option value=${l?.id??Fn}>${l?.name??r("common.shared")}</option>`)}
+            ${s.map(l=>p`<option value=${l?.id??ha}>${l?.name??r("common.shared")}</option>`)}
           </select>
         </label>
-        ${o>0?d`<label>${r("item.moveHow")}
+        ${o>0?p`<label>${r("item.moveHow")}
               <select name="quantity">
                 <option value="">${r("item.moveAll")}</option>
-                ${Array.from({length:Math.min(o,50)},(l,p)=>p+1).map(l=>d`<option value=${l}>${r(a?"item.moveCount":"item.moveSpares",{count:l})}</option>`)}
+                ${Array.from({length:Math.min(o,50)},(l,d)=>d+1).map(l=>p`<option value=${l}>${r(a?"item.moveCount":"item.moveSpares",{count:l})}</option>`)}
               </select>
-            </label>`:u}
+            </label>`:h}
       </div>
       <button ?disabled=${this._busy}>${r("item.move")}</button>
-    </form>`}async move(e){e.preventDefault();let i=this.item;if(!i||this._busy)return;let s=new FormData(e.target),a=s.get("to")===Fn?null:String(s.get("to")),o=Number(s.get("quantity")??0)||void 0,{hass:l,data:p,catalog:c,run:g,say:h}=this.app,m=P(i,c);this._busy=!0;let f=await g(y.moveItem(l,i.id,a,o));this._busy=!1,f&&(h(a===null?r("item.nowShared",{name:m}):r("item.moved",{name:m,bar:p.bars.find(b=>b.id===a)?.name})),R("bar"))}async deleteItem(e){let{hass:i,catalog:s,run:a,say:o}=this.app,l=P(e,s);await a(y.deleteItem(i,e.id))!==void 0&&(o(r("item.deleted",{name:l})),R("bar"))}static{this.styles=[E,V,Ce,$`
+    </form>`}async move(e){e.preventDefault();let i=this.item;if(!i||this._busy)return;let s=new FormData(e.target),a=s.get("to")===ha?null:String(s.get("to")),o=Number(s.get("quantity")??0)||void 0,{hass:l,data:d,catalog:c,run:m,say:u}=this.app,g=A(i,c);this._busy=!0;let f=await m(w.moveItem(l,i.id,a,o));this._busy=!1,f&&(u(a===null?r("item.nowShared",{name:g}):r("item.moved",{name:g,bar:d.bars.find(b=>b.id===a)?.name})),B("bar"))}async deleteItem(e){let{hass:i,catalog:s,run:a,say:o}=this.app,l=A(e,s);await a(w.deleteItem(i,e.id))!==void 0&&(o(r("item.deleted",{name:l})),B("bar"))}static{this.styles=[S,X,He,$`
       .pour {
         margin-bottom: 12px;
+      }
+      .fresh p {
+        display: flex;
+        gap: 8px;
+        margin: 0 0 8px;
+      }
+      .fresh ha-icon {
+        flex: none;
+        --mdc-icon-size: 22px;
+        color: var(--warning-color, #b45309);
       }
       h2 {
         margin-bottom: 12px;
@@ -1286,41 +1442,46 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
       .muted {
         margin: 0 0 12px;
       }
-    `]}};A("swizzle-item-view",Oi);var Ia=[1,2,3,4,6,8],Hi=class extends x{constructor(){super(...arguments);this.versionId="";this._times=1;this._busy=!1;this.stayAwake=async()=>{let e=navigator.wakeLock;if(!(!e||document.visibilityState!=="visible"))try{let i=await e.request("screen");this.isConnected?this._awake=i:await i.release()}catch{}}}static{this.properties={app:{attribute:!1},versionId:{attribute:!1},_times:{state:!0},_measure:{state:!0},_busy:{state:!0}}}render(){let{book:e,data:i,canEdit:s,ready:a}=this.app,o=e.version(this.versionId),l=o&&e.drink(o.drink_id);if(!o||!l)return d`<div class="card"><p class="muted">${r("drinks.gone")}</p></div>`;let p=this._measure??i.settings.units,c=a.pick(N()),{match:g}=a.version(o.id,c),h=T("drinks","tweak",o.id);return d`
+    `]}};x("swizzle-item-view",Gi);var dr=[1,2,3,4,6,8],Ki=class extends _{constructor(){super(...arguments);this.versionId="";this._times=1;this._busy=!1;this.stayAwake=async()=>{let e=navigator.wakeLock;if(!(!e||document.visibilityState!=="visible"))try{let i=await e.request("screen");this.isConnected?this._awake=i:await i.release()}catch{}}}static{this.properties={app:{attribute:!1},versionId:{attribute:!1},_times:{state:!0},_measure:{state:!0},_busy:{state:!0}}}render(){let{book:e,data:i,canEdit:s,ready:a}=this.app,o=e.version(this.versionId),l=o&&e.drink(o.drink_id);if(!o||!l)return p`<div class="card"><p class="muted">${r("drinks.gone")}</p></div>`;let d=this._measure??i.settings.units,c=a.pick(F()),m=a.version(o.id,c),{match:u}=m,g=T("drinks","tweak",o.id);return p`
       <div class="card">
         <div class="title">
           <h2>${l.name}</h2>
-          ${l.versions.length>1?d`<span class="about">${o.name}</span>`:u}
+          ${l.versions.length>1?p`<span class="about">${o.name}</span>`:h}
         </div>
+        ${u.state==="swap"?st(this.app,m,c):h}
         <div class="controls">
           <div class="choices" role="group" aria-label=${r("make.times")}>
-            ${Ia.map(m=>d`<button aria-pressed=${m===this._times} @click=${()=>this._times=m}>×${m}</button>`)}
+            ${dr.map(f=>p`<button aria-pressed=${f===this._times} @click=${()=>this._times=f}>×${f}</button>`)}
           </div>
           <div class="choices" role="group" aria-label=${r("recipe.measure")}>
-            ${ht.map(m=>d`<button aria-pressed=${m===p} @click=${()=>this._measure=m}>${m}</button>`)}
+            ${wt.map(f=>p`<button aria-pressed=${f===d} @click=${()=>this._measure=f}>${f}</button>`)}
           </div>
         </div>
-        ${this._times*o.serves>1?d`<p class="total" role="status">${r("make.total",{count:this._times*o.serves})}</p>`:u}
+        ${this._times*o.serves>1?p`<p class="total" role="status">${r("make.total",{count:this._times*o.serves})}</p>`:h}
         <div class="top">
-          <ul class="lines">${ge(o.lines,e,p,this._times,{ready:a,found:g.lines})}</ul>
+          <ul class="lines">${we(o.lines,e,d,this._times,{ready:a,found:u.lines})}</ul>
           <div class="side">
-            ${It(o,e,190)}
+            ${qt(o,e,190)}
             <span>${r(`ice.${o.ice}`)}</span>
           </div>
         </div>
-        ${o.garnish.length?d`<h3>${r("recipe.garnish")}</h3>
-              <ul class="lines">${ge(o.garnish.map(m=>({...m,optional:!1})),e,p,this._times,{ready:a,found:g.garnish})}</ul>`:u}
+        ${o.garnish.length?p`<h3>${r("recipe.garnish")}</h3>
+              <ul class="lines">${we(o.garnish.map(f=>({...f,optional:!1})),e,d,this._times,{ready:a,found:u.garnish})}</ul>`:h}
       </div>
       <div class="card">
-        <ol class="steps">${_t(o,e,p,this._times).map(m=>d`<li>${m}</li>`)}</ol>
-        ${o.notes?d`<p class="notes">${o.notes}</p>`:u}
-        <p class="muted">${Ue(o,e)}</p>
+        <ol class="steps">${Pt(o,e,d,this._times).map(f=>p`<li>${f}</li>`)}</ol>
+        ${o.notes?p`<p class="notes">${o.notes}</p>`:h}
+        <p class="muted">${Ze(o,e)}</p>
       </div>
       <div class="actions">
         <button class="primary made" ?disabled=${this._busy} @click=${()=>this.made(o,c)}><ha-icon icon="mdi:check"></ha-icon>${r("log.madeIt")}</button>
-        ${s?d`<a class="button" href=${h} @click=${m=>L(m,h,Te)}>${r("drinks.tweak")}</a>`:u}
+        ${s?p`<a class="button" href=${g} @click=${f=>I(f,g,Ie)}>${r("drinks.tweak")}</a>`:h}
       </div>
-    `}async made(e,i){this._busy=!0,await Et(this.app,e,i,this._times,Te),this._busy=!1}connectedCallback(){super.connectedCallback(),document.addEventListener("visibilitychange",this.stayAwake),this.stayAwake()}disconnectedCallback(){super.disconnectedCallback(),document.removeEventListener("visibilitychange",this.stayAwake),this._awake?.release().catch(()=>{}),this._awake=void 0}static{this.styles=[E,de,$`
+    `}async made(e,i){this._busy=!0,await Ct(this.app,e,i,this._times,Ie),this._busy=!1}connectedCallback(){super.connectedCallback(),document.addEventListener("visibilitychange",this.stayAwake),this.stayAwake()}disconnectedCallback(){super.disconnectedCallback(),document.removeEventListener("visibilitychange",this.stayAwake),this._awake?.release().catch(()=>{}),this._awake=void 0}static{this.styles=[S,me,J,$`
+      .state {
+        margin-bottom: 12px;
+        font-size: 16px;
+      }
       .made {
         min-height: 56px;
         padding: 0 28px;
@@ -1419,61 +1580,61 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
           flex: 0 0 140px;
         }
       }
-    `]}};A("swizzle-make-view",Hi);var re={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},Ht=n=>(...t)=>({_$litDirective$:n,values:t}),Ie=class{constructor(t){}get _$AU(){return this._$AM._$AU}_$AT(t,e,i){this._$Ct=t,this._$AM=e,this._$Ci=i}_$AS(t,e){return this.update(t,e)}update(t,e){return this.render(...e)}};var{I:Oa}=en,Wn=n=>n;var jn=n=>n.strings===void 0,qn=()=>document.createComment(""),Oe=(n,t,e)=>{let i=n._$AA.parentNode,s=t===void 0?n._$AB:t._$AA;if(e===void 0){let a=i.insertBefore(qn(),s),o=i.insertBefore(qn(),s);e=new Oa(a,o,n,n.options)}else{let a=e._$AB.nextSibling,o=e._$AM,l=o!==n;if(l){let p;e._$AQ?.(n),e._$AM=n,e._$AP!==void 0&&(p=n._$AU)!==o._$AU&&e._$AP(p)}if(a!==s||l){let p=e._$AA;for(;p!==a;){let c=Wn(p).nextSibling;Wn(i).insertBefore(p,s),p=c}}}return e},fe=(n,t,e=n)=>(n._$AI(t,e),n),Ha={},Dt=(n,t=Ha)=>n._$AH=t,Vn=n=>n._$AH,Bt=n=>{n._$AR(),n._$AA.remove()};var Un=Ht(class extends Ie{constructor(n){if(super(n),n.type!==re.PROPERTY&&n.type!==re.ATTRIBUTE&&n.type!==re.BOOLEAN_ATTRIBUTE)throw Error("The `live` directive is not allowed on child or event bindings");if(!jn(n))throw Error("`live` bindings can only contain a single expression")}render(n){return n}update(n,[t]){if(t===F||t===u)return t;let e=n.element,i=n.name;if(n.type===re.PROPERTY){if(t===e[i])return F}else if(n.type===re.BOOLEAN_ATTRIBUTE){if(!!t===e.hasAttribute(i))return F}else if(n.type===re.ATTRIBUTE&&e.getAttribute(i)===t+"")return F;return Dt(n),t}});var Di=class extends x{constructor(){super(...arguments);this.pourId="";this._busy=!1}static{this.properties={app:{attribute:!1},pourId:{attribute:!1},_busy:{state:!0}}}render(){let{log:e,data:i,book:s}=this.app,a=e.pour(this.pourId);if(!a)return d`<div class="card"><p class="muted">${r("log.gone")}</p></div>`;let o=e.canChange(a),l=e.thing(a),p=e.item(a),c=s.drink(a.drink_id),g=p?T("bar","item",p.id):c?T("drinks","drink",c.id):"",h=i.access.user_id,m=Object.entries(a.ratings).filter(([w])=>w!==h),f=new Date(a.made_on).toLocaleTimeString(I(),{hour:"2-digit",minute:"2-digit"}),b=[`${Q(me(a.made_on))} ${f}`,i.bars.length>1?e.barName(a):"",e.howMany(a),a.made_by?r("drinks.by",{name:e.person(a.made_by)}):""];return d`
+    `]}};x("swizzle-make-view",Ki);var ce={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},Kt=n=>(...t)=>({_$litDirective$:n,values:t}),Re=class{constructor(t){}get _$AU(){return this._$AM._$AU}_$AT(t,e,i){this._$Ct=t,this._$AM=e,this._$Ci=i}_$AS(t,e){return this.update(t,e)}update(t,e){return this.render(...e)}};var{I:pr}=yn,ua=n=>n;var ga=n=>n.strings===void 0,ma=()=>document.createComment(""),Be=(n,t,e)=>{let i=n._$AA.parentNode,s=t===void 0?n._$AB:t._$AA;if(e===void 0){let a=i.insertBefore(ma(),s),o=i.insertBefore(ma(),s);e=new pr(a,o,n,n.options)}else{let a=e._$AB.nextSibling,o=e._$AM,l=o!==n;if(l){let d;e._$AQ?.(n),e._$AM=n,e._$AP!==void 0&&(d=n._$AU)!==o._$AU&&e._$AP(d)}if(a!==s||l){let d=e._$AA;for(;d!==a;){let c=ua(d).nextSibling;ua(i).insertBefore(d,s),d=c}}}return e},ye=(n,t,e=n)=>(n._$AI(t,e),n),cr={},Yt=(n,t=cr)=>n._$AH=t,fa=n=>n._$AH,Jt=n=>{n._$AR(),n._$AA.remove()};var ba=Kt(class extends Re{constructor(n){if(super(n),n.type!==ce.PROPERTY&&n.type!==ce.ATTRIBUTE&&n.type!==ce.BOOLEAN_ATTRIBUTE)throw Error("The `live` directive is not allowed on child or event bindings");if(!ga(n))throw Error("`live` bindings can only contain a single expression")}render(n){return n}update(n,[t]){if(t===V||t===h)return t;let e=n.element,i=n.name;if(n.type===ce.PROPERTY){if(t===e[i])return V}else if(n.type===ce.BOOLEAN_ATTRIBUTE){if(!!t===e.hasAttribute(i))return V}else if(n.type===ce.ATTRIBUTE&&e.getAttribute(i)===t+"")return V;return Yt(n),t}});var Yi=class extends _{constructor(){super(...arguments);this.pourId="";this._busy=!1}static{this.properties={app:{attribute:!1},pourId:{attribute:!1},_busy:{state:!0}}}render(){let{log:e,data:i,book:s}=this.app,a=e.pour(this.pourId);if(!a)return p`<div class="card"><p class="muted">${r("log.gone")}</p></div>`;let o=e.canChange(a),l=e.thing(a),d=e.item(a),c=s.drink(a.drink_id),m=d?T("bar","item",d.id):c?T("drinks","drink",c.id):"",u=i.access.user_id,g=Object.entries(a.ratings).filter(([y])=>y!==u),f=new Date(a.made_on).toLocaleTimeString(L(),{hour:"2-digit",minute:"2-digit"}),b=[`${G(ve(a.made_on))} ${f}`,i.bars.length>1?e.barName(a):"",e.howMany(a),a.made_by?r("drinks.by",{name:e.person(a.made_by)}):""];return p`
       <div class="card">
         <div class="top">
           <div>
-            <h2>${g?d`<a href=${g} @click=${w=>L(w,g)}>${e.name(a)}</a>`:e.name(a)}</h2>
+            <h2>${m?p`<a href=${m} @click=${y=>I(y,m)}>${e.name(a)}</a>`:e.name(a)}</h2>
             <p class="muted">${[e.versionName(a),l?.label?this.app.catalog.name(l.ingredient_id):"",l?.producer].filter(Boolean).join(" \xB7 ")}</p>
             <p class="muted">${b.filter(Boolean).join(" \xB7 ")}</p>
           </div>
-          ${q(e.glass(a),90)}
+          ${K(e.glass(a),90)}
         </div>
-        ${o&&h?d`<h3>${r("log.yourRating")}</h3>
-              <swizzle-stars .value=${Un(e.own(a))} @rated=${w=>this.app.run(y.ratePour(this.app.hass,a.id,w.detail))}></swizzle-stars>`:u}
-        ${m.map(([w,k])=>d`<p class="other">${e.person(w)} ${Je(k,18)}</p>`)}
-        ${o||a.photo_ids.length?d`<swizzle-photos .app=${this.app} .of=${"pour"} .idOf=${a.id} .ids=${a.photo_ids} .can=${o}></swizzle-photos>`:u}
+        ${o&&u?p`<h3>${r("log.yourRating")}</h3>
+              <swizzle-stars .value=${ba(e.own(a))} @rated=${y=>this.app.run(w.ratePour(this.app.hass,a.id,y.detail))}></swizzle-stars>`:h}
+        ${g.map(([y,E])=>p`<p class="other">${e.person(y)} ${tt(E,18)}</p>`)}
+        ${o||a.photo_ids.length?p`<swizzle-photos .app=${this.app} .of=${"pour"} .idOf=${a.id} .ids=${a.photo_ids} .can=${o}></swizzle-photos>`:h}
       </div>
       ${o?this.form(a):this.told(a)}
-      ${l?u:this.recipe(a,o)}
+      ${l?h:this.recipe(a,o)}
       ${this.took(a)}
-      ${o?d`<div class="card">
+      ${o?p`<div class="card">
             <p class="muted">${r("log.deleteHint")}</p>
             <swizzle-delete-button @confirmed=${()=>this.deletePour(a)}></swizzle-delete-button>
-          </div>`:u}
-    `}told(e){return!e.for&&!e.notes?u:d`<div class="card">
-      ${e.for?d`<p>${r("log.forWhom",{name:e.for})}</p>`:u}
-      ${e.notes?d`<p class="notes">${e.notes}</p>`:u}
-    </div>`}form(e){let{data:i,book:s,log:a}=this.app,o=e.version_id?s.drink(e.drink_id)?.versions??[]:[],l=i.bars.filter(c=>!c.away||c.id===e.bar_id),p=!!a.thing(e);return d`<form class="card" @submit=${this.save}>
+          </div>`:h}
+    `}told(e){return!e.for&&!e.notes?h:p`<div class="card">
+      ${e.for?p`<p>${r("log.forWhom",{name:e.for})}</p>`:h}
+      ${e.notes?p`<p class="notes">${e.notes}</p>`:h}
+    </div>`}form(e){let{data:i,book:s,log:a}=this.app,o=e.version_id?s.drink(e.drink_id)?.versions??[]:[],l=i.bars.filter(c=>!c.away||c.id===e.bar_id),d=!!a.thing(e);return p`<form class="card" @submit=${this.save}>
       <label>${r("recipe.notes")}<textarea name="notes" rows="3" maxlength="5000" .defaultValue=${e.notes??""}></textarea></label>
       <label>${r("log.for")}<input name="for" maxlength="80" placeholder=${r("log.forHint")} .defaultValue=${e.for??""} /></label>
       <div class="pair">
-        <label>${r("log.when")}<input name="made_on" type="datetime-local" required .defaultValue=${$i(e.made_on)} /></label>
-        <label>${r(p?"log.howMany":"log.howManyDrinks")}<input name="servings" type="number" inputmode="numeric" required min="1" max="100" .defaultValue=${String(e.servings)} /></label>
+        <label>${r("log.when")}<input name="made_on" type="datetime-local" required .defaultValue=${zi(e.made_on)} /></label>
+        <label>${r(d?"log.howMany":"log.howManyDrinks")}<input name="servings" type="number" inputmode="numeric" required min="1" max="100" .defaultValue=${String(e.servings)} /></label>
       </div>
       <div class="pair">
-        ${p?d`<label>${r("log.serving")}
+        ${d?p`<label>${r("log.serving")}
               <select name="serving">
-                ${["glass","bottle"].map(c=>d`<option value=${c} ?selected=${c===e.serving}>${r(`log.${c}`)}</option>`)}
+                ${["glass","bottle"].map(c=>p`<option value=${c} ?selected=${c===e.serving}>${r(`log.${c}`)}</option>`)}
               </select>
-            </label>`:u}
-        ${o.length>1?d`<label>${r("log.version")}
-              <select name="version_id">${o.map(c=>d`<option value=${c.id} ?selected=${c.id===e.version_id}>${c.name}</option>`)}</select>
-            </label>`:u}
-        ${l.length>1&&e.bar_id?d`<label>${r("log.where")}
-              <select name="bar_id">${l.map(c=>d`<option value=${c.id} ?selected=${c.id===e.bar_id}>${c.name}</option>`)}</select>
-            </label>`:u}
+            </label>`:h}
+        ${o.length>1?p`<label>${r("log.version")}
+              <select name="version_id">${o.map(c=>p`<option value=${c.id} ?selected=${c.id===e.version_id}>${c.name}</option>`)}</select>
+            </label>`:h}
+        ${l.length>1&&e.bar_id?p`<label>${r("log.where")}
+              <select name="bar_id">${l.map(c=>p`<option value=${c.id} ?selected=${c.id===e.bar_id}>${c.name}</option>`)}</select>
+            </label>`:h}
       </div>
       <button class="primary" ?disabled=${this._busy}>${r("common.save")}</button>
-    </form>`}recipe(e,i){let{book:s,data:a,log:o,canEdit:l}=this.app,p=a.settings.units,c=s.version(e.version_id),g=o.made(e);if(!e.changes&&!(i&&c))return u;let h=(m,f,b,w=!1)=>{let k=T(m,f,e.id);return d`<a class="button ${w?"primary":""}" href=${k} @click=${_=>L(_,k)}>${b}</a>`};return d`<div class="card">
+    </form>`}recipe(e,i){let{book:s,data:a,log:o,canEdit:l}=this.app,d=a.settings.units,c=s.version(e.version_id),m=o.made(e);if(!e.changes&&!(i&&c))return h;let u=(g,f,b,y=!1)=>{let E=T(g,f,e.id);return p`<a class="button ${y?"primary":""}" href=${E} @click=${D=>I(D,E)}>${b}</a>`};return p`<div class="card">
       <h3>${r(e.changes?"log.differently":"log.asRecipe")}</h3>
-      ${e.changes?c&&g?d`<ul class="changes">${Le(c,g,s,p).map(m=>d`<li>${m}</li>`)}</ul>`:d`<ul class="lines">${ge([...e.changes.lines,...e.changes.garnish],s,p)}</ul>`:d`<p class="muted">${r("log.differentlyHint")}</p>`}
+      ${e.changes?c&&m?p`<ul class="changes">${De(c,m,s,d).map(g=>p`<li>${g}</li>`)}</ul>`:p`<ul class="lines">${we([...e.changes.lines,...e.changes.garnish],s,d)}</ul>`:p`<p class="muted">${r("log.differentlyHint")}</p>`}
       <div class="actions">
-        ${e.changes&&l&&s.drink(e.drink_id)?h("drinks","keep",r("log.keep"),!0):u}
-        ${i?h("log","change",r(e.changes?"log.editChanges":"log.addChanges")):u}
-        ${i&&e.changes&&c?d`<button @click=${()=>this.put(e,{changes:null})}>${r("log.noChanges")}</button>`:u}
+        ${e.changes&&l&&s.drink(e.drink_id)?u("drinks","keep",r("log.keep"),!0):h}
+        ${i?u("log","change",r(e.changes?"log.editChanges":"log.addChanges")):h}
+        ${i&&e.changes&&c?p`<button @click=${()=>this.put(e,{changes:null})}>${r("log.noChanges")}</button>`:h}
       </div>
-    </div>`}took(e){let{data:i,catalog:s}=this.app,a=i.settings.units,o=e.items_used.flatMap(({item_id:l,took:p})=>{let c=i.items.find(h=>h.id===l);if(!c||!p)return[];let g=p.ml!==null?B({amount:ne(p.ml,a),unit:a}):r("log.whole",{count:p.count??0});return[d`<li><span class="amount">${g}</span><span class="what">${P(c,s)}</span></li>`]});return o.length?d`<div class="card"><h3>${r("log.took")}</h3><ul class="lines">${o}</ul></div>`:u}put(e,i){return this.app.run(y.savePour(this.app.hass,e.id,i))}async save(e){e.preventDefault();let i=this.app.log.pour(this.pourId);if(!i||this._busy)return;let s=new FormData(e.target),a={},o=(c,g)=>{g!==i[c]&&(a[c]=g)};for(let c of["notes","for"])o(c,String(s.get(c)).trim()||null);for(let c of["serving","version_id","bar_id"])s.has(c)&&o(c,s.get(c));o("servings",Number(s.get("servings")));let l=String(s.get("made_on"));l!==$i(i.made_on)&&(a.made_on=Pn(l)),this._busy=!0;let p=Object.keys(a).length?await this.put(i,a):i;this._busy=!1,p&&this.app.say(r("item.saved"))}async deletePour(e){let{hass:i,log:s,run:a,say:o}=this.app,l=s.name(e);await a(y.deletePour(i,e.id))!==void 0&&(o(r("log.deleted",{name:l})),R("log"))}static{this.styles=[E,de,$`
+    </div>`}took(e){let{data:i,catalog:s}=this.app,a=i.settings.units,o=e.items_used.flatMap(({item_id:l,took:d})=>{let c=i.items.find(u=>u.id===l);if(!c||!d)return[];let m=d.ml!==null?R({amount:pe(d.ml,a),unit:a}):r("log.whole",{count:d.count??0});return[p`<li><span class="amount">${m}</span><span class="what">${A(c,s)}</span></li>`]});return o.length?p`<div class="card"><h3>${r("log.took")}</h3><ul class="lines">${o}</ul></div>`:h}put(e,i){return this.app.run(w.savePour(this.app.hass,e.id,i))}async save(e){e.preventDefault();let i=this.app.log.pour(this.pourId);if(!i||this._busy)return;let s=new FormData(e.target),a={},o=(c,m)=>{m!==i[c]&&(a[c]=m)};for(let c of["notes","for"])o(c,String(s.get(c)).trim()||null);for(let c of["serving","version_id","bar_id"])s.has(c)&&o(c,s.get(c));o("servings",Number(s.get("servings")));let l=String(s.get("made_on"));l!==zi(i.made_on)&&(a.made_on=Qn(l)),this._busy=!0;let d=Object.keys(a).length?await this.put(i,a):i;this._busy=!1,d&&this.app.say(r("item.saved"))}async deletePour(e){let{hass:i,log:s,run:a,say:o}=this.app,l=s.name(e);await a(w.deletePour(i,e.id))!==void 0&&(o(r("log.deleted",{name:l})),B("log"))}static{this.styles=[S,me,$`
       .top {
         display: flex;
         gap: 12px;
@@ -1516,110 +1677,110 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
       .card > .muted {
         margin-bottom: 12px;
       }
-    `]}};A("swizzle-pour-view",Di);var Da=["beer","wine","soft","other"],Rt=class{constructor(t,e,i){this.data=t,this.catalog=e,this.book=i,this.matches=t.matches,this.used=j(t)}pick(t){return hn(this.data,t)}bar(t){return this.data.bars.find(e=>e.id===t)}drink(t,e){let i=e===D?this.matches.drinks[t.id].at:[{bar_id:e,version_id:this.matches.bars[e].drinks[t.id]}],{bar_id:s,version_id:a}=i[0];return{version:this.book.version(a),match:this.matches.bars[s].versions[a],bar:this.bar(s),bars:i.map(o=>this.bar(o.bar_id))}}version(t,e){let i=e===D?this.used.map(l=>l.id):[e],s=l=>this.matches.bars[l].versions[t],a=Math.min(...i.map(l=>Zt.indexOf(s(l).state))),o=i.filter(l=>Zt.indexOf(s(l).state)===a);return{version:this.book.version(t),match:s(o[0]),bar:this.bar(o[0]),bars:o.map(l=>this.bar(l))}}thing({ingredient_id:t,item_id:e}){let i=this.data.items.find(s=>s.id===e);return i?i.label?P(i,this.catalog):this.catalog.inline(i.ingredient_id):this.catalog.inline(t)}from(t){return[...new Set(t.map(i=>i.bar_id))].map(i=>r("ready.from",{names:he(t.filter(s=>s.bar_id===i).map(s=>this.thing(s))),bar:this.bar(i).name})).join(", ")}names(t){return he(t.map(e=>this.catalog.inline(e)))}text({match:t,bar:e,bars:i},s){let a=s===D&&this.used.length>1;if(t.state==="ready")return a?r("ready.readyAt",{bars:he(i.map(p=>p.name))}):r("ready.ready");let o=t.fetch.length?r(a?"ready.fetchAt":"ready.fetch",{list:this.from(t.fetch),bar:e.name}):"";return[t.buy.length?r("ready.short",{count:t.buy.length,list:this.names(t.buy)}):"",o].filter(Boolean).join(" \xB7 ")}line(t,e){let i=s=>{let{made:a,from:o=[]}=this.catalog.get(s),l=o.map(p=>this.catalog.inline(p));return r(`made.${a??"other"}`,{from:he(l),a:l[0],b:l[1]})};if(t.how==="missing")return t.buy===e?r("ready.missing"):r("ready.missingBuy",{name:this.catalog.inline(t.buy)});if(t.how==="not_enough"){let s=this.data.settings.units;return r("ready.notEnough",{left:B({amount:ne(t.left,s),unit:s})})}return t.how==="made"?i(t.made):t.how==="other_bottle"?r("ready.instead",{name:this.thing({ingredient_id:"",item_id:t.item_id})}):[this.from(t.fetch),t.made?i(t.made):""].filter(Boolean).join(" \xB7 ")}served(t){let e=new Map;for(let a of t===D?this.used:[this.bar(t)])for(let o of this.matches.bars[a.id].served){if(t===D&&o.state==="fetch")continue;let l=e.get(o.item_id);l?l.bars.push(a):e.set(o.item_id,{one:o,bars:[a]})}let i=[...e.values()].map(({one:a,bars:o})=>{let l=this.data.items.find(h=>h.id===a.item_id),p=a.state==="fetch"?r("ready.fetchFrom",{bar:this.bar(a.bar_id).name}):t===D&&o.length<this.used.length?o[0].name:"",c=l?.label?this.catalog.name(l.ingredient_id):"",g={id:a.item_id,name:l?P(l,this.catalog):r("served.tapWater"),about:[c,l?.producer,p].filter(Boolean).join(" \xB7 "),fetch:a.state==="fetch",glass:l?l.glass??this.catalog.glass(l.ingredient_id):this.catalog.glass("still_water")};return{one:a,offer:g}}),s=a=>a.one.item_id===null?1:a.one.state==="fetch"?2:0;return i.sort((a,o)=>s(a)-s(o)||a.offer.name.localeCompare(o.offer.name,I())),Da.map(a=>({group:a,items:i.filter(o=>o.one.group===a).map(o=>o.offer)})).filter(a=>a.items.length)}versionName(t){let e=this.book.drink(t.drink_id);return e.versions.length>1?`${e.name} (${t.name})`:e.name}want(t){return this.data.wants.find(e=>e.drink_id===t&&!e.done_on)}};var Gn=(n,t,e)=>{let i=new Map;for(let s=t;s<=e;s++)i.set(n[s],s);return i},Kn=Ht(class extends Ie{constructor(n){if(super(n),n.type!==re.CHILD)throw Error("repeat() can only be used in text expressions")}dt(n,t,e){let i;e===void 0?e=t:t!==void 0&&(i=t);let s=[],a=[],o=0;for(let l of n)s[o]=i?i(l,o):o,a[o]=e(l,o),o++;return{values:a,keys:s}}render(n,t,e){return this.dt(n,t,e).values}update(n,[t,e,i]){let s=Vn(n),{values:a,keys:o}=this.dt(t,e,i);if(!Array.isArray(s))return this.ut=o,a;let l=this.ut??=[],p=[],c,g,h=0,m=s.length-1,f=0,b=a.length-1;for(;h<=m&&f<=b;)if(s[h]===null)h++;else if(s[m]===null)m--;else if(l[h]===o[f])p[f]=fe(s[h],a[f]),h++,f++;else if(l[m]===o[b])p[b]=fe(s[m],a[b]),m--,b--;else if(l[h]===o[b])p[b]=fe(s[h],a[b]),Oe(n,p[b+1],s[h]),h++,b--;else if(l[m]===o[f])p[f]=fe(s[m],a[f]),Oe(n,s[h],s[m]),m--,f++;else if(c===void 0&&(c=Gn(o,f,b),g=Gn(l,h,m)),c.has(l[h]))if(c.has(l[m])){let w=g.get(o[f]),k=w!==void 0?s[w]:null;if(k===null){let _=Oe(n,s[h]);fe(_,a[f]),p[f]=_}else p[f]=fe(k,a[f]),Oe(n,s[h],k),s[w]=null;f++}else Bt(s[m]),m--;else Bt(s[h]),h++;for(;f<=b;){let w=Oe(n,p[b+1]);fe(w,a[f]),p[f++]=w}for(;h<=m;){let w=s[h++];w!==null&&Bt(w)}return this.ut=o,Dt(n,p),F}});var Ba=["add","tweak","version","edit","change","keep"],Jn=n=>Ba.includes(n),Yn=1,Bi=class extends x{constructor(){super(...arguments);this.mode="add";this.recordId="";this._lines=[];this._garnish=[];this._query="";this._own=!1;this._busy=!1;this.enter=e=>{e.key==="Enter"&&e.composedPath()[0]instanceof HTMLInputElement&&e.preventDefault()}}static{this.properties={app:{attribute:!1},mode:{attribute:!1},recordId:{attribute:!1},_lines:{state:!0},_garnish:{state:!0},_fields:{state:!0},_drink:{state:!0},_pick:{state:!0},_query:{state:!0},_own:{state:!0},_busy:{state:!0}}}get version(){return this.pour?this.app.book.version(this.pour.version_id):this.mode==="tweak"||this.mode==="version"?this.app.book.version(this.recordId):void 0}get pour(){return this.mode==="change"||this.mode==="keep"?this.app.log.pour(this.recordId):void 0}get drink(){return this.pour?this.app.book.drink(this.pour.drink_id):this.app.book.drink(this.mode==="edit"?this.recordId:this.version?.drink_id??null)}willUpdate(e){if(!e.has("mode")&&!e.has("recordId"))return;let{version:i,drink:s,pour:a}=this,o=a?.changes??i,l=p=>({...p,key:Yn++,text:p.amount===null?"":W(p.amount,p.unit),open:!1});this._lines=(o?.lines??[]).map(l),this._garnish=(o?.garnish??[]).map(l),this._fields={name:this.mode==="version"?i?.name??"":this.mode==="add"?r("edit.firstVersion"):"",source:this.mode==="version"?i?.source??null:null,method:i?.method??"shake",glass:i?.glass??"coupe",glass_text:i?.glass_text??null,ice:i?.ice??"none",serves:i?.serves??1,notes:i?.notes??null},this._drink={name:s?.name??"",aliases:s?.aliases??[],families:s?.families??[],occasions:s?.occasions??[],riff_of:s?.riff_of??null},this._pick=void 0}render(){let{mode:e,drink:i,version:s,pour:a}=this;if(e==="change"&&!(a&&(a.changes||s)&&this.app.log.canChange(a))||e==="keep"&&!(a&&i)||e==="edit"&&(!i||i.builtin)||e==="tweak"&&!s||e==="version"&&(!s||s.builtin))return d`<div class="card"><p class="muted">${r("drinks.gone")}</p></div>`;let l=e==="change"?r("edit.howMade",{name:this.app.log.name(a)}):e==="keep"?r("edit.newVersion",{name:i.name}):e==="add"?r("edit.newDrink"):e==="tweak"?r("edit.newVersion",{name:i.name}):r("edit.editDrink",{name:e==="edit"?i.name:s.name});return d`<form @submit=${this.save} @keydown=${this.enter}>
+    `]}};x("swizzle-pour-view",Yi);var hr=3,ur=["beer","wine","soft","other"],Xt=class{constructor(t,e,i){this.data=t,this.catalog=e,this.book=i,this.matches=t.matches,this.used=j(t)}pick(t){return Ln(this.data,t)}bar(t){return this.data.bars.find(e=>e.id===t)}drink(t,e){let i=e===O?this.matches.drinks[t.id].at:[{bar_id:e,version_id:this.matches.bars[e].drinks[t.id]}],{bar_id:s,version_id:a}=i[0];return{version:this.book.version(a),match:this.matches.bars[s].versions[a],bar:this.bar(s),bars:i.map(o=>this.bar(o.bar_id))}}version(t,e){let i=e===O?this.used.map(l=>l.id):[e],s=l=>this.matches.bars[l].versions[t],a=Math.min(...i.map(l=>Ge.indexOf(s(l).state))),o=i.filter(l=>Ge.indexOf(s(l).state)===a);return{version:this.book.version(t),match:s(o[0]),bar:this.bar(o[0]),bars:o.map(l=>this.bar(l))}}thing({ingredient_id:t,item_id:e}){let i=this.data.items.find(s=>s.id===e);return i?i.label?A(i,this.catalog):this.catalog.inline(i.ingredient_id):this.catalog.inline(t)}from(t){return[...new Set(t.map(i=>i.bar_id))].map(i=>r("ready.from",{names:U(t.filter(s=>s.bar_id===i).map(s=>this.thing(s))),bar:this.bar(i).name})).join(", ")}names(t){return U(t.map(e=>this.catalog.inline(e)))}swaps(t){return U(t.map(e=>r("swap.one",{use:this.catalog.inline(e.use),for:this.catalog.inline(e.for)})))}past(t){let e=t?.length?Nn(t,this.data,this.catalog):"";return e&&r("fresh.past",{reason:e})}text({match:t,bar:e,bars:i},s){let a=s===O&&this.used.length>1;if(t.state==="ready")return a?r("ready.readyAt",{bars:U(i.map(c=>c.name))}):r("ready.ready");let o=t.fetch.length?r(a?"ready.fetchAt":"ready.fetch",{list:this.from(t.fetch),bar:e.name}):"",l=t.buy.length?r("ready.short",{count:t.buy.length,list:this.names(t.buy)}):"",d=t.swaps.length?r(a&&t.state==="swap"?"swap.withAt":"swap.with",{list:this.swaps(t.swaps),bar:e.name}):"";return[l,o,d].filter(Boolean).join(" \xB7 ")}line(t,e){let i=l=>{let{made:d,from:c=[]}=this.catalog.get(l),m=c.map(u=>this.catalog.inline(u));return r(`made.${d??"other"}`,{from:U(m),a:m[0],b:m[1]})};if(t.how==="missing")return t.buy===e?r("ready.missing"):r("ready.missingBuy",{name:this.catalog.inline(t.buy)});if(t.how==="not_enough"){let l=this.data.settings.units;return r("ready.notEnough",{left:R({amount:pe(t.left,l),unit:l})})}if(t.how==="made")return i(t.made);if(t.how==="other_bottle")return r("ready.instead",{name:this.thing({ingredient_id:"",item_id:t.item_id})});if(t.how==="there")return"";let s=[this.from(t.fetch),t.made?i(t.made):""];if(t.how==="fetch")return s.filter(Boolean).join(" \xB7 ");let a=t.fetch.length?void 0:this.data.items.find(l=>l.id===t.item_id),o=this.catalog.inline(t.use);return[r("swap.line",{name:a?.label?`${o} (${A(a,this.catalog)})`:o}),...s].filter(Boolean).join(" \xB7 ")}served(t){let e=new Map;for(let a of t===O?this.used:[this.bar(t)])for(let o of this.matches.bars[a.id].served){if(t===O&&o.state==="fetch")continue;let l=e.get(o.item_id);l?l.bars.push(a):e.set(o.item_id,{one:o,bars:[a]})}let i=[...e.values()].map(({one:a,bars:o})=>{let l=this.data.items.find(u=>u.id===a.item_id),d=a.state==="fetch"?r("ready.fetchFrom",{bar:this.bar(a.bar_id).name}):t===O&&o.length<this.used.length?o[0].name:"",c=l?.label?this.catalog.name(l.ingredient_id):"",m={id:a.item_id,name:l?A(l,this.catalog):r("served.tapWater"),about:[c,l?.producer,d].filter(Boolean).join(" \xB7 "),fetch:a.state==="fetch",glass:l?l.glass??this.catalog.glass(l.ingredient_id):this.catalog.glass("still_water")};return{one:a,offer:m}}),s=a=>a.one.item_id===null?1:a.one.state==="fetch"?2:0;return i.sort((a,o)=>s(a)-s(o)||a.offer.name.localeCompare(o.offer.name,L())),ur.map(a=>({group:a,items:i.filter(o=>o.one.group===a).map(o=>o.offer)})).filter(a=>a.items.length)}first(t){let e=new Map;for(let s of t===O?this.used:[this.bar(t)]){let{first:a,versions:o}=this.matches.bars[s.id];for(let{item_id:l,drinks:d}of a){let c=this.data.items.find(u=>u.id===l),m=e.get(l)??{item:c,drinks:[]};e.set(l,m);for(let{drink_id:u,version_id:g}of d)m.drinks.some(f=>f.version.drink_id===u)||m.drinks.push({version:this.book.version(g),match:o[g],bar:s,bars:[s]})}}let i=({item:s})=>this.data.fresh[s.id]?.until??"";return[...e.values()].map(({item:s,drinks:a})=>({item:s,drinks:a.sort((o,l)=>Ge.indexOf(o.match.state)-Ge.indexOf(l.match.state)).slice(0,hr)})).sort((s,a)=>i(s).localeCompare(i(a)))}versionName(t){let e=this.book.drink(t.drink_id);return e.versions.length>1?`${e.name} (${t.name})`:e.name}want(t){return this.data.wants.find(e=>e.drink_id===t&&!e.done_on)}};var va=(n,t,e)=>{let i=new Map;for(let s=t;s<=e;s++)i.set(n[s],s);return i},wa=Kt(class extends Re{constructor(n){if(super(n),n.type!==ce.CHILD)throw Error("repeat() can only be used in text expressions")}dt(n,t,e){let i;e===void 0?e=t:t!==void 0&&(i=t);let s=[],a=[],o=0;for(let l of n)s[o]=i?i(l,o):o,a[o]=e(l,o),o++;return{values:a,keys:s}}render(n,t,e){return this.dt(n,t,e).values}update(n,[t,e,i]){let s=fa(n),{values:a,keys:o}=this.dt(t,e,i);if(!Array.isArray(s))return this.ut=o,a;let l=this.ut??=[],d=[],c,m,u=0,g=s.length-1,f=0,b=a.length-1;for(;u<=g&&f<=b;)if(s[u]===null)u++;else if(s[g]===null)g--;else if(l[u]===o[f])d[f]=ye(s[u],a[f]),u++,f++;else if(l[g]===o[b])d[b]=ye(s[g],a[b]),g--,b--;else if(l[u]===o[b])d[b]=ye(s[u],a[b]),Be(n,d[b+1],s[u]),u++,b--;else if(l[g]===o[f])d[f]=ye(s[g],a[f]),Be(n,s[u],s[g]),g--,f++;else if(c===void 0&&(c=va(o,f,b),m=va(l,u,g)),c.has(l[u]))if(c.has(l[g])){let y=m.get(o[f]),E=y!==void 0?s[y]:null;if(E===null){let D=Be(n,s[u]);ye(D,a[f]),d[f]=D}else d[f]=ye(E,a[f]),Be(n,s[u],E),s[y]=null;f++}else Jt(s[g]),g--;else Jt(s[u]),u++;for(;f<=b;){let y=Be(n,d[b+1]);ye(y,a[f]),d[f++]=y}for(;u<=g;){let y=s[u++];y!==null&&Jt(y)}return this.ut=o,Yt(n,d),V}});var mr=["add","tweak","version","edit","change","keep"],$a=n=>mr.includes(n),ya=1,Ji=class extends _{constructor(){super(...arguments);this.mode="add";this.recordId="";this._lines=[];this._garnish=[];this._query="";this._own=!1;this._busy=!1;this.enter=e=>{e.key==="Enter"&&e.composedPath()[0]instanceof HTMLInputElement&&e.preventDefault()}}static{this.properties={app:{attribute:!1},mode:{attribute:!1},recordId:{attribute:!1},_lines:{state:!0},_garnish:{state:!0},_fields:{state:!0},_drink:{state:!0},_pick:{state:!0},_query:{state:!0},_own:{state:!0},_busy:{state:!0}}}get version(){return this.pour?this.app.book.version(this.pour.version_id):this.mode==="tweak"||this.mode==="version"?this.app.book.version(this.recordId):void 0}get pour(){return this.mode==="change"||this.mode==="keep"?this.app.log.pour(this.recordId):void 0}get drink(){return this.pour?this.app.book.drink(this.pour.drink_id):this.app.book.drink(this.mode==="edit"?this.recordId:this.version?.drink_id??null)}willUpdate(e){if(!e.has("mode")&&!e.has("recordId"))return;let{version:i,drink:s,pour:a}=this,o=a?.changes??i,l=d=>({...d,key:ya++,text:d.amount===null?"":W(d.amount,d.unit),open:!1});this._lines=(o?.lines??[]).map(l),this._garnish=(o?.garnish??[]).map(l),this._fields={name:this.mode==="version"?i?.name??"":this.mode==="add"?r("edit.firstVersion"):"",source:this.mode==="version"?i?.source??null:null,method:i?.method??"shake",glass:i?.glass??"coupe",glass_text:i?.glass_text??null,ice:i?.ice??"none",serves:i?.serves??1,notes:i?.notes??null},this._drink={name:s?.name??"",aliases:s?.aliases??[],families:s?.families??[],occasions:s?.occasions??[],riff_of:s?.riff_of??null},this._pick=void 0}render(){let{mode:e,drink:i,version:s,pour:a}=this;if(e==="change"&&!(a&&(a.changes||s)&&this.app.log.canChange(a))||e==="keep"&&!(a&&i)||e==="edit"&&(!i||i.builtin)||e==="tweak"&&!s||e==="version"&&(!s||s.builtin))return p`<div class="card"><p class="muted">${r("drinks.gone")}</p></div>`;let l=e==="change"?r("edit.howMade",{name:this.app.log.name(a)}):e==="keep"?r("edit.newVersion",{name:i.name}):e==="add"?r("edit.newDrink"):e==="tweak"?r("edit.newVersion",{name:i.name}):r("edit.editDrink",{name:e==="edit"?i.name:s.name});return p`<form @submit=${this.save} @keydown=${this.enter}>
       <div class="card">
         <h2>${l}</h2>
-        ${e==="tweak"?d`<p class="muted">${r("edit.basedOn",{name:s.name})}</p>`:u}
-        ${e==="add"||e==="edit"?this.drinkFields():u}
-        ${e==="change"?d`<p class="muted">${r("edit.howMadeHint")}</p>`:u}
-        ${e==="edit"||e==="change"?u:d`<label>${r("edit.versionName")}
-          <input required maxlength="80" placeholder=${r("edit.versionHint")} .value=${this._fields.name} @input=${p=>this.put({name:p.target.value})} />
+        ${e==="tweak"?p`<p class="muted">${r("edit.basedOn",{name:s.name})}</p>`:h}
+        ${e==="add"||e==="edit"?this.drinkFields():h}
+        ${e==="change"?p`<p class="muted">${r("edit.howMadeHint")}</p>`:h}
+        ${e==="edit"||e==="change"?h:p`<label>${r("edit.versionName")}
+          <input required maxlength="80" placeholder=${r("edit.versionHint")} .value=${this._fields.name} @input=${d=>this.put({name:d.target.value})} />
         </label>`}
       </div>
-      ${e==="edit"?u:this.versionFields()}
+      ${e==="edit"?h:this.versionFields()}
       <div class="actions end">
         <button class="primary" ?disabled=${this._busy||e!=="edit"&&!this._lines.length}>${r(e==="add"||e==="edit"?"edit.saveDrink":e==="change"?"common.save":"edit.save")}</button>
-        <button type="button" @click=${()=>R(e==="change"?"log":"drinks")}>${r("common.cancel")}</button>
+        <button type="button" @click=${()=>B(e==="change"?"log":"drinks")}>${r("common.cancel")}</button>
       </div>
-    </form>`}put(e){this._fields={...this._fields,...e}}drinkFields(){let e=this._drink,i=a=>this._drink={...this._drink,...a},{book:s}=this.app;return d`
+    </form>`}put(e){this._fields={...this._fields,...e}}drinkFields(){let e=this._drink,i=a=>this._drink={...this._drink,...a},{book:s}=this.app;return p`
       <label>${r("edit.name")}<input required maxlength="80" .value=${e.name} @input=${a=>i({name:a.target.value})} /></label>
       <label>${r("edit.aliases")}<input maxlength="400" .value=${e.aliases.join(", ")} @change=${a=>i({aliases:[...new Set(a.target.value.split(",").map(o=>o.trim().slice(0,80)).filter(Boolean))].slice(0,20)})} /></label>
       <div class="field">${r("edit.families")}
         <div class="choices families" role="group" aria-label=${r("edit.families")}>
-          ${s.lists.families.map(a=>{let o=e.families.includes(a);return d`<button type="button" aria-pressed=${o} @click=${()=>i({families:o?e.families.filter(l=>l!==a):[...e.families,a]})}>${r(`family.${a}`)}</button>`})}
+          ${s.lists.families.map(a=>{let o=e.families.includes(a);return p`<button type="button" aria-pressed=${o} @click=${()=>i({families:o?e.families.filter(l=>l!==a):[...e.families,a]})}>${r(`family.${a}`)}</button>`})}
         </div>
       </div>
       <div class="field">${r("edit.occasions")}
         <div class="choices families" role="group" aria-label=${r("edit.occasions")}>
-          ${s.lists.occasions.map(a=>{let o=e.occasions.includes(a);return d`<button type="button" aria-pressed=${o} @click=${()=>i({occasions:o?e.occasions.filter(l=>l!==a):[...e.occasions,a]})}>${r(`occasion.${a}`)}</button>`})}
+          ${s.lists.occasions.map(a=>{let o=e.occasions.includes(a);return p`<button type="button" aria-pressed=${o} @click=${()=>i({occasions:o?e.occasions.filter(l=>l!==a):[...e.occasions,a]})}>${r(`occasion.${a}`)}</button>`})}
         </div>
       </div>
       <label>${r("edit.riffOf")}
         <select @change=${a=>i({riff_of:a.target.value||null})}>
           <option value="">${r("common.none")}</option>
-          ${s.drinks.filter(a=>this.mode==="add"||a.id!==this.recordId).map(a=>d`<option value=${a.id} ?selected=${a.id===e.riff_of}>${a.name}</option>`)}
+          ${s.drinks.filter(a=>this.mode==="add"||a.id!==this.recordId).map(a=>p`<option value=${a.id} ?selected=${a.id===e.riff_of}>${a.name}</option>`)}
         </select>
-      </label>`}versionFields(){let{book:e}=this.app,{_fields:i}=this,s=(o,l,p)=>d`<label>${p}
+      </label>`}versionFields(){let{book:e}=this.app,{_fields:i}=this,s=(o,l,d)=>p`<label>${d}
       <select @change=${c=>this.put({[o]:c.target.value})}>
-        ${l.map(c=>d`<option value=${c} ?selected=${c===i[o]}>${r(`${o}.${c}`)}</option>`)}
+        ${l.map(c=>p`<option value=${c} ?selected=${c===i[o]}>${r(`${o}.${c}`)}</option>`)}
       </select>
-    </label>`,a=this.changes();return d`
+    </label>`,a=this.changes();return p`
       <div class="card">
         <h3>${r("recipe.ingredients")}</h3>
         ${this.rows("lines",this._lines)}
         <h3 class="next">${r("recipe.garnish")}</h3>
         ${this.rows("garnish",this._garnish)}
       </div>
-      ${this.mode==="change"?u:d`<div class="card">
+      ${this.mode==="change"?h:p`<div class="card">
         <div class="pair">${s("method",e.lists.methods,r("recipe.method"))}${s("ice",e.lists.ice,r("recipe.ice"))}</div>
         <div class="glassfield">
-          ${q(i.glass,80)}
+          ${K(i.glass,80)}
           <label>${r("recipe.glass")}
-            <select @change=${o=>this.put({glass:o.target.value})}>${Ct(e,i.glass)}</select>
+            <select @change=${o=>this.put({glass:o.target.value})}>${Ut(e,i.glass)}</select>
           </label>
         </div>
-        ${i.glass===X?d`<label>${r("edit.glassText")}<input required maxlength="80" .value=${i.glass_text??""} @input=${o=>this.put({glass_text:o.target.value})} /></label>`:u}
+        ${i.glass===se?p`<label>${r("edit.glassText")}<input required maxlength="80" .value=${i.glass_text??""} @input=${o=>this.put({glass_text:o.target.value})} /></label>`:h}
         <div class="pair">
           <label>${r("recipe.serves")}<input type="number" inputmode="numeric" required min="1" max="100" .value=${String(i.serves)} @change=${o=>this.put({serves:Number(o.target.value)})} /></label>
           <label>${r("edit.source")}<input maxlength="200" placeholder=${r("edit.sourceHint")} .value=${i.source??""} @input=${o=>this.put({source:o.target.value||null})} /></label>
         </div>
         <label>${r("recipe.notes")}<textarea rows="3" maxlength="5000" .value=${i.notes??""} @input=${o=>this.put({notes:o.target.value||null})}></textarea></label>
       </div>`}
-      ${a?.length?d`<div class="card"><h3>${r("edit.changes")}</h3><ul class="changes">${a.map(o=>d`<li>${o}</li>`)}</ul></div>`:u}`}changes(){let{book:e,data:i}=this.app,s=this.mode==="tweak"||this.pour?this.version:e.version(this.version?.based_on??null);return s&&Le(s,{...s,...this.values()},e,i.settings.units)}values(){let e=({key:i,text:s,open:a,...o})=>({...o,amount:ke(o.unit)?J(s)??null:null,note:o.note?.trim()||null});return{...this._fields,glass_text:this._fields.glass===X?this._fields.glass_text:null,lines:this._lines.map(e),garnish:this._garnish.map(e)}}set(e,i){e==="lines"?this._lines=i:this._garnish=i}list(e){return e==="lines"?this._lines:this._garnish}change(e,i,s){this.set(e,this.list(e).map(a=>a.key===i?{...a,...s}:a))}rows(e,i){return d`${Kn(i,s=>s.key,(s,a)=>this.row(e,s,a))}
-      ${this._pick?.part===e&&this._pick.key===void 0?this.picker():d`<button type="button" class="add" @click=${()=>this.openPicker({part:e})}><ha-icon icon="mdi:plus"></ha-icon>${r(e==="lines"?"edit.addLine":"edit.addGarnish")}</button>`}`}row(e,i,s){let{catalog:a,book:o,data:l}=this.app,p=Z({...i,amount:J(i.text)??1},a),c=h=>this.change(e,i.key,h),g=l.items.filter(h=>h.id===i.item_id||a.line(h.ingredient_id).some(m=>m.id===i.ingredient_id));return d`<div class="line">
+      ${a?.length?p`<div class="card"><h3>${r("edit.changes")}</h3><ul class="changes">${a.map(o=>p`<li>${o}</li>`)}</ul></div>`:h}`}changes(){let{book:e,data:i}=this.app,s=this.mode==="tweak"||this.pour?this.version:e.version(this.version?.based_on??null);return s&&De(s,{...s,...this.values()},e,i.settings.units)}values(){let e=({key:i,text:s,open:a,...o})=>({...o,amount:Te(o.unit)?ie(s)??null:null,note:o.note?.trim()||null});return{...this._fields,glass_text:this._fields.glass===se?this._fields.glass_text:null,lines:this._lines.map(e),garnish:this._garnish.map(e)}}set(e,i){e==="lines"?this._lines=i:this._garnish=i}list(e){return e==="lines"?this._lines:this._garnish}change(e,i,s){this.set(e,this.list(e).map(a=>a.key===i?{...a,...s}:a))}rows(e,i){return p`${wa(i,s=>s.key,(s,a)=>this.row(e,s,a))}
+      ${this._pick?.part===e&&this._pick.key===void 0?this.picker():p`<button type="button" class="add" @click=${()=>this.openPicker({part:e})}><ha-icon icon="mdi:plus"></ha-icon>${r(e==="lines"?"edit.addLine":"edit.addGarnish")}</button>`}`}row(e,i,s){let{catalog:a,book:o,data:l}=this.app,d=ae({...i,amount:ie(i.text)??1},a),c=u=>this.change(e,i.key,u),m=l.items.filter(u=>u.id===i.item_id||a.line(u.ingredient_id).some(g=>g.id===i.ingredient_id));return p`<div class="line">
       <div class="first">
-        <button type="button" class="swap" aria-label=${r("edit.swap",{name:p})} @click=${()=>this.openPicker({part:e,key:i.key})}>${p}<ha-icon icon="mdi:swap-horizontal"></ha-icon></button>
-        <button type="button" class="icon" aria-expanded=${i.open} aria-label=${r("edit.more",{name:p})} @click=${()=>c({open:!i.open})}><ha-icon icon="mdi:dots-horizontal"></ha-icon></button>
-        <button type="button" class="icon" aria-label=${r("edit.remove",{name:p})} @click=${()=>this.set(e,this.list(e).filter(h=>h!==i))}><ha-icon icon="mdi:close"></ha-icon></button>
+        <button type="button" class="swap" aria-label=${r("edit.swap",{name:d})} @click=${()=>this.openPicker({part:e,key:i.key})}>${d}<ha-icon icon="mdi:swap-horizontal"></ha-icon></button>
+        <button type="button" class="icon" aria-expanded=${i.open} aria-label=${r("edit.more",{name:d})} @click=${()=>c({open:!i.open})}><ha-icon icon="mdi:dots-horizontal"></ha-icon></button>
+        <button type="button" class="icon" aria-label=${r("edit.remove",{name:d})} @click=${()=>this.set(e,this.list(e).filter(u=>u!==i))}><ha-icon icon="mdi:close"></ha-icon></button>
       </div>
-      ${this._pick?.part===e&&this._pick.key===i.key?this.picker():u}
+      ${this._pick?.part===e&&this._pick.key===i.key?this.picker():h}
       <div class="measure">
-        ${ke(i.unit)?d`<input class="amount" inputmode="decimal" required autocomplete="off" aria-label=${`${r("edit.amount")}: ${p}`} .value=${i.text}
-              @input=${h=>{let m=h.target;m.setCustomValidity(!m.value.trim()||J(m.value)!==void 0?"":r("edit.badAmount")),c({text:m.value})}} />`:u}
-        <select aria-label=${`${r("edit.unit")}: ${p}`} @change=${h=>c({unit:h.target.value})}>
-          ${o.lists.units.map(h=>d`<option value=${h} ?selected=${h===i.unit}>${r(`unitName.${h}`)}</option>`)}
+        ${Te(i.unit)?p`<input class="amount" inputmode="decimal" required autocomplete="off" aria-label=${`${r("edit.amount")}: ${d}`} .value=${i.text}
+              @input=${u=>{let g=u.target;g.setCustomValidity(!g.value.trim()||ie(g.value)!==void 0?"":r("edit.badAmount")),c({text:g.value})}} />`:h}
+        <select aria-label=${`${r("edit.unit")}: ${d}`} @change=${u=>c({unit:u.target.value})}>
+          ${o.lists.units.map(u=>p`<option value=${u} ?selected=${u===i.unit}>${r(`unitName.${u}`)}</option>`)}
         </select>
       </div>
-      ${i.open?d`<div class="rest">
+      ${i.open?p`<div class="rest">
             <label>${r("edit.how")}
-              <select @change=${h=>c({how:h.target.value||null})}>
+              <select @change=${u=>c({how:u.target.value||null})}>
                 <option value="">${r("how.none")}</option>
-                ${o.lists.hows.map(h=>d`<option value=${h} ?selected=${h===i.how}>${r(`how.${h}`)}</option>`)}
+                ${o.lists.hows.map(u=>p`<option value=${u} ?selected=${u===i.how}>${r(`how.${u}`)}</option>`)}
               </select>
             </label>
-            ${g.length?d`<label>${r("edit.bottle")}
-                  <select @change=${h=>c({item_id:h.target.value||null})}>
+            ${m.length?p`<label>${r("edit.bottle")}
+                  <select @change=${u=>c({item_id:u.target.value||null})}>
                     <option value="">${r("edit.anyBottle")}</option>
-                    ${g.map(h=>d`<option value=${h.id} ?selected=${h.id===i.item_id}>${P(h,a)}</option>`)}
+                    ${m.map(u=>p`<option value=${u.id} ?selected=${u.id===i.item_id}>${A(u,a)}</option>`)}
                   </select>
-                </label>`:u}
-            <label>${r("edit.note")}<input maxlength="80" .value=${i.note??""} @input=${h=>c({note:h.target.value})} /></label>
-            <label class="check"><input type="checkbox" .checked=${i.optional} @change=${h=>c({optional:h.target.checked})} />${r("edit.optional")}</label>
-            ${s?d`<button type="button" @click=${()=>this.moveUp(e,s)}>${r("edit.up")}</button>`:u}
-          </div>`:u}
-    </div>`}moveUp(e,i){let s=[...this.list(e)];[s[i-1],s[i]]=[s[i],s[i-1]],this.set(e,s)}openPicker(e){this._pick=e,this._query="",this._own=!1,this.updateComplete.then(()=>this.renderRoot.querySelector(".picker input")?.focus())}picker(){let{catalog:e}=this.app,i=this._query.trim(),s=e.search(i).slice(0,30);return d`<div class="picker">
+                </label>`:h}
+            <label>${r("edit.note")}<input maxlength="80" .value=${i.note??""} @input=${u=>c({note:u.target.value})} /></label>
+            <label class="check"><input type="checkbox" .checked=${i.optional} @change=${u=>c({optional:u.target.checked})} />${r("edit.optional")}</label>
+            ${s?p`<button type="button" @click=${()=>this.moveUp(e,s)}>${r("edit.up")}</button>`:h}
+          </div>`:h}
+    </div>`}moveUp(e,i){let s=[...this.list(e)];[s[i-1],s[i]]=[s[i],s[i-1]],this.set(e,s)}openPicker(e){this._pick=e,this._query="",this._own=!1,this.updateComplete.then(()=>this.renderRoot.querySelector(".picker input")?.focus())}picker(){let{catalog:e}=this.app,i=this._query.trim(),s=e.search(i).slice(0,30);return p`<div class="picker">
       <input type="search" autocomplete="off" aria-label=${r("edit.pick")} placeholder=${r("edit.pick")} .value=${this._query}
         @input=${a=>{this._query=a.target.value,this._own=!1}}
         @keydown=${a=>{a.key==="Enter"&&s.length&&this.picked(s[0].one),a.key==="Escape"&&(this._pick=void 0)}} />
-      ${s.length?d`<div class="found">${s.map(({one:a,alias:o})=>d`<button type="button" @click=${()=>this.picked(a)}>
+      ${s.length?p`<div class="found">${s.map(({one:a,alias:o})=>p`<button type="button" @click=${()=>this.picked(a)}>
               <span>${a.name}</span><span class="about">${[...e.above(a.id),...o?[o]:[]].join(" \u203A ")}</span>
-            </button>`)}</div>`:u}
-      ${i&&!s.some(({one:a})=>K(a.name)===K(i))?this._own?d`<label>${r("add.ownUnder")}
-              <select @change=${a=>this.addOwn(i,a.target.value)}>${Ee(e,"",!0)}</select>
+            </button>`)}</div>`:h}
+      ${i&&!s.some(({one:a})=>ee(a.name)===ee(i))?this._own?p`<label>${r("add.ownUnder")}
+              <select @change=${a=>this.addOwn(i,a.target.value)}>${Z(e,"",!0)}</select>
               <span class="hint">${r("add.ownHint")}</span>
-            </label>`:d`<button type="button" @click=${()=>this._own=!0}><ha-icon icon="mdi:plus"></ha-icon>${r("add.own",{name:i})}</button>`:u}
+            </label>`:p`<button type="button" @click=${()=>this._own=!0}><ha-icon icon="mdi:plus"></ha-icon>${r("add.own",{name:i})}</button>`:h}
       <button type="button" @click=${()=>this._pick=void 0}>${r("common.cancel")}</button>
-    </div>`}async addOwn(e,i){let s=await this.app.run(y.saveIngredient(this.app.hass,{name:e,...mt(i)}));s&&this.picked({id:s.id,kind:s.kind})}picked(e){let{part:i,key:s}=this._pick;if(this._pick=void 0,s!==void 0){this.change(i,s,{ingredient_id:e.id,item_id:null});return}let a=i==="garnish",o=e.kind==="bitters"?"dash":e.kind==="fresh"?a?"slice":"piece":e.kind==="pantry"?"piece":this.app.data.settings.units,l={ingredient_id:e.id,amount:null,unit:o,how:null,optional:a,item_id:null,note:null,key:Yn++,text:a?"1":"",open:!1};this.set(i,[...this.list(i),l]),this.updateComplete.then(()=>{let p=this.renderRoot.querySelectorAll("input.amount");p[a?p.length-1:this._lines.filter(c=>ke(c.unit)).length-1]?.focus()})}async save(e){if(e.preventDefault(),this._busy)return;let{hass:i,run:s,say:a}=this.app,{mode:o,drink:l,version:p}=this;this._busy=!0;let c=this.values();if(o==="add"){let g=await s(y.addDrink(i,this._drink,c));g&&(a(r("edit.saved",{name:g.name})),Te(T("drinks","drink",g.id)))}else if(o==="edit")await s(y.saveDrink(i,l.id,this._drink))&&(a(r("edit.saved",{name:this._drink.name})),R("drinks"));else if(o==="change"){let{lines:g,garnish:h}=c;await s(y.savePour(i,this.recordId,{changes:{lines:g,garnish:h}}))&&(a(r("item.saved")),R("log"))}else if(o==="keep"){let g=await s(y.addVersion(i,l.id,p?.id??null,c,this.recordId));g&&(Ot(g),a(r("edit.saved",{name:g.name})),Te(T("drinks","drink",g.drink_id)))}else{let g=await s(o==="tweak"?y.addVersion(i,l.id,p.id,c):y.saveVersion(i,p.id,c));g&&(Ot(g),a(r("edit.saved",{name:g.name})),R("drinks"))}this._busy=!1}static{this.styles=[E,de,$`
+    </div>`}async addOwn(e,i){let s=await this.app.run(w.saveIngredient(this.app.hass,{name:e,...Ae(i)}));s&&this.picked({id:s.id,kind:s.kind})}picked(e){let{part:i,key:s}=this._pick;if(this._pick=void 0,s!==void 0){this.change(i,s,{ingredient_id:e.id,item_id:null});return}let a=i==="garnish",o=e.kind==="bitters"?"dash":e.kind==="fresh"?a?"slice":"piece":e.kind==="pantry"?"piece":this.app.data.settings.units,l={ingredient_id:e.id,amount:null,unit:o,how:null,optional:a,item_id:null,note:null,key:ya++,text:a?"1":"",open:!1};this.set(i,[...this.list(i),l]),this.updateComplete.then(()=>{let d=this.renderRoot.querySelectorAll("input.amount");d[a?d.length-1:this._lines.filter(c=>Te(c.unit)).length-1]?.focus()})}async save(e){if(e.preventDefault(),this._busy)return;let{hass:i,run:s,say:a}=this.app,{mode:o,drink:l,version:d}=this;this._busy=!0;let c=this.values();if(o==="add"){let m=await s(w.addDrink(i,this._drink,c));m&&(a(r("edit.saved",{name:m.name})),Ie(T("drinks","drink",m.id)))}else if(o==="edit")await s(w.saveDrink(i,l.id,this._drink))&&(a(r("edit.saved",{name:this._drink.name})),B("drinks"));else if(o==="change"){let{lines:m,garnish:u}=c;await s(w.savePour(i,this.recordId,{changes:{lines:m,garnish:u}}))&&(a(r("item.saved")),B("log"))}else if(o==="keep"){let m=await s(w.addVersion(i,l.id,d?.id??null,c,this.recordId));m&&(Oe(m),a(r("edit.saved",{name:m.name})),Ie(T("drinks","drink",m.drink_id)))}else{let m=await s(o==="tweak"?w.addVersion(i,l.id,d.id,c):w.saveVersion(i,d.id,c));m&&(Oe(m),a(r("edit.saved",{name:m.name})),B("drinks"))}this._busy=!1}static{this.styles=[S,me,$`
       h2 {
         margin-bottom: 8px;
       }
@@ -1733,19 +1894,146 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
       .end {
         margin: 0 4px;
       }
-    `]}};A("swizzle-recipe-form",Bi);var Xe=["glass-cocktail","cart","glass-wine","beer","bottle-wine","cupboard","fridge","sofa","grill","umbrella-beach","pool","home"].map(n=>`mdi:${n}`),Xn="new",Ra=["g","kg","oz","lb"],Na=1,Ri=class extends x{constructor(){super(...arguments);this._open="";this._icon=Xe[0]}static{this.properties={app:{attribute:!1},_open:{state:!0},_icon:{state:!0}}}render(){let{data:e,catalog:i,canEdit:s}=this.app,a=i.own(),{locations:o}=e.settings;return d`
-      ${s?u:d`<p class="muted">${r("settings.readOnly")}</p>`}
+    `]}};x("swizzle-recipe-form",Ji);var Xi=class extends _{constructor(){super(...arguments);this._busy=!1}static{this.properties={app:{attribute:!1},_users:{state:!0},_busy:{state:!0}}}firstUpdated(){this.load()}async load(){this._users=await this.app.run(w.users(this.app.hass))??this._users}render(){let{people:e=[],read_only_users:i=[]}=this._users??{},s=e.filter(o=>!o.admin),a=e.filter(o=>o.admin);return p`<section class="card">
+      <h2>${r("access.title")}</h2>
+      <p class="muted">${r("access.hint")}</p>
+      ${this._users?s.length?s.map(o=>p`<label class="check">
+                <input type="checkbox" ?disabled=${this._busy} .checked=${i.includes(o.id)} @change=${l=>this.set(o.id,l.target)} />
+                <span>${o.name}</span>
+              </label>`):p`<p class="muted">${r("access.nobody")}</p>`:p`<p class="muted">${r("common.loading")}</p>`}
+      ${a.length?p`<p class="hint">${r("access.admins",{names:a.map(o=>o.name).join(", ")})}</p>`:h}
+    </section>`}async set(e,i){let{hass:s,run:a}=this.app,o=this._users.read_only_users.filter(d=>d!==e);this._busy=!0;let l=await a(w.saveReadOnly(s,i.checked?[...o,e]:o));this._busy=!1,l?this._users={...this._users,read_only_users:l}:(i.checked=!i.checked,this.load())}static{this.styles=[S,$`
+      p {
+        margin: 0 0 12px;
+      }
+      p.hint {
+        margin: 0;
+      }
+    `]}};x("swizzle-access-card",Xi);var gr=8,Qi=class extends _{constructor(){super(...arguments);this._busy=!1;this._photos=!0;this._theirs=!1;this._again=!1;this.people={};this.backup=async()=>{let{hass:e,run:i}=this.app;this._busy=!0,await i(Wt(e,"backup",this._photos?{}:{photos:"0"})),this._busy=!1};this.pick=async e=>{let i=e.target,s=i.files?.[0];if(i.value="",!s)return;this._busy=!0;let a=await this.app.run(oa(this.app.hass,s));this._busy=!1,a&&(this.forget(),this._look=a)};this.forget=()=>{this._look=void 0,this._theirs=this._again=!1,this.people={}};this.apply=async()=>{let{hass:e,run:i,say:s}=this.app,a=this._look;this._busy=!0;let o=await i(w.applyImport(e,a.token,this._theirs,this.people),m=>(m==="import_gone"&&this.forget(),!1));if(this._busy=!1,!o)return;if("again"in o){this._look=o.again,this._again=!0;return}this.forget();let{drink_id:l,version_id:d,photos_missing:c}=o.done;s([r("files.done"),c?r("files.missing",{count:c}):""].filter(Boolean).join(" ")),l&&(d&&Oe({id:d,drink_id:l}),ue(T("drinks","drink",l)))}}static{this.properties={app:{attribute:!1},_look:{state:!0},_busy:{state:!0},_photos:{state:!0},_theirs:{state:!0},_again:{state:!0}}}render(){let{admin:e}=this.app.data.access,i=this._look;return p`<section class="card">
+      <h2>${r("files.title")}</h2>
+      ${e?p`<p class="muted">${r("files.backupHint")}</p>
+            <label class="check">
+              <input type="checkbox" .checked=${this._photos} @change=${s=>this._photos=s.target.checked} />
+              <span>${r("files.withPhotos")}</span>
+            </label>
+            <button ?disabled=${this._busy} @click=${this.backup}><ha-icon icon="mdi:download"></ha-icon>${r("files.backup")}</button>`:h}
+      <h3>${r("files.import")}</h3>
+      <p class="muted">${r(e?"files.importHint":"files.importRecipe")}</p>
+      ${i?p`<div class="look" role="group" aria-label=${r("files.look")}>
+            ${this._again?p`<p class="again" role="alert">${r("files.again")}</p>`:h}
+            ${this.from(i)}
+            ${i.kind==="backup"?this.backupLook(i):this.recipeLook(i)}
+            <div class="actions">
+              ${this.anything(i)?p`<button class="primary" ?disabled=${this._busy} @click=${this.apply}>${r(this._busy?"files.importing":"files.doImport")}</button>`:h}
+              <button ?disabled=${this._busy} @click=${this.forget}>${r("common.cancel")}</button>
+            </div>
+          </div>`:p`<label class="button ${this._busy?"busy":""}">
+            <ha-icon icon="mdi:upload"></ha-icon>${r(this._busy?"files.reading":"files.pick")}
+            <input type="file" accept=".zip,.json,application/zip,application/json" ?disabled=${this._busy} @change=${this.pick} />
+          </label>`}
+    </section>`}from({kind:e,exported_at:i,app_version:s}){let a=i?.slice(0,10),o=a&&/^\d{4}-\d\d-\d\d$/.test(a)?G(a):"";return p`<p><strong>${r(e==="backup"?"files.isBackup":"files.isRecipe")}</strong>
+      <span class="muted">${[o,s?`Swizzle ${s}`:""].filter(Boolean).join(" \xB7 ")}</span></p>`}anything(e){if(e.kind==="recipe")return e.new_drink||e.versions.some(s=>s.new);let i=s=>yt.some(a=>s[a].count);return e.empty||i(e.new)||!!e.places.length||!!e.favourites||!!e.read_only.length||this._theirs&&(i(e.differs)||!!e.settings.length)}told(e){return p`<ul>
+      ${yt.filter(i=>e[i].count).map(i=>{let{count:s,names:a}=e[i],o=a.slice(0,gr),l=s-o.length;return p`<li>${r(`files.${i}`,{count:s})}${o.length?p`: <span class="muted">${o.join(", ")}${l?` ${r("card.more",{count:l})}`:""}</span>`:h}</li>`})}
+    </ul>`}backupLook(e){let i=d=>yt.reduce((c,m)=>c+d[m].count,0),[s,a,o]=[i(e.new),i(e.here),i(e.differs)],l=[e.places.length?r("files.places",{names:U(e.places)}):"",e.favourites?r("files.favourites",{count:e.favourites}):"",e.photos.new?r("files.photos",{count:e.photos.new}):"",e.read_only.length?r("files.readOnly",{names:U(e.read_only)}):""].filter(Boolean);return p`
+      ${e.empty?p`<p>${r("files.empty")}</p>`:h}
+      ${s||l.length?p`<h4>${r("files.new")}</h4>${this.told(e.new)}${l.length?p`<ul>${l.map(d=>p`<li>${d}</li>`)}</ul>`:h}`:h}
+      ${a?p`<p class="muted">${r("files.here",{count:a})}</p>`:h}
+      ${o||e.settings.length?p`<h4>${r("files.differs")}</h4>
+            ${this.told(e.differs)}
+            ${e.settings.length?p`<ul><li>${r("files.settings")}: <span class="muted">${e.settings.map(d=>r(`files.set_${d}`)).join(", ")}</span></li></ul>`:h}
+            <label class="check">
+              <input type="checkbox" .checked=${this._theirs} @change=${d=>this._theirs=d.target.checked} />
+              <span>${r("files.theirs")}<span class="hint">${r("files.theirsHint")}</span></span>
+            </label>`:h}
+      ${e.photos.missing?p`<p class="muted">${r("files.missing",{count:e.photos.missing})}</p>`:h}
+      ${e.people.length?p`<h4>${r("files.people")}</h4>
+            <p class="muted">${r("files.peopleHint")}</p>
+            ${e.people.map(d=>p`<label>${r("files.who",{name:d.name})}
+                <select @change=${c=>this.is(d.id,c.target.value)}>
+                  <option value="" ?selected=${!this.people[d.id]}>${r("files.nobody")}</option>
+                  ${e.users.map(c=>p`<option value=${c.id} ?selected=${this.people[d.id]===c.id}>${c.name}</option>`)}
+                </select>
+              </label>`)}`:h}
+      ${this.anything(e)?h:p`<p>${r(o||e.settings.length?"files.onlyDiffers":"files.nothing")}</p>`}
+    `}is(e,i){let{[e]:s,...a}=this.people;this.people=i?{...a,[e]:i}:a}recipeLook(e){let i=e.versions.filter(s=>s.new).map(s=>s.name);return p`
+      <p>${e.new_drink?r("files.newDrink",{name:e.drink,versions:U(i)}):i.length?r("files.newVersions",{name:e.drink,versions:U(i)}):r("files.nothing")}</p>
+      ${e.same_name?p`<p class="muted">${r("files.sameName",{name:e.drink})}</p>`:h}
+      ${e.ingredients.length?p`<p class="muted">${r("files.newIngredients",{names:U(e.ingredients)})}</p>`:h}
+      ${e.source?p`<p class="muted">${r("files.source",{source:e.source})}</p>`:h}
+      ${e.notes?p`<p class="muted notes">${e.notes}</p>`:h}
+      ${e.rating?p`<p class="muted">${r("files.rating",{stars:W(e.rating.average,"ml"),count:e.rating.count})}</p>`:h}
+    `}static{this.styles=[S,$`
+      p {
+        margin: 0 0 12px;
+        overflow-wrap: anywhere;
+      }
+      h3 {
+        margin: 24px 0 4px;
+        font-size: 17px;
+        font-weight: 500;
+      }
+      h4 {
+        margin: 12px 0 4px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      ul {
+        margin: 0 0 4px;
+        padding-inline-start: 20px;
+        overflow-wrap: anywhere;
+      }
+      ul + .check,
+      .look .actions {
+        margin-top: 12px;
+      }
+      .look {
+        padding-top: 4px;
+        border-top: 1px solid var(--divider-color);
+      }
+      .look > p:first-of-type {
+        margin-top: 8px;
+      }
+      .again {
+        font-weight: 500;
+      }
+      .notes {
+        white-space: pre-wrap;
+      }
+      ha-icon {
+        --mdc-icon-size: 20px;
+      }
+      label.button {
+        position: relative;
+        display: inline-flex;
+        margin: 0;
+        color: var(--primary-color);
+      }
+      label.busy {
+        opacity: 0.5;
+      }
+      label input[type="file"] {
+        position: absolute;
+        inset: 0;
+        min-height: 0;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      label:focus-within {
+        outline-offset: 2px;
+      }
+    `]}};x("swizzle-files-card",Qi);var at=["glass-cocktail","cart","glass-wine","beer","bottle-wine","cupboard","fridge","sofa","grill","umbrella-beach","pool","home"].map(n=>`mdi:${n}`),_a="new",fr=["g","kg","oz","lb"],br=1,Zi=class extends _{constructor(){super(...arguments);this._open="";this._icon=at[0];this._own="";this._under=""}static{this.properties={app:{attribute:!1},_open:{state:!0},_icon:{state:!0},_own:{state:!0},_under:{state:!0}}}render(){let{data:e,catalog:i,canEdit:s}=this.app,a=i.own(),{locations:o}=e.settings;return p`
       <section class="card">
         <h2>${r("settings.bars")}</h2>
         <p class="muted">${r("settings.barsHint")}</p>
         ${e.bars.map(l=>this._open===l.id?this.barForm(l):this.bar(l))}
-        ${s?this._open===Xn?this.barForm():d`<button @click=${()=>this.edit()}><ha-icon icon="mdi:plus"></ha-icon>${r("settings.addBar")}</button>`:u}
+        ${s?this._open===_a?this.barForm():p`<button @click=${()=>this.edit()}><ha-icon icon="mdi:plus"></ha-icon>${r("settings.addBar")}</button>`:h}
       </section>
       <section class="card">
         <h2>${r("settings.units")}</h2>
         <p class="muted">${r("settings.unitsHint")}</p>
         <div class="choices" role="group" aria-label=${r("settings.units")}>
-          ${ht.map(l=>d`<button aria-pressed=${e.settings.units===l} ?disabled=${!s} @click=${()=>this.app.run(y.saveSettings(this.app.hass,{units:l}))}>${l}</button>`)}
+          ${wt.map(l=>p`<button aria-pressed=${e.settings.units===l} ?disabled=${!s} @click=${()=>this.app.run(w.saveSettings(this.app.hass,{units:l}))}>${l}</button>`)}
         </div>
       </section>
       ${this.shopping()}
@@ -1753,72 +2041,95 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
       <section class="card">
         <h2>${r("settings.places")}</h2>
         <p class="muted">${r("settings.placesHint")}</p>
-        ${o.map(l=>d`<div class="line">
-            <input aria-label=${r("settings.placeName")} maxlength="80" ?disabled=${!s} .value=${l.name} @change=${p=>this.renamePlace(l,p.target)} />
-            ${s?this.removePlace(l):u}
+        ${o.map(l=>p`<div class="line">
+            <input aria-label=${r("settings.placeName")} maxlength="80" ?disabled=${!s} .value=${l.name} @change=${d=>this.renamePlace(l,d.target)} />
+            ${s?this.removePlace(l):h}
           </div>`)}
-        ${s?d`<form class="line" @submit=${this.addPlace}>
+        ${s?p`<form class="line" @submit=${this.addPlace}>
               <input name="name" required maxlength="80" aria-label=${r("settings.addPlace")} placeholder=${r("settings.addPlace")} />
               <button class="icon" aria-label=${r("settings.addPlace")}><ha-icon icon="mdi:plus"></ha-icon></button>
-            </form>`:u}
+            </form>`:h}
       </section>
       <section class="card">
         <h2>${r("settings.own")}</h2>
         <p class="muted">${r(a.length?"settings.ownHint":"settings.ownNone")}</p>
-        ${a.map(l=>d`<div class="line">
-            <input aria-label=${r("add.ownName")} maxlength="80" ?disabled=${!s} .value=${l.name} @change=${p=>this.renameOwn(l.id,l.name,p.target)} />
-            ${s?d`<swizzle-delete-button label=${`${r("common.delete")}: ${l.name}`} @confirmed=${()=>this.app.run(y.deleteIngredient(this.app.hass,l.id))}></swizzle-delete-button>`:u}
-          </div>`)}
+        ${a.map(l=>this._own===l.id?this.ownForm(l):this.own(l))}
       </section>
-    `}shopping(){let{data:e,hass:i,canEdit:s,run:a}=this.app,{shopping_list:o,shopping_low:l}=e.settings,p=i.states??{},c=m=>String(p[m]?.attributes.friendly_name??m),g=Object.keys(p).filter(m=>m.startsWith("todo.")&&Number(p[m].attributes.supported_features)&Na).sort((m,f)=>c(m).localeCompare(c(f)));o&&!g.includes(o)&&g.unshift(o);let h=o?p[o]?p[o].state==="unavailable"?"listSilent":"":"listGone":"";return d`<section class="card">
+      ${this.swaps()}
+      ${e.access.admin?p`<swizzle-access-card .app=${this.app}></swizzle-access-card>`:h}
+      ${s?p`<swizzle-files-card .app=${this.app}></swizzle-files-card>`:h}
+    `}own(e){let{catalog:i,canEdit:s}=this.app,a=[i.above(e.id).join(" \u203A ")||r(`kind.${e.kind}`),e.flavoured?r("settings.flavoured"):""].filter(Boolean).join(" \xB7 ");return p`<div class="bar">
+      <span class="name">${e.name}<span class="hint">${a}</span></span>
+      ${s?p`<button aria-label=${r("settings.editBar",{name:e.name})} class="icon" @click=${()=>this.editOwn(e)}><ha-icon icon="mdi:pencil"></ha-icon></button>`:h}
+    </div>`}editOwn(e){this._own=e.id,this._under=Mn(e)}ownForm(e){let{catalog:i,hass:s,run:a}=this.app;return p`<form class="barform" @submit=${o=>this.saveOwn(o,e)}>
+      <label>${r("add.ownName")}<input name="name" required maxlength="80" .value=${e.name} /></label>
+      <label>${r("add.ownUnder")}
+        <select name="under" required @change=${o=>this._under=o.target.value}>${Z(i,this._under,!0)}</select>
+      </label>
+      ${_t(i,this._under,e.flavoured)}
+      ${Vt(i,e.id)}
+      <div class="actions">
+        <button class="primary">${r("common.save")}</button>
+        <button type="button" @click=${()=>this._own=""}>${r("common.cancel")}</button>
+        <swizzle-delete-button label=${`${r("common.delete")}: ${e.name}`} @confirmed=${()=>a(w.deleteIngredient(s,e.id))}></swizzle-delete-button>
+      </div>
+    </form>`}async saveOwn(e,i){e.preventDefault();let s=new FormData(e.target),{catalog:a,hass:o,run:l}=this.app,d=Gt(s,a,i.id),c={name:String(s.get("name")).trim(),...Ae(String(s.get("under"))),flavoured:s.has("flavoured")};await l(w.saveIngredient(o,c,i.id))&&(d!==void 0&&await l(w.setFresh(o,i.id,d))===void 0||(this._own=""))}swaps(){let{catalog:e,canEdit:i}=this.app,s=e.swapped();if(!i&&!s.length)return h;let a=(o,l)=>Ri(this.app,o.id,e.swaps(o.id).filter(d=>d.id!==l.id).map(d=>d.id),r("swap.removed",{use:l.name,for:e.inline(o.id)}));return p`<section class="card">
+      <h2>${r("swap.settings")}</h2>
+      <p class="muted">${r("swap.hint")}</p>
+      ${s.flatMap(o=>e.swaps(o.id).map(l=>{let d=r("swap.one",{use:l.name,for:e.inline(o.id)});return p`<div class="bar">
+            <span class="name">${d}</span>
+            ${i?p`<button class="icon" aria-label=${r("settings.removePlace",{name:d})} @click=${()=>a(o,l)}><ha-icon icon="mdi:close"></ha-icon></button>`:h}
+          </div>`}))}
+      ${i?p`<swizzle-swap-form .app=${this.app}></swizzle-swap-form>`:h}
+    </section>`}shopping(){let{data:e,hass:i,canEdit:s,run:a}=this.app,{shopping_list:o,shopping_low:l}=e.settings,d=i.states??{},c=g=>String(d[g]?.attributes.friendly_name??g),m=Object.keys(d).filter(g=>g.startsWith("todo.")&&Number(d[g].attributes.supported_features)&br).sort((g,f)=>c(g).localeCompare(c(f)));o&&!m.includes(o)&&m.unshift(o);let u=o?d[o]?d[o].state==="unavailable"?"listSilent":"":"listGone":"";return p`<section class="card">
       <h2>${r("settings.shopping")}</h2>
       <p class="muted">${r("settings.shoppingHint")}</p>
       <label>${r("settings.list")}
-        <select ?disabled=${!s} @change=${m=>a(y.saveSettings(i,{shopping_list:m.target.value||null}))}>
+        <select ?disabled=${!s} @change=${g=>a(w.saveSettings(i,{shopping_list:g.target.value||null}))}>
           <option value="" ?selected=${!o}>${r("common.none")}</option>
-          ${g.map(m=>d`<option value=${m} ?selected=${m===o}>${c(m)}</option>`)}
+          ${m.map(g=>p`<option value=${g} ?selected=${g===o}>${c(g)}</option>`)}
         </select>
-        ${h?d`<span class="hint bad" role="alert">${r(`settings.${h}`)}</span>`:g.length?u:d`<span class="hint">${r("settings.listNone")}</span>`}
+        ${u?p`<span class="hint bad" role="alert">${r(`settings.${u}`)}</span>`:m.length?h:p`<span class="hint">${r("settings.listNone")}</span>`}
       </label>
-      ${o?d`<label class="check">
-            <input type="checkbox" ?disabled=${!s} .checked=${l} @change=${m=>a(y.saveSettings(i,{shopping_low:m.target.checked}))} />
+      ${o?p`<label class="check">
+            <input type="checkbox" ?disabled=${!s} .checked=${l} @change=${g=>a(w.saveSettings(i,{shopping_low:g.target.checked}))} />
             <span>${r("settings.listLow")}</span>
-          </label>`:u}
-    </section>`}measuring(){let{data:e,hass:i,canEdit:s,run:a}=this.app,{weights:o,scale:l,glass_ml:p,units:c}=e.settings,g=Object.entries(i.states??{}),h=f=>String(g.find(([b])=>b===f)?.[1].attributes.friendly_name??f),m=g.filter(([f,{attributes:b}])=>f.startsWith("sensor.")&&(b.device_class==="weight"||!b.device_class&&Ra.includes(String(b.unit_of_measurement)))).map(([f])=>f);return l&&!m.includes(l)&&m.unshift(l),d`<details class="card" ?open=${!!l||Object.keys(e.weighing).length>0}>
+          </label>`:h}
+    </section>`}measuring(){let{data:e,hass:i,canEdit:s,run:a}=this.app,{weights:o,scale:l,glass_ml:d,units:c}=e.settings,m=Object.entries(i.states??{}),u=f=>String(m.find(([b])=>b===f)?.[1].attributes.friendly_name??f),g=m.filter(([f,{attributes:b}])=>f.startsWith("sensor.")&&(b.device_class==="weight"||!b.device_class&&fr.includes(String(b.unit_of_measurement)))).map(([f])=>f);return l&&!g.includes(l)&&g.unshift(l),p`<details class="card" ?open=${!!l||Object.keys(e.weighing).length>0}>
       <summary>${r("settings.amounts")}</summary>
       <p class="muted">${r("settings.amountsHint")}</p>
       <div class="field">${r("settings.weights")}
         <div class="choices" role="group" aria-label=${r("settings.weights")}>
-          ${sn.map(f=>d`<button aria-pressed=${o===f} ?disabled=${!s} @click=${()=>a(y.saveSettings(i,{weights:f}))}>${r(`settings.weight_${f}`)}</button>`)}
+          ${_n.map(f=>p`<button aria-pressed=${o===f} ?disabled=${!s} @click=${()=>a(w.saveSettings(i,{weights:f}))}>${r(`settings.weight_${f}`)}</button>`)}
         </div>
       </div>
       <label>${r("settings.scale")}
-        <select ?disabled=${!s} @change=${f=>a(y.saveSettings(i,{scale:f.target.value||null}))}>
+        <select ?disabled=${!s} @change=${f=>a(w.saveSettings(i,{scale:f.target.value||null}))}>
           <option value="" ?selected=${!l}>${r("common.none")}</option>
-          ${m.map(f=>d`<option value=${f} ?selected=${f===l}>${h(f)}</option>`)}
+          ${g.map(f=>p`<option value=${f} ?selected=${f===l}>${u(f)}</option>`)}
         </select>
-        <span class="hint">${r(m.length?"settings.scaleHint":"settings.scaleNone")}</span>
+        <span class="hint">${r(g.length?"settings.scaleHint":"settings.scaleNone")}</span>
       </label>
       <div class="field">${r("settings.glasses",{unit:c})}
         <div class="pair glasses">
-          ${nn.map(f=>d`<label>${r(`settings.glass_${f}`)}
-              <input inputmode="decimal" autocomplete="off" ?disabled=${!s} .value=${W(hi(p[f],c),"ml")} @change=${b=>this.saveGlass(f,b.target)} />
+          ${kn.map(f=>p`<label>${r(`settings.glass_${f}`)}
+              <input inputmode="decimal" autocomplete="off" ?disabled=${!s} .value=${W(yi(d[f],c),"ml")} @change=${b=>this.saveGlass(f,b.target)} />
             </label>`)}
         </div>
       </div>
-    </details>`}async saveGlass(e,i){let{data:s,hass:a,run:o}=this.app,{units:l,glass_ml:p}=s.settings,c=J(i.value);c!==void 0&&await o(y.saveSettings(a,{glass_ml:{[e]:Me(c,l)}}))!==void 0||(i.value=W(hi(p[e],l),"ml"))}bar(e){let{data:i,hass:s,run:a,canEdit:o}=this.app,l=!e.away&&j(i).length===1,p=i.items.some(c=>c.bar_id===e.id);return d`<div class="bar">
+    </details>`}async saveGlass(e,i){let{data:s,hass:a,run:o}=this.app,{units:l,glass_ml:d}=s.settings,c=ie(i.value);c!==void 0&&await o(w.saveSettings(a,{glass_ml:{[e]:Ce(c,l)}}))!==void 0||(i.value=W(yi(d[e],l),"ml"))}bar(e){let{data:i,hass:s,run:a,canEdit:o}=this.app,l=!e.away&&j(i).length===1,d=i.items.some(c=>c.bar_id===e.id);return p`<div class="bar">
       <ha-icon .icon=${e.icon}></ha-icon>
-      <span class="name">${e.name}${e.away?d` <span class="muted">· ${r("settings.away")}</span>`:u}</span>
-      ${o?d`<span class="actions">
+      <span class="name">${e.name}${e.away?p` <span class="muted">· ${r("settings.away")}</span>`:h}</span>
+      ${o?p`<span class="actions">
             <button aria-label=${r("settings.editBar",{name:e.name})} class="icon" @click=${()=>this.edit(e)}><ha-icon icon="mdi:pencil"></ha-icon></button>
-            ${l?u:d`<button @click=${()=>a(y.putAway(s,e.id,!e.away))}>${r(e.away?"settings.bringBack":"settings.putAway")}</button>`}
-            ${l||p?u:d`<swizzle-delete-button label=${r("settings.deleteBar",{name:e.name})} @confirmed=${()=>a(y.deleteBar(s,e.id))}></swizzle-delete-button>`}
-          </span>`:u}
-    </div>`}edit(e){this._open=e?.id??Xn,this._icon=e?.icon??Xe[1]}barForm(e){let i=e&&!Xe.includes(e.icon)?[e.icon,...Xe]:Xe;return d`<form class="barform" @submit=${s=>this.saveBar(s,e)}>
+            ${l?h:p`<button @click=${()=>a(w.putAway(s,e.id,!e.away))}>${r(e.away?"settings.bringBack":"settings.putAway")}</button>`}
+            ${l||d?h:p`<swizzle-delete-button label=${r("settings.deleteBar",{name:e.name})} @confirmed=${()=>a(w.deleteBar(s,e.id))}></swizzle-delete-button>`}
+          </span>`:h}
+    </div>`}edit(e){this._open=e?.id??_a,this._icon=e?.icon??at[1]}barForm(e){let i=e&&!at.includes(e.icon)?[e.icon,...at]:at;return p`<form class="barform" @submit=${s=>this.saveBar(s,e)}>
       <label>${r("settings.barName")}<input name="name" required maxlength="80" .value=${e?.name??""} /></label>
       <div class="field">${r("settings.barIcon")}
         <div class="choices icons" role="group" aria-label=${r("settings.barIcon")}>
-          ${i.map(s=>d`<button type="button" aria-label=${s.slice(4).replaceAll("-"," ")} aria-pressed=${s===this._icon} @click=${()=>this._icon=s}>
+          ${i.map(s=>p`<button type="button" aria-label=${s.slice(4).replaceAll("-"," ")} aria-pressed=${s===this._icon} @click=${()=>this._icon=s}>
               <ha-icon .icon=${s}></ha-icon>
             </button>`)}
         </div>
@@ -1827,7 +2138,7 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
         <button class="primary">${r("common.save")}</button>
         <button type="button" @click=${()=>this._open=""}>${r("common.cancel")}</button>
       </div>
-    </form>`}async saveBar(e,i){e.preventDefault();let s=String(new FormData(e.target).get("name"));await this.app.run(y.saveBar(this.app.hass,{name:s,icon:this._icon},i?.id))&&(this._open="")}savePlaces(e){return this.app.run(y.savePlaces(this.app.hass,e))}removePlace(e){let{items:i,settings:s}=this.app.data,a=r("settings.removePlace",{name:e.name}),o=()=>this.savePlaces(s.locations.filter(l=>l.id!==e.id));return i.some(l=>l.location===e.id)?d`<swizzle-delete-button label=${a} @confirmed=${o}></swizzle-delete-button>`:d`<button class="icon" aria-label=${a} @click=${o}><ha-icon icon="mdi:close"></ha-icon></button>`}async addPlace(e){e.preventDefault();let i=e.target,s=String(new FormData(i).get("name"));await this.savePlaces([...this.app.data.settings.locations,{name:s}])&&i.reset()}async renamePlace(e,i){let s=i.value.trim();s&&await this.savePlaces(this.app.data.settings.locations.map(o=>o.id===e.id?{...o,name:s}:o))||(i.value=e.name)}async renameOwn(e,i,s){let a=s.value.trim();(!a||!await this.app.run(y.saveIngredient(this.app.hass,{name:a},e)))&&(s.value=i)}static{this.styles=[E,$`
+    </form>`}async saveBar(e,i){e.preventDefault();let s=String(new FormData(e.target).get("name"));await this.app.run(w.saveBar(this.app.hass,{name:s,icon:this._icon},i?.id))&&(this._open="")}savePlaces(e){return this.app.run(w.savePlaces(this.app.hass,e))}removePlace(e){let{items:i,settings:s}=this.app.data,a=r("settings.removePlace",{name:e.name}),o=()=>this.savePlaces(s.locations.filter(l=>l.id!==e.id));return i.some(l=>l.location===e.id)?p`<swizzle-delete-button label=${a} @confirmed=${o}></swizzle-delete-button>`:p`<button class="icon" aria-label=${a} @click=${o}><ha-icon icon="mdi:close"></ha-icon></button>`}async addPlace(e){e.preventDefault();let i=e.target,s=String(new FormData(i).get("name"));await this.savePlaces([...this.app.data.settings.locations,{name:s}])&&i.reset()}async renamePlace(e,i){let s=i.value.trim();s&&await this.savePlaces(this.app.data.settings.locations.map(o=>o.id===e.id?{...o,name:s}:o))||(i.value=e.name)}static{this.styles=[S,$`
       .hint.bad {
         color: var(--error-color);
       }
@@ -1895,17 +2206,17 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
         width: auto;
         margin: 0;
       }
-    `]}};A("swizzle-settings-view",Ri);var Fa=6,Ni=class extends x{constructor(){super(...arguments);this._all=!1}static{this.properties={app:{attribute:!1},only:{attribute:!1},_all:{state:!0}}}render(){let{ready:e,book:i,catalog:s,data:a}=this.app,o=e.matches.buy_next.map(p=>({...p,versions:p.versions.map(c=>i.version(c)).filter(c=>!this.only||this.only.has(c.drink_id)).sort((c,g)=>e.versionName(c).localeCompare(e.versionName(g),I()))})).filter(p=>p.versions.length);if(!o.length)return d`<div class="card"><p class="muted">${r("shopping.nextNone")}</p></div>`;let l=this._all?o:o.slice(0,Fa);return d`<div class="card list">
-      ${l.map(({ingredient_id:p,versions:c,wanted:g,away:h})=>{let m=h[0],f=m&&a.items.find(b=>b.id===m.item_id);return d`<div class="one">
-          <span class="name">${s.name(p)}</span>
-          ${Ge(this.app)?d`<button class="icon" title=${r("shopping.add")} aria-label=${`${r("shopping.add")}: ${s.name(p)}`} @click=${()=>Se(this.app,{ingredient_ids:[p]})}><ha-icon icon="mdi:cart-plus"></ha-icon></button>`:u}
+    `]}};x("swizzle-settings-view",Zi);var vr=6,es=class extends _{constructor(){super(...arguments);this._all=!1}static{this.properties={app:{attribute:!1},only:{attribute:!1},_all:{state:!0}}}render(){let{ready:e,book:i,catalog:s,data:a}=this.app,o=e.matches.buy_next.map(d=>({...d,versions:d.versions.map(c=>i.version(c)).filter(c=>!this.only||this.only.has(c.drink_id)).sort((c,m)=>e.versionName(c).localeCompare(e.versionName(m),L()))})).filter(d=>d.versions.length);if(!o.length)return p`<div class="card"><p class="muted">${r("shopping.nextNone")}</p></div>`;let l=this._all?o:o.slice(0,vr);return p`<div class="card list">
+      ${l.map(({ingredient_id:d,versions:c,wanted:m,away:u})=>{let g=u[0],f=g&&a.items.find(b=>b.id===g.item_id);return p`<div class="one">
+          <span class="name">${s.name(d)}</span>
+          ${it(this.app)?p`<button class="icon" title=${r("shopping.add")} aria-label=${`${r("shopping.add")}: ${s.name(d)}`} @click=${()=>Pe(this.app,{ingredient_ids:[d]})}><ha-icon icon="mdi:cart-plus"></ha-icon></button>`:h}
           <span class="muted">${r("shopping.opens",{count:c.length})}</span>
-          <span class="drinks">${c.map((b,w)=>{let k=T("drinks","drink",b.drink_id);return d`${w?", ":""}<a href=${k} @click=${_=>L(_,k)}>${e.versionName(b)}</a>`})}</span>
-          ${c.some(b=>g.includes(b.drink_id))?Ye():u}
-          ${f?d`<span class="muted">${r("shopping.away",{bar:a.bars.find(b=>b.id===m.bar_id)?.name})}${f.label?` (${P(f,s)})`:""}</span>`:u}
+          <span class="drinks">${c.map((b,y)=>{let E=T("drinks","drink",b.drink_id);return p`${y?", ":""}<a href=${E} @click=${D=>I(D,E)}>${e.versionName(b)}</a>`})}</span>
+          ${c.some(b=>m.includes(b.drink_id))?nt():h}
+          ${f?p`<span class="muted">${r("shopping.away",{bar:a.bars.find(b=>b.id===g.bar_id)?.name})}${f.label?` (${A(f,s)})`:""}</span>`:h}
         </div>`})}
-      ${l.length<o.length?d`<button class="more" @click=${()=>this._all=!0}>${r("shopping.all",{count:o.length})}</button>`:u}
-    </div>`}static{this.styles=[E,ee,$`
+      ${l.length<o.length?p`<button class="more" @click=${()=>this._all=!0}>${r("shopping.all",{count:o.length})}</button>`:h}
+    </div>`}static{this.styles=[S,J,$`
       .list {
         padding: 0;
         overflow: hidden;
@@ -1951,23 +2262,23 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
         border-radius: 0;
         min-height: 48px;
       }
-    `]}};A("swizzle-buy-next",Ni);var Fi=class extends x{static{this.properties={app:{attribute:!1}}}render(){let{data:t,catalog:e,ready:i}=this.app,s=p=>t.items.find(c=>c.id===p),a=i.matches.out.map(p=>({item:s(p.item_id),elsewhere:p.elsewhere})).sort((p,c)=>P(p.item,e).localeCompare(P(c.item,e))),o=p=>t.bars.find(c=>c.id===p)?.name,l=i.used.length>1;return d`
+    `]}};x("swizzle-buy-next",es);var ts=class extends _{static{this.properties={app:{attribute:!1}}}render(){let{data:t,catalog:e,ready:i}=this.app,s=d=>t.items.find(c=>c.id===d),a=i.matches.out.map(d=>({item:s(d.item_id),elsewhere:d.elsewhere})).sort((d,c)=>A(d.item,e).localeCompare(A(c.item,e))),o=d=>t.bars.find(c=>c.id===d)?.name,l=i.used.length>1;return p`
       <h2>${r("shopping.out")}</h2>
-      ${a.length?d`<div class="card list">
-            ${a.map(({item:p,elsewhere:c})=>{let g=T("bar","item",p.id),h=[p.label?e.name(p.ingredient_id):"",l?o(p.bar_id)??r("common.shared"):""].filter(Boolean);return d`<div class="row">
-                <a href=${g} @click=${m=>L(m,g)}>
-                  <span>${P(p,e)}</span>
-                  ${h.length?d`<span class="muted">${h.join(" \xB7 ")}</span>`:u}
-                  ${c.map(({item_id:m,bar_id:f})=>{let b=s(m),w=b.label?P(b,e):e.inline(b.ingredient_id);return d`<span class="muted">${f?r("shopping.has",{bar:o(f),name:w}):r("shopping.sharedHas",{name:w})}</span>`})}
+      ${a.length?p`<div class="card list">
+            ${a.map(({item:d,elsewhere:c})=>{let m=T("bar","item",d.id),u=[d.label?e.name(d.ingredient_id):"",l?o(d.bar_id)??r("common.shared"):""].filter(Boolean);return p`<div class="row">
+                <a href=${m} @click=${g=>I(g,m)}>
+                  <span>${A(d,e)}</span>
+                  ${u.length?p`<span class="muted">${u.join(" \xB7 ")}</span>`:h}
+                  ${c.map(({item_id:g,bar_id:f})=>{let b=s(g),y=b.label?A(b,e):e.inline(b.ingredient_id);return p`<span class="muted">${f?r("shopping.has",{bar:o(f),name:y}):r("shopping.sharedHas",{name:y})}</span>`})}
                 </a>
-                ${Ge(this.app)?d`<button class="icon" title=${r("shopping.add")} aria-label=${`${r("shopping.add")}: ${P(p,e)}`} @click=${()=>Se(this.app,{item_ids:[p.id]})}><ha-icon icon="mdi:cart-plus"></ha-icon></button>`:u}
-                ${this.app.canEdit?d`<button aria-label=${`${r("shopping.bought")}: ${P(p,e)}`} @click=${()=>this.bought(p)}>${r("shopping.bought")}</button>`:u}
+                ${it(this.app)?p`<button class="icon" title=${r("shopping.add")} aria-label=${`${r("shopping.add")}: ${A(d,e)}`} @click=${()=>Pe(this.app,{item_ids:[d.id]})}><ha-icon icon="mdi:cart-plus"></ha-icon></button>`:h}
+                ${this.app.canEdit?p`<button aria-label=${`${r("shopping.bought")}: ${A(d,e)}`} @click=${()=>this.bought(d)}>${r("shopping.bought")}</button>`:h}
               </div>`})}
-          </div>`:d`<div class="card"><p class="muted">${r("shopping.outNone")}</p></div>`}
+          </div>`:p`<div class="card"><p class="muted">${r("shopping.outNone")}</p></div>`}
       <h2>${r("shopping.next")}</h2>
       <p class="muted hint">${r("shopping.nextHint")}</p>
       <swizzle-buy-next .app=${this.app}></swizzle-buy-next>
-    `}async bought(t){let{hass:e,catalog:i,run:s,say:a}=this.app;await s(y.setStatus(e,t.id,"have"))&&a(r("shopping.boughtOne",{name:P(t,i)}),()=>s(y.saveItem(e,t.id,le(t))))}static{this.styles=[E,$`
+    `}async bought(t){let{hass:e,catalog:i,run:s,say:a}=this.app;await s(w.setStatus(e,t.id,"have"))&&a(r("shopping.boughtOne",{name:A(t,i)}),()=>s(w.saveItem(e,t.id,Y(t))))}static{this.styles=[S,$`
       h2 {
         margin: 20px 4px 8px;
       }
@@ -2014,46 +2325,100 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
       .row .muted {
         font-size: 13px;
       }
-    `]}};A("swizzle-shopping-view",Fi);var Qn={...xt},Wi=class extends x{constructor(){super(...arguments);this._choice=N();this._filters={...Qn};this._closed=pn();this._surprise=""}static{this.properties={app:{attribute:!1},_choice:{state:!0},_filters:{state:!0},_closed:{state:!0},_surprise:{state:!0}}}pick(e){this._choice=e,this._surprise="",ut(e)}filter(e){this._filters={...Object.assign(Qn,e)}}toggle(e,i){if(i!==this._closed.has(e))return;let s=new Set(this._closed);i?s.delete(e):s.add(e),this._closed=s,cn(s)}surprise(e){let i=e.length>1?e.filter(s=>s.id!==this._surprise):e;this._surprise=i[Math.floor(Math.random()*i.length)].id}render(){let{book:e,data:i,ready:s}=this.app,a=s.pick(this._choice),o=Object.values(this._filters).some(Boolean),l=e.search("",this._filters),p=new Set(l.map(_=>_.id)),c=_=>{let M=l.filter(H=>s.drink(H,a).match.state===_);return[...M.filter(H=>s.want(H.id)),...M.filter(H=>!s.want(H.id))]},[g,h]=[c("ready"),c("fetch")],m=g.find(_=>_.id===this._surprise),f=i.wants.filter(_=>!_.done_on).length,b=T("drinks","want"),w=s.served(a).filter(({group:_})=>!o||_==="soft"&&this._filters.family==="non_alcoholic"&&!this._filters.spirit&&!this._filters.favourite&&!this._filters.unmade&&this._filters.strong!=="strong"),k=!i.items.some(_=>!i.bars.find(M=>M.id===_.bar_id)?.away);return d`
-      ${s.used.length>1?d`<div class="choices pick" role="group" aria-label=${r("tonight.which")}>
-            ${s.used.map(_=>d`<button aria-pressed=${_.id===a} @click=${()=>this.pick(_.id)}><ha-icon .icon=${_.icon}></ha-icon>${_.name}</button>`)}
-            <button aria-pressed=${a===D} @click=${()=>this.pick(D)}>${r("tonight.all")}</button>
-          </div>`:u}
-      ${k?this.empty():d`<details class="card list" ?open=${o}>
+    `]}};x("swizzle-shopping-view",ts);function ka(n,{item:t,drinks:e},i,s){let{data:a,catalog:o}=n,l=T("bar","item",t.id),d=A(t,o),c=i===O&&j(a).length>1?a.bars.find(u=>u.id===t.bar_id)?.name??r("common.shared"):"",m=[t.label?o.name(t.ingredient_id):"",Ee(t,a.fresh[t.id],o),c].filter(Boolean).join(" \xB7 ");return p`<div class="use">
+    <span class="what">
+      <a class="thing" href=${l} @click=${u=>I(u,l)}><span>${d}</span><span class="muted">${m}</span></a>
+      ${e.length?p`<span class="for">${r("fresh.for")} ${e.map((u,g)=>p`${g?", ":""}${wr(n,u)}`)}</span>`:h}
+    </span>
+    ${s?p`<button class="icon" title=${r("fresh.dismiss")} aria-label=${`${r("fresh.dismiss")}: ${d}`} @click=${()=>s(t)}><ha-icon icon="mdi:close"></ha-icon></button>`:h}
+  </div>`}function wr({book:n,ready:t},{version:e,match:i}){let s=T("drinks","drink",e.drink_id),a=[i.fetch.length?r("fresh.fetch"):"",i.swaps.length?t.swaps(i.swaps):""].filter(Boolean).join(", ");return p`<a href=${s} @click=${o=>I(o,s)}>${n.drink(e.drink_id).name}</a>${a?p` <span class="muted">(${a})</span>`:h}`}async function xa({hass:n,catalog:t,run:e,say:i},s){await e(w.saveItem(n,s.id,{not_first:!0}))&&i(r("fresh.dismissed",{name:A(s,t)}),()=>e(w.saveItem(n,s.id,Y(s))))}var Sa=$`
+  .use {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .use .what {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+  }
+  .use .thing {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .use .muted {
+    font-size: 13px;
+  }
+  .use .for {
+    font-size: 14px;
+    line-height: 28px;
+  }
+  .use .for a {
+    color: var(--primary-color);
+  }
+  .use .icon {
+    flex: none;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 50%;
+  }
+`;var za={...Nt},is=class extends _{constructor(){super(...arguments);this._choice=F();this._filters={...za};this._closed=Tn();this._surprise=""}static{this.properties={app:{attribute:!1},_choice:{state:!0},_filters:{state:!0},_closed:{state:!0},_surprise:{state:!0}}}pick(e){this._choice=e,this._surprise="",$t(e)}filter(e){this._filters={...Object.assign(za,e)}}toggle(e,i){if(i!==this._closed.has(e))return;let s=new Set(this._closed);i?s.delete(e):s.add(e),this._closed=s,Pn(s)}surprise(e){let i=e.length>1?e.filter(s=>s.id!==this._surprise):e;this._surprise=i[Math.floor(Math.random()*i.length)].id}render(){let{book:e,data:i,ready:s}=this.app,a=s.pick(this._choice),o=Object.values(this._filters).some(Boolean),l=e.search("",this._filters),d=new Set(l.map(k=>k.id)),c=k=>{let N=l.filter(M=>s.drink(M,a).match.state===k);return[...N.filter(M=>s.want(M.id)),...N.filter(M=>!s.want(M.id))]},[m,u,g]=[c("ready"),c("swap"),c("fetch")],f=[...m,...u],b=o?[]:s.first(a),y=f.find(k=>k.id===this._surprise),E=i.wants.filter(k=>!k.done_on).length,D=T("drinks","want"),C=s.served(a).filter(({group:k})=>!o||k==="soft"&&this._filters.family==="non_alcoholic"&&!this._filters.spirit&&!this._filters.favourite&&!this._filters.unmade&&this._filters.strong!=="strong"),q=!i.items.some(k=>!i.bars.find(N=>N.id===k.bar_id)?.away);return p`
+      ${s.used.length>1?p`<div class="choices pick" role="group" aria-label=${r("tonight.which")}>
+            ${s.used.map(k=>p`<button aria-pressed=${k.id===a} @click=${()=>this.pick(k.id)}><ha-icon .icon=${k.icon}></ha-icon>${k.name}</button>`)}
+            <button aria-pressed=${a===O} @click=${()=>this.pick(O)}>${r("tonight.all")}</button>
+          </div>`:h}
+      ${b.length?p`<h2>${r("fresh.title")}</h2>
+            <div class="card list first">${b.map(k=>ka(this.app,k,a,this.app.canEdit?N=>{xa(this.app,N)}:void 0))}</div>`:h}
+      ${q?this.empty():p`<details class="card list" ?open=${o}>
             <summary>${r("tonight.filter")}</summary>
-            <div class="inside">${kt(this.app,this._filters,_=>this.filter(_))}</div>
+            <div class="inside">${Ft(this.app,this._filters,k=>this.filter(k))}</div>
           </details>`}
       <div class="tools">
-        ${g.length?d`<button @click=${()=>this.surprise(g)}><ha-icon icon="mdi:dice-multiple"></ha-icon>${r("tonight.surprise")}</button>`:u}
-        <a class="button" href=${b} @click=${_=>L(_,b)}><ha-icon icon="mdi:bookmark-outline"></ha-icon>${r("want.title")}${f?` (${f})`:""}</a>
+        ${f.length?p`<button @click=${()=>this.surprise(f)}><ha-icon icon="mdi:dice-multiple"></ha-icon>${r("tonight.surprise")}</button>`:h}
+        <a class="button" href=${D} @click=${k=>I(k,D)}><ha-icon icon="mdi:bookmark-outline"></ha-icon>${r("want.title")}${E?` (${E})`:""}</a>
       </div>
       <div role="status">
-        ${m?d`<div class="card list surprise">
+        ${y?p`<div class="card list surprise">
               <h3>${r("tonight.how")}</h3>
-              ${ae(this.app,m,a,{quiet:!0})}
-              ${g.length>1?d`<button @click=${()=>this.surprise(g)}>${r("tonight.another")}</button>`:u}
-            </div>`:u}
+              ${re(this.app,y,a,{quiet:!0})}
+              ${f.length>1?p`<button @click=${()=>this.surprise(f)}>${r("tonight.another")}</button>`:h}
+            </div>`:h}
       </div>
 
-      ${k&&!g.length?u:d`<h2>${r("tonight.ready")}${g.length?d` <span class="muted">${g.length}</span>`:u}</h2>`}
-      ${g.length?d`<div class="card list">${g.map(_=>ae(this.app,_,a,{quiet:!0}))}</div>`:k?u:d`<div class="card"><p class="muted">${r(o?"tonight.noMatch":"tonight.readyNone")}</p></div>`}
-      ${h.length?d`<h2>${r("tonight.fetch")} <span class="muted">${h.length}</span></h2>
-            <div class="card list">${h.map(_=>ae(this.app,_,a))}</div>`:u}
-      ${s.matches.buy_next.some(_=>_.versions.some(M=>p.has(e.version(M).drink_id)))?d`<h2>${r("tonight.short")}</h2>
-            <swizzle-buy-next .app=${this.app} .only=${o?p:void 0}></swizzle-buy-next>`:u}
-      ${w.map(({group:_,items:M})=>d`<details class="card list" ?open=${!this._closed.has(_)} @toggle=${H=>this.toggle(_,H.target.open)}>
-          <summary>${r(`served.${_}`)} <span class="muted">${M.length}</span></summary>
-          ${M.map(H=>this.offer(H,a))}
+      ${q&&!f.length?h:p`<h2>${r("tonight.ready")}${m.length?p` <span class="muted">${m.length}</span>`:h}</h2>`}
+      ${m.length?p`<div class="card list">${m.map(k=>re(this.app,k,a,{quiet:!0}))}</div>`:q?h:p`<div class="card"><p class="muted">${r(o?"tonight.noMatch":"tonight.readyNone")}</p></div>`}
+      ${u.length?p`<h2>${r("swap.title")} <span class="muted">${u.length}</span></h2>
+            <div class="card list">${u.map(k=>re(this.app,k,a))}</div>`:h}
+      ${g.length?p`<h2>${r("tonight.fetch")} <span class="muted">${g.length}</span></h2>
+            <div class="card list">${g.map(k=>re(this.app,k,a))}</div>`:h}
+      ${s.matches.buy_next.some(k=>k.versions.some(N=>d.has(e.version(N).drink_id)))?p`<h2>${r("tonight.short")}</h2>
+            <swizzle-buy-next .app=${this.app} .only=${o?d:void 0}></swizzle-buy-next>`:h}
+      ${C.map(({group:k,items:N})=>p`<details class="card list" ?open=${!this._closed.has(k)} @toggle=${M=>this.toggle(k,M.target.open)}>
+          <summary>${r(`served.${k}`)} <span class="muted">${N.length}</span></summary>
+          ${N.map(M=>this.offer(M,a))}
         </details>`)}
-    `}empty(){let e=T("bar","add");return d`<div class="card empty">
+    `}empty(){let e=T("bar","add");return p`<div class="card empty">
       <h2>${r("tonight.emptyTitle")}</h2>
       <p class="muted">${r("tonight.emptyText")}</p>
-      ${this.app.canEdit?d`<a class="button primary" href=${e} @click=${i=>L(i,e)}><ha-icon icon="mdi:plus"></ha-icon>${r("tonight.emptyAdd")}</a>`:u}
-    </div>`}offer({id:e,name:i,about:s,glass:a},o){let l=d`<span class="pic">${q(a,56)}</span>
-      <span class="what"><span>${i}</span>${s?d`<span class="muted">${s}</span>`:u}</span>`;if(!e)return d`<div class="row">${l}</div>`;let p=T("bar","item",e),c=this.app.data.items.find(h=>h.id===e),g=Pt(this.app,c);return d`<div class="offer">
-      <a class="row" href=${p} @click=${h=>L(h,p)}>${l}</a>
-      <button aria-label=${r(g==="bottle"?"log.logBottleOf":"log.logGlassOf",{name:i})} @click=${()=>Tt(this.app,c,o,g,!1)}>${r("log.log")}</button>
-    </div>`}static{this.styles=[E,V,ee,$`
+      ${this.app.canEdit?p`<a class="button primary" href=${e} @click=${i=>I(i,e)}><ha-icon icon="mdi:plus"></ha-icon>${r("tonight.emptyAdd")}</a>`:h}
+    </div>`}offer({id:e,name:i,about:s,glass:a},o){let l=p`<span class="pic">${K(a,56)}</span>
+      <span class="what"><span>${i}</span>${s?p`<span class="muted">${s}</span>`:h}</span>`;if(!e)return p`<div class="row">${l}</div>`;let d=T("bar","item",e),c=this.app.data.items.find(u=>u.id===e),m=Ht(this.app,c);return p`<div class="offer">
+      <a class="row" href=${d} @click=${u=>I(u,d)}>${l}</a>
+      <button aria-label=${r(m==="bottle"?"log.logBottleOf":"log.logGlassOf",{name:i})} @click=${()=>Ot(this.app,c,o,m,!1)}>${r("log.log")}</button>
+    </div>`}static{this.styles=[S,X,J,Sa,$`
+      .first .use {
+        padding: 4px 12px 4px 16px;
+      }
+      .first .use + .use {
+        border-top: 1px solid var(--divider-color);
+      }
       ha-icon {
         --mdc-icon-size: 20px;
       }
@@ -2111,35 +2476,35 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
       .empty p {
         margin: 0 0 16px;
       }
-    `]}};A("swizzle-tonight-view",Wi);var qi=class extends x{static{this.properties={app:{attribute:!1}}}name(t){return this.app.book.drink(t.drink_id)?.name??t.text??""}render(){let{data:t,book:e,canEdit:i}=this.app,s=t.wants.filter(o=>!o.done_on),a=t.wants.filter(o=>o.done_on).sort((o,l)=>l.done_on.localeCompare(o.done_on));return d`
+    `]}};x("swizzle-tonight-view",is);var ss=class extends _{static{this.properties={app:{attribute:!1}}}name(t){return this.app.book.drink(t.drink_id)?.name??t.text??""}render(){let{data:t,book:e,canEdit:i}=this.app,s=t.wants.filter(o=>!o.done_on),a=t.wants.filter(o=>o.done_on).sort((o,l)=>l.done_on.localeCompare(o.done_on));return p`
       <div class="card">
         <h2>${r("want.title")}</h2>
         <p class="muted">${r("want.hint")}</p>
-        ${i?d`<form @submit=${this.add}>
+        ${i?p`<form @submit=${this.add}>
               <input name="what" required maxlength="80" autocomplete="off" list="drinks" aria-label=${r("want.what")} placeholder=${r("want.what")} />
-              <datalist id="drinks">${e.drinks.filter(o=>!o.hidden).map(o=>d`<option value=${o.name}></option>`)}</datalist>
+              <datalist id="drinks">${e.drinks.filter(o=>!o.hidden).map(o=>p`<option value=${o.name}></option>`)}</datalist>
               <button class="primary">${r("want.add")}</button>
-            </form>`:u}
+            </form>`:h}
       </div>
-      ${s.length?s.map(o=>this.one(o)):d`<div class="card"><p class="muted">${r("want.none")}</p></div>`}
-      ${a.length?d`<details class="card list">
+      ${s.length?s.map(o=>this.one(o)):p`<div class="card"><p class="muted">${r("want.none")}</p></div>`}
+      ${a.length?p`<details class="card list">
             <summary>${r("want.doneList",{count:a.length})}</summary>
-            ${a.map(o=>d`<div class="row">
-                <span class="what"><span>${this.name(o)}</span><span class="muted">${r("want.doneOn",{date:Q(o.done_on)})}</span></span>
-                ${i?d`<button @click=${()=>this.app.run(y.tickWant(this.app.hass,o.id,!1))}>${r("want.again")}</button>${this.removeButton(o)}`:u}
+            ${a.map(o=>p`<div class="row">
+                <span class="what"><span>${this.name(o)}</span><span class="muted">${r("want.doneOn",{date:G(o.done_on)})}</span></span>
+                ${i?p`<button @click=${()=>this.app.run(w.tickWant(this.app.hass,o.id,!1))}>${r("want.again")}</button>${this.removeButton(o)}`:h}
               </div>`)}
-          </details>`:u}
-    `}one(t){let{book:e,canEdit:i,data:s,ready:a,run:o,hass:l}=this.app,p=e.drink(t.drink_id),c=s.people[t.created_by??""];return d`<div class="card list">
-      ${p?ae(this.app,p,a.pick(N()),{mark:!1}):d`<div class="row"><span class="what">${t.text}</span></div>`}
+          </details>`:h}
+    `}one(t){let{book:e,canEdit:i,data:s,ready:a,run:o,hass:l}=this.app,d=e.drink(t.drink_id),c=s.people[t.created_by??""];return p`<div class="card list">
+      ${d?re(this.app,d,a.pick(F()),{mark:!1}):p`<div class="row"><span class="what">${t.text}</span></div>`}
       <div class="below">
-        ${i?d`<input aria-label=${`${r("want.note")}: ${this.name(t)}`} placeholder=${r("want.note")} maxlength="500" .value=${t.note??""}
-              @change=${g=>o(y.saveWant(l,t.id,{note:g.target.value}))} />`:t.note?d`<p>${t.note}</p>`:u}
+        ${i?p`<input aria-label=${`${r("want.note")}: ${this.name(t)}`} placeholder=${r("want.note")} maxlength="500" .value=${t.note??""}
+              @change=${m=>o(w.saveWant(l,t.id,{note:m.target.value}))} />`:t.note?p`<p>${t.note}</p>`:h}
         <div class="actions">
-          ${i?d`<button @click=${()=>this.tick(t)}><ha-icon icon="mdi:check"></ha-icon>${r("want.done")}</button>${this.removeButton(t)}`:u}
-          ${c?d`<span class="muted">${r("want.by",{name:c})}</span>`:u}
+          ${i?p`<button @click=${()=>this.tick(t)}><ha-icon icon="mdi:check"></ha-icon>${r("want.done")}</button>${this.removeButton(t)}`:h}
+          ${c?p`<span class="muted">${r("want.by",{name:c})}</span>`:h}
         </div>
       </div>
-    </div>`}removeButton(t){return d`<button class="icon" aria-label=${r("want.remove",{name:this.name(t)})} @click=${()=>this.remove_(t)}><ha-icon icon="mdi:close"></ha-icon></button>`}async add(t){t.preventDefault();let e=t.target,i=String(new FormData(e).get("what")).trim();if(!i)return;let{book:s,hass:a,run:o,say:l}=this.app,p=s.drinks.find(c=>[c.name,...c.aliases].some(g=>K(g)===K(i)));await o(y.addWant(a,p?{drink_id:p.id}:{text:i}))&&(e.reset(),l(r("want.added",{name:p?.name??i})))}async tick(t){let{hass:e,run:i,say:s}=this.app;await i(y.tickWant(e,t.id,!0))&&s(r("want.ticked",{name:this.name(t)}),()=>i(y.tickWant(e,t.id,!1)))}async remove_(t){let{hass:e,run:i,say:s}=this.app,a=this.name(t),{drink_id:o,text:l,note:p}=t;await i(y.deleteWant(e,t.id))!==void 0&&s(r("want.removed",{name:a}),t.done_on?void 0:()=>i(y.addWant(e,{...o?{drink_id:o}:{text:l},...p&&{note:p}})))}static{this.styles=[E,V,ee,$`
+    </div>`}removeButton(t){return p`<button class="icon" aria-label=${r("want.remove",{name:this.name(t)})} @click=${()=>this.remove_(t)}><ha-icon icon="mdi:close"></ha-icon></button>`}async add(t){t.preventDefault();let e=t.target,i=String(new FormData(e).get("what")).trim();if(!i)return;let{book:s,hass:a,run:o,say:l}=this.app,d=s.drinks.find(c=>[c.name,...c.aliases].some(m=>ee(m)===ee(i)));await o(w.addWant(a,d?{drink_id:d.id}:{text:i}))&&(e.reset(),l(r("want.added",{name:d?.name??i})))}async tick(t){let{hass:e,run:i,say:s}=this.app;await i(w.tickWant(e,t.id,!0))&&s(r("want.ticked",{name:this.name(t)}),()=>i(w.tickWant(e,t.id,!1)))}async remove_(t){let{hass:e,run:i,say:s}=this.app,a=this.name(t),{drink_id:o,text:l,note:d}=t;await i(w.deleteWant(e,t.id))!==void 0&&s(r("want.removed",{name:a}),t.done_on?void 0:()=>i(w.addWant(e,{...o?{drink_id:o}:{text:l},...d&&{note:d}})))}static{this.styles=[S,X,J,$`
       p {
         margin: 0 0 4px;
       }
@@ -2172,28 +2537,28 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
         margin-inline-start: auto;
         font-size: 13px;
       }
-    `]}};A("swizzle-want-view",qi);var Wa=6e3,ji=class extends x{constructor(){super(...arguments);this.narrow=!1;this._error="";this._appLanguage="";this._started=!1;this._shownPage="";this._again=!1;this.load=()=>this._loading?(this._again=!0,this._loading):(this._loading=(async()=>{do{this._again=!1;try{this._builtin??=await y.builtin(this.hass),this._data=await y.data(this.hass),this._error=""}catch(e){this._error=Wt(e)}}while(this._again);this._loading=void 0})(),this._loading);this.run=async(e,i)=>{try{let s=await e;return await this.load(),s}catch(s){let a=s?.translation_key;(!a||!i?.(a))&&this.toast({text:Wt(s),error:!0}),this.load();return}}}static{this.properties={hass:{attribute:!1},narrow:{type:Boolean},route:{attribute:!1},_data:{state:!0},_error:{state:!0},_toast:{state:!0}}}scheduleUpdate(){let e=Cs(this.hass);return e?e.then(()=>super.scheduleUpdate()):super.scheduleUpdate()}updated(){this.hass&&!this._started&&(this._started=!0,this.load(),this.follow());let e=ri(this.route?.path??"").join("/");this._shown&&(this._shown!==this.current||e&&e!==this._shownPage)&&window.scrollTo(0,0),this._shownPage=e,this._shown!==this.current&&(this._shown=this.current,this.renderRoot.querySelector('nav a[aria-current="page"]')?.scrollIntoView({block:"nearest",inline:"center"}))}connectedCallback(){super.connectedCallback(),this._started&&(this.load(),this.follow())}disconnectedCallback(){super.disconnectedCallback(),this.hass?.connection?.removeEventListener("ready",this.load),this._unsubscribe?.then(e=>e()).catch(()=>{}),this._unsubscribe=void 0}follow(){let e=this.hass.connection;!e||this._unsubscribe||(e.addEventListener("ready",this.load),this._unsubscribe=e.subscribeMessage(()=>{this.load()},{type:"swizzle/subscribe"}),this._unsubscribe.catch(()=>this._unsubscribe=void 0))}toast(e){clearTimeout(this._timer),this._toast=e,this._timer=setTimeout(()=>this._toast=void 0,Wa)}get app(){if(this._app?.data===this._data&&this._appLanguage===I())return this._app;let e=this;this._appLanguage=I();let i=new gt(this._builtin,this._data.ingredients,this._data.ingredient_overrides),s=new vt(this._builtin,this._data,i);return this._app={get hass(){return e.hass},data:this._data,catalog:i,book:s,ready:new Rt(this._data,i,s),log:new St(this._data,i,s),canEdit:!this._data.access.read_only,run:this.run,say:(a,o,l)=>this.toast({text:a,undo:o,next:l})}}get current(){return bn(this.route?.path??"")}open(e,i){li(e)||(e.preventDefault(),je(i))}render(){let e=this.current,i=ri(this.route?.path??"");return d`
+    `]}};x("swizzle-want-view",ss);var yr=6e3,ns=class extends _{constructor(){super(...arguments);this.narrow=!1;this._error="";this._appLanguage="";this._started=!1;this._shownPage="";this._again=!1;this.load=()=>this._loading?(this._again=!0,this._loading):(this._loading=(async()=>{do{this._again=!1;try{this._builtin??=await w.builtin(this.hass),this._data=await w.data(this.hass),this._error=""}catch(e){this._error=Zt(e)}}while(this._again);this._loading=void 0})(),this._loading);this.run=async(e,i)=>{try{let s=await e;return await this.load(),s}catch(s){let a=s?.translation_key;(!a||!i?.(a))&&this.toast({text:Zt(s),error:!0}),this.load();return}}}static{this.properties={hass:{attribute:!1},narrow:{type:Boolean},route:{attribute:!1},_data:{state:!0},_error:{state:!0},_toast:{state:!0}}}scheduleUpdate(){let e=Xs(this.hass);return e?e.then(()=>super.scheduleUpdate()):super.scheduleUpdate()}updated(){this.hass&&!this._started&&(this._started=!0,this.load(),this.follow());let e=mi(this.route?.path??"").join("/");this._shown&&(this._shown!==this.current||e&&e!==this._shownPage)&&window.scrollTo(0,0),this._shownPage=e,this._shown!==this.current&&(this._shown=this.current,this.renderRoot.querySelector('nav a[aria-current="page"]')?.scrollIntoView({block:"nearest",inline:"center"}))}connectedCallback(){super.connectedCallback(),this._started&&(this.load(),this.follow())}disconnectedCallback(){super.disconnectedCallback(),this.hass?.connection?.removeEventListener("ready",this.load),this._unsubscribe?.then(e=>e()).catch(()=>{}),this._unsubscribe=void 0}follow(){let e=this.hass.connection;!e||this._unsubscribe||(e.addEventListener("ready",this.load),this._unsubscribe=e.subscribeMessage(()=>{this.load()},{type:"swizzle/subscribe"}),this._unsubscribe.catch(()=>this._unsubscribe=void 0))}toast(e){clearTimeout(this._timer),this._toast=e,this._timer=setTimeout(()=>this._toast=void 0,yr)}get app(){if(this._app?.data===this._data&&this._appLanguage===L())return this._app;let e=this;this._appLanguage=L();let i=new kt(this._builtin,this._data.ingredients,this._data.ingredient_overrides),s=new At(this._builtin,this._data,i);return this._app={get hass(){return e.hass},data:this._data,catalog:i,book:s,ready:new Xt(this._data,i,s),log:new Mt(this._data,i,s),canEdit:!this._data.access.read_only,run:this.run,say:(a,o,l)=>this.toast({text:a,undo:o,next:l})}}get current(){return On(this.route?.path??"")}open(e,i){fi(e)||(e.preventDefault(),Xe(i))}render(){let e=this.current,i=mi(this.route?.path??"");return p`
       <header>
-        ${i.length?d`<button class="back" aria-label=${r("common.back")} @click=${()=>R(e)}><ha-icon icon="mdi:arrow-left"></ha-icon></button>`:d`<ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>`}
+        ${i.length?p`<button class="back" aria-label=${r("common.back")} @click=${()=>B(e)}><ha-icon icon="mdi:arrow-left"></ha-icon></button>`:p`<ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>`}
         <h1>Swizzle</h1>
       </header>
       <nav aria-label=${r("nav.label")}>
-        ${qe.map(s=>d`<a href=${T(s)} aria-current=${s===e?"page":u} @click=${a=>this.open(a,s)}>${r(`nav.${s}`)}</a>`)}
+        ${Je.map(s=>p`<a href=${T(s)} aria-current=${s===e?"page":h} @click=${a=>this.open(a,s)}>${r(`nav.${s}`)}</a>`)}
       </nav>
       <main>
-        ${this._error?d`<div class="error-box" role="alert">${this._error}</div>`:this._data?this.renderTab(e,i):d`<p class="muted">${r("common.loading")}</p>`}
+        ${this._error?p`<div class="error-box" role="alert">${this._error}</div>`:this._data?p`${this.app.canEdit||e==="menus"?h:p`<p class="looking muted"><ha-icon icon="mdi:eye-outline"></ha-icon><span>${r("access.looking")}</span></p>`}${this.renderTab(e,i)}`:p`<p class="muted">${r("common.loading")}</p>`}
       </main>
       <div class="toast-place" role="status">
-        ${this._toast?d`<div class="toast ${this._toast.error?"bad":""}">
+        ${this._toast?p`<div class="toast ${this._toast.error?"bad":""}">
               <span>${this._toast.text}</span>
-              ${this._toast.next?d`<button @click=${this.next}>${this._toast.next.text}</button>`:u}
-              ${this._toast.undo?d`<button @click=${this.undo}>${r("common.undo")}</button>`:u}
-            </div>`:u}
+              ${this._toast.next?p`<button @click=${this.next}>${this._toast.next.text}</button>`:h}
+              ${this._toast.undo?p`<button @click=${this.undo}>${r("common.undo")}</button>`:h}
+            </div>`:h}
       </div>
-    `}undo(){let e=this._toast?.undo;this._toast=void 0,e?.()}next(){let e=this._toast?.next;this._toast=void 0,e?.run()}renderTab(e,[i,s]){if(e==="tonight")return d`<swizzle-tonight-view .app=${this.app}></swizzle-tonight-view>`;if(e==="shopping")return d`<swizzle-shopping-view .app=${this.app}></swizzle-shopping-view>`;if(e==="bar"){let a=this.app;return i==="add"&&a.canEdit?d`<swizzle-add-view .app=${a}></swizzle-add-view>`:i==="item"?d`<swizzle-item-view .app=${a} .itemId=${s??""}></swizzle-item-view>`:d`<swizzle-bar-view .app=${a}></swizzle-bar-view>`}if(e==="drinks"){let a=this.app;return i==="drink"?d`<swizzle-drink-view .app=${a} .drinkId=${s??""}></swizzle-drink-view>`:i==="want"?d`<swizzle-want-view .app=${a}></swizzle-want-view>`:i==="make"?d`<swizzle-make-view .app=${a} .versionId=${s??""}></swizzle-make-view>`:Jn(i)&&a.canEdit?d`<swizzle-recipe-form .app=${a} .mode=${i} .recordId=${s??""}></swizzle-recipe-form>`:d`<swizzle-drinks-view .app=${a}></swizzle-drinks-view>`}if(e==="log"){let a=this.app;return i==="pour"?d`<swizzle-pour-view .app=${a} .pourId=${s??""}></swizzle-pour-view>`:i==="change"?d`<swizzle-recipe-form .app=${a} .mode=${i} .recordId=${s??""}></swizzle-recipe-form>`:d`<swizzle-log-view .app=${a}></swizzle-log-view>`}return e==="settings"?d`<swizzle-settings-view .app=${this.app}></swizzle-settings-view>`:d`<div class="card empty">
+    `}undo(){let e=this._toast?.undo;this._toast=void 0,e?.()}next(){let e=this._toast?.next;this._toast=void 0,e?.run()}renderTab(e,[i,s]){if(e==="tonight")return p`<swizzle-tonight-view .app=${this.app}></swizzle-tonight-view>`;if(e==="shopping")return p`<swizzle-shopping-view .app=${this.app}></swizzle-shopping-view>`;if(e==="bar"){let a=this.app;return i==="add"&&a.canEdit?p`<swizzle-add-view .app=${a}></swizzle-add-view>`:i==="item"?p`<swizzle-item-view .app=${a} .itemId=${s??""}></swizzle-item-view>`:p`<swizzle-bar-view .app=${a}></swizzle-bar-view>`}if(e==="drinks"){let a=this.app;return i==="drink"?p`<swizzle-drink-view .app=${a} .drinkId=${s??""}></swizzle-drink-view>`:i==="want"?p`<swizzle-want-view .app=${a}></swizzle-want-view>`:i==="make"?p`<swizzle-make-view .app=${a} .versionId=${s??""}></swizzle-make-view>`:$a(i)&&a.canEdit?p`<swizzle-recipe-form .app=${a} .mode=${i} .recordId=${s??""}></swizzle-recipe-form>`:p`<swizzle-drinks-view .app=${a}></swizzle-drinks-view>`}if(e==="log"){let a=this.app;return i==="pour"?p`<swizzle-pour-view .app=${a} .pourId=${s??""}></swizzle-pour-view>`:i==="change"?p`<swizzle-recipe-form .app=${a} .mode=${i} .recordId=${s??""}></swizzle-recipe-form>`:p`<swizzle-log-view .app=${a}></swizzle-log-view>`}return e==="settings"?p`<swizzle-settings-view .app=${this.app}></swizzle-settings-view>`:p`<div class="card empty">
       <h2>${r("empty.title")}</h2>
       <p class="muted">${r(`empty.${e}`)}</p>
-    </div>`}static{this.styles=[E,$`
+    </div>`}static{this.styles=[S,$`
       :host {
         min-height: 100vh;
         background: var(--primary-background-color);
@@ -2296,6 +2661,15 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
         max-width: 720px;
         margin: 0 auto;
       }
+      .looking {
+        display: flex;
+        gap: 8px;
+        margin: 0 4px 12px;
+        --mdc-icon-size: 20px;
+      }
+      .looking ha-icon {
+        flex: none;
+      }
       .empty {
         text-align: center;
         padding: 32px 16px;
@@ -2303,7 +2677,7 @@ var v={"panel-sv":"ce28dd8541b4"};var Gi={not_loaded:"Swizzle is not loaded",rea
       .empty p {
         margin: 0;
       }
-    `]}};A("swizzle-panel",ji);
+    `]}};x("swizzle-panel",ns);
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:

@@ -7,6 +7,8 @@
   "hows": ["muddle", "float", "rim", "drop", "beside"],
   "kind_glass": {"spirit": "rocks", "liqueur": "rocks", "fortified_wine": "all_purpose", "wine": "all_purpose", "beer_cider": "pint", "juice": "highball", "mixer": "highball"},
   "kind_density": {"liqueur": 1.07, "fortified_wine": 1.02, "wine": 1, "beer_cider": 1.01, "syrup": 1.23, "juice": 1.04, "mixer": 1.02},
+  "kind_fresh_days": {"fortified_wine": 30, "wine": 4, "syrup": 21, "juice": 6, "fresh": 7, "dairy_egg": 7},
+  "kind_fresh_from": {"fresh": "bought"},
   "strength_density": [[0, 0.99823], [6.27, 0.98938], [12.44, 0.98187], [18.53, 0.97514], [24.54, 0.96864], [30.46, 0.96168], [36.25, 0.95382], [39.66, 0.9486], [40.78, 0.94679], [41.9, 0.94494], [43.01, 0.94306], [45.21, 0.93919], [47.39, 0.93518], [49.54, 0.93107], [52.72, 0.92472], [57.89, 0.91384], [62.89, 0.90258], [67.74, 0.89113], [100, 0.78934]],
   "glasses": [
     {"id": "rocks", "group": "mixed", "stand_in": "double_rocks"},

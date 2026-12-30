@@ -214,7 +214,7 @@ class SwizzlePanel extends LitElement {
         ${this._error
           ? html`<div class="error-box" role="alert">${this._error}</div>`
           : this._data
-            ? this.renderTab(current, page)
+            ? html`${this.app.canEdit || current === "menus" ? nothing : html`<p class="looking muted"><ha-icon icon="mdi:eye-outline"></ha-icon><span>${t("access.looking")}</span></p>`}${this.renderTab(current, page)}`
             : html`<p class="muted">${t("common.loading")}</p>`}
       </main>
       <div class="toast-place" role="status">
@@ -375,6 +375,15 @@ class SwizzlePanel extends LitElement {
         padding: 12px 12px 96px;
         max-width: 720px;
         margin: 0 auto;
+      }
+      .looking {
+        display: flex;
+        gap: 8px;
+        margin: 0 4px 12px;
+        --mdc-icon-size: 20px;
+      }
+      .looking ha-icon {
+        flex: none;
       }
       .empty {
         text-align: center;

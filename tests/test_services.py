@@ -110,7 +110,7 @@ async def test_a_user_who_doesnt_exist_changes_nothing(run, add) -> None:
 
 # --- What can I make ----------------------------------------------------------------
 
-FIELDS = {"type", "name", "families", "base", "abv", "alcohol", "path"}
+FIELDS = {"type", "name", "families", "base", "abv", "alcohol", "swaps", "path"}
 
 
 async def test_what_can_i_make(run, add) -> None:
@@ -124,7 +124,7 @@ async def test_what_can_i_make(run, add) -> None:
     assert all(set(one) == FIELDS for one in entries)
     assert entries[0] == {
         "type": "drink", "name": "Negroni", "families": ["stirred_strong"], "base": ["gin"], "abv": 24, "alcohol": True,
-        "path": "/swizzle/drinks/drink/negroni",
+        "swaps": [], "path": "/swizzle/drinks/drink/negroni",
     }
     assert [(one["type"], one["name"], one["base"], one["abv"]) for one in entries if one["type"] != "drink"] == [
         ("served", "Pilsner Urquell", ["beer", "lager"], 4.4),
@@ -336,3 +336,11 @@ async def test_errors_are_read_in_the_users_language(hass, loaded_entry, hass_ws
     )
     error = (await client.receive_json())["error"]
     assert (error["translation_key"], error["translation_placeholders"]) == ("drink_unknown", {"name": "Nope"})
+
+
+async def test_a_swap_is_named(store, run, add) -> None:
+    add("gin", "aperol", "sweet_vermouth", "orange")
+    bars.set_swaps(store.data, "campari", ["aperol"])
+    store.async_changed()
+    found = {one["name"]: one["swaps"] for one in (await run("what_can_i_make"))["entries"]}
+    assert found["Negroni"] == [{"for": "Campari", "use": "Aperol"}]

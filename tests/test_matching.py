@@ -159,7 +159,7 @@ def test_lemons_are_lemon_juice(data) -> None:
     _add(data, "lemon")
     version = _drink(data, "lemon_juice")
     assert _at(data, version) == {
-        "state": "ready", "buy": [], "fetch": [], "garnish": [],
+        "state": "ready", "buy": [], "fetch": [], "swaps": [], "past": [], "garnish": [],
         "lines": [{"how": "made", "made": "lemon_juice"}],
     }
 

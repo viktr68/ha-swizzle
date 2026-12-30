@@ -163,6 +163,33 @@
     },
     "several_alike": {
       "message": "Det finns flera som heter {name} där. Använd id för den rätta"
+    },
+    "admins_only": {
+      "message": "Det här kan bara en administratör göra"
+    },
+    "swap_itself": {
+      "message": "En ingrediens kan inte ersätta sig själv"
+    },
+    "import_not_ours": {
+      "message": "Det här är inte en fil från Swizzle"
+    },
+    "import_damaged": {
+      "message": "Filen är skadad eller ändrad för hand, så ingenting importerades"
+    },
+    "import_newer": {
+      "message": "Filen kommer från en nyare version av Swizzle. Uppdatera Swizzle här först"
+    },
+    "import_too_big": {
+      "message": "Filen är för stor"
+    },
+    "import_unknown_ingredient": {
+      "message": "Filen använder en ingrediens som den här versionen av Swizzle inte har: {name}. Uppdatera Swizzle och försök igen"
+    },
+    "import_loop": {
+      "message": "Med den här filen skulle {name} hamna under sig själv. Ingenting importerades"
+    },
+    "import_gone": {
+      "message": "Det var för länge sedan filen valdes. Välj den igen"
     }
   },
   "entity": {
@@ -181,6 +208,10 @@
       },
       "out": {
         "name": "Slut",
+        "unit_of_measurement": "saker"
+      },
+      "past_best": {
+        "name": "Passerat bästa tiden",
         "unit_of_measurement": "saker"
       }
     }

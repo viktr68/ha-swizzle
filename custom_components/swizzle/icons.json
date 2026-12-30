@@ -12,6 +12,9 @@
       },
       "out": {
         "default": "mdi:cart-outline"
+      },
+      "past_best": {
+        "default": "mdi:timer-sand-complete"
       }
     }
   },

@@ -9,8 +9,8 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_call_later
 
 from . import catalog
+from .can_make import NOW
 from .const import EVENT_WANT_READY, SIGNAL_CHANGED
-from .matching import READY
 from .storage import SwizzleData
 
 # Wait for the bar to settle: a slip of the thumb and its undo (which the panel offers for 6
@@ -44,7 +44,7 @@ class WantReady:
         return stop
 
     def _now(self) -> set[str]:
-        return {drink_id for drink_id, one in self._store.matches["drinks"].items() if one["state"] == READY}
+        return {drink_id for drink_id, one in self._store.matches["drinks"].items() if one["state"] in NOW}
 
     @callback
     def _cancel(self) -> None:

@@ -3,7 +3,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import type { Bar, Item } from "../src/api.ts";
 import { setLanguageCode } from "../src/i18n/index.ts";
-import { ALL, Catalog, fieldsFor, groupItems, isPast, itemName, pickBar, sectionsFor } from "../src/model.ts";
+import { ALL, Catalog, fieldsFor, groupItems, itemName, pickBar, sectionsFor } from "../src/model.ts";
 import { builtin, dataWith } from "./fixtures.ts";
 
 beforeEach(() => void setLanguageCode("en"));
@@ -59,7 +59,7 @@ test("in Swedish, both the Swedish and the English name find it", () => {
   const c = catalog();
   assert.equal(names(c.search("rågwhiskey"))[0], "Rågwhiskey");
   assert.equal(names(c.search("ragwhiskey"))[0], "Rågwhiskey");
-  assert.equal(names(c.search("rye"))[0], "Rågwhiskey");
+  assert.equal(names(c.search("rye_whiskey"))[0], "Rågwhiskey");
   assert.equal(c.name("own1"), "Barrel-aged gin");
 });
 
@@ -104,12 +104,23 @@ test("groups follow the order of the kinds or the places, and leave none out", (
   assert.deepEqual(shape("place"), [["shelf", ["Alpha", "Zed"]], ["fridge", ["Limes"]], ["", ["Vodka"]]]);
 });
 
-test("best before has passed the day after, and never for what is out", () => {
-  const on = (day: number) => new Date(2026, 0, day, 23, 30);
-  assert.equal(isPast(item({ best_before: "2026-01-09" }), on(9)), false);
-  assert.equal(isPast(item({ best_before: "2026-01-09" }), on(10)), true);
-  assert.equal(isPast(item({ best_before: "2026-01-09", status: "out" }), on(10)), false);
-  assert.equal(isPast(item({}), on(10)), false);
+test("how long something keeps: what the user said first, then the nearest in the tree, then its kind (SPEC §6b)", () => {
+  const c = (own: object[] = [], overrides: object[] = []) => new Catalog(builtin, own as never, overrides as never);
+  assert.deepEqual([c().keeps("sweet_vermouth"), c().keeps("chardonnay"), c().keeps("gin"), c().keeps("lime")], [60, 4, null, 14]);
+  assert.equal(c().saidKeeps("sweet_vermouth"), undefined);
+  const said = c([], [{ id: "vermouth", fresh_days: 90 }, { id: "chardonnay", fresh_days: 0 }]);
+  assert.deepEqual([said.keeps("sweet_vermouth"), said.saidKeeps("sweet_vermouth"), said.saidKeeps("vermouth"), said.usuallyKeeps("vermouth")], [90, undefined, 90, 60]);
+  assert.deepEqual([said.keeps("chardonnay"), said.saidKeeps("chardonnay"), said.usuallyKeeps("chardonnay")], [null, 0, 4]);
+  const own = c([{ id: "mine", name: "Mine", kind: "syrup", parent_id: null, fresh_days: 10 }, { id: "plain", name: "Plain", kind: "syrup", parent_id: null, fresh_days: null }]);
+  assert.deepEqual([own.keeps("mine"), own.saidKeeps("mine"), own.usuallyKeeps("mine")], [10, 10, 21]);
+  assert.deepEqual([own.keeps("plain"), own.saidKeeps("plain")], [21, undefined]);
+});
+
+test("swaps come from the user, also for what is built in, and in their order", () => {
+  const c = new Catalog(builtin, [{ id: "mine", name: "Mine", kind: "spirit", parent_id: "gin", substitutes: ["vodka"] }], [{ id: "rye_whiskey", substitutes: ["scotch", "bourbon", "gone"] }]);
+  assert.deepEqual(c.swaps("rye_whiskey").map((one) => one.id), ["scotch", "bourbon"]);
+  assert.deepEqual(c.swaps("bourbon"), []);
+  assert.deepEqual(c.swapped().map((one) => one.id).sort(), ["mine", "rye_whiskey"]);
 });
 
 test("limes are counted and bottles have spares", () => {

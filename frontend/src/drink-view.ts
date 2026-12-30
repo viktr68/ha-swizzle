@@ -6,9 +6,11 @@ import type { App } from "./app";
 import { define } from "./define";
 import "./delete-button";
 import { rememberedBar } from "./device.ts";
-import { listStyles, stateLine, stateStyles, wantMark } from "./drink-parts";
+import { listStyles, pastLine, stateLine, stateStyles, wantMark } from "./drink-parts";
 import { t, type Key } from "./i18n/index.ts";
 import { follow, leavePage, toPath } from "./nav";
+import "./share-card";
+import "./swap-form";
 import { showInLog } from "./log-view";
 import "./photos";
 import { logDrink, pastPours, pourStyles } from "./pour-parts";
@@ -16,7 +18,7 @@ import { glassBlock, lineRows } from "./recipe-parts";
 import { align, amountText, differences, lineName, steps, strengthText, type Drink, type Version } from "./recipes";
 import { recipeStyles, shared } from "./styles";
 import { shown } from "./units";
-import type { Line } from "./api";
+import type { Line, LineMatch } from "./api";
 
 /** The version last looked at for each drink, so it is still there after Make or an edit. */
 const open = new Map<string, string>();
@@ -48,6 +50,7 @@ class DrinkView extends LitElement {
     const drink = book.drink(this.drinkId);
     if (!drink) return html`<div class="card"><p class="muted">${t("drinks.gone")}</p></div>`;
     const version = drink.versions.find((one) => one.id === this._version) ?? drink.house;
+    const borrowed = book.borrowed(version);
     const choice = ready.pick(rememberedBar());
     const found = ready.version(version.id, choice);
     const want = ready.want(drink.id);
@@ -90,7 +93,7 @@ class DrinkView extends LitElement {
             </div>`
           : nothing}
         ${canEdit || drink.photo_ids.length
-          ? html`<swizzle-photos .app=${this.app} .of=${"drink"} .idOf=${drink.id} .ids=${drink.photo_ids} .can=${canEdit}></swizzle-photos>`
+          ? html`<swizzle-photos .app=${this.app} .of=${"drink"} .idOf=${drink.id} .ids=${drink.photo_ids} .text=${t("photos.addToDrink")} .can=${canEdit}></swizzle-photos>`
           : nothing}
       </div>
 
@@ -100,6 +103,7 @@ class DrinkView extends LitElement {
             <h3>${version.name}${drink.versions.length > 1 && version === drink.house ? html` <span class="about">${t("drinks.house")}</span>` : nothing}</h3>
             <p class="muted">${facts.filter(Boolean).join(" · ")}</p>
             ${stateLine(this.app, found, choice)}
+            ${pastLine(this.app, found)}
             <ul class="lines">${lineRows(version.lines, book, units, 1, { ready, found: found.match.lines })}</ul>
             ${version.garnish.length
               ? html`<h4>${t("recipe.garnish")}</h4>
@@ -108,6 +112,18 @@ class DrinkView extends LitElement {
           </div>
           ${glassBlock(version, book, 150)}
         </div>
+        ${canEdit || version.photo_ids.length || borrowed
+          ? html`<swizzle-photos
+              .app=${this.app}
+              .of=${"version"}
+              .idOf=${version.id}
+              .ids=${version.photo_ids}
+              .borrowed=${borrowed && { id: borrowed.id, text: borrowed.of ? t("photos.ofVersion", { name: borrowed.of.name }) : t("photos.ofDrink") }}
+              .text=${t("photos.addToVersion")}
+              .can=${canEdit}
+            ></swizzle-photos>`
+          : nothing}
+        ${canEdit ? this.offerSwap(version, [...found.match.lines, ...found.match.garnish]) : nothing}
         <div class="actions main">
           <a class="button primary" href=${make} @click=${(ev: MouseEvent) => follow(ev, make)}><ha-icon icon="mdi:glass-cocktail"></ha-icon>${t("drinks.make")}</a>
           <button ?disabled=${this._busy} @click=${() => this.made(version, choice)}><ha-icon icon="mdi:check"></ha-icon>${t("log.madeIt")}</button>
@@ -141,6 +157,8 @@ class DrinkView extends LitElement {
 
       ${drink.versions.length > 1 ? this.compare(drink, version) : nothing}
 
+      <swizzle-share-card .app=${this.app} .drink=${drink} .version=${version}></swizzle-share-card>
+
       ${canEdit
         ? html`<div class="card actions">
             ${version.builtin ? nothing : this.go("version", version.id, t("drinks.editVersion"))}
@@ -156,6 +174,18 @@ class DrinkView extends LitElement {
           </div>`
         : nothing}
     `;
+  }
+
+  /** Something is missing: the user may say that something else will do, from now on (SPEC §5). */
+  private offerSwap(version: Version, found: (LineMatch | null)[]) {
+    const lines = [...version.lines, ...version.garnish];
+    const of = [...new Set(lines.filter((_, i) => ["missing", "not_enough"].includes(found[i]?.how ?? "")).map((line) => line.ingredient_id))];
+    if (!of.length) return nothing;
+    return html`<details class="allow">
+      <summary>${t("swap.offer")}</summary>
+      <p class="muted">${t("swap.offerHint")}</p>
+      <swizzle-swap-form .app=${this.app} .of=${of}></swizzle-swap-form>
+    </details>`;
   }
 
   private async made(version: Version, choice: string) {
@@ -299,6 +329,19 @@ class DrinkView extends LitElement {
       }
       .main {
         margin-top: 16px;
+      }
+      .allow {
+        margin-top: 12px;
+      }
+      .allow summary {
+        min-height: 32px;
+        line-height: 32px;
+        font-size: 14px;
+        color: var(--primary-color);
+        cursor: pointer;
+      }
+      .allow .muted {
+        margin-bottom: 12px;
       }
       .changes {
         margin: 0;

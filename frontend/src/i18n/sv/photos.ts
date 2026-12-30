@@ -3,6 +3,11 @@ import type { Translated } from "../types.ts";
 
 export default {
   add: "Lägg till ett foto",
+  addToDrink: "Lägg till ett foto av drinken",
+  addToVersion: "Lägg till ett foto av den här versionen",
+  ofVersion: "Fotot är av {name}. Den här versionen har inget eget.",
+  ofDrink: "Fotot är av drinken. Den här versionen har inget eget.",
+  delete: "Ta bort fotot",
   adding: "Lägger till…",
   open: "Öppna foto {n} av {all}",
   photo: "Foto",

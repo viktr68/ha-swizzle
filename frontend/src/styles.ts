@@ -129,6 +129,25 @@ export const shared = css`
     font-size: 13px;
     color: var(--secondary-text-color);
   }
+  .keeps {
+    margin: 0 0 14px;
+  }
+  .keeps summary {
+    min-height: 32px;
+    line-height: 32px;
+    font-size: 14px;
+    color: var(--secondary-text-color);
+    cursor: pointer;
+  }
+  .keeps .pair {
+    margin-top: 4px;
+  }
+  .keeps .hint {
+    margin: 0;
+  }
+  [hidden] {
+    display: none !important;
+  }
   .actions {
     display: flex;
     flex-wrap: wrap;

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
 from homeassistant.core import HomeAssistant, callback
@@ -10,7 +11,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
-from . import amounts, bars, matching, photos, pours
+from . import amounts, bars, fresh, matching, photos, pours
 from .const import (
     COLLECTIONS,
     SIGNAL_CHANGED,
@@ -30,6 +31,42 @@ def empty_data() -> dict[str, Any]:
     return data
 
 
+def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
+    """Every step from an older minor version to the present one, in order. For the store, and for a
+    file that is imported (SPEC §11a)."""
+    # Every minor step: make sure every collection and settings exist.
+    for name, empty in empty_data().items():
+        data.setdefault(name, empty)
+    if old_minor_version < 3:
+        for item in data["items"].values():
+            item.setdefault("glass", None)
+            item.setdefault("glass_text", None)
+        for ingredient in data["ingredients"].values():
+            ingredient.setdefault("glass", None)
+    if old_minor_version < 5:
+        for drink in data["drinks"].values():
+            drink.setdefault("occasions", [])
+    if old_minor_version < 6:
+        for item in data["items"].values():
+            for key in ("size_ml", "remaining_ml", "empty_g", "full_g", "amount_at"):
+                item.setdefault(key, None)
+            item.setdefault("photo_ids", [])
+        for ingredient in data["ingredients"].values():
+            ingredient.setdefault("density", None)
+        for drink in data["drinks"].values():
+            drink.setdefault("photo_ids", [])
+    if old_minor_version < 7:
+        for item in data["items"].values():
+            item.setdefault("not_first", False)
+        for ingredient in data["ingredients"].values():
+            ingredient.setdefault("flavoured", False)
+            ingredient.setdefault("fresh_days", None)
+            ingredient.setdefault("substitutes", [])
+        for version in data["versions"].values():
+            version.setdefault("photo_ids", [])
+    return data
+
+
 class SwizzleStore(Store[dict[str, Any]]):
     """Store with Swizzle's migrations.
 
@@ -45,29 +82,7 @@ class SwizzleStore(Store[dict[str, Any]]):
         old_data: dict[str, Any],
     ) -> dict[str, Any]:
         data = dict(old_data)
-        if old_major_version == 1:
-            # Every minor step: make sure every collection and settings exist.
-            for name, empty in empty_data().items():
-                data.setdefault(name, empty)
-            if old_minor_version < 3:
-                for item in data["items"].values():
-                    item.setdefault("glass", None)
-                    item.setdefault("glass_text", None)
-                for ingredient in data["ingredients"].values():
-                    ingredient.setdefault("glass", None)
-            if old_minor_version < 5:
-                for drink in data["drinks"].values():
-                    drink.setdefault("occasions", [])
-            if old_minor_version < 6:
-                for item in data["items"].values():
-                    for key in ("size_ml", "remaining_ml", "empty_g", "full_g", "amount_at"):
-                        item.setdefault(key, None)
-                    item.setdefault("photo_ids", [])
-                for ingredient in data["ingredients"].values():
-                    ingredient.setdefault("density", None)
-                for drink in data["drinks"].values():
-                    drink.setdefault("photo_ids", [])
-        return data
+        return upgrade(data, old_minor_version) if old_major_version == 1 else data
 
 
 class SwizzleData:
@@ -84,6 +99,8 @@ class SwizzleData:
         )
         self.data: dict[str, Any] = {}
         self._matches: dict[str, Any] | None = None
+        self._day: date | None = None  # the day they were worked out
+        self.looks: dict[str, Any] = {}  # files that were looked at and may be imported (incoming.py)
 
     async def async_load(self) -> None:
         """Load from disk, creating a fresh store on first run."""
@@ -115,10 +132,16 @@ class SwizzleData:
 
     @property
     def matches(self) -> dict[str, Any]:
-        """What can be made (matching.py), worked out once after each change."""
-        if self._matches is None:
-            self._matches = matching.matches(self.data)
+        """What can be made (matching.py), worked out once after each change, and each day."""
+        today = dt_util.now().date()
+        if self._matches is None or self._day != today:
+            self._matches, self._day = matching.matches(self.data, today), today
         return self._matches
+
+    @property
+    def fresh(self) -> dict[str, Any]:
+        """What is past its best or close to it, and how long things keep (SPEC §6b)."""
+        return fresh.everything(self.data, dt_util.now().date())
 
     @callback
     def async_changed(self) -> None:
@@ -127,6 +150,11 @@ class SwizzleData:
         if self.data["photos"]:
             self.async_sweep_photos()
         self._store.async_delay_save(lambda: self.data, SAVE_DELAY)
+        async_dispatcher_send(self.hass, SIGNAL_CHANGED)
+
+    @callback
+    def async_new_day(self) -> None:
+        """Nothing was changed, but what is past its best may be another answer now."""
         async_dispatcher_send(self.hass, SIGNAL_CHANGED)
 
     @callback

@@ -17,7 +17,6 @@ export default {
   count: { one: "{count} kvar", other: "{count} kvar" },
   opened: "öppnad {date}",
   bestBefore: "bäst före {date}",
-  past: "bäst före har passerat, {date}",
   sparesLeft: { one: "Det finns en i reserv.", other: "Det finns {count} i reserv." },
   openSpare: "Öppna en",
   statusSet: "{name}: {status}",

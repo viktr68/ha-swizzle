@@ -13,6 +13,13 @@ export interface Version extends RawVersion {
   builtin: boolean;
   /** Who made it, when that is known. */
   by?: string;
+  photo_ids: string[];
+}
+
+/** A photo shown where a version has none of its own, and what it is of: another version, or the whole drink. */
+export interface Borrowed {
+  id: string;
+  of: Version | null;
 }
 
 export interface Drink {
@@ -28,6 +35,8 @@ export interface Drink {
   /** The house version first, then the built-in ones, then the household's, oldest first. */
   versions: Version[];
   house: Version;
+  /** The version whose photo the others borrow: the built-in classic, else the first there is. */
+  classic: Version;
 }
 
 /** Every drink, the built-in ones and the household's, with their versions. */
@@ -49,9 +58,10 @@ export class Cookbook {
     this.made = new Set(data.pours.map((pour) => pour.drink_id));
     this.glasses = new Map(builtin.lists.glasses.map((glass) => [glass.id, glass]));
     const overrides = new Map(data.drink_overrides.map((one) => [one.id, one]));
+    const photos = new Map(data.version_overrides.map((one) => [one.id, one.photo_ids ?? []]));
     const versions: Version[] = [
-      ...builtin.versions.map((raw) => ({ ...raw, name: nameOf("versions", raw.name), source: raw.source && nameOf("sources", raw.source), builtin: true })),
-      ...data.versions.map((raw) => ({ ...raw, builtin: false, by: data.people[raw.created_by ?? ""] })),
+      ...builtin.versions.map((raw) => ({ ...raw, name: nameOf("versions", raw.name), source: raw.source && nameOf("sources", raw.source), photo_ids: photos.get(raw.id) ?? [], builtin: true })),
+      ...data.versions.map((raw) => ({ ...raw, photo_ids: raw.photo_ids ?? [], builtin: false, by: data.people[raw.created_by ?? ""] })),
     ];
     const of = new Map<string, Version[]>();
     for (const version of versions) {
@@ -76,6 +86,7 @@ export class Cookbook {
         photo_ids: (raw.name == null ? override?.photo_ids : raw.photo_ids) ?? [],
         versions: [house, ...own.filter((version) => version !== house)],
         house,
+        classic: own[0],
       });
     }
     this.drinks = [...this.byId.values()].sort(byName);
@@ -86,6 +97,13 @@ export class Cookbook {
   }
   version(id: string | null): Version | undefined {
     return id ? this.versions.get(id) : undefined;
+  }
+  /** What to show for a version without photos of its own (SPEC §4). */
+  borrowed(version: Version): Borrowed | undefined {
+    const drink = this.byId.get(version.drink_id);
+    if (!drink || version.photo_ids.length) return undefined;
+    if (drink.classic.photo_ids.length) return { id: drink.classic.photo_ids[0], of: drink.classic };
+    return drink.photo_ids.length ? { id: drink.photo_ids[0], of: null } : undefined;
   }
   riffs(id: string): Drink[] {
     return this.drinks.filter((drink) => drink.riff_of === id && !drink.hidden);

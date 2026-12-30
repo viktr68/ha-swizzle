@@ -9,14 +9,16 @@ import "./delete-button";
 import { rememberedBar } from "./device.ts";
 import { listStyles } from "./drink-parts";
 import { drawGlass } from "./glass-view";
+import { beginText, reason } from "./freshness.ts";
 import { t } from "./i18n/index.ts";
+import { keepsFields, keepsFrom } from "./keeps";
 import { ingredientOptions } from "./ingredient-select";
 import { glassOptions } from "./recipe-parts";
 import { showInLog } from "./log-view";
 import { fieldsFor, isMeasured, itemName } from "./model";
 import { leavePage } from "./nav";
 import "./photos";
-import { canPour, logServed, pastPours, pourStyles, usualServing } from "./pour-parts";
+import { beginItem, canPour, logServed, pastPours, pourStyles, usualServing } from "./pour-parts";
 import { OTHER } from "./recipes";
 import { addToList, listOffer, offersList } from "./shopping-list";
 import { shared } from "./styles";
@@ -78,6 +80,7 @@ class ItemView extends LitElement {
     const past = log.ofThing(item);
     return html`
       ${item.serve && canPour(this.app, item) ? this.pourButtons(item) : nothing}
+      ${this.freshness(item)}
       <form class="card" @submit=${this.save}>
         <h2>${itemName(item, catalog)}</h2>
         <fieldset ?disabled=${!canEdit}>
@@ -113,6 +116,7 @@ class ItemView extends LitElement {
             ${show.opened || item.opened_on ? day("opened_on", t("item.opened")) : nothing}
             ${day("best_before", t("item.bestBefore"))}
           </div>
+          ${keepsFields(catalog, this._ingredient)}
           ${show.abv ? number("abv", t("item.abv"), { max: 100, step: "0.1", placeholder: usual == null ? "" : String(usual) }) : nothing}
           ${show.serve || item.serve
             ? html`<label class="check">
@@ -145,6 +149,25 @@ class ItemView extends LitElement {
           </div>`
         : nothing}
     `;
+  }
+
+  /** What there is to say about how old it is, and one tap for when it was opened or bought (SPEC §6b). */
+  private freshness(item: Item) {
+    const { data, catalog, canEdit, hass, run } = this.app;
+    const fresh = data.fresh[item.id];
+    const begin = canEdit ? beginText(item, fresh, catalog) : undefined;
+    if (!fresh?.state && !begin) return nothing;
+    return html`<div class="card fresh">
+      ${fresh?.state
+        ? html`<p><ha-icon icon="mdi:clock-alert-outline"></ha-icon><span>${t(fresh.state === "past" ? "fresh.past" : "fresh.close", { reason: reason(item, fresh, catalog) })}</span></p>
+            <p class="muted">${t("fresh.hint")}</p>`
+        : nothing}
+      ${fresh?.state && item.not_first ? html`<p class="muted">${t("fresh.isDismissed")}</p>` : nothing}
+      <div class="actions">
+        ${begin ? html`<button ?disabled=${this._busy} @click=${() => beginItem(this.app, item, begin)}>${begin}</button>` : nothing}
+        ${fresh?.state && item.not_first && canEdit ? html`<button @click=${() => run(api.saveItem(hass, item.id, { not_first: false }))}>${t("fresh.undismiss")}</button>` : nothing}
+      </div>
+    </div>`;
   }
 
   /** Logging it, the usual way first. */
@@ -211,6 +234,11 @@ class ItemView extends LitElement {
     }
     this._busy = true;
     if (every && (await run(api.setGlass(hass, this._ingredient, this._glass))) === undefined) {
+      this._busy = false;
+      return;
+    }
+    const keeps = keepsFrom(form, this.app.catalog, this._ingredient);
+    if (keeps !== undefined && (await run(api.setFresh(hass, this._ingredient, keeps))) === undefined) {
       this._busy = false;
       return;
     }
@@ -281,6 +309,16 @@ class ItemView extends LitElement {
     css`
       .pour {
         margin-bottom: 12px;
+      }
+      .fresh p {
+        display: flex;
+        gap: 8px;
+        margin: 0 0 8px;
+      }
+      .fresh ha-icon {
+        flex: none;
+        --mdc-icon-size: 22px;
+        color: var(--warning-color, #b45309);
       }
       h2 {
         margin-bottom: 12px;

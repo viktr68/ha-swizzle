@@ -3,11 +3,11 @@
 import { css, html, nothing } from "lit";
 import { api, type Item, type Pour } from "./api";
 import type { App } from "./app";
-import { showDate } from "./bar-view";
+import { showDate } from "./freshness.ts";
 import { drawGlass } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { dayOf } from "./log";
-import { isMeasured, itemName } from "./model";
+import { isMeasured, itemName, stock } from "./model";
 import { follow, leavePage, openPage, toPath } from "./nav";
 import "./photos";
 import type { Version } from "./recipes";
@@ -32,6 +32,11 @@ export async function logDrink(app: App, version: Version, choice: string, times
   if (!pour) return;
   go(pourPath(pour.id));
   logged(app, pour, book.drink(version.drink_id)!.name);
+}
+
+/** One tap: opened today, bought today, or a new one (SPEC §6b). `text` is what the button said. */
+export async function beginItem({ hass, catalog, run, say }: App, item: Item, text: string) {
+  if (await run(api.begin(hass, item.id))) say(`${itemName(item, catalog)}: ${text}`, () => run(api.saveItem(hass, item.id, stock(item))));
 }
 
 /** What a tap logs of something served as it is: a whole can of beer, but a glass of wine. */
@@ -83,7 +88,7 @@ export function pastPours(app: App, pours: Pour[], what: string, showAll: (what:
   if (!pours.length) return nothing;
   const rated = app.log.rated(pours);
   return html`<div class="card list">
-    <div class="past">
+    <div class="sofar">
       <h3>${t("log.past")}</h3>
       <p class="muted">${t("log.times", { count: pours.length })}</p>
       ${rated ? html`<p class="rated">${starsOf(rated.stars, 20)} <span class="muted">${t("log.ratings", { count: rated.count })}</span></p>` : nothing}
@@ -108,15 +113,15 @@ export const pourStyles = css`
     -webkit-line-clamp: 2;
     overflow: hidden;
   }
-  .past {
+  .sofar {
     padding: 16px 16px 8px;
   }
-  .past h3 {
+  .sofar h3 {
     margin: 0;
     font-size: 17px;
     font-weight: 500;
   }
-  .past p {
+  .sofar p {
     margin: 0;
   }
   .rated {

@@ -15,6 +15,7 @@ import { logServed, usualServing } from "./pour-parts";
 import type { OnOffer } from "./readiness";
 import type { Drink } from "./recipes";
 import { shared } from "./styles";
+import { dismissFirst, firstRow, firstStyles } from "./use-first";
 
 /** Kept while a drink is open, so back returns to the same list. */
 const last: Filters = { ...NO_FILTERS };
@@ -63,8 +64,10 @@ class TonightView extends LitElement {
       const some = found.filter((drink) => ready.drink(drink, choice).match.state === state);
       return [...some.filter((drink) => ready.want(drink.id)), ...some.filter((drink) => !ready.want(drink.id))];
     };
-    const [now, fetch] = [inState("ready"), inState("fetch")];
-    const surprise = now.find((drink) => drink.id === this._surprise);
+    const [now, swap, fetch] = [inState("ready"), inState("swap"), inState("fetch")];
+    const makeable = [...now, ...swap];
+    const first = filtered ? [] : ready.first(choice);
+    const surprise = makeable.find((drink) => drink.id === this._surprise);
     const wanted = data.wants.filter((want) => !want.done_on).length;
     const want = toPath("drinks", "want");
     // The filters are about drinks; without alcohol, a soda fits too.
@@ -77,6 +80,10 @@ class TonightView extends LitElement {
             <button aria-pressed=${choice === ALL} @click=${() => this.pick(ALL)}>${t("tonight.all")}</button>
           </div>`
         : nothing}
+      ${first.length
+        ? html`<h2>${t("fresh.title")}</h2>
+            <div class="card list first">${first.map((one) => firstRow(this.app, one, choice, this.app.canEdit ? (item) => void dismissFirst(this.app, item) : undefined))}</div>`
+        : nothing}
       ${empty
         ? this.empty()
         : html`<details class="card list" ?open=${filtered}>
@@ -84,7 +91,7 @@ class TonightView extends LitElement {
             <div class="inside">${filterFields(this.app, this._filters, (change) => this.filter(change))}</div>
           </details>`}
       <div class="tools">
-        ${now.length ? html`<button @click=${() => this.surprise(now)}><ha-icon icon="mdi:dice-multiple"></ha-icon>${t("tonight.surprise")}</button>` : nothing}
+        ${makeable.length ? html`<button @click=${() => this.surprise(makeable)}><ha-icon icon="mdi:dice-multiple"></ha-icon>${t("tonight.surprise")}</button>` : nothing}
         <a class="button" href=${want} @click=${(ev: MouseEvent) => follow(ev, want)}><ha-icon icon="mdi:bookmark-outline"></ha-icon>${t("want.title")}${wanted ? ` (${wanted})` : ""}</a>
       </div>
       <div role="status">
@@ -92,17 +99,21 @@ class TonightView extends LitElement {
           ? html`<div class="card list surprise">
               <h3>${t("tonight.how")}</h3>
               ${drinkRow(this.app, surprise, choice, { quiet: true })}
-              ${now.length > 1 ? html`<button @click=${() => this.surprise(now)}>${t("tonight.another")}</button>` : nothing}
+              ${makeable.length > 1 ? html`<button @click=${() => this.surprise(makeable)}>${t("tonight.another")}</button>` : nothing}
             </div>`
           : nothing}
       </div>
 
-      ${empty && !now.length ? nothing : html`<h2>${t("tonight.ready")}${now.length ? html` <span class="muted">${now.length}</span>` : nothing}</h2>`}
+      ${empty && !makeable.length ? nothing : html`<h2>${t("tonight.ready")}${now.length ? html` <span class="muted">${now.length}</span>` : nothing}</h2>`}
       ${now.length
         ? html`<div class="card list">${now.map((drink) => drinkRow(this.app, drink, choice, { quiet: true }))}</div>`
         : empty
           ? nothing
           : html`<div class="card"><p class="muted">${t(filtered ? "tonight.noMatch" : "tonight.readyNone")}</p></div>`}
+      ${swap.length
+        ? html`<h2>${t("swap.title")} <span class="muted">${swap.length}</span></h2>
+            <div class="card list">${swap.map((drink) => drinkRow(this.app, drink, choice))}</div>`
+        : nothing}
       ${fetch.length
         ? html`<h2>${t("tonight.fetch")} <span class="muted">${fetch.length}</span></h2>
             <div class="card list">${fetch.map((drink) => drinkRow(this.app, drink, choice))}</div>`
@@ -146,7 +157,14 @@ class TonightView extends LitElement {
     shared,
     listStyles,
     stateStyles,
+    firstStyles,
     css`
+      .first .use {
+        padding: 4px 12px 4px 16px;
+      }
+      .first .use + .use {
+        border-top: 1px solid var(--divider-color);
+      }
       ha-icon {
         --mdc-icon-size: 20px;
       }

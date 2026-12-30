@@ -6,7 +6,7 @@ import type { App } from "./app";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
 import { t, type Key } from "./i18n/index.ts";
-import { chosen, ingredientOptions } from "./ingredient-select";
+import { chosen, flavouredField, ingredientOptions } from "./ingredient-select";
 import { ALL, fold, inUse, itemName, pickBar, stock, type Ingredient } from "./model";
 import { openPage, toPath } from "./nav";
 import { shared } from "./styles";
@@ -15,12 +15,14 @@ import { shared } from "./styles";
 const SHARED = "shared";
 
 class AddView extends LitElement {
-  static properties = { app: { attribute: false }, _to: { state: true }, _query: { state: true }, _own: { state: true }, _busy: { state: true } };
+  static properties = { app: { attribute: false }, _to: { state: true }, _query: { state: true }, _own: { state: true }, _under: { state: true }, _busy: { state: true } };
   app!: App;
   _to = "";
   _query = "";
   /** The form for an ingredient of the user's own is open. */
   _own = false;
+  /** What it is closest to, as picked in that form. */
+  _under = "";
   /** Ingredients on their way to the server, so an impatient tap adds one, not two. */
   _busy = new Set<string>();
 
@@ -71,7 +73,7 @@ class AddView extends LitElement {
               ? this.ownForm(typed)
               : found.some(({ one, alias }) => fold(alias ?? one.name) === fold(typed))
                 ? nothing
-                : html`<button class="own" @click=${() => (this._own = true)}><ha-icon icon="mdi:plus"></ha-icon>${t("add.own", { name: typed })}</button>`}
+                : html`<button class="own" @click=${() => ((this._own = true), (this._under = ""))}><ha-icon icon="mdi:plus"></ha-icon>${t("add.own", { name: typed })}</button>`}
           `
         : catalog.kinds.map(
             (kind) => html`<details class="card list">
@@ -126,9 +128,10 @@ class AddView extends LitElement {
     return html`<form class="card" @submit=${this.addOwn}>
       <label>${t("add.ownName")}<input name="name" required maxlength="80" .value=${typed} /></label>
       <label>${t("add.ownUnder")}
-        <select name="under" required>${ingredientOptions(this.app.catalog, "", true)}</select>
+        <select name="under" required @change=${(ev: Event) => (this._under = (ev.target as HTMLSelectElement).value)}>${ingredientOptions(this.app.catalog, "", true)}</select>
         <span class="hint">${t("add.ownHint")}</span>
       </label>
+      ${flavouredField(this.app.catalog, this._under)}
       <div class="actions">
         <button class="primary">${t("bar.add")}</button>
         <button type="button" @click=${() => (this._own = false)}>${t("common.cancel")}</button>
@@ -141,7 +144,7 @@ class AddView extends LitElement {
     const form = new FormData(ev.target as HTMLFormElement);
     const { hass, run, say } = this.app;
     const name = String(form.get("name")).trim();
-    const made = await run(api.saveIngredient(hass, { name, ...chosen(String(form.get("under"))) }));
+    const made = await run(api.saveIngredient(hass, { name, ...chosen(String(form.get("under"))), flavoured: form.has("flavoured") }));
     if (!made) return;
     const item = await run(api.addItem(hass, { ingredient_id: made.id, bar_id: this.barId }));
     this._own = false;

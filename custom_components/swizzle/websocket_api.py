@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import date, datetime
 from functools import wraps
 from typing import Any
 
@@ -15,8 +14,41 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
-from . import access, amounts, bars, catalog, photos, pour_logged, pours, recipes, records, scale, shopping, wants
+from . import (
+    access,
+    amounts,
+    bars,
+    catalog,
+    fresh,
+    incoming,
+    photos,
+    pour_logged,
+    pours,
+    recipes,
+    records,
+    scale,
+    shopping,
+    wants,
+)
 from .const import COLLECTIONS, DOMAIN, SIGNAL_CHANGED, UNSENT
+from .fields import (
+    ABV,
+    DRINK_FIELDS,
+    GRAMS,
+    ID,
+    ITEM_FIELDS,
+    KEEPS,
+    LEFT,
+    NAME,
+    POUR_FIELDS,
+    SIZE,
+    SWAPS,
+    VERSION_FIELDS,
+    above_zero,
+    stars,
+    text,
+    whole,
+)
 from .messages import SwizzleError, send_error
 from .storage import SwizzleData
 
@@ -24,172 +56,8 @@ type Connection = websocket_api.ActiveConnection
 type Msg = dict[str, Any]
 
 
-# --- What the fields may hold ----------------------------------------------
-
-
-def _text(longest: int) -> Callable[[Any], str | None]:
-    """Text without space around it; nothing left is no text."""
-
-    def check(value: Any) -> str | None:
-        if value is None:
-            return None
-        if not isinstance(value, str):
-            raise vol.Invalid("expected text")
-        if len(value := value.strip()) > longest:
-            raise vol.Invalid(f"longer than {longest} characters")
-        return value or None
-
-    return check
-
-
-def _day(value: Any) -> str | None:
-    """A date as YYYY-MM-DD, or none."""
-    if value is None:
-        return None
-    try:
-        return date.fromisoformat(value).isoformat()
-    except (TypeError, ValueError) as err:
-        raise vol.Invalid("expected a date") from err
-
-
-def _whole(low: int, high: int) -> Callable[[Any], int]:
-    """A whole number. (To Python, true is one too.)"""
-
-    def check(value: Any) -> int:
-        if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:
-            raise vol.Invalid(f"expected a whole number from {low} to {high}")
-        return value
-
-    return check
-
-
-def _moment(value: Any) -> str | None:
-    """A date and time with its time zone, kept in UTC, or none."""
-    if value is None:
-        return None
-    try:
-        moment = datetime.fromisoformat(value)
-    except (TypeError, ValueError) as err:
-        raise vol.Invalid("expected a date and time") from err
-    if moment.tzinfo is None:
-        raise vol.Invalid("expected a time zone")
-    return pours.utc(moment)
-
-
-def _above_zero(most: float) -> Callable[[Any], float]:
-    """A number above 0. (To Python, true is one too.)"""
-
-    def check(value: Any) -> float:
-        if not isinstance(value, int | float) or isinstance(value, bool) or not 0 < value <= most:
-            raise vol.Invalid(f"expected a number above 0, up to {most}")
-        return value
-
-    return check
-
-
-ID = vol.All(str, vol.Length(min=1, max=64))
-NAME = _text(80)
-ABV = vol.Any(None, vol.All(vol.Coerce(float), vol.Range(0, 100)))
-
-SIZE = _above_zero(50_000)  # ml: a keg is the biggest thing at a bar
-GRAMS = _above_zero(100_000)
-LEFT = vol.Any(0, SIZE)
-
-ITEM_FIELDS = {
-    vol.Optional("bar_id"): vol.Any(None, ID),
-    vol.Optional("ingredient_id"): ID,
-    vol.Optional("label"): NAME,
-    vol.Optional("producer"): NAME,
-    vol.Optional("vintage"): vol.Any(None, _whole(1800, 2200)),
-    vol.Optional("abv"): ABV,
-    vol.Optional("status"): vol.In(bars.STATUSES),
-    vol.Optional("spares"): _whole(0, 999),
-    vol.Optional("count"): vol.Any(None, _whole(0, 9999)),
-    vol.Optional("size_ml"): vol.Any(None, SIZE),
-    vol.Optional("remaining_ml"): vol.Any(None, LEFT),
-    vol.Optional("empty_g"): vol.Any(None, GRAMS),
-    vol.Optional("full_g"): vol.Any(None, GRAMS),
-    vol.Optional("amount_at"): _moment,
-    vol.Optional("bought_on"): _day,
-    vol.Optional("opened_on"): _day,
-    vol.Optional("best_before"): _day,
-    vol.Optional("location"): vol.Any(None, ID),
-    vol.Optional("serve"): bool,
-    vol.Optional("glass"): vol.In([None, *catalog.GLASS_IDS, recipes.OTHER]),
-    vol.Optional("glass_text"): NAME,
-    vol.Optional("notes"): _text(2000),
-}
-
-
-def _amount(value: Any) -> float | int | None:
-    """How much of something, exactly as entered (SPEC §4); none for "top up"."""
-    if value is None:
-        return None
-    if not isinstance(value, int | float) or isinstance(value, bool) or not 0 < value <= 10000:
-        raise vol.Invalid("expected an amount above 0")
-    return value
-
-
-GLASS = vol.In([*catalog.GLASS_IDS, recipes.OTHER])
-
-LINE = {
-    vol.Required("ingredient_id"): ID,
-    vol.Optional("amount"): _amount,
-    vol.Optional("unit"): vol.In(catalog.LISTS["units"]),
-    vol.Optional("how"): vol.In([None, *catalog.LISTS["hows"]]),
-    vol.Optional("optional"): bool,
-    vol.Optional("item_id"): vol.Any(None, ID),
-    vol.Optional("note"): NAME,
-}
-VERSION_FIELDS = {
-    vol.Optional("name"): NAME,
-    vol.Optional("source"): _text(200),
-    vol.Optional("method"): vol.In(catalog.LISTS["methods"]),
-    vol.Optional("glass"): GLASS,
-    vol.Optional("glass_text"): NAME,
-    vol.Optional("ice"): vol.In(catalog.LISTS["ice"]),
-    vol.Optional("serves"): _whole(1, 100),
-    vol.Optional("lines"): vol.All([LINE], vol.Length(max=40)),
-    vol.Optional("garnish"): vol.All([LINE], vol.Length(max=20)),
-    vol.Optional("notes"): _text(5000),
-}
-DRINK_FIELDS = {
-    vol.Optional("name"): NAME,
-    vol.Optional("aliases"): vol.All([vol.All(NAME, vol.NotIn([None]))], vol.Length(max=20)),
-    vol.Optional("families"): vol.All([vol.In(catalog.LISTS["families"])], vol.Unique()),
-    vol.Optional("occasions"): vol.All([vol.In(catalog.LISTS["occasions"])], vol.Unique()),
-    vol.Optional("riff_of"): vol.Any(None, ID),
-}
-
-
-def _stars(value: Any) -> float | None:
-    """One to five stars with halves; half a star is the least."""
-    if value is None:
-        return None
-    if not isinstance(value, int | float) or isinstance(value, bool) or value * 2 not in range(1, 11):
-        raise vol.Invalid("expected stars from 0.5 to 5 in halves")
-    return value
-
-
-POUR_FIELDS = {
-    vol.Optional("version_id"): ID,
-    vol.Optional("made_on"): vol.All(_moment, vol.NotIn([None])),
-    vol.Optional("servings"): _whole(1, 100),
-    vol.Optional("serving"): vol.In(pours.SERVINGS),
-    vol.Optional("for"): NAME,
-    vol.Optional("notes"): _text(5000),
-    vol.Optional("changes"): vol.Any(
-        None,
-        {
-            vol.Required("lines"): vol.All([LINE], vol.Length(max=40)),
-            vol.Optional("garnish"): vol.All([LINE], vol.Length(max=20)),
-        },
-    ),
-}
-
-
 def _given(msg: Msg, fields: dict[Any, Any]) -> Msg:
-    """The fields of a list like the ones above that were sent."""
+    """The fields of one of the lists in fields.py that were sent."""
     return _fields(msg, *(str(field) for field in fields))
 
 
@@ -261,7 +129,9 @@ async def ws_data(hass: HomeAssistant, connection: Connection, msg: Msg) -> None
             # Worked out from the rest, so it is never older or newer than that.
             "matches": store.matches,
             "weighing": store.weighing,
-            "settings": store.settings,
+            "fresh": store.fresh,
+            # Who may only look is for the admins to see.
+            "settings": {key: value for key, value in store.settings.items() if key != access.SETTING},
             "access": access.for_panel(data["settings"], viewer),
             # Who made which version, wants to make what, and made or rated what is in the log
             # (SPEC §4, §7c), and no other name.
@@ -310,7 +180,7 @@ def ws_subscribe(hass: HomeAssistant, connection: Connection, msg: Msg) -> None:
         vol.Optional("bar_id"): ID,
         vol.Optional("name"): vol.All(NAME, vol.NotIn([None])),
         vol.Optional("icon"): vol.All(str, vol.Match(r"^mdi:[a-z0-9-]{1,60}$")),
-        vol.Optional("notes"): _text(2000),
+        vol.Optional("notes"): text(2000),
     }
 )
 @callback
@@ -361,7 +231,7 @@ def ws_item_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
     """Put something in a bar, or change it."""
     values = _fields(msg, *bars.ITEM_DEFAULTS)
     if (item_id := msg.get("item_id")) is None:
-        return bars.add_item(store.data, values, connection.user.id)
+        return bars.add_item(store.data, values, connection.user.id, dt_util.now().date())
     return bars.save_item(store.data, values, item_id, connection.user.id)
 
 
@@ -392,11 +262,22 @@ def ws_item_open_spare(store: SwizzleData, connection: Connection, msg: Msg) -> 
 
 
 @websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/item/begin", vol.Required("item_id"): ID}
+)
+@callback
+@access.shared
+@_changes
+def ws_item_begin(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Opened today, or bought today, whichever its days are counted from (SPEC §6b)."""
+    return fresh.begin(store.data, msg["item_id"], dt_util.now().date())
+
+
+@websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/item/move",
         vol.Required("item_id"): ID,
         vol.Required("bar_id"): vol.Any(None, ID),
-        vol.Optional("quantity"): _whole(1, 9999),
+        vol.Optional("quantity"): whole(1, 9999),
     }
 )
 @callback
@@ -484,6 +365,7 @@ async def ws_shopping_add(hass: HomeAssistant, connection: Connection, msg: Msg)
         vol.Optional("parent_id"): vol.Any(None, ID),
         vol.Optional("kind"): vol.In(catalog.KINDS),
         vol.Optional("abv"): ABV,
+        vol.Optional("flavoured"): bool,
     }
 )
 @callback
@@ -491,7 +373,7 @@ async def ws_shopping_add(hass: HomeAssistant, connection: Connection, msg: Msg)
 @_changes
 def ws_ingredient_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
     """Make one of the user's own ingredients, or change it."""
-    values = _fields(msg, "name", "parent_id", "kind", "abv")
+    values = _fields(msg, "name", "parent_id", "kind", "abv", "flavoured")
     return bars.save_ingredient(store.data, values, msg.get("ingredient_id"), connection.user.id)
 
 
@@ -550,6 +432,36 @@ def ws_ingredient_glass(store: SwizzleData, connection: Connection, msg: Msg) ->
 def ws_ingredient_density(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
     """Grams per ml, also of a built-in one. None: as Swizzle has it."""
     return bars.set_density(store.data, msg["ingredient_id"], msg["density"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/ingredient/fresh",
+        vol.Required("ingredient_id"): ID,
+        vol.Required("days"): vol.Any(None, KEEPS),
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_ingredient_fresh(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """How many days it keeps, also a built-in one. 0: it just keeps. None: as Swizzle has it."""
+    return fresh.set_days(store.data, msg["ingredient_id"], msg["days"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/ingredient/swaps",
+        vol.Required("ingredient_id"): ID,
+        vol.Required("substitutes"): SWAPS,
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_ingredient_swaps(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """What may stand in for it, also for a built-in one, the first choice first (SPEC §5)."""
+    return bars.set_swaps(store.data, msg["ingredient_id"], msg["substitutes"])
 
 
 # --- Drinks and versions ----------------------------------------------------
@@ -664,7 +576,7 @@ def ws_version_delete(store: SwizzleData, connection: Connection, msg: Msg) -> N
 # --- Want to make -----------------------------------------------------------
 
 
-WANT_NOTE = _text(500)
+WANT_NOTE = text(500)
 
 
 @websocket_api.websocket_command(
@@ -729,7 +641,7 @@ def ws_want_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None
         vol.Required("type"): f"{DOMAIN}/pour/log",
         vol.Required("bar_id"): ID,
         vol.Optional("item_id"): ID,
-        vol.Optional("rating"): _stars,
+        vol.Optional("rating"): stars,
         **POUR_FIELDS,
     }
 )
@@ -770,7 +682,7 @@ def ws_pour_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
     {
         vol.Required("type"): f"{DOMAIN}/pour/rate",
         vol.Required("pour_id"): ID,
-        vol.Required("rating"): _stars,
+        vol.Required("rating"): stars,
     }
 )
 @callback
@@ -810,7 +722,7 @@ def ws_drink_favourite(store: SwizzleData, connection: Connection, msg: Msg) -> 
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/photos/set",
-        vol.Required("of"): vol.In(["drink", "item", "pour"]),
+        vol.Required("of"): vol.In(["drink", "version", "item", "pour"]),
         vol.Required("id_of"): ID,
         vol.Required("photo_ids"): vol.All([ID], vol.Length(max=100), vol.Unique()),
     }
@@ -819,7 +731,7 @@ def ws_drink_favourite(store: SwizzleData, connection: Connection, msg: Msg) -> 
 @access.own
 @_changes
 def ws_photos_set(store: SwizzleData, connection: Connection, msg: Msg) -> None:
-    """Which photos a drink, an item or a pour has. A read-only user has only their own pours."""
+    """Which photos a drink, a version, an item or a pour has. A read-only user has only their own pours."""
     settings, user = store.data["settings"], connection.user
     if msg["of"] == "pour":
         access.check_own(settings, user, records.get(store.data["pours"], msg["id_of"]))
@@ -839,7 +751,7 @@ def ws_photos_set(store: SwizzleData, connection: Connection, msg: Msg) -> None:
         vol.Optional("scale"): vol.Any(None, vol.All(str, vol.Match(r"^sensor\.[a-z0-9_]{1,200}$"))),
         vol.Optional("shopping_list"): vol.Any(None, vol.All(str, vol.Match(r"^todo\.[a-z0-9_]{1,200}$"))),
         vol.Optional("shopping_low"): bool,
-        vol.Optional("glass_ml"): {vol.In(list(pours.GLASS_ML)): _above_zero(2000)},
+        vol.Optional("glass_ml"): {vol.In(list(pours.GLASS_ML)): above_zero(2000)},
     }
 )
 @callback
@@ -853,6 +765,66 @@ def ws_settings_save(store: SwizzleData, connection: Connection, msg: Msg) -> No
         settings["glass_ml"] = {**settings.get("glass_ml", {}), **msg["glass_ml"]}
 
 
+# --- Who may only look ----------------------------------------------------------
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/access/users"})
+@websocket_api.async_response
+@access.admin
+async def ws_access_users(hass: HomeAssistant, connection: Connection, msg: Msg) -> None:
+    """The home's users, for an admin who picks the ones that may only look (SPEC §10)."""
+    people = await access.async_people(hass)
+    if (store := _store(hass)) is None:
+        send_error(connection, msg["id"], "not_loaded", "not_loaded")
+        return
+    chosen = store.data["settings"].get(access.SETTING) or []
+    connection.send_result(msg["id"], {"people": people, "read_only_users": chosen})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/access/save", vol.Required("read_only_users"): vol.All([ID], vol.Length(max=500))}
+)
+@websocket_api.async_response
+@access.admin
+async def ws_access_save(hass: HomeAssistant, connection: Connection, msg: Msg) -> None:
+    """Who may only look. Admins never, and nobody who isn't a user here."""
+    people = await access.async_people(hass)
+    if (store := _store(hass)) is None:
+        send_error(connection, msg["id"], "not_loaded", "not_loaded")
+        return
+    can_be = {one["id"] for one in people if not one["admin"]}
+    chosen = [one for one in dict.fromkeys(msg["read_only_users"]) if one in can_be]
+    store.data["settings"][access.SETTING] = chosen
+    store.async_changed()
+    connection.send_result(msg["id"], chosen)
+
+
+# --- Importing a file ----------------------------------------------------------
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/import/apply",
+        vol.Required("token"): ID,
+        vol.Optional("theirs", default=False): bool,
+        vol.Optional("people", default=dict): {ID: ID},
+    }
+)
+@websocket_api.async_response
+@access.shared
+async def ws_import_apply(hass: HomeAssistant, connection: Connection, msg: Msg) -> None:
+    """Write what was looked at (SPEC §11a). A backup is for admins only, which incoming.py checks."""
+    if (store := _store(hass)) is None:
+        send_error(connection, msg["id"], "not_loaded", "not_loaded")
+        return
+    try:
+        done = await incoming.async_apply(store, connection.user, msg["token"], msg["theirs"], msg["people"])
+    except SwizzleError as err:
+        send_error(connection, msg["id"], err.key, err.key, **err.placeholders)
+        return
+    connection.send_result(msg["id"], done)
+
+
 COMMANDS = (
     ws_data,
     ws_builtin,
@@ -863,6 +835,7 @@ COMMANDS = (
     ws_item_save,
     ws_item_status,
     ws_item_open_spare,
+    ws_item_begin,
     ws_item_move,
     ws_item_amount,
     ws_scale_read,
@@ -873,6 +846,8 @@ COMMANDS = (
     ws_locations_save,
     ws_ingredient_glass,
     ws_ingredient_density,
+    ws_ingredient_fresh,
+    ws_ingredient_swaps,
     ws_drink_add,
     ws_drink_save,
     ws_drink_delete,
@@ -892,6 +867,9 @@ COMMANDS = (
     ws_drink_favourite,
     ws_photos_set,
     ws_settings_save,
+    ws_access_users,
+    ws_access_save,
+    ws_import_apply,
 )
 
 

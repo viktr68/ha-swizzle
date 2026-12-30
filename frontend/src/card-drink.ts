@@ -4,7 +4,7 @@ import { css, html, nothing } from "lit";
 import { offer, SwizzleCard, SwizzleCardEditor, type Home } from "./card-base";
 import { on, type DrinkConfig } from "./card-options.ts";
 import { define } from "./define";
-import { stateLine, stateStyles } from "./drink-parts";
+import { pastLine, stateLine, stateStyles } from "./drink-parts";
 import { t } from "./i18n/index.ts";
 import { byName } from "./model";
 import { follow, toPath } from "./nav";
@@ -50,6 +50,7 @@ class DrinkCard extends SwizzleCard<DrinkConfig> {
           ${drink.versions.length > 1 ? html`<div class="muted">${version.name}</div>` : nothing}
           ${strength ? html`<div class="muted">${strength}</div>` : nothing}
           ${stateLine(home, found, choice)}
+          ${pastLine(home, found)}
         </div>
         ${glassBlock(version, book, 84)}
       </div>

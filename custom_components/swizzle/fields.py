@@ -1,0 +1,176 @@
+"""What the fields of a record may hold: for the websocket commands, and for a file that is imported."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from datetime import date, datetime
+from typing import Any
+
+import voluptuous as vol
+
+from . import bars, catalog, pours, recipes
+
+
+def text(longest: int) -> Callable[[Any], str | None]:
+    """Text without space around it; nothing left is no text."""
+
+    def check(value: Any) -> str | None:
+        if value is None:
+            return None
+        if not isinstance(value, str):
+            raise vol.Invalid("expected text")
+        if len(value := value.strip()) > longest:
+            raise vol.Invalid(f"longer than {longest} characters")
+        return value or None
+
+    return check
+
+
+def day(value: Any) -> str | None:
+    """A date as YYYY-MM-DD, or none."""
+    if value is None:
+        return None
+    try:
+        return date.fromisoformat(value).isoformat()
+    except (TypeError, ValueError) as err:
+        raise vol.Invalid("expected a date") from err
+
+
+def whole(low: int, high: int) -> Callable[[Any], int]:
+    """A whole number. (To Python, true is one too.)"""
+
+    def check(value: Any) -> int:
+        if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:
+            raise vol.Invalid(f"expected a whole number from {low} to {high}")
+        return value
+
+    return check
+
+
+def moment(value: Any) -> str | None:
+    """A date and time with its time zone, kept in UTC, or none."""
+    if value is None:
+        return None
+    try:
+        when = datetime.fromisoformat(value)
+    except (TypeError, ValueError) as err:
+        raise vol.Invalid("expected a date and time") from err
+    if when.tzinfo is None:
+        raise vol.Invalid("expected a time zone")
+    return pours.utc(when)
+
+
+def above_zero(most: float) -> Callable[[Any], float]:
+    """A number above 0. (To Python, true is one too.)"""
+
+    def check(value: Any) -> float:
+        if not isinstance(value, int | float) or isinstance(value, bool) or not 0 < value <= most:
+            raise vol.Invalid(f"expected a number above 0, up to {most}")
+        return value
+
+    return check
+
+
+ID = vol.All(str, vol.Length(min=1, max=64))
+NAME = text(80)
+ABV = vol.Any(None, vol.All(vol.Coerce(float), vol.Range(0, 100)))
+
+SIZE = above_zero(50_000)  # ml: a keg is the biggest thing at a bar
+GRAMS = above_zero(100_000)
+LEFT = vol.Any(0, SIZE)
+
+ITEM_FIELDS = {
+    vol.Optional("bar_id"): vol.Any(None, ID),
+    vol.Optional("ingredient_id"): ID,
+    vol.Optional("label"): NAME,
+    vol.Optional("producer"): NAME,
+    vol.Optional("vintage"): vol.Any(None, whole(1800, 2200)),
+    vol.Optional("abv"): ABV,
+    vol.Optional("status"): vol.In(bars.STATUSES),
+    vol.Optional("spares"): whole(0, 999),
+    vol.Optional("count"): vol.Any(None, whole(0, 9999)),
+    vol.Optional("size_ml"): vol.Any(None, SIZE),
+    vol.Optional("remaining_ml"): vol.Any(None, LEFT),
+    vol.Optional("empty_g"): vol.Any(None, GRAMS),
+    vol.Optional("full_g"): vol.Any(None, GRAMS),
+    vol.Optional("amount_at"): moment,
+    vol.Optional("bought_on"): day,
+    vol.Optional("opened_on"): day,
+    vol.Optional("best_before"): day,
+    vol.Optional("not_first"): bool,
+    vol.Optional("location"): vol.Any(None, ID),
+    vol.Optional("serve"): bool,
+    vol.Optional("glass"): vol.In([None, *catalog.GLASS_IDS, recipes.OTHER]),
+    vol.Optional("glass_text"): NAME,
+    vol.Optional("notes"): text(2000),
+}
+
+
+def amount(value: Any) -> float | int | None:
+    """How much of something, exactly as entered (SPEC §4); none for "top up"."""
+    if value is None:
+        return None
+    if not isinstance(value, int | float) or isinstance(value, bool) or not 0 < value <= 10000:
+        raise vol.Invalid("expected an amount above 0")
+    return value
+
+
+GLASS = vol.In([*catalog.GLASS_IDS, recipes.OTHER])
+
+LINE = {
+    vol.Required("ingredient_id"): ID,
+    vol.Optional("amount"): amount,
+    vol.Optional("unit"): vol.In(catalog.LISTS["units"]),
+    vol.Optional("how"): vol.In([None, *catalog.LISTS["hows"]]),
+    vol.Optional("optional"): bool,
+    vol.Optional("item_id"): vol.Any(None, ID),
+    vol.Optional("note"): NAME,
+}
+VERSION_FIELDS = {
+    vol.Optional("name"): NAME,
+    vol.Optional("source"): text(200),
+    vol.Optional("method"): vol.In(catalog.LISTS["methods"]),
+    vol.Optional("glass"): GLASS,
+    vol.Optional("glass_text"): NAME,
+    vol.Optional("ice"): vol.In(catalog.LISTS["ice"]),
+    vol.Optional("serves"): whole(1, 100),
+    vol.Optional("lines"): vol.All([LINE], vol.Length(max=40)),
+    vol.Optional("garnish"): vol.All([LINE], vol.Length(max=20)),
+    vol.Optional("notes"): text(5000),
+}
+DRINK_FIELDS = {
+    vol.Optional("name"): NAME,
+    vol.Optional("aliases"): vol.All([vol.All(NAME, vol.NotIn([None]))], vol.Length(max=20)),
+    vol.Optional("families"): vol.All([vol.In(catalog.LISTS["families"])], vol.Unique()),
+    vol.Optional("occasions"): vol.All([vol.In(catalog.LISTS["occasions"])], vol.Unique()),
+    vol.Optional("riff_of"): vol.Any(None, ID),
+}
+
+
+def stars(value: Any) -> float | None:
+    """One to five stars with halves; half a star is the least."""
+    if value is None:
+        return None
+    if not isinstance(value, int | float) or isinstance(value, bool) or value * 2 not in range(1, 11):
+        raise vol.Invalid("expected stars from 0.5 to 5 in halves")
+    return value
+
+
+POUR_FIELDS = {
+    vol.Optional("version_id"): ID,
+    vol.Optional("made_on"): vol.All(moment, vol.NotIn([None])),
+    vol.Optional("servings"): whole(1, 100),
+    vol.Optional("serving"): vol.In(pours.SERVINGS),
+    vol.Optional("for"): NAME,
+    vol.Optional("notes"): text(5000),
+    vol.Optional("changes"): vol.Any(
+        None,
+        {
+            vol.Required("lines"): vol.All([LINE], vol.Length(max=40)),
+            vol.Optional("garnish"): vol.All([LINE], vol.Length(max=20)),
+        },
+    ),
+}
+
+KEEPS = whole(0, 3650)  # days; 0: it just keeps
+SWAPS = vol.All([ID], vol.Length(max=20), vol.Unique())

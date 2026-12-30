@@ -35,6 +35,8 @@
   "make_none_at": "No drink can be made at {bar} right now.",
   "make_none_with": "No drink with {name} can be made right now.",
   "make_none_with_at": "No drink with {name} can be made at {bar} right now.",
+  "instead": "{use} instead of {what}",
+  "with_swap": "{drink} with {swaps}",
   "buy": "{name} would open up the most.",
 
   "recipe_name": "{drink}, {version}.",

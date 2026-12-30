@@ -58,6 +58,8 @@ export interface ItemFields {
   best_before: string | null;
   location: string | null;
   serve: boolean;
+  /** Left out of Use these first, until it is bought or opened again (SPEC §7c). */
+  not_first: boolean;
   /** Null: what its style is served in. */
   glass: string | null;
   /** The user's own words, when the glass is "other". */
@@ -85,6 +87,12 @@ export interface RawIngredient {
   fizzy?: boolean;
   /** Shaken without ice first. */
   foams?: boolean;
+  /** Counts only for a line that asks for it (SPEC §5). */
+  flavoured?: boolean;
+  /** How many days it keeps; 0: it just keeps. Else as what is above it, or its kind (SPEC §6b). */
+  fresh_days?: number | null;
+  /** What may stand in for it, the first choice first (SPEC §5). */
+  substitutes?: string[];
   /** What it can be made from, and how: a key to `made.ts` in the language files. */
   from?: string[];
   made?: string;
@@ -122,6 +130,8 @@ export interface RawVersion extends VersionFields {
   id: string;
   drink_id: string;
   based_on: string | null;
+  /** Missing on a built-in one: those are in `version_overrides`. */
+  photo_ids?: string[];
   created_at?: string;
   created_by?: string | null;
 }
@@ -158,6 +168,8 @@ export interface Lists {
   glasses: Glass[];
   /** The glass for a kind, when nothing in the tree says. */
   kind_glass: Record<string, string>;
+  /** How many days a kind keeps, for those that don't just keep. */
+  kind_fresh_days: Record<string, number>;
 }
 
 export const MEASURES = ["ml", "cl", "oz"] as const;
@@ -244,7 +256,7 @@ export interface Want {
 
 // --- What can be made (SPEC §5), as the server worked it out in matching.py ---
 
-/** The best first. "swap" is for later. */
+/** The best first. */
 export const STATES = ["ready", "swap", "fetch", "short"] as const;
 export type State = (typeof STATES)[number];
 
@@ -254,14 +266,30 @@ export interface Fetch {
   item_id: string | null;
   bar_id: string;
 }
-/** What there is to say about a line; null when it is simply there. */
-export type LineMatch =
+/** What there is to say about a line; null when it is simply there. `past`: the items in it that are past their best. */
+export type LineMatch = { past?: string[] } & (
   | { how: "missing"; buy: string }
   /** It is there, but there is less left than the recipe takes. In ml. */
   | { how: "not_enough"; item_id: string; left: number; buy: string }
   | { how: "fetch"; fetch: Fetch[]; made: string | null }
   | { how: "made"; made: string }
-  | { how: "other_bottle"; item_id: string | null };
+  | { how: "other_bottle"; item_id: string | null }
+  /** Another ingredient stands in, as the user allowed. */
+  | { how: "swap"; use: string; item_id: string | null; made: string | null; fetch: Fetch[] }
+  /** Nothing but that it is past its best. */
+  | { how: "there" }
+);
+
+/** One ingredient standing in for another. */
+export interface Swap {
+  for: string;
+  use: string;
+}
+/** Something to use up at a bar, and what to make with it, the best first (SPEC §7c). */
+export interface UseFirst {
+  item_id: string;
+  drinks: { drink_id: string; version_id: string; state: State }[];
+}
 
 /** One version at one bar. */
 export interface Match {
@@ -269,6 +297,10 @@ export interface Match {
   /** What to buy, by ingredient: as few things as will do. */
   buy: string[];
   fetch: Fetch[];
+  /** What stands in for what. */
+  swaps: Swap[];
+  /** The items in it that are past their best. */
+  past: string[];
   lines: (LineMatch | null)[];
   garnish: (LineMatch | null)[];
 }
@@ -281,13 +313,24 @@ export interface Served {
 }
 export interface Matches {
   /** By bar in use. `drinks`: each drink's most ready version there. */
-  bars: Record<string, { versions: Record<string, Match>; drinks: Record<string, string>; served: Served[] }>;
+  bars: Record<string, { versions: Record<string, Match>; drinks: Record<string, string>; served: Served[]; first: UseFirst[] }>;
   /** Each drink at its best, and where. */
   drinks: Record<string, { state: State; short: number; hidden: boolean; at: { bar_id: string; version_id: string }[] }>;
   /** What one purchase would open up, the best first. `away`: only a bar that is put away has it. */
   buy_next: { ingredient_id: string; versions: string[]; wanted: string[]; away: { item_id: string; bar_id: string }[] }[];
   /** What is used up, and what other bars have of it. No bar: shared. */
   out: { item_id: string; elsewhere: { item_id: string; bar_id: string | null }[] }[];
+}
+
+/** What there is to say about how long an item keeps (SPEC §6b). */
+export interface Fresh {
+  /** Its window. Null: only its best-before date counts. */
+  days: number | null;
+  from: "opened" | "bought";
+  /** Its last good day and what says so, when that is known. */
+  until: string | null;
+  why: "opened" | "bought" | "best_before" | null;
+  state: "past" | "close" | null;
 }
 
 /** Everything the panel shows that the user wrote, and what can be made from it, in one go. */
@@ -298,8 +341,9 @@ export interface SwizzleData {
   drinks: RawDrink[];
   versions: RawVersion[];
   /** What the user changed on built-in ones. */
-  ingredient_overrides: { id: string; glass?: string; density?: number }[];
+  ingredient_overrides: { id: string; glass?: string; density?: number; fresh_days?: number; substitutes?: string[] }[];
   drink_overrides: { id: string; house_version_id?: string; hidden?: boolean; photo_ids?: string[] }[];
+  version_overrides: { id: string; photo_ids?: string[] }[];
   settings: Settings;
   access: Access;
   wants: Want[];
@@ -308,6 +352,8 @@ export interface SwizzleData {
   favourites: string[];
   /** By item id. */
   weighing: Record<string, Weighing>;
+  /** By item id; those with nothing to say are left out. */
+  fresh: Record<string, Fresh>;
   /** The names of those who made versions, put something on the list, or made or rated a drink, by user id. */
   people: Record<string, string>;
   matches: Matches;
@@ -322,8 +368,59 @@ export interface Builtin {
   lists: Lists;
 }
 
+/** Somebody in Home Assistant. */
+export interface Person {
+  id: string;
+  name: string;
+}
+
+/** What a file is (SPEC §11a), once the server has looked at it. */
+export const SORTS = ["bars", "items", "ingredients", "changes", "drinks", "versions", "pours", "wants"] as const;
+type Told = Record<(typeof SORTS)[number], { count: number; names: string[] }>;
+interface LookAt {
+  /** What to import it by, for a quarter of an hour. */
+  token: string;
+  exported_at: string | null;
+  app_version: string | null;
+}
+export interface BackupLook extends LookAt {
+  kind: "backup";
+  /** There is nothing here yet, so all of it is put back. */
+  empty: boolean;
+  new: Told;
+  here: Told;
+  differs: Told;
+  places: string[];
+  favourites: number;
+  /** The settings that differ, by key. */
+  settings: string[];
+  /** The names of those who become read-only. */
+  read_only: string[];
+  photos: { new: number; missing: number };
+  /** Those in the file who aren't users here, and those who are. */
+  people: Person[];
+  users: Person[];
+}
+export interface RecipeLook extends LookAt {
+  kind: "recipe";
+  drink: string;
+  /** Null: the drink is new here. */
+  drink_id: string | null;
+  new_drink: boolean;
+  /** There is another drink by that name. */
+  same_name: boolean;
+  versions: { name: string; new: boolean }[];
+  ingredients: string[];
+  source: string | null;
+  notes: string | null;
+  rating: { average: number; count: number } | null;
+}
+export type Look = BackupLook | RecipeLook;
+/** It is written, or something changed here since the look, which is then shown again. */
+export type Imported = { done: { photos_missing?: number; drink_id?: string; version_id?: string } } | { again: Look };
+
 /** What can have photos. */
-export type PhotosOf = "drink" | "item" | "pour";
+export type PhotosOf = "drink" | "version" | "item" | "pour";
 
 const ws =
   <R, A extends unknown[]>(command: string, message: (...args: A) => object) =>
@@ -339,12 +436,16 @@ export const api = {
   addItem: ws<Item, [Partial<ItemFields>]>("item/save", (values) => values),
   saveItem: ws<Item, [string, Partial<ItemFields>]>("item/save", (item_id, values) => ({ ...values, item_id })),
   setStatus: ws<Item, [string, Status]>("item/status", (item_id, status) => ({ item_id, status })),
+  /** One tap: opened today, or bought today, whichever its days are counted from. */
+  begin: ws<Item, [string]>("item/begin", (item_id) => ({ item_id })),
   openSpare: ws<Item, [string]>("item/open_spare", (item_id) => ({ item_id })),
   moveItem: ws<Item, [string, string | null, number?]>("item/move", (item_id, bar_id, quantity) => ({ item_id, bar_id, ...(quantity && { quantity }) })),
   deleteItem: ws<null, [string]>("item/delete", (item_id) => ({ item_id })),
   saveIngredient: ws<RawIngredient, [Partial<RawIngredient>, string?]>("ingredient/save", (values, ingredient_id) => ({ ...values, ...(ingredient_id && { ingredient_id }) })),
   deleteIngredient: ws<null, [string]>("ingredient/delete", (ingredient_id) => ({ ingredient_id })),
   setGlass: ws<unknown, [string, string | null]>("ingredient/glass", (ingredient_id, glass) => ({ ingredient_id, glass })),
+  setFresh: ws<unknown, [string, number | null]>("ingredient/fresh", (ingredient_id, days) => ({ ingredient_id, days })),
+  setSwaps: ws<unknown, [string, string[]]>("ingredient/swaps", (ingredient_id, substitutes) => ({ ingredient_id, substitutes })),
   addDrink: ws<RawDrink, [DrinkFields, VersionFields]>("drink/add", (values, version) => ({ ...values, version })),
   saveDrink: ws<RawDrink, [string, DrinkFields]>("drink/save", (drink_id, values) => ({ ...values, drink_id })),
   deleteDrink: ws<null, [string]>("drink/delete", (drink_id) => ({ drink_id })),
@@ -370,4 +471,7 @@ export const api = {
   addToList: ws<{ added: string[]; already: string[] }, [{ item_ids?: string[]; ingredient_ids?: string[] }]>("shopping/add", (wanted) => wanted),
   saveSettings: ws<null, [Partial<Omit<Settings, "locations" | "glass_ml">> & { glass_ml?: Partial<Settings["glass_ml"]> }]>("settings/save", (values) => values),
   savePlaces: ws<Place[], [Partial<Place>[]]>("locations/save", (locations) => ({ locations })),
+  users: ws<{ people: (Person & { admin: boolean })[]; read_only_users: string[] }, []>("access/users", () => ({})),
+  saveReadOnly: ws<string[], [string[]]>("access/save", (read_only_users) => ({ read_only_users })),
+  applyImport: ws<Imported, [string, boolean, Record<string, string>]>("import/apply", (token, theirs, people) => ({ token, theirs, people })),
 };

@@ -36,6 +36,7 @@ async def test_data_is_one_empty_bar_at_first(
         **{name: [] for name in COLLECTIONS if name not in ("bars", *UNSENT)},
         "favourites": [],
         "weighing": {},
+        "fresh": {},
         "access": {"read_only": False, "admin": True, "user_id": hass_admin_user.id},
         "people": {},
     }

@@ -7,13 +7,14 @@ The one place that answers it: the panel, the sensors and the actions all read `
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import date
 from typing import Any
 
-from . import amounts, bars, catalog
+from . import amounts, bars, catalog, fresh
 from .records import Data, Record
 
-# A version's state at a bar, the best first. "swap" (rule 5) comes with the substitutes, in Phase 6.
+# A version's state at a bar, the best first.
 READY = "ready"
 SWAP = "swap"
 FETCH = "fetch"
@@ -34,7 +35,7 @@ def on_hand(item: Record) -> bool:
     """Whether an item counts. A spare does, also when the open bottle is out: it only needs opening.
 
     Whether there is enough of it is for `Stock.find`, which knows what the recipe needs. A date that
-    has passed never stops an item from counting (Phase 6 adds the flag).
+    has passed never stops an item from counting: it only gets a flag (SPEC §5, Past its best).
     """
     return item["status"] != "out" or item["spares"] > 0
 
@@ -56,6 +57,8 @@ class Way:
     item_id: str | None = None  # what is used, when it is one item at this bar
     made: str | None = None  # the ingredient that is made, by the "made from" rule
     fetch: tuple[Fetch, ...] = ()
+    swap: str | None = None  # the ingredient that stands in, by one of the rules above (rule 5)
+    uses: tuple[str, ...] = ()  # every item in it, also what something is made from or fetched
 
 
 # How many ml of an item other lines of the same recipe have already asked for.
@@ -66,13 +69,14 @@ NOTHING: Taken = {}
 class Stock:
     """What is in the bars that are in use, looked up by ingredient."""
 
-    def __init__(self, data: Data, also: str | None = None) -> None:
-        """`also` is a bar that counts though it may be put away."""
+    def __init__(self, data: Data, also: str | None = None, today: date | None = None) -> None:
+        """`also` is a bar that counts though it may be put away. Without `today` nothing is old."""
         self.data = data
+        self.fresh = fresh.everything(data, today) if today else {}
         self.items: dict[str, Record] = data["items"]
         self.bars = [bar["id"] for bar in data["bars"].values() if not bar["away"] or bar["id"] == also]
         self._up: dict[str, tuple[str, ...]] = {}
-        self._memo: dict[tuple[str, str, float | None], Way | None] = {}
+        self._memo: dict[tuple[str, str, float | None, bool], Way | None] = {}
 
         # What can be made, under everything it is a kind of: a line can ask for any of those.
         self._makes: dict[str, list[str]] = {}
@@ -86,7 +90,7 @@ class Stock:
         # By bar (None: shared), the items for every ingredient they are, or are a kind of, the best first.
         self._at: dict[str | None, dict[str, list[str]]] = {None: {}, **{bar: {} for bar in self.bars}}
         self._marked_out: dict[str | None, set[str]] = {place: set() for place in self._at}
-        for item in sorted(self.items.values(), key=lambda one: one["status"] != "have"):
+        for item in sorted(self.items.values(), key=lambda one: (self.is_past(one["id"]), one["status"] != "have")):
             if (place := item["bar_id"]) not in self._at:
                 continue  # its bar is put away
             if not on_hand(item):
@@ -105,6 +109,10 @@ class Stock:
             ends = (n for n, one in enumerate(line, 1) if bars.ingredient(self.data, one).get("flavoured"))
             self._up[ingredient_id] = tuple(line[: next(ends, None)])
         return self._up[ingredient_id]
+
+    def is_past(self, item_id: str) -> bool:
+        """Whether it is past its best. It still counts; another that isn't goes first."""
+        return self.fresh.get(item_id, {}).get("state") == fresh.PAST
 
     def enough(self, item_id: str, need: float | None, taken: Taken = NOTHING) -> bool:
         """Whether an item has as many ml as are needed. It has, where nobody keeps track (SPEC §5)."""
@@ -141,20 +149,21 @@ class Stock:
         bought: frozenset[str] = frozenset(),
         need: float | None = None,
         taken: Taken = NOTHING,
+        swaps: bool = False,
     ) -> Way | None:
         """How a line asking for this is met at this bar, or None when no bar in use has it, or has
         enough of it.
 
         `item_id` is the bottle the line names. `bought` are ingredients to take as on hand here.
         `need` is how many ml the line asks for, where it asks for ml, and `taken` what the lines
-        before it take from which items.
+        before it take from which items. `swaps`: what the user lets stand in for it will do too.
         """
         if item_id is None and not bought and not taken:
-            key = (ingredient_id, bar_id, need)
+            key = (ingredient_id, bar_id, need, swaps)
             if key not in self._memo:
-                self._memo[key] = self._find(ingredient_id, bar_id, None, bought, frozenset(), need, taken)
+                self._memo[key] = self._find(ingredient_id, bar_id, None, bought, frozenset(), need, taken, swaps)
             return self._memo[key]
-        return self._find(ingredient_id, bar_id, item_id, bought, frozenset(), need, taken)
+        return self._find(ingredient_id, bar_id, item_id, bought, frozenset(), need, taken, swaps)
 
     def _find(
         self,
@@ -165,14 +174,16 @@ class Stock:
         making: frozenset[str],
         need: float | None = None,
         taken: Taken = NOTHING,
+        swaps: bool = False,
     ) -> Way | None:
         # 1. The bottle it names.
         if item_id is not None and self._has(item_id, (bar_id, None), need, taken):
-            return Way("bottle", item_id)
+            return Way("bottle", item_id, uses=(item_id,))
         # 2. The tree.
-        for place in (bar_id, None):
-            if (found := self.item_for(ingredient_id, place, need, taken)) is not None:
-                return Way("tree", found)
+        here = [one for place in (bar_id, None) if (one := self.item_for(ingredient_id, place, need, taken))]
+        if here:
+            found = min(here, key=self.is_past)
+            return Way("tree", found, uses=(found,))
         if any(ingredient_id in self.up(one) for one in bought):
             return Way("tree")
         # 3. Made from something here.
@@ -182,20 +193,28 @@ class Stock:
         # 4. A staple.
         if self.assumed(ingredient_id, bar_id):
             return Way("staple")
-        # 5. A swap the user allowed: Phase 6.
+        # 5. A swap the user allowed, there by any of the rules above.
+        allowed = bars.swaps_for(self.data, ingredient_id) if swaps else ()
+        instead = [
+            replace(way, swap=one)
+            for one in allowed
+            if (way := self._find(one, bar_id, None, bought, making, need, taken)) is not None
+        ]
+        if (swap := next((way for way in instead if not way.fetch), None)) is not None:
+            return swap
 
         # Not met here. At another bar in use?
         others = [bar for bar in self.bars if bar != bar_id]
         for other in others:
             if item_id is not None and self._has(item_id, (other,), need, taken):
-                return Way("bottle", fetch=(Fetch(ingredient_id, item_id, other),))
+                return Way("bottle", fetch=(Fetch(ingredient_id, item_id, other),), uses=(item_id,))
         for other in others:
             if (found := self.item_for(ingredient_id, other, need, taken)) is not None:
-                return Way("tree", fetch=(Fetch(ingredient_id, found, other),))
+                return Way("tree", fetch=(Fetch(ingredient_id, found, other),), uses=(found,))
         for other in others:
             if self.assumed(ingredient_id, other):
                 return Way("staple", fetch=(Fetch(ingredient_id, None, other),))
-        return made
+        return made or next(iter(instead), None)
 
     def _make(
         self, ingredient_id: str, bar_id: str, bought: frozenset[str], making: frozenset[str]
@@ -209,7 +228,12 @@ class Stock:
             parts = [self._find(source, bar_id, None, bought, making | {made}) for source in sources]
             if any(part is None for part in parts):
                 continue
-            way = Way("made", made=made, fetch=_distinct(part.fetch for part in parts if part))
+            way = Way(
+                "made",
+                made=made,
+                fetch=_distinct(part.fetch for part in parts if part),
+                uses=tuple(dict.fromkeys(one for part in parts if part for one in part.uses)),
+            )
             if best is None or len(way.fetch) < len(best.fetch):
                 best = way
         return best
@@ -254,7 +278,7 @@ def _ways(
     taken: dict[str, float] = {}
     for n in sorted(range(len(lines)), key=lambda n: (lines[n]["optional"], -(needs[n] or 0))):
         line, need = lines[n], needs[n]
-        ways[n] = way = stock.find(line["ingredient_id"], bar_id, line["item_id"], need=need, taken=taken)
+        ways[n] = way = stock.find(line["ingredient_id"], bar_id, line["item_id"], need=need, taken=taken, swaps=True)
         if need:
             for item_id in _used(way):
                 if amounts.left(stock.items[item_id]) is not None:
@@ -272,13 +296,18 @@ def _shown(line: Record, way: Way | None, stock: Stock, bar_id: str) -> Record |
             left = amounts.left(stock.items[some[0]])
             return {"how": "not_enough", "item_id": some[0], "left": left, "buy": buy}
         return {"how": "missing", "buy": buy}
+    past = [one for one in way.uses if stock.is_past(one)]
+    more = {"past": past} if past else {}
+    if way.swap:
+        fetch = [vars(one) for one in way.fetch]
+        return {"how": "swap", "use": way.swap, "item_id": way.item_id, "made": way.made, "fetch": fetch, **more}
     if way.fetch:
-        return {"how": "fetch", "fetch": [vars(one) for one in way.fetch], "made": way.made}
+        return {"how": "fetch", "fetch": [vars(one) for one in way.fetch], "made": way.made, **more}
     if way.made:
-        return {"how": "made", "made": way.made}
+        return {"how": "made", "made": way.made, **more}
     if line["item_id"] is not None and way.rule == "tree":
-        return {"how": "other_bottle", "item_id": way.item_id}
-    return None
+        return {"how": "other_bottle", "item_id": way.item_id, **more}
+    return {"how": "there", **more} if past else None
 
 
 def uses_ice(version: Record) -> bool:
@@ -287,7 +316,8 @@ def uses_ice(version: Record) -> bool:
 
 
 def match(stock: Stock, version: Record, bar_id: str) -> Record:
-    """How ready a version is at a bar: its state, what to buy, what to fetch, and each line."""
+    """How ready a version is at a bar: its state, what to buy, what to fetch, what stands in for what,
+    which items in it are past their best, and each line."""
     lines = [*version["lines"], *version["garnish"]]
     ways, taken = _ways(stock, lines, bar_id, [amounts.needed(line) for line in lines])
     needed = [(line, way) for line, way in zip(lines, ways, strict=True) if not line["optional"]]
@@ -296,10 +326,19 @@ def match(stock: Stock, version: Record, bar_id: str) -> Record:
     buy = _to_buy(stock, [line for line, way in needed if way is None], bar_id, taken)
     fetch = _distinct(way.fetch for _, way in needed if way)
     shown = [_shown(line, way, stock, bar_id) for line, way in zip(lines, ways, strict=True)]
+    swaps = [{"for": line["ingredient_id"], "use": way.swap} for line, way in needed if way and way.swap]
+    # Every item in it, and whether it has to be there.
+    uses: dict[str, bool] = {}
+    for line, way in zip(lines, ways, strict=True):
+        for item_id in way.uses if way else ():
+            uses[item_id] = uses.get(item_id, False) or not line["optional"]
     return {
-        "state": SHORT if buy else FETCH if fetch else READY,
+        "state": SHORT if buy else FETCH if fetch else SWAP if swaps else READY,
         "buy": buy,
         "fetch": [vars(one) for one in fetch],
+        "swaps": [one for n, one in enumerate(swaps) if one not in swaps[:n]],
+        "past": [one for one in uses if stock.is_past(one)],
+        "uses": uses,
         "lines": shown[: len(version["lines"])],
         "garnish": shown[len(version["lines"]) :],
     }
@@ -323,26 +362,32 @@ def _to_buy(stock: Stock, missing: list[Record], bar_id: str, taken: Taken) -> l
 
 
 def poured_from(
-    data: Data, lines: list[Record], bar_id: str, needs: list[float | None], before: Iterable[str] = ()
+    data: Data,
+    lines: list[Record],
+    bar_id: str,
+    needs: list[float | None],
+    before: Iterable[str] = (),
+    today: date | None = None,
 ) -> list[str | None]:
     """Which item each line of a drink was poured from, for the log (SPEC §4, Pour).
 
     The same answer as the recipe gives. Where there isn't enough, it is what there is; and `before`
     are the items it was poured from according to the log, which it still is when it is corrected.
     """
-    stock = Stock(data, bar_id)
+    stock = Stock(data, bar_id, today)
     kept: list[Record] = []
     for line in lines:
+        will_do = {line["ingredient_id"], *bars.swaps_for(data, line["ingredient_id"])}
         fits = (
             one
             for one in before
-            if one in stock.items and line["ingredient_id"] in stock.up(stock.items[one]["ingredient_id"])
+            if one in stock.items and will_do.intersection(stock.up(stock.items[one]["ingredient_id"]))
         )
         kept.append({**line, "item_id": line["item_id"] or next(fits, None)})
     ways, _ = _ways(stock, kept, bar_id, needs)
     found: list[str | None] = []
     for line, way in zip(kept, ways, strict=True):
-        used = _used(way or stock.find(line["ingredient_id"], bar_id, line["item_id"]))
+        used = _used(way or stock.find(line["ingredient_id"], bar_id, line["item_id"], swaps=True))
         found.append(used[0] if used else None)
     return found
 
@@ -404,6 +449,41 @@ def _buy_next(stock: Stock, versions: dict[str, Record], found_at_one: dict[str,
     return sorted(found, key=lambda one: (not one["wanted"], -len(one["versions"])))
 
 
+# How many drinks to name for something that wants using.
+FIRST_DRINKS = 3
+
+
+def _use_first(stock: Stock, versions: dict[str, Record], matched: dict[str, Record], bar_id: str) -> list[Record]:
+    """What is close to past its best at a bar, the soonest first, and what to make with it (SPEC §7c)."""
+    close = {
+        item["id"]: stock.fresh[item["id"]]["until"]
+        for item in stock.items.values()
+        if item["bar_id"] in (bar_id, None)
+        and not item["not_first"]
+        and stock.fresh.get(item["id"], {}).get("state") == fresh.CLOSE
+    }
+    if not close:
+        return []
+    found: dict[str, dict[str, tuple[Any, Record]]] = {one: {} for one in close}
+    for version_id, version in versions.items():
+        match = matched[version_id]
+        if match["state"] == SHORT:
+            continue
+        for item_id in (used := close.keys() & match["uses"].keys()):
+            # Now before after a fetch, two things used up before one, and in it before beside it.
+            order = (match["state"] == FETCH, -len(used), not match["uses"][item_id], STATES.index(match["state"]))
+            drinks, drink_id = found[item_id], version["drink_id"]
+            if drink_id not in drinks or order < drinks[drink_id][0]:
+                drinks[drink_id] = (order, {"drink_id": drink_id, "version_id": version_id, "state": match["state"]})
+    return [
+        {
+            "item_id": item_id,
+            "drinks": [one for _, one in sorted(found[item_id].values(), key=lambda pair: pair[0])[:FIRST_DRINKS]],
+        }
+        for item_id in sorted(close, key=lambda one: close[one])
+    ]
+
+
 def _used_up(stock: Stock) -> list[Record]:
     """What is out at a bar in use, and which other bars have it."""
     found = []
@@ -421,17 +501,17 @@ def _used_up(stock: Stock) -> list[Record]:
     return found
 
 
-def matches(data: Data) -> Record:
+def matches(data: Data, today: date | None = None) -> Record:
     """Everything the panel and the sensors ask, for every bar in use.
 
     - `bars`, by bar: `versions` (each one's match), `drinks` (each one's most ready version, the
-      house version on a tie) and `served` (what is served as it is).
+      house version on a tie), `served` (what is served as it is) and `first` (what to use first).
     - `drinks`: how ready each drink is at its best, and at which bars, with which version.
     - `buy_next`, and `out` (what is used up).
 
     A drink the user has hidden has its matches, for its own page, but is in none of the lists.
     """
-    stock = Stock(data)
+    stock = Stock(data, today=today)
     versions = {**catalog.VERSIONS, **data["versions"]}
     of_drink: dict[str, list[str]] = {}
     for version_id, version in versions.items():
@@ -444,11 +524,15 @@ def matches(data: Data) -> Record:
         if (house := drink.get("house_version_id")) in own:
             own.sort(key=lambda one, house=house: one != house)
 
+    shown = {vid: version for vid, version in versions.items() if version["drink_id"] not in hidden}
     by_bar: dict[str, Record] = {}
     for bar_id in stock.bars:
         found = {version_id: match(stock, version, bar_id) for version_id, version in versions.items()}
         best = {drink_id: min(own, key=lambda one: rank(found[one])) for drink_id, own in of_drink.items()}
-        by_bar[bar_id] = {"versions": found, "drinks": best, "served": _served(stock, bar_id)}
+        first = _use_first(stock, shown, found, bar_id)
+        for one in found.values():
+            del one["uses"]  # only for this, and far too much to send
+        by_bar[bar_id] = {"versions": found, "drinks": best, "served": _served(stock, bar_id), "first": first}
 
     drinks: dict[str, Record] = {}
     for drink_id in of_drink:
@@ -465,7 +549,6 @@ def matches(data: Data) -> Record:
             ],
         }
 
-    shown = {vid: version for vid, version in versions.items() if version["drink_id"] not in hidden}
     wanted = {one["drink_id"] for one in data["wants"].values() if one["drink_id"] and not one["done_on"]}
     return {
         "bars": by_bar,

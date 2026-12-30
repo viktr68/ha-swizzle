@@ -34,7 +34,8 @@ export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times 
     return html`<li>
       <span class="amount">${amountText(amount)}</span>
       <span class="what">${lineName(line, book.catalog, amount.amount)}${about.length ? html` <span class="about">${about.join(" · ")}</span>` : nothing}
-        ${found ? html`<span class="atbar ${found.how}">${at!.ready.line(found, line.ingredient_id)}</span>` : nothing}</span>
+        ${found && found.how !== "there" ? html`<span class="atbar ${found.how}">${at!.ready.line(found, line.ingredient_id)}</span>` : nothing}
+        ${found?.past ? html`<span class="atbar">${at!.ready.past(found.past)}</span>` : nothing}</span>
     </li>`;
   });
 }

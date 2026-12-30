@@ -11,7 +11,7 @@ from datetime import UTC, date, datetime
 from typing import Any
 from uuid import uuid4
 
-from . import catalog, records
+from . import catalog, fresh, records
 from .messages import SwizzleError
 from .records import Data, Record
 
@@ -37,6 +37,7 @@ ITEM_DEFAULTS: Record = {
     "bought_on": None,
     "opened_on": None,
     "best_before": None,
+    "not_first": False,  # left out of Use these first, until it is bought or opened again (SPEC §7c)
     "location": None,
     "serve": False,
     "glass": None,  # as its style says (SPEC §4b)
@@ -52,8 +53,22 @@ IDENTITY = (
     *("size_ml", "empty_g", "full_g"),
 )
 # What was in the bottle that is in use, and when that was known.
-CONTENTS = ("status", "count", "remaining_ml", "amount_at", "bought_on", "opened_on", "best_before")
+CONTENTS = ("status", "count", "remaining_ml", "amount_at", "bought_on", "opened_on", "best_before", "not_first")
 WEIGHTS = ("empty_g", "full_g")
+
+
+# What one of the user's own ingredients says, with the values of a new one.
+INGREDIENT_DEFAULTS: Record = {
+    "name": None,
+    "parent_id": None,
+    "kind": None,
+    "abv": None,
+    "glass": None,
+    "density": None,
+    "flavoured": False,  # counts only for a line that asks for it (SPEC §5)
+    "fresh_days": None,  # as what is above it, else its kind (SPEC §6b)
+    "substitutes": [],  # what may stand in for it (SPEC §5, rule 5)
+}
 
 
 # --- First run -------------------------------------------------------------
@@ -142,9 +157,7 @@ def save_ingredient(data: Data, values: Record, ingredient_id: str | None, user_
     """Make one of the user's own ingredients, or change it. One under another is of its kind."""
     own = data["ingredients"]
     current = records.get(own, ingredient_id) if ingredient_id is not None else {}
-    fields = ("name", "parent_id", "kind", "abv", "glass", "density")
-    merged = {key: current.get(key) for key in fields}
-    merged |= values
+    merged = {**INGREDIENT_DEFAULTS, **{key: current[key] for key in INGREDIENT_DEFAULTS if key in current}, **values}
     if not merged["name"]:
         raise SwizzleError("name_missing")
     if merged["parent_id"] is not None:
@@ -153,6 +166,9 @@ def save_ingredient(data: Data, values: Record, ingredient_id: str | None, user_
         merged["kind"] = ingredient(data, merged["parent_id"])["kind"]
     elif merged["kind"] is None:
         raise SwizzleError("kind_missing")
+    else:
+        merged["flavoured"] = False  # there is nothing above it that it could be taken for
+    _check_swaps(data, ingredient_id, merged["substitutes"])
     if ingredient_id is None:
         record = records.new(merged, user_id)
         own[record["id"]] = record
@@ -165,7 +181,7 @@ def save_ingredient(data: Data, values: Record, ingredient_id: str | None, user_
     return current
 
 
-def _say(data: Data, ingredient_id: str, key: str, value: Any) -> Record:
+def say(data: Data, ingredient_id: str, key: str, value: Any) -> Record:
     """What the user says of an ingredient, also a built-in one. None: as it was."""
     if (own := data["ingredients"].get(ingredient_id)) is not None:
         return records.changed(own, {key: value})
@@ -181,12 +197,33 @@ def _say(data: Data, ingredient_id: str, key: str, value: Any) -> Record:
 
 def set_glass(data: Data, ingredient_id: str, glass: str | None) -> Record:
     """What a style is served in (SPEC §4b). None: as built in, or as what is above it says."""
-    return _say(data, ingredient_id, "glass", glass)
+    return say(data, ingredient_id, "glass", glass)
 
 
 def set_density(data: Data, ingredient_id: str, density: float | None) -> Record:
     """Grams per ml, for weighing (SPEC §6a). None: as built in, or as what is above it says."""
-    return _say(data, ingredient_id, "density", density)
+    return say(data, ingredient_id, "density", density)
+
+
+def swaps_for(data: Data, ingredient_id: str) -> list[str]:
+    """What the user lets stand in for an ingredient, the first choice first (SPEC §5, rule 5)."""
+    said = data["ingredient_overrides"].get(ingredient_id) or data["ingredients"].get(ingredient_id) or {}
+    return said.get("substitutes") or []
+
+
+def _check_swaps(data: Data, ingredient_id: str | None, substitutes: list[str]) -> None:
+    for one in substitutes:
+        ingredient(data, one)
+        if one == ingredient_id:
+            raise SwizzleError("swap_itself")
+
+
+def set_swaps(data: Data, ingredient_id: str, substitutes: list[str]) -> Record:
+    """What may stand in for an ingredient, also a built-in one. It goes one way."""
+    ingredient(data, ingredient_id)
+    _check_swaps(data, ingredient_id, substitutes)
+    wanted = list(dict.fromkeys(substitutes))
+    return say(data, ingredient_id, "substitutes", wanted if ingredient_id in data["ingredients"] else wanted or None)
 
 
 def recipe_lines(data: Data) -> Iterator[Record]:
@@ -213,6 +250,10 @@ def delete_ingredient(data: Data, ingredient_id: str) -> None:
         i["parent_id"] == ingredient_id for i in data["ingredients"].values()
     ) or any(line["ingredient_id"] == ingredient_id for line in (*recipe_lines(data), *_poured_lines(data))):
         raise SwizzleError("ingredient_in_use")
+    # What it stood in for has to do without.
+    for other in [*data["ingredients"], *data["ingredient_overrides"]]:
+        if ingredient_id in (swaps := swaps_for(data, other)):
+            set_swaps(data, other, [one for one in swaps if one != ingredient_id])
     del data["ingredients"][ingredient_id]
 
 
@@ -348,6 +389,8 @@ def save_item(data: Data, values: Record, item_id: str | None, user_id: str | No
         item = records.get(data["items"], item_id)
         _check_item(data, values)
         before = dict(item)
+        if any(values.get(day) and values[day] != item[day] for day in ("bought_on", "opened_on")):
+            values = {"not_first": False, **values}
         _agree(records.changed(item, _again(item, values)))
         _weighed(data, item, before, values)
         _stamp(item, before, values)
@@ -362,8 +405,12 @@ def save_item(data: Data, values: Record, item_id: str | None, user_id: str | No
     return item
 
 
-def add_item(data: Data, values: Record, user_id: str | None) -> Record:
-    """A new item. Whether it starts out served as it is comes from the tree, else its kind (SPEC §4a)."""
+def add_item(data: Data, values: Record, user_id: str | None, today: date | None = None) -> Record:
+    """A new item. Whether it starts out served as it is comes from the tree, else its kind (SPEC §4a).
+    What keeps from the day it is bought was bought `today`, unless that is said (SPEC §6b)."""
+    if today and values.get("ingredient_id") is not None and "bought_on" not in values and values.get("status") != "out":
+        if fresh.counts_from(data, values["ingredient_id"]) == fresh.BOUGHT:
+            values = {**values, "bought_on": today.isoformat()}
     if "serve" not in values and values.get("ingredient_id") is not None:
         serve = inherited(data, values["ingredient_id"], "serve")
         if serve is None:
@@ -377,7 +424,7 @@ def set_status(data: Data, item_id: str, status: str, today: date) -> Record:
     item = records.get(data["items"], item_id)
     values: Record = {"status": status}
     if item["status"] == "out" and status != "out":
-        values |= {"bought_on": today.isoformat(), "opened_on": None, "best_before": None}
+        values |= {"bought_on": today.isoformat(), "opened_on": None, "best_before": None, "not_first": False}
     return save_item(data, values, item_id, None)
 
 
@@ -386,7 +433,7 @@ def open_spare(data: Data, item_id: str, today: date) -> Record:
     item = records.get(data["items"], item_id)
     if item["spares"] < 1:
         raise SwizzleError("no_spares")
-    values = {"spares": item["spares"] - 1, "status": "have", "opened_on": today.isoformat()}
+    values = {"spares": item["spares"] - 1, "status": "have", "opened_on": today.isoformat(), "not_first": False}
     if item["remaining_ml"] is not None:
         values |= {"remaining_ml": item["size_ml"], "amount_at": _said_now()}
     return records.changed(item, values)

@@ -6,16 +6,15 @@ import { api, STATUSES, type Bar, type Item, type Status } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import { rememberBar, rememberedBar, rememberedGroup, rememberGroup } from "./device.ts";
-import { language, t, type Key } from "./i18n/index.ts";
-import { ALL, groupItems, inUse, isPast, itemName, pickBar, sectionsFor, stock, type Section } from "./model";
+import { beginText, reason, showDate } from "./freshness.ts";
+import { t, type Key } from "./i18n/index.ts";
+import { ALL, groupItems, inUse, itemName, pickBar, sectionsFor, stock, type Section } from "./model";
 import { follow, toPath } from "./nav";
 import { amountText } from "./recipes";
+import { beginItem } from "./pour-parts";
 import { listOffer } from "./shopping-list";
 import { shared } from "./styles";
 import { fromMl } from "./units";
-
-export const showDate = (day: string): string =>
-  new Date(`${day}T12:00:00`).toLocaleDateString(language(), { day: "numeric", month: "short", year: "numeric" });
 
 class BarView extends LitElement {
   static properties = { app: { attribute: false }, _choice: { state: true }, _by: { state: true } };
@@ -116,22 +115,25 @@ class BarView extends LitElement {
   }
 
   private row(item: Item) {
-    const { catalog, canEdit } = this.app;
+    const { catalog, canEdit, data } = this.app;
     const name = itemName(item, catalog);
+    const fresh = data.fresh[item.id];
+    const why = fresh?.state ? fresh.why : null;
+    const begin = canEdit ? beginText(item, fresh, catalog) : undefined;
     const path = toPath("bar", "item", item.id);
     const about = [
       item.label ? catalog.name(item.ingredient_id) : "",
       item.count ? t("bar.count", { count: item.count }) : "",
       item.remaining_ml && item.status !== "out" ? t("bar.left", { amount: this.amount(item.remaining_ml) }) : "",
       item.spares && item.status !== "out" ? t("bar.spares", { count: item.spares }) : "",
-      item.opened_on && item.status !== "out" ? t("bar.opened", { date: showDate(item.opened_on) }) : "",
-      item.best_before && item.status !== "out" && !isPast(item) ? t("bar.bestBefore", { date: showDate(item.best_before) }) : "",
+      item.opened_on && why !== "opened" && item.status !== "out" ? t("bar.opened", { date: showDate(item.opened_on) }) : "",
+      item.best_before && why !== "best_before" && item.status !== "out" ? t("bar.bestBefore", { date: showDate(item.best_before) }) : "",
     ].filter(Boolean);
     return html`<div class="row ${item.status}">
       <a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
         <span class="name">${name}</span>
         ${about.length ? html`<span class="muted">${about.join(" · ")}</span>` : nothing}
-        ${isPast(item) ? html`<span class="past">${t("bar.past", { date: showDate(item.best_before!) })}</span>` : nothing}
+        ${why ? html`<span class=${fresh.state!}>${t(fresh.state === "past" ? "fresh.past" : "fresh.close", { reason: reason(item, fresh, catalog) })}</span>` : nothing}
       </a>
       <div class="status" role="group" aria-label=${t("bar.statusOf", { name })}>
         ${STATUSES.map(
@@ -140,6 +142,7 @@ class BarView extends LitElement {
           </button>`,
         )}
       </div>
+      ${begin ? html`<div class="spare"><button aria-label=${`${begin}: ${name}`} @click=${() => beginItem(this.app, item, begin)}>${begin}</button></div>` : nothing}
       ${item.status === "out" && item.spares && canEdit
         ? html`<div class="spare">
             ${t("bar.sparesLeft", { count: item.spares })}
@@ -227,8 +230,11 @@ class BarView extends LitElement {
       .row .muted {
         font-size: 13px;
       }
-      .row .past {
+      .row .past,
+      .row .close {
         font-size: 13px;
+      }
+      .row .past {
         color: var(--error-color, #db4437);
       }
       .row.out .name {

@@ -1,4 +1,4 @@
-"""Photos of drinks, bottles and pours (SPEC §3): checked, made smaller and freed of what the camera
+"""Photos of drinks, versions, bottles and pours (SPEC §3): checked, made smaller and freed of what the camera
 wrote in them, kept in the config folder and served only to who is signed in.
 """
 
@@ -32,7 +32,7 @@ EDGE = 2048
 THUMB_EDGE = 480
 QUALITY = 85
 UNUSED_FOR = timedelta(days=1)  # how long an upload waits to be put somewhere
-MOST = 20  # on one drink, item or pour
+MOST = 20  # on one drink, version, item or pour
 
 
 def directory(hass: HomeAssistant) -> Path:
@@ -86,15 +86,15 @@ def remove_files(folder: Path, gone: list[Record]) -> None:
 
 
 def _holder(data: Data, of: str, record_id: str) -> Record:
-    """The photos of a drink, an item or a pour."""
-    if of == "drink":
-        recipes.drink(data, record_id)
-        return data["drinks"].get(record_id) or data["drink_overrides"].get(record_id, {})
+    """What has the photos of a drink, a version, an item or a pour. Of something built in, that is
+    what the user changed on it."""
+    if record_id in {"drink": catalog.DRINKS, "version": catalog.VERSIONS}.get(of, {}):
+        return data[f"{of}_overrides"].get(record_id, {})
     return records.get(data[f"{of}s"], record_id)
 
 
 def put(data: Data, of: str, record_id: str, photo_ids: list[str], user_id: str) -> Record:
-    """Which photos a drink, an item or a pour has, in their order. A new one is the caller's own."""
+    """Which photos a drink, a version, an item or a pour has, in their order. A new one is the caller's own."""
     holder = _holder(data, of, record_id)
     had = holder.get("photo_ids") or []
     if len(photo_ids) > MOST:
@@ -107,6 +107,8 @@ def put(data: Data, of: str, record_id: str, photo_ids: list[str], user_id: str)
         data["photos"][photo_id]["placed"] = True
     if of == "drink" and record_id in catalog.DRINKS:
         return recipes.set_photos(data, record_id, photo_ids)
+    if of == "version" and record_id in catalog.VERSIONS:
+        return recipes.set_version_photos(data, record_id, photo_ids)
     return records.changed(holder, {"photo_ids": photo_ids})
 
 
@@ -114,7 +116,7 @@ def sweep(data: Data, now: datetime) -> list[Record]:
     """Take out the photos nothing refers to: at once when they were somewhere, else after a day."""
     used = {
         photo_id
-        for name in ("drinks", "drink_overrides", "items", "pours")
+        for name in ("drinks", "drink_overrides", "versions", "version_overrides", "items", "pours")
         for record in data[name].values()
         for photo_id in record.get("photo_ids") or ()
     }

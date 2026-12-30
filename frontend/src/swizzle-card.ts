@@ -6,6 +6,7 @@ import "./i18n/panel.ts";
 import { setLanguageCode } from "./i18n/index.ts";
 import "./card-tonight";
 import "./card-bar";
+import "./card-first";
 import "./card-drink";
 
 // The card picker reads the cards' names at once when it opens, so the language has to be here before.

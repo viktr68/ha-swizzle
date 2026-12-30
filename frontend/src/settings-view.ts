@@ -1,13 +1,18 @@
-// The Settings tab: bars, places, and the user's own ingredients.
+// The Settings tab: bars, places, the user's own ingredients, swaps, who may only look, and files.
 
 import { LitElement, html, css, nothing } from "lit";
 import { api, GLASSES, MEASURES, WEIGHTS, type Bar, type Place } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
+import "./access-card";
 import "./delete-button";
-import { t } from "./i18n/index.ts";
-import { inUse } from "./model";
+import "./files-card";
+import { t, type Key } from "./i18n/index.ts";
+import { chosen, flavouredField, ingredientOptions, placed } from "./ingredient-select";
+import { keepsFields, keepsFrom } from "./keeps";
+import { inUse, type Ingredient } from "./model";
 import { shared } from "./styles";
+import { setSwaps } from "./swap-form";
 import { parseAmount, showNumber, toMl, toStep } from "./units";
 
 /** Icons for a bar. A short list: what a home bar looks like, inside and out. */
@@ -21,18 +26,20 @@ const SCALE_UNITS = ["g", "kg", "oz", "lb"];
 const CAN_ADD = 1;
 
 class SettingsView extends LitElement {
-  static properties = { app: { attribute: false }, _open: { state: true }, _icon: { state: true } };
+  static properties = { app: { attribute: false }, _open: { state: true }, _icon: { state: true }, _own: { state: true }, _under: { state: true } };
   app!: App;
   /** The bar whose form is open: its id, or "new". */
   _open = "";
   _icon = ICONS[0];
+  /** The ingredient whose form is open, and what it is put under there. */
+  _own = "";
+  _under = "";
 
   render() {
     const { data, catalog, canEdit } = this.app;
     const own = catalog.own();
     const { locations } = data.settings;
     return html`
-      ${canEdit ? nothing : html`<p class="muted">${t("settings.readOnly")}</p>`}
       <section class="card">
         <h2>${t("settings.bars")}</h2>
         <p class="muted">${t("settings.barsHint")}</p>
@@ -71,16 +78,77 @@ class SettingsView extends LitElement {
       <section class="card">
         <h2>${t("settings.own")}</h2>
         <p class="muted">${t(own.length ? "settings.ownHint" : "settings.ownNone")}</p>
-        ${own.map(
-          (one) => html`<div class="line">
-            <input aria-label=${t("add.ownName")} maxlength="80" ?disabled=${!canEdit} .value=${one.name} @change=${(ev: Event) => this.renameOwn(one.id, one.name, ev.target as HTMLInputElement)} />
-            ${canEdit
-              ? html`<swizzle-delete-button label=${`${t("common.delete")}: ${one.name}`} @confirmed=${() => this.app.run(api.deleteIngredient(this.app.hass, one.id))}></swizzle-delete-button>`
-              : nothing}
-          </div>`,
-        )}
+        ${own.map((one) => (this._own === one.id ? this.ownForm(one) : this.own(one)))}
       </section>
+      ${this.swaps()}
+      ${data.access.admin ? html`<swizzle-access-card .app=${this.app}></swizzle-access-card>` : nothing}
+      ${canEdit ? html`<swizzle-files-card .app=${this.app}></swizzle-files-card>` : nothing}
     `;
+  }
+
+  private own(one: Ingredient) {
+    const { catalog, canEdit } = this.app;
+    const about = [catalog.above(one.id).join(" › ") || t(`kind.${one.kind}` as Key), one.flavoured ? t("settings.flavoured") : ""].filter(Boolean).join(" · ");
+    return html`<div class="bar">
+      <span class="name">${one.name}<span class="hint">${about}</span></span>
+      ${canEdit ? html`<button aria-label=${t("settings.editBar", { name: one.name })} class="icon" @click=${() => this.editOwn(one)}><ha-icon icon="mdi:pencil"></ha-icon></button>` : nothing}
+    </div>`;
+  }
+
+  private editOwn(one: Ingredient) {
+    this._own = one.id;
+    this._under = placed(one);
+  }
+
+  private ownForm(one: Ingredient) {
+    const { catalog, hass, run } = this.app;
+    return html`<form class="barform" @submit=${(ev: SubmitEvent) => this.saveOwn(ev, one)}>
+      <label>${t("add.ownName")}<input name="name" required maxlength="80" .value=${one.name} /></label>
+      <label>${t("add.ownUnder")}
+        <select name="under" required @change=${(ev: Event) => (this._under = (ev.target as HTMLSelectElement).value)}>${ingredientOptions(catalog, this._under, true)}</select>
+      </label>
+      ${flavouredField(catalog, this._under, one.flavoured)}
+      ${keepsFields(catalog, one.id)}
+      <div class="actions">
+        <button class="primary">${t("common.save")}</button>
+        <button type="button" @click=${() => (this._own = "")}>${t("common.cancel")}</button>
+        <swizzle-delete-button label=${`${t("common.delete")}: ${one.name}`} @confirmed=${() => run(api.deleteIngredient(hass, one.id))}></swizzle-delete-button>
+      </div>
+    </form>`;
+  }
+
+  private async saveOwn(ev: SubmitEvent, one: Ingredient) {
+    ev.preventDefault();
+    const form = new FormData(ev.target as HTMLFormElement);
+    const { catalog, hass, run } = this.app;
+    const keeps = keepsFrom(form, catalog, one.id);
+    const values = { name: String(form.get("name")).trim(), ...chosen(String(form.get("under"))), flavoured: form.has("flavoured") };
+    if (!(await run(api.saveIngredient(hass, values, one.id)))) return;
+    if (keeps !== undefined && (await run(api.setFresh(hass, one.id, keeps))) === undefined) return;
+    this._own = "";
+  }
+
+  /** What the household lets stand in for what (SPEC §5, rule 5). */
+  private swaps() {
+    const { catalog, canEdit } = this.app;
+    const swapped = catalog.swapped();
+    if (!canEdit && !swapped.length) return nothing;
+    const remove = (one: Ingredient, use: Ingredient) =>
+      setSwaps(this.app, one.id, catalog.swaps(one.id).filter((other) => other.id !== use.id).map((other) => other.id), t("swap.removed", { use: use.name, for: catalog.inline(one.id) }));
+    return html`<section class="card">
+      <h2>${t("swap.settings")}</h2>
+      <p class="muted">${t("swap.hint")}</p>
+      ${swapped.flatMap((one) =>
+        catalog.swaps(one.id).map((use) => {
+          const text = t("swap.one", { use: use.name, for: catalog.inline(one.id) });
+          return html`<div class="bar">
+            <span class="name">${text}</span>
+            ${canEdit ? html`<button class="icon" aria-label=${t("settings.removePlace", { name: text })} @click=${() => remove(one, use)}><ha-icon icon="mdi:close"></ha-icon></button>` : nothing}
+          </div>`;
+        }),
+      )}
+      ${canEdit ? html`<swizzle-swap-form .app=${this.app}></swizzle-swap-form>` : nothing}
+    </section>`;
   }
 
   /** Which to-do list things are put on (SPEC §8a), and what is wrong with it when something is. */
@@ -233,11 +301,6 @@ class SettingsView extends LitElement {
     const name = input.value.trim();
     const saved = name && (await this.savePlaces(this.app.data.settings.locations.map((one) => (one.id === place.id ? { ...one, name } : one))));
     if (!saved) input.value = place.name;
-  }
-
-  private async renameOwn(id: string, was: string, input: HTMLInputElement) {
-    const name = input.value.trim();
-    if (!name || !(await this.app.run(api.saveIngredient(this.app.hass, { name }, id)))) input.value = was;
   }
 
   static styles = [

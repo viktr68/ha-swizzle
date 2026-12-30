@@ -17,14 +17,16 @@ def store(loaded_entry):
     return loaded_entry.runtime_data.store
 
 
+KEYS = ("ready", "one_short", "low", "out", "past_best")
+
+
 def _state(hass: HomeAssistant, key: str):
     return hass.states.get(f"sensor.swizzle_{key}")
 
 
 async def test_an_empty_bar(hass: HomeAssistant, store) -> None:
-    states = {key: _state(hass, key).state for key in ("ready", "one_short", "low", "out")}
-    assert states == {"ready": "0", "one_short": "0", "low": "0", "out": "0"}
-    assert _state(hass, "past_best") is None  # comes with the freshness windows
+    states = {key: _state(hass, key).state for key in KEYS}
+    assert states == dict.fromkeys(KEYS, "0")
 
 
 async def test_they_follow_the_bars(hass: HomeAssistant, store) -> None:
@@ -50,8 +52,8 @@ async def test_they_follow_the_bars(hass: HomeAssistant, store) -> None:
     ready = _state(hass, "ready")
     assert (ready.state, ready.attributes["unit_of_measurement"]) == ("2", "drinks")
     assert ready.attributes["bars"] == [
-        {"bar": "Bar", "drinks": ["Gin and Tonic"]},
-        {"bar": "Cart", "drinks": ["Moscow Mule"]},
+        {"bar": "Bar", "drinks": ["Gin and Tonic"], "with_a_swap": []},
+        {"bar": "Cart", "drinks": ["Moscow Mule"], "with_a_swap": []},
     ]
     one_short = _state(hass, "one_short")
     assert {"buy": "Campari", "drinks": ["Negroni"]} in one_short.attributes["buy_next"]
@@ -75,7 +77,7 @@ async def test_the_ids_are_the_same_in_every_language(hass: HomeAssistant, hass_
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     ids = {e.entity_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)}
-    assert ids == {f"sensor.swizzle_{key}" for key in ("ready", "one_short", "low", "out")}
+    assert ids == {f"sensor.swizzle_{key}" for key in KEYS}
     assert _state(hass, "ready").name == "Swizzle Drinkar som går att göra"
 
 
@@ -83,3 +85,15 @@ async def test_they_go_when_it_is_unloaded(hass: HomeAssistant, loaded_entry) ->
     assert await hass.config_entries.async_unload(loaded_entry.entry_id)
     await hass.async_block_till_done()
     assert _state(hass, "ready").state == "unavailable"
+
+
+async def test_ready_with_a_swap_says_which(hass: HomeAssistant, store) -> None:
+    home = next(iter(store.data["bars"]))
+    for one in ("gin", "aperol", "sweet_vermouth"):
+        bars.add_item(store.data, {"bar_id": home, "ingredient_id": one}, None)
+    bars.set_swaps(store.data, "campari", ["aperol"])
+    store.async_changed()
+    await hass.async_block_till_done()
+    at = _state(hass, "ready").attributes["bars"][0]
+    assert "Negroni" in at["drinks"]
+    assert {"drink": "Negroni", "swaps": [{"for": "Campari", "use": "Aperol"}]} in at["with_a_swap"]

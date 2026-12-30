@@ -4,6 +4,7 @@ Every websocket command and every action carries a mark:
 - `shared`: changes what the household shares; refused for a read-only user.
 - `own`: the caller's own pours and ratings; the handler checks whose they are.
 - `reads`: changes nothing.
+- `admin`: only for an admin of the home: who may only look, and everybody's data in one file.
 A test fails when a `swizzle/*` command or a `swizzle.*` action has no mark. What Assist changes is
 asked about here too (`check_shared`).
 """
@@ -26,7 +27,8 @@ ATTR = "swizzle_access"
 SHARED = "shared"
 OWN = "own"
 READS = "reads"
-KINDS = (SHARED, OWN, READS)
+ADMIN = "admin"
+KINDS = (SHARED, OWN, READS, ADMIN)
 SETTING = "read_only_users"
 CODE = "unauthorized"
 
@@ -62,6 +64,19 @@ def check_shared(settings: dict[str, Any], user: User | None) -> None:
     """A read-only user doesn't change what the household shares."""
     if is_read_only(settings, user):
         raise SwizzleError("read_only")
+
+
+def check_admin(user: User | None) -> None:
+    """Some things are for an admin of the home."""
+    if user is not None and not user.is_admin:
+        raise SwizzleError("admins_only")
+
+
+async def async_people(hass: HomeAssistant) -> list[dict[str, Any]]:
+    """The people who sign in here, by name. Not what Home Assistant uses itself, nor who was shut out."""
+    users = [one for one in await hass.auth.async_get_users() if one.is_active and not one.system_generated]
+    people = [{"id": one.id, "name": one.name or "", "admin": one.is_admin} for one in users]
+    return sorted(people, key=lambda one: one["name"].casefold())
 
 
 def for_panel(settings: dict[str, Any], user: User | None) -> dict[str, Any]:
@@ -121,3 +136,18 @@ def own(func: Callable) -> Callable:
 def reads(func: Callable) -> Callable:
     """Changes nothing."""
     return _mark(func, READS)
+
+
+def admin(func: Callable) -> Callable:
+    """A command for the home's admins only."""
+
+    @wraps(func)
+    async def handler(hass: HomeAssistant, connection: Any, msg: dict[str, Any]) -> None:
+        try:
+            check_admin(connection.user)
+        except SwizzleError as err:
+            send_error(connection, msg["id"], CODE, err.key)
+            return
+        await func(hass, connection, msg)
+
+    return _mark(handler, ADMIN)
