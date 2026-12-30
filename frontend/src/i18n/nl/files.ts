@@ -36,6 +36,7 @@ export default {
   wants: { one: "{count} op de lijst “Wil ik maken”", other: "{count} op de lijst “Wil ik maken”" },
   menus: { one: "{count} drankkaart", other: "{count} drankkaarten" },
   evenings: { one: "{count} avond", other: "{count} avonden" },
+  blind_tests: { one: "{count} blindproeverij", other: "{count} blindproeverijen" },
   places: "Plekken: {names}",
   favourites: { one: "{count} favoriet", other: "{count} favorieten" },
   photos: { one: "{count} foto", other: "{count} foto's" },

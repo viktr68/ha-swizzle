@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from . import catalog, records
-from .bars import ingredient, on_menus
+from .bars import in_blind_tests, ingredient, on_menus
 from .messages import SwizzleError
 from .records import Data, Record
 
@@ -100,6 +100,8 @@ def delete_drink(data: Data, drink_id: str) -> None:
     for one in versions_of(data, drink_id):
         _leave_the_log(data, one)
         on_menus(data, "version_id", one["id"], None)
+        in_blind_tests(data, "version_id", one["id"], None, {"version": one["name"]})
+    in_blind_tests(data, "drink_id", drink_id, None, {"drink": name})
     for pour in data["pours"].values():
         if pour["drink_id"] == drink_id:
             pour["drink_id"] = None
@@ -242,3 +244,4 @@ def delete_version(data: Data, version_id: str) -> None:
     elif data["drinks"][drink_id]["house_version_id"] == version_id:
         records.changed(data["drinks"][drink_id], {"house_version_id": None})
     on_menus(data, "version_id", version_id, house_version(data, drink_id)["id"])
+    in_blind_tests(data, "version_id", version_id, None, {"version": own["name"]})

@@ -3,9 +3,11 @@
 import "./i18n/panel.ts";
 import { LitElement, html, css, nothing } from "lit";
 import "./add-view";
-import { api, type Builtin, type Hass, type SwizzleData } from "./api";
+import { api, type Builtin, type Hass, type Order, type SwizzleData } from "./api";
 import type { App, NextStep } from "./app";
 import "./bar-view";
+import "./blind-form";
+import "./blind-view";
 import "./card-view";
 import { define } from "./define";
 import { errorText, language, setLanguage, t } from "./i18n/index.ts";
@@ -55,6 +57,7 @@ class SwizzlePanel extends LitElement {
     narrow: { type: Boolean },
     route: { attribute: false },
     _data: { state: true },
+    _orders: { state: true },
     _error: { state: true },
     _toast: { state: true },
   };
@@ -62,6 +65,8 @@ class SwizzlePanel extends LitElement {
   narrow = false;
   route?: PanelRoute;
   _data?: SwizzleData;
+  /** What guests asked for (SPEC §7b). Apart from the data: it comes on its own, and only the queue is drawn from it. */
+  _orders: Order[] = [];
   _error = "";
   _toast?: Toast;
 
@@ -74,6 +79,7 @@ class SwizzlePanel extends LitElement {
   /** A load on its way, and whether something changed since it left. */
   private _loading?: Promise<void>;
   private _again = false;
+  private _asked = 0;
   private _unsubscribe?: Promise<() => void>;
   private _timer?: ReturnType<typeof setTimeout>;
 
@@ -122,7 +128,7 @@ class SwizzlePanel extends LitElement {
     const connection = this.hass.connection;
     if (!connection || this._unsubscribe) return;
     connection.addEventListener("ready", this.load);
-    this._unsubscribe = connection.subscribeMessage(() => void this.load(), { type: "swizzle/subscribe" });
+    this._unsubscribe = connection.subscribeMessage<{ orders?: boolean }>((event) => void (event?.orders ? this.loadOrders() : this.load()), { type: "swizzle/subscribe" });
     this._unsubscribe.catch(() => (this._unsubscribe = undefined));
   }
 
@@ -138,6 +144,7 @@ class SwizzlePanel extends LitElement {
         try {
           this._builtin ??= await api.builtin(this.hass);
           this._data = await api.data(this.hass);
+          void this.loadOrders();
           this._error = "";
         } catch (err) {
           this._error = errorText(err);
@@ -147,6 +154,18 @@ class SwizzlePanel extends LitElement {
     })();
     return this._loading;
   };
+
+  private async loadOrders() {
+    if (!this._data || this._data.access.read_only) return void (this._orders = []);
+    const asked = ++this._asked;
+    try {
+      const orders = await api.orders(this.hass);
+      // Two on their way at once: the later one knows more.
+      if (asked === this._asked) this._orders = orders;
+    } catch {
+      // No contact: the data says so.
+    }
+  }
 
   private run = async <T>(change: Promise<T>, refused?: (key: string) => boolean): Promise<T | undefined> => {
     try {
@@ -215,7 +234,7 @@ class SwizzlePanel extends LitElement {
       </header>
       <nav aria-label=${t("nav.label")}>
         ${TABS.map(
-          (tab) => html`<a href=${toPath(tab)} aria-current=${tab === current ? "page" : nothing} @click=${(ev: MouseEvent) => this.open(ev, tab)}>${t(`nav.${tab}`)}</a>`,
+          (tab) => html`<a href=${toPath(tab)} aria-current=${tab === current ? "page" : nothing} @click=${(ev: MouseEvent) => this.open(ev, tab)}>${t(`nav.${tab}`)}${tab === "tonight" && this._orders.length ? html`<span class="count" aria-label=${t("orders.count", { count: this._orders.length })}>${this._orders.length}</span>` : nothing}</a>`,
         )}
       </nav>
       <main>
@@ -250,7 +269,7 @@ class SwizzlePanel extends LitElement {
   }
 
   private renderTab(tab: Tab, [page, id, at]: string[]) {
-    if (tab === "tonight") return html`<swizzle-tonight-view .app=${this.app}></swizzle-tonight-view>`;
+    if (tab === "tonight") return html`<swizzle-tonight-view .app=${this.app} .orders=${this._orders}></swizzle-tonight-view>`;
     if (tab === "shopping") return html`<swizzle-shopping-view .app=${this.app}></swizzle-shopping-view>`;
     if (tab === "bar") {
       const app = this.app;
@@ -263,7 +282,7 @@ class SwizzlePanel extends LitElement {
       const app = this.app;
       if (page === "drink") return html`<swizzle-drink-view .app=${app} .drinkId=${id ?? ""}></swizzle-drink-view>`;
       if (page === "want") return html`<swizzle-want-view .app=${app}></swizzle-want-view>`;
-      if (page === "make") return html`<swizzle-make-view .app=${app} .versionId=${id ?? ""}></swizzle-make-view>`;
+      if (page === "make") return html`<swizzle-make-view .app=${app} .versionId=${id ?? ""} .orderId=${at ?? ""}></swizzle-make-view>`;
       if (page === "card") return html`<swizzle-card-view .app=${app} .versionId=${id ?? ""}></swizzle-card-view>`;
       if (isForm(page) && app.canEdit) return html`<swizzle-recipe-form .app=${app} .mode=${page} .recordId=${id ?? ""}></swizzle-recipe-form>`;
       return html`<swizzle-drinks-view .app=${app}></swizzle-drinks-view>`;
@@ -281,6 +300,8 @@ class SwizzlePanel extends LitElement {
     if (page === "evening") return html`<swizzle-evening-view .app=${app} .eveningId=${id ?? ""}></swizzle-evening-view>`;
     if (page === "edit" && app.canEdit) return html`<swizzle-menu-form .app=${app} .menuId=${id ?? ""}></swizzle-menu-form>`;
     if (page === "evening-edit" && app.canEdit) return html`<swizzle-evening-form .app=${app} .eveningId=${id ?? ""}></swizzle-evening-form>`;
+    if (page === "blind" && id === "new" && app.canEdit) return html`<swizzle-blind-form .app=${app}></swizzle-blind-form>`;
+    if (page === "blind") return html`<swizzle-blind-view .app=${app} .testId=${id ?? ""}></swizzle-blind-view>`;
     if (page === "guest" && app.canEdit) return html`<swizzle-guest-view .app=${app}></swizzle-guest-view>`;
     return html`<swizzle-menus-view .app=${app}></swizzle-menus-view>`;
   }
@@ -342,6 +363,18 @@ class SwizzlePanel extends LitElement {
       nav a:focus-visible {
         outline: 2px solid var(--primary-color);
         outline-offset: -2px;
+      }
+      .count {
+        display: inline-block;
+        box-sizing: border-box;
+        min-width: 20px;
+        margin-inline-start: 6px;
+        padding: 0 6px;
+        border-radius: 10px;
+        background: var(--primary-color);
+        color: var(--text-primary-color);
+        font-size: 12px;
+        line-height: 20px;
       }
       .back {
         width: 48px;

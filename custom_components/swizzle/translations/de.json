@@ -217,6 +217,27 @@
     },
     "guest_options": {
       "message": "Wähle, für welche Bar die Gästeseite ist"
+    },
+    "guest_no_other": {
+      "message": "Bei Vitola läuft gerade keine Gästeseite. Starte zuerst diese"
+    },
+    "order_gone": {
+      "message": "Diese Bestellung wartet nicht mehr. Vielleicht hat sich jemand darum gekümmert, oder der Gast hat sie zurückgenommen"
+    },
+    "blind_numbers": {
+      "message": "Wähle 2 bis 4 Versionen eines Drinks oder 2 bis 8 Dinge, die so serviert werden, wie sie sind"
+    },
+    "blind_over": {
+      "message": "Diese Blindverkostung ist aufgelöst, deshalb lassen sich die Bewertungen nicht mehr ändern"
+    },
+    "blind_not_yours": {
+      "message": "Das kann nur, wer die Blindverkostung vorbereitet hat"
+    },
+    "blind_knows": {
+      "message": "Du hast diese Blindverkostung vorbereitet und weißt, was die Nummern sind"
+    },
+    "blind_enough": {
+      "message": "In diese Blindverkostung passen keine weiteren Bewertungen"
     }
   },
   "entity": {

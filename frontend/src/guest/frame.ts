@@ -26,6 +26,22 @@ export interface GuestData<E extends GuestEntry = GuestEntry> {
   title: string;
   entries: E[];
   link: string;
+  /** The guest page of the other integration, when there is one and the host wants it linked to. */
+  other: string | null;
+}
+
+/** What the product's own parts of the page can do. */
+export interface Page {
+  /** The large layout: a TV, or a tablet that stands somewhere. */
+  large: boolean;
+  /** Where an entry is drawn: in the menu, or among what the picker found. */
+  place: "menu" | "picker";
+  /**
+   * Send something in (guest.py, `receive`). What comes back takes its place in the data. Gives "" when it was
+   * taken, else the server's word for why not, or "failed" when there was no answer worth having.
+   */
+  send(what: object): Promise<string>;
+  draw(): void;
 }
 
 export interface Choice {
@@ -53,6 +69,16 @@ export interface GuestProduct<E extends GuestEntry, D extends GuestData<E>> {
   css: string;
   /** One entry's text and drawing; the frame puts its picture beside it. */
   entry(entry: E, data: D): TemplateResult;
+  /** Under an entry's text: what a guest can do with it. */
+  under?(entry: E, data: D, page: Page): TemplateResult | typeof nothing;
+  /** Between the title and the entries. */
+  top?(data: D, page: Page): TemplateResult | typeof nothing;
+  /** Whether something came up there that everybody should see: the large view goes to it and stays a while. */
+  news?(before: D | undefined, now: D): boolean;
+  /** What the link to the other integration's page says. */
+  other?(): string;
+  /** What is said under the code, when it isn't only to look. */
+  scan?(data: D): string;
   questions(data: D): Question[];
   /** Up to three entries; `near` when nothing fits every answer and these come closest. */
   choose(data: D, answers: Answers): { picks: Pick<E>[]; near: boolean };
@@ -62,6 +88,7 @@ export interface GuestProduct<E extends GuestEntry, D extends GuestData<E>> {
 
 const ASK_MS = 15000;
 const TV_ASK_MS = 3000;
+const SOON_MS = 500;
 /** After an answer that never comes. */
 const PATIENCE_MS = 10000;
 /** Failed tries before the page says it may be out of date. */
@@ -73,17 +100,44 @@ const TURN_MS = 15000;
 const IDLE_MS = 60000;
 const LARGE_FROM_PX = 600;
 
+/** Undefined when none came in time. */
+function answerTo(path: string, init: RequestInit): Promise<Response | undefined> {
+  const late = new Promise<undefined>((done) => setTimeout(done, PATIENCE_MS));
+  return Promise.race([fetch(path, { credentials: "omit", cache: "no-store", ...init }), late]);
+}
+
 /** The answer as JSON, null for a 404, undefined when there was none worth having. */
-async function ask<T>(path: string, method = "GET"): Promise<T | null | undefined> {
+async function ask<T>(path: string, init: RequestInit = {}): Promise<T | null | undefined> {
   try {
-    const late = new Promise<undefined>((done) => setTimeout(done, PATIENCE_MS));
-    const response = await Promise.race([fetch(path, { method, credentials: "omit", cache: "no-store" }), late]);
+    const response = await answerTo(path, init);
     if (!response) return undefined;
     if (response.status === 404) return null;
     return response.ok ? ((await response.json()) as T) : undefined;
   } catch {
     return undefined;
   }
+}
+
+const KEPT = "guest-page";
+/**
+ * Something this phone made up to be known by on one guest page, so it finds what it sent in again after the tab
+ * was closed. Another page gets another one, and nothing else about the phone is told.
+ */
+export function visitorId(base: string, store: () => { getItem(key: string): string | null; setItem(key: string, value: string): void }): string {
+  try {
+    const [page, id] = (store().getItem(KEPT) ?? "").split(" ");
+    if (page === base && /^[0-9a-f]{32}$/.test(id ?? "")) return id;
+  } catch {
+    // Not allowed to keep anything: it lasts as long as the tab then.
+  }
+  let made = "";
+  crypto.getRandomValues(new Uint8Array(16)).forEach((n) => (made += (n + 256).toString(16).slice(1)));
+  try {
+    store().setItem(KEPT, `${base} ${made}`);
+  } catch {
+    // As above.
+  }
+  return made;
 }
 
 /** The large layout: asked for in the link, or a screen that is no phone's either way up. */
@@ -123,6 +177,31 @@ export function startGuestPage<E extends GuestEntry, D extends GuestData<E>>(pro
   let touched = 0;
 
   const large = () => isLarge(location.search, innerWidth, innerHeight);
+  let visitor = "";
+  const known = () => ({ "X-Guest": (visitor = visitor || visitorId(base, () => localStorage)) });
+
+  /** Counts what is sent in, when it goes and when it is answered. */
+  let sent = 0;
+  const send = async (what: object): Promise<string> => {
+    sent++;
+    let response: Response | undefined;
+    let answer: (Partial<D> & { error?: string }) | undefined;
+    try {
+      const headers = { ...known(), "Content-Type": "application/json" };
+      response = await answerTo(`${base}/send`, { method: "POST", headers, body: JSON.stringify(what) });
+      if (response?.ok || response?.status === 409) answer = await response.json();
+    } catch {
+      // No contact.
+    }
+    sent++;
+    // Refused, or the page has ended: what is on the screen isn't how it is any more.
+    if (response && !response.ok) void askMenu();
+    if (!response?.ok || !answer || !data) return answer?.error ?? "failed";
+    data = { ...data, ...answer };
+    draw();
+    return "";
+  };
+  const page = (place: Page["place"] = "menu"): Page => ({ large: large(), place, send, draw });
 
   // ----- drawing --------------------------------------------------------------------------------
 
@@ -148,12 +227,12 @@ export function startGuestPage<E extends GuestEntry, D extends GuestData<E>>(pro
       ? html`<img class="picture" src=${`${base}/photo/${encodeURIComponent(entry.photo_id)}`} alt="" loading="lazy" />`
       : html`<span class="picture none"></span>`;
 
-  const row = (entry: E, d: D, why?: string) => html`<li class=${entry.unavailable ? "entry gone" : "entry"}>
+  const row = (entry: E, d: D, place: Page["place"], why?: string) => html`<li class=${entry.unavailable ? "entry gone" : "entry"}>
     ${picture(entry)}
     <div class="text">
       ${why ? html`<p class="why">${why}</p>` : nothing}
       ${product.entry(entry, d)}
-      ${entry.unavailable ? html`<p class="out">${t("guest.unavailable")}</p>` : nothing}
+      ${entry.unavailable ? html`<p class="out">${t("guest.unavailable")}</p>` : (product.under?.(entry, d, page(place)) ?? nothing)}
     </div>
   </li>`;
 
@@ -161,10 +240,12 @@ export function startGuestPage<E extends GuestEntry, D extends GuestData<E>>(pro
       <header>
         <h1>${d.title}</h1>
         ${failed >= STALE_AFTER ? html`<p class="stale" role="status">${t("guest.stale")}</p>` : nothing}
+        ${d.other && product.other ? html`<p class="other"><a href=${d.other} rel="noreferrer">${product.other()}</a></p>` : nothing}
       </header>
+      ${product.top?.(d, page()) ?? nothing}
       ${d.entries.length
         ? html`<ul class="entries">
-            ${repeat(d.entries, (e) => e.id, (e) => row(e, d))}
+            ${repeat(d.entries, (e) => e.id, (e) => row(e, d, "menu"))}
           </ul>`
         : html`<p class="alone">${t("guest.nothing")}</p>`}
       ${d.entries.length ? html`<button class="help" @click=${open}>${t("guest.help")}</button>` : nothing}
@@ -177,7 +258,7 @@ export function startGuestPage<E extends GuestEntry, D extends GuestData<E>>(pro
     if (drawn.link !== link) drawn = { link, svg: qrSvg(encodeQr(link), { title: t("guest.scan") }) };
     return html`<aside class="scan">
       <div class="qr">${unsafeHTML(drawn.svg)}</div>
-      <p>${t("guest.scan")}</p>
+      <p>${product.scan?.(d) ?? t("guest.scan")}</p>
     </aside>`;
   };
 
@@ -227,7 +308,7 @@ export function startGuestPage<E extends GuestEntry, D extends GuestData<E>>(pro
         <div class="results" aria-live="polite">
           ${near && picks.length ? html`<p class="hint">${t("guest.near")}</p>` : nothing}
           <ul class="entries">
-            ${repeat(picks, (p) => p.entry.id, (p) => row(p.entry, d, p.why))}
+            ${repeat(picks, (p) => p.entry.id, (p) => row(p.entry, d, "picker", p.why))}
           </ul>
         </div>
       </section>`;
@@ -279,21 +360,30 @@ export function startGuestPage<E extends GuestEntry, D extends GuestData<E>>(pro
     // Coming back to the page asks at once; never two at a time.
     if (asking) return;
     asking = true;
-    const answer = await ask<D>(`${base}/data?language=${encodeURIComponent(navigator.language)}`);
+    const before = sent;
+    // Only a phone sends anything in, so only a phone says which one it is.
+    const answer = await ask<D>(`${base}/data?language=${encodeURIComponent(navigator.language)}`, large() ? {} : { headers: known() });
     asking = false;
     if (answer === null) return over(askMenu);
+    // Something was sent in meanwhile, and this may be from before it.
+    if (before !== sent) return again(SOON_MS, askMenu);
     failed = answer ? 0 : failed + 1;
     if (answer) {
       ended = false;
+      const news = large() && !choosing && product.news?.(data, answer);
       data = answer;
       document.title = answer.title;
+      if (news) {
+        touched = Date.now();
+        setTimeout(() => scrollTo({ top: 0, behavior: "smooth" }));
+      }
     }
     draw();
     again(ASK_MS, askMenu);
   };
 
   const newCode = async () => {
-    const answer = await ask<{ short: string; secret: string }>(`${base}/code`, "POST");
+    const answer = await ask<{ short: string; secret: string }>(`${base}/code`, { method: "POST" });
     if (answer === null) return over(newCode);
     if (!answer) return again(ASK_MS, newCode);
     ended = false;
@@ -321,9 +411,9 @@ export function startGuestPage<E extends GuestEntry, D extends GuestData<E>>(pro
   ["pointerdown", "touchstart", "wheel", "keydown", "mousemove"].forEach((e) => addEventListener(e, () => (touched = Date.now()), { passive: true }));
   setInterval(() => {
     if (!large() || choosing || Date.now() - touched < IDLE_MS) return;
-    const page = document.scrollingElement ?? root;
-    const end = page.scrollTop + innerHeight >= page.scrollHeight - 4;
-    if (page.scrollHeight > innerHeight + 4) scrollTo({ top: end ? 0 : page.scrollTop + innerHeight * 0.85, behavior: "smooth" });
+    const all = document.scrollingElement ?? root;
+    const end = all.scrollTop + innerHeight >= all.scrollHeight - 4;
+    if (all.scrollHeight > innerHeight + 4) scrollTo({ top: end ? 0 : all.scrollTop + innerHeight * 0.85, behavior: "smooth" });
   }, TURN_MS);
 
   draw();

@@ -23,6 +23,10 @@ interface MenuOptions {
   leave_out: string[];
   /** What can no longer be made drops off instead of being marked. */
   drop: boolean;
+  /** What guests may do besides looking, and whether they are handed the link to Vitola's page. */
+  orders: boolean;
+  blind: boolean;
+  vitola: boolean;
 }
 
 /** What a menu or an evening asked for, taken once. */
@@ -50,7 +54,7 @@ class GuestView extends LitElement {
   app!: App;
   _status?: GuestStatus<MenuOptions>;
   _links: GuestLinks | null = null;
-  _options: MenuOptions = { bar_id: null, menu_id: null, leave_out: [], drop: false };
+  _options: MenuOptions = { bar_id: null, menu_id: null, leave_out: [], drop: false, orders: false, blind: false, vitola: false };
   _hours = 0;
   _remote = false;
   /** Choosing for a new page while one runs. */
@@ -131,7 +135,7 @@ class GuestView extends LitElement {
     const { data, ready } = this.app;
     const menu_id = data.menus.some((menu) => menu.id === this._options.menu_id) ? this._options.menu_id : null;
     const bar_id = ready.used.find((bar) => bar.id === this._options.bar_id)?.id ?? null;
-    void this.run(async () => this.take(await guestHostApi.start(this.app.hass, { ...this._options, bar_id, menu_id }, this._hours, remote)));
+    void this.run(async () => this.take(await guestHostApi.start(this.app.hass, { ...this._options, bar_id, menu_id, vitola: this._options.vitola && !!this._status?.other }, this._hours, remote)));
   }
 
   private end() {
@@ -189,7 +193,12 @@ class GuestView extends LitElement {
     const time = `${showDate(dayOf(ends))} ${new Date(ends).toLocaleTimeString(language(), { hour: "2-digit", minute: "2-digit" })}`;
     return html`<div class="card">
       <h2>${t("guestHost.running")}</h2>
-      ${status.options ? html`<p>${this.about(status.options)}</p>` : nothing}
+      ${status.options
+        ? html`<p>${this.about(status.options)}</p>
+            ${status.options.orders || status.options.blind || status.options.vitola
+              ? html`<p class="muted">${t("guestHost.more")}: ${(["orders", "blind", "vitola"] as const).filter((one) => status.options![one]).map((one) => t(`guestHost.${one}`)).join(" · ")}</p>`
+              : nothing}`
+        : nothing}
       <p class="muted">${t("guestHost.endsAt", { time })}</p>
       ${links
         ? html`<div class="code">
@@ -270,6 +279,15 @@ class GuestView extends LitElement {
           </label>`,
         )}
       </div>
+      <h3>${t("guestHost.more")}</h3>
+      ${(["orders", "blind", "vitola"] as const)
+        .filter((one) => one !== "vitola" || status.other)
+        .map(
+          (one) => html`<label class="check">
+            <input type="checkbox" .checked=${this._options[one]} @change=${(ev: Event) => this.choose({ [one]: (ev.target as HTMLInputElement).checked })} />
+            <span>${t(`guestHost.${one}`)}<span class="hint">${t(`guestHost.${one}Hint`)}</span></span>
+          </label>`,
+        )}
       <h3>${t("guestHost.hours")}</h3>
       ${choices(status.hours, this._hours, (hours) => t("guestHost.hoursN", { hours }), (hours) => (this._hours = hours), t("guestHost.hours"))}
       ${this.canRemote

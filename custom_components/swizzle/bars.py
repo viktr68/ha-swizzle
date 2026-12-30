@@ -235,13 +235,18 @@ def recipe_lines(data: Data) -> Iterator[Record]:
 
 
 def _poured_lines(data: Data) -> Iterator[Record]:
-    """Every ingredient the log speaks of: what was made another way, and what is gone from the bar."""
+    """Every ingredient the log and the blind tests speak of: what was made another way, and what is gone
+    from the bar."""
     for pour in data["pours"].values():
         if changes := pour["changes"]:
             yield from changes["lines"]
             yield from changes["garnish"]
         if (pour["gone"] or {}).get("ingredient_id"):
             yield pour["gone"]
+    for test in data["blind_tests"].values():
+        for number in test["numbers"]:
+            if (number["gone"] or {}).get("ingredient_id"):
+                yield number["gone"]
 
 
 def delete_ingredient(data: Data, ingredient_id: str) -> None:
@@ -460,6 +465,16 @@ def on_menus(data: Data, key: str, old: str, new: str | None) -> None:
         ]
 
 
+def in_blind_tests(data: Data, key: str, old: str, new: str | None, gone: Record) -> None:
+    """The same for the blind tests, where a number keeps the name of what it was (SPEC §7c)."""
+    for test in data["blind_tests"].values():
+        for number in test["numbers"]:
+            if number[key] == old:
+                number[key] = new
+                if new is None:
+                    number["gone"] = {**(number["gone"] or {}), **gone}
+
+
 def _replace_item(data: Data, item_id: str, by: str | None) -> None:
     """Take an item away. Recipes that ask for that very bottle ask for `by`, or for any. The log
     speaks of `by`, or remembers what it was."""
@@ -468,6 +483,7 @@ def _replace_item(data: Data, item_id: str, by: str | None) -> None:
             line["item_id"] = by
     on_menus(data, "item_id", item_id, by)
     gone = data["items"].pop(item_id)
+    in_blind_tests(data, "item_id", item_id, by, {key: gone[key] for key in SAME_THING})
     for pour in data["pours"].values():
         if pour["item_id"] == item_id:
             pour["item_id"] = by

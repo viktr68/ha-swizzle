@@ -217,6 +217,27 @@
     },
     "guest_options": {
       "message": "Choisissez pour quel bar est la page des invités"
+    },
+    "guest_no_other": {
+      "message": "Vitola n'a pas de page des invités en cours. Lancez-la d'abord"
+    },
+    "order_gone": {
+      "message": "Cette commande n'est plus en attente. Quelqu'un s'en est peut-être occupé, ou l'invité l'a retirée"
+    },
+    "blind_numbers": {
+      "message": "Choisissez 2 à 4 versions d'un cocktail, ou 2 à 8 choses servies telles quelles"
+    },
+    "blind_over": {
+      "message": "Cette dégustation à l'aveugle est révélée, les notes ne peuvent donc plus changer"
+    },
+    "blind_not_yours": {
+      "message": "Seule la personne qui a préparé la dégustation à l'aveugle peut faire cela"
+    },
+    "blind_knows": {
+      "message": "Vous avez préparé cette dégustation à l'aveugle, vous savez donc ce que sont les numéros"
+    },
+    "blind_enough": {
+      "message": "Il n'y a plus de place pour d'autres notes dans cette dégustation à l'aveugle"
     }
   },
   "entity": {

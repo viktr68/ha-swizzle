@@ -7,7 +7,7 @@ import { t } from "./i18n/index.ts";
 import { shared } from "./styles";
 
 class DeleteButton extends LitElement {
-  static properties = { label: {}, text: {}, sure: {}, yes: {}, disabled: { type: Boolean }, _asking: { state: true } };
+  static properties = { label: {}, text: {}, sure: {}, yes: {}, main: { type: Boolean }, disabled: { type: Boolean }, _asking: { state: true } };
   /** What a screen reader says when "Delete" alone doesn't tell what. */
   label = "";
   /** What the button says, when "Delete" alone doesn't. */
@@ -15,16 +15,18 @@ class DeleteButton extends LitElement {
   /** What it asks, and what the button that does it then says. */
   sure = "";
   yes = "";
+  /** Not something to be wary of, but what the page is for. */
+  main = false;
   disabled = false;
   _asking = false;
 
   render() {
     if (!this._asking) {
-      return html`<button class="danger" ?disabled=${this.disabled} aria-label=${this.label || this.text || t("common.delete")} @click=${() => (this._asking = true)}>${this.text || t("common.delete")}</button>`;
+      return html`<button class=${this.main ? "primary" : "danger"} ?disabled=${this.disabled} aria-label=${this.label || this.text || t("common.delete")} @click=${() => (this._asking = true)}>${this.text || t("common.delete")}</button>`;
     }
     return html`<span class="actions" role="group" aria-label=${this.sure || t("common.deleteSure")}>
       <span>${this.sure || t("common.deleteSure")}</span>
-      <button class="danger" @click=${this.confirmed}>${this.yes || t("common.delete")}</button>
+      <button class=${this.main ? "primary" : "danger"} @click=${this.confirmed}>${this.yes || t("common.delete")}</button>
       <button @click=${() => (this._asking = false)}>${t(this.sure ? "common.cancel" : "common.keep")}</button>
     </span>`;
   }

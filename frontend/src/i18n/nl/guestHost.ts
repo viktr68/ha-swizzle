@@ -46,6 +46,13 @@ export default {
   proxyText:
     "Bereik je Home Assistant via een eigen proxy of tunnel? Zorg dan dat die het adres van de bezoeker doorgeeft. Anders lijkt iedereen thuis te zijn en werkt de link ook vanaf internet, zelfs als dit uit staat.",
   noRemote: "In Home Assistant is geen externe URL ingesteld, dus er is nog niets te gebruiken.",
+  more: "Wat gasten kunnen doen",
+  orders: "Om een drankje vragen",
+  ordersHint: "Wat ze vragen verschijnt bij Vanavond, met hun voornaam als ze die geven. Er wordt niets vastgelegd tot jij zegt dat het gemaakt is. De namen worden niet bewaard.",
+  blind: "Een blindproeverij beoordelen",
+  blindHint: "De proeverij die je start verschijnt vanzelf, en de onthulling komt op de grote weergave.",
+  vitola: "Naar de gastenpagina van Vitola gaan",
+  vitolaHint: "Een link naar de sigaren van vanavond, zolang die pagina aanstaat.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Dutch is intentionally the same as the English. */

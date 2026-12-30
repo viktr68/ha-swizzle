@@ -15,10 +15,12 @@ from . import amounts, bars, evenings, fresh, matching, photos, pours
 from .const import (
     COLLECTIONS,
     SIGNAL_CHANGED,
+    SIGNAL_ORDERS,
     STORAGE_KEY,
     STORAGE_MINOR_VERSION,
     STORAGE_VERSION,
 )
+from .orders import Orders
 
 SAVE_DELAY = 2  # seconds; batches bursts of edits into one write
 
@@ -71,6 +73,9 @@ def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
                 record.setdefault("off_menu", False)
         for pour in data["pours"].values():
             pour.setdefault("evening_id", None)
+    if old_minor_version < 9 and isinstance(page := data["guest_page"], dict) and isinstance(page.get("options"), dict):
+        # A page that is on while Swizzle is updated goes on as it was.
+        page["options"] = {"orders": False, "blind": False, "vitola": False, **page["options"]}
     return data
 
 
@@ -108,6 +113,7 @@ class SwizzleData:
         self._matches: dict[str, Any] | None = None
         self._day: date | None = None  # the day they were worked out
         self.looks: dict[str, Any] = {}  # files that were looked at and may be imported (incoming.py)
+        self.orders = Orders()  # what guests asked for (orders.py); never kept in the file
 
     async def async_load(self) -> None:
         """Load from disk, creating a fresh store on first run."""
@@ -151,13 +157,20 @@ class SwizzleData:
         return fresh.everything(self.data, dt_util.now().date())
 
     @callback
-    def async_changed(self) -> None:
-        """Save soon and tell the open panels; call after any change to self.data."""
-        self._matches = None
+    def async_changed(self, *, bar: bool = True) -> None:
+        """Save soon and tell the open panels; call after any change to self.data. `bar=False`: it was
+        nothing that what can be made depends on, so that needn't be worked out again."""
+        if bar:
+            self._matches = None
         if self.data["photos"]:
             self.async_sweep_photos()
         self._store.async_delay_save(lambda: self.data, SAVE_DELAY)
         async_dispatcher_send(self.hass, SIGNAL_CHANGED)
+
+    @callback
+    def async_orders_changed(self) -> None:
+        """Tell the open panels that there is something else in the queue. Nothing is saved."""
+        async_dispatcher_send(self.hass, SIGNAL_ORDERS)
 
     @callback
     def async_new_day(self) -> None:

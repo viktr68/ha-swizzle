@@ -54,12 +54,15 @@ def _head(kind: str, app_version: str, now: datetime) -> Record:
 def people_in(data: Data) -> set[str]:
     """Every user something in the store is about."""
     found = {one["created_by"] for name in COLLECTIONS for one in data[name].values() if one.get("created_by")}
+    found |= {who for test in data["blind_tests"].values() for who in test["scores"]}
     found |= {who for pour in data["pours"].values() for who in (*pour["ratings"], pour["made_by"]) if who}
     return found | set(data["favourites"]) | set(data["settings"].get(access.SETTING) or ())
 
 
 def backup(data: Data, users: dict[str, str], app_version: str, now: datetime) -> Record:
-    """Everything, as it is kept."""
+    """Everything, as it is kept. A blind test that isn't revealed is left out, since the file would
+    tell what its numbers are (SPEC §7c)."""
+    data = {**data, "blind_tests": {one: test for one, test in data["blind_tests"].items() if test["revealed_at"]}}
     kept = {name: records for name, records in data.items() if name not in ("photos", "guest_page")}
     kept["settings"] = {key: value for key, value in data["settings"].items() if key in _SETTINGS}
     names = {one: users[one] for one in sorted(people_in(data)) if users.get(one)}

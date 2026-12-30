@@ -19,7 +19,7 @@ from homeassistant.components.http.auth import async_sign_path
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from custom_components.swizzle import bars, catalog, evenings, filed, incoming, menus, outgoing, photos, pours, recipes, wants
+from custom_components.swizzle import bars, blinds, catalog, evenings, filed, incoming, menus, outgoing, photos, pours, recipes, wants
 from custom_components.swizzle.const import COLLECTIONS, STORAGE_MINOR_VERSION
 from custom_components.swizzle.messages import SwizzleError
 from custom_components.swizzle.storage import empty_data, upgrade
@@ -295,6 +295,48 @@ def test_a_wrong_menu_or_evening_is_refused(full, change) -> None:
     change(data, *(next(iter(data[name].values())) for name in ("menus", "evenings")))
     doc = {**_backup(full), "data": data}
     assert _refused(lambda: filed.backup(doc)) == "import_damaged"
+
+
+def _blind_test(data) -> dict[str, Any]:
+    beer = next(one["id"] for one in data["items"].values() if one["serve"])
+    other = bars.add_item(data, {"bar_id": None, "ingredient_id": "ipa", "serve": True}, "user-1")["id"]
+    test = blinds.start(data, {"name": "Which?", "numbers": [{"item_id": beer}, {"item_id": other}]}, "user-1")
+    blinds.score(data, test["id"], "user-2", [4.5, None])
+    blinds.write_down(data, test["id"], "user-1", None, "Kim", [1, 2])
+    return blinds.reveal(data, test["id"], "user-1", NOW)
+
+
+def test_a_blind_test_goes_along_with_whose_scores_they_are(full) -> None:
+    test = _blind_test(full)
+    doc = _backup(full, **{"user-1": "Robin", "user-2": "Alex"})
+    assert "user-2" in doc["people"]
+    new, report, _ = _merge(_fresh(), doc, people={"user-2": "here"})
+    assert new["blind_tests"][test["id"]] == {**test, "scores": {"here": [4.5, None]}}
+    assert report["new"]["blind_tests"] == {"count": 1, "names": ["Which?"]}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda t: t["numbers"].pop(),
+        lambda t: t["numbers"][0].update(item_id="nope"),
+        lambda t: t["numbers"][0].update(item_id=None),
+        lambda t: t["numbers"][0].update(version_id="negroni.classic"),
+        lambda t: t["numbers"][0].update(version_id="nope", item_id=None),
+        lambda t: t["numbers"][0].update(drink_id="nope"),
+        lambda t: t["numbers"][0].update(item_id=None, gone={"ingredient_id": "nope"}),
+        lambda t: t["scores"].update({"user-2": [1]}),
+        lambda t: t["scores"].update({"user-2": [1, 9]}),
+        lambda t: t["guests"][0].update(scores=[1, 2, 3]),
+        lambda t: t["guests"][0].update(id="../x"),
+        lambda t: t.update(revealed_at="yesterday"),
+    ],
+)
+def test_a_wrong_blind_test_is_refused(full, change) -> None:
+    test = _blind_test(full)
+    doc = _backup(full)
+    change(doc["data"]["blind_tests"][test["id"]])
+    assert _refused(lambda: filed.backup(doc)) in ("import_damaged", "import_unknown_ingredient")
 
 
 @pytest.mark.parametrize("text", [b"", b"{", b"[]", b"null", b"\xff\xfe", b'{"format": NaN}', b"[" * 100_000])
@@ -574,6 +616,17 @@ async def test_settings_never_chosen_are_in_the_file_too(hass, hass_client, admi
     whole = json.dumps(oz).encode()
     await _ok(admin("import/apply", token=(await look())["token"]))
     assert store.data["settings"]["units"] == "oz"
+
+
+async def test_putting_a_backup_back_empties_what_guests_asked_for(hass_client, admin, store) -> None:
+    """It ends the guest page, and the queue with the names in it goes with that (SPEC §7b)."""
+    client = await hass_client()
+    whole = await (await client.get(f"{outgoing.URL}/backup?photos=0")).read()
+    store.orders.add("v" * 22, "negroni.classic", "version_id", next(iter(store.data["bars"])), "Kim")
+    look = await (await client.post(incoming.URL, data=whole)).json()
+    assert store.orders.waiting()
+    await _ok(admin("import/apply", token=look["token"]))
+    assert not store.orders.waiting()
 
 
 async def test_a_photo_that_is_no_photo_is_left_out(hass, hass_client, admin, store, full) -> None:

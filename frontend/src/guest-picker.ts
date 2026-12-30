@@ -2,6 +2,8 @@
 // worked out on the guest's phone from the menu's own data; nothing is sent back.
 
 import type { Answers, GuestData, GuestEntry } from "./guest/frame.ts";
+import type { BlindTest } from "./guest-blind.ts";
+import type { Order } from "./guest-orders.ts";
 
 /** One thing on the menu as the server sends it (guest_menu.py, where the list of fields is kept). */
 export interface MenuEntry extends GuestEntry {
@@ -21,7 +23,13 @@ export interface MenuEntry extends GuestEntry {
   vintage: number | null;
 }
 
-export type MenuData = GuestData<MenuEntry>;
+export interface MenuData extends GuestData<MenuEntry> {
+  /** Guests may ask for what is on it. */
+  ordering: boolean;
+  /** What this phone asked for. */
+  orders: Order[];
+  blind: BlindTest | null;
+}
 
 export const STRENGTHS = ["light", "medium", "full"] as const;
 /** What a guest can feel like: families put together as somebody who doesn't mix drinks would. */

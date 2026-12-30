@@ -12,16 +12,20 @@ It is the only thing here that answers without a login, so:
   export. Hence `GuestView.register` (Home Assistant's own notes every path in its debug log),
   `_HideCode` (so does the web server, when someone turns its log on) and `GuestLinkView` (whatever
   goes over the websocket can be logged too).
+- Guests change nothing. When the user lets them send something in, it comes to one address
+  (`_guest_send`), small, checked here for its form and by the `Product` for what it says.
 """
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import hmac
 from http import HTTPStatus
 from ipaddress import IPv6Address, ip_address, ip_network
+import json
 import logging
 from pathlib import Path
 import re
@@ -58,9 +62,15 @@ TVS_WAITING = 30
 
 # Requests a minute from one address, by what is asked for. Generous, since a whole party can share
 # one address: each open page asks four times a minute, and fetches its pictures once.
-LIMITS = {"page": 300, "photo": 1500, "tv": 120}
+LIMITS = {"page": 300, "photo": 1500, "tv": 120, "send": 120}
 LIMIT_SECONDS = 60
 LIMIT_ADDRESSES = 1000
+
+# What a guest sends in: how big, how long it may take, and the id a phone makes up for itself.
+SENT_BYTES = 2048
+SENT_SECONDS = 10
+VISITOR_HEADER = "X-Guest"
+_VISITOR = re.compile(r"[A-Za-z0-9_-]{16,64}")
 
 BUNDLE = Path(__file__).parent / "frontend" / f"{DOMAIN}-guest.js"
 
@@ -84,6 +94,9 @@ class GuestError(Exception):
 class Product(Protocol):
     """What the integration supplies."""
 
+    other: str | None
+    """The domain of the integration whose guest page this one may link to."""
+
     @property
     def remote_allowed(self) -> bool:
         """An admin allows a page that can be opened from outside the home."""
@@ -97,11 +110,28 @@ class Product(Protocol):
     def options(self, values: dict[str, Any]) -> dict[str, Any]:
         """The product's own choices, checked. GuestError when one can't be."""
 
-    def view(self, options: dict[str, Any], language: str | None) -> dict[str, Any]:
-        """What a guest sees: a `title`, the `entries`, and the product's own fields."""
+    def view(self, options: dict[str, Any], language: str | None, visitor: str | None = None) -> dict[str, Any]:
+        """What a guest sees: a `title`, the `entries`, and the product's own fields. `visitor` is the
+        id their phone made up, for what it sent in itself."""
 
     def photo(self, options: dict[str, Any], photo_id: str) -> Path | None:
         """A small picture of an entry in the view, else None."""
+
+    def takes(self, options: dict[str, Any]) -> bool:
+        """Whether guests may send anything in."""
+
+    def receive(self, options: dict[str, Any], visitor: str, sent: dict[str, Any]) -> dict[str, Any]:
+        """Something a guest sent: nothing in it has been checked. ValueError when it isn't as it should
+        be, GuestError when it can't be taken now."""
+
+    def over(self) -> None:
+        """The page ends, or gives way to another: forget what guests sent in and weren't told to keep."""
+
+    def links_other(self, options: dict[str, Any]) -> bool:
+        """Whether the user wants the link to the other integration's page on this one."""
+
+    def facts(self, options: dict[str, Any], language: str | None) -> list[dict[str, Any]]:
+        """What is on the page, as plain facts for the other integration."""
 
     def refuse(self, connection: Any, msg_id: int, err: GuestError) -> None:
         """Send the error over the websocket, in the integration's own way."""
@@ -161,6 +191,7 @@ class GuestPage:
         def stop() -> None:
             self.hass.data.pop(KEY, None)
             self._cancel()
+            self.product.over()
 
         return stop
 
@@ -186,21 +217,26 @@ class GuestPage:
             raise GuestError("guest_remote_off")
         if remote and self._base(remote=True) is None:
             raise GuestError("guest_no_remote")
+        options = self.product.options(options)
+        if self.product.links_other(options) and self.other() is None:
+            raise GuestError("guest_no_other")
         now = dt_util.utcnow()
         record = {
             "code": secrets.token_urlsafe(CODE_BYTES),
-            "options": self.product.options(options),
+            "options": options,
             "remote": remote,
             "started_at": now.isoformat(),
             "started_by": user_id,
             "ends_at": (now + timedelta(hours=hours)).isoformat(),
         }
         self._screens.clear()
+        self.product.over()
         await self.product.save(record)
         self._schedule()
 
     async def end(self) -> None:
         self._screens.clear()
+        self.product.over()
         self._cancel()
         if self.product.load() is not None:
             await self.product.save(None)
@@ -241,6 +277,7 @@ class GuestPage:
             "default_hours": DEFAULT_HOURS,
             "remote_allowed": self.product.remote_allowed,
             "remote_address": self._base(remote=True) is not None,
+            "other": self.other() is not None,
         }
 
     def links(self) -> dict[str, str | None] | None:
@@ -258,6 +295,36 @@ class GuestPage:
         except NoURLAvailableError:
             return None
 
+    # ----- the other integration's page ------------------------------------------------------
+
+    def other(self) -> tuple[str, bool] | None:
+        """The link to the other integration's guest page, and whether that opens from outside the
+        home; None while it has none. It is found through Home Assistant and asked for `status()` and
+        `links()`, no more. Neither needs the other, so whatever is odd about it means there is none."""
+        domain = self.product.other
+        if domain is None or (page := self.hass.data.get(f"{domain}_guest_page")) is None:
+            return None
+        try:
+            status, links = page.status(), page.links()
+            link, remote = links["link"], status["remote"] is True
+            if status["running"] is not True or not re.match(rf"(https?://[^/]+)?/api/{domain}/guest/[\w-]+\Z", link):
+                return None
+        except Exception:  # noqa: BLE001
+            return None
+        return link, remote
+
+    def facts(self, language: str | None = None) -> list[dict[str, Any]]:
+        """What is on the page that is on, for the other integration; nothing when there is none."""
+        record = self.running()
+        return self.product.facts(record["options"], language) if record else []
+
+    def other_link(self, record: dict[str, Any], request: web.Request) -> str | None:
+        """The other page's link, for a guest who can open it from where they are."""
+        if not self.product.links_other(record["options"]) or (other := self.other()) is None:
+            return None
+        link, remote = other
+        return link if remote or self._from_home(request) else None
+
     # ----- who may see it --------------------------------------------------------------
 
     def open_to(self, request: web.Request, code: str) -> dict[str, Any] | None:
@@ -271,6 +338,9 @@ class GuestPage:
         """A page on the local address answers only at home, whatever address was used to reach it."""
         if record.get("remote") and self.product.remote_allowed:
             return True
+        return self._from_home(request)
+
+    def _from_home(self, request: web.Request) -> bool:
         return not is_cloud_connection(self.hass) and _at_home(self.hass, request.remote)
 
     # ----- a TV's short code -------------------------------------------------------------
@@ -358,8 +428,18 @@ def _not_found() -> web.Response:
     return web.Response(status=HTTPStatus.NOT_FOUND, text="404: Not Found", headers=HEADERS)
 
 
-def _json(data: dict[str, Any]) -> web.Response:
-    return HomeAssistantView.json(data, headers=HEADERS)
+def _json(data: dict[str, Any], status: HTTPStatus = HTTPStatus.OK) -> web.Response:
+    return HomeAssistantView.json(data, status, headers=HEADERS)
+
+
+def _no(status: HTTPStatus) -> web.Response:
+    return web.Response(status=status, headers=HEADERS)
+
+
+def _visitor(request: web.Request) -> str | None:
+    """The id the phone made up for itself, when it is one."""
+    said = request.headers.get(VISITOR_HEADER, "")
+    return said if _VISITOR.fullmatch(said) else None
 
 
 def _page(guest: GuestPage, kind: str) -> web.Response:
@@ -423,8 +503,52 @@ async def _guest_page(guest: GuestPage, request: web.Request) -> web.StreamRespo
 async def _guest_data(guest: GuestPage, request: web.Request) -> web.StreamResponse:
     if (record := guest.open_to(request, request.match_info["code"])) is None:
         return _not_found()
-    view = guest.product.view(record["options"], request.query.get("language", "")[:35] or None)
-    return _json({**view, "link": guest.links()["link"]})
+    view = guest.product.view(record["options"], request.query.get("language", "")[:35] or None, _visitor(request))
+    return _json({**view, "link": guest.links()["link"], "other": guest.other_link(record, request)})
+
+
+async def _sent(request: web.Request) -> bytes | None:
+    """The body, unless there is more of it than there can be."""
+    body = b""
+    async for part in request.content.iter_any():
+        body += part
+        if len(body) > SENT_BYTES:
+            return None
+    return body
+
+
+def _no_number(_value: str) -> None:
+    raise ValueError  # NaN and its like are no JSON
+
+
+async def _guest_send(guest: GuestPage, request: web.Request) -> web.StreamResponse:
+    """What a guest sends in, when the user lets them. Nothing of it is ever put in a log."""
+    code = request.match_info["code"]
+    if (record := guest.open_to(request, code)) is None or not guest.product.takes(record["options"]):
+        return _not_found()
+    if request.content_type != "application/json" or "Content-Encoding" in request.headers:
+        return _no(HTTPStatus.UNSUPPORTED_MEDIA_TYPE)
+    if (visitor := _visitor(request)) is None:
+        return _no(HTTPStatus.BAD_REQUEST)
+    try:
+        async with asyncio.timeout(SENT_SECONDS):
+            body = await _sent(request)
+    except TimeoutError:
+        return _no(HTTPStatus.REQUEST_TIMEOUT)
+    if body is None:
+        return _no(HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+    # The page may have ended while that came in.
+    if (record := guest.open_to(request, code)) is None:
+        return _not_found()
+    try:
+        sent = json.loads(body, parse_constant=_no_number)
+        if not isinstance(sent, dict):
+            return _no(HTTPStatus.BAD_REQUEST)
+        return _json(guest.product.receive(record["options"], visitor, sent))
+    except GuestError as err:
+        return _json({"error": err.key}, HTTPStatus.CONFLICT)
+    except (ValueError, RecursionError):
+        return _no(HTTPStatus.BAD_REQUEST)
 
 
 async def _guest_photo(guest: GuestPage, request: web.Request) -> web.StreamResponse:
@@ -492,6 +616,7 @@ def async_register_views(hass: HomeAssistant) -> None:
         GuestView(GUEST_URL, "guest", _guest_page),
         GuestView(f"{GUEST_URL}/data", "guest:data", _guest_data),
         GuestView(f"{GUEST_URL}/photo/{{photo_id}}", "guest:photo", _guest_photo, limit="photo"),
+        GuestView(f"{GUEST_URL}/send", "guest:send", _guest_send, limit="send", method="POST"),
         GuestView(TV_URL, "tv", _tv_page, limit="tv"),
         GuestView(f"{TV_URL}/code", "tv:code", _tv_code, limit="tv", method="POST"),
         GuestView(f"{TV_URL}/code/{{secret}}", "tv:ask", _tv_ask, limit="tv"),

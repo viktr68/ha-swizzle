@@ -12,8 +12,9 @@ STORAGE_KEY: Final = "swizzle.data"
 STORAGE_VERSION: Final = 1
 # 2: bars; 3: glasses, and what is changed on built-ins; 4: wants; 5: a drink's occasions;
 # 6: the log, amounts and photos; 7: how long things keep, swaps, flavoured ingredients, and photos of a
-# version; 8: menus, evenings, the guest page, and what is kept off the guest menu
-STORAGE_MINOR_VERSION: Final = 8
+# version; 8: menus, evenings, the guest page, and what is kept off the guest menu; 9: blind tests, and what
+# guests may do on the guest page
+STORAGE_MINOR_VERSION: Final = 9
 
 # Record collections kept in the store (SPEC §4). Each is a dict keyed by UUID.
 # Only what the user wrote: built-in ingredients and recipes ship as files (SPEC §3).
@@ -29,12 +30,14 @@ COLLECTIONS: Final = (
     "pours",
     "menus",
     "evenings",
+    "blind_tests",
     "wants",  # the Want to make list
     "photos",
     "bottles",  # what a bottle of a brand and size weighs, for the next one
 )
-# Kept for the server's own use: the panel gets none of it.
-UNSENT: Final = ("photos", "bottles")
+# What the panel doesn't get as it is kept: photos and bottles are for the server's own use, and what the
+# numbers of a blind test are is only told once it is revealed (blinds.py).
+UNSENT: Final = ("photos", "bottles", "blind_tests")
 
 # Sidebar panel (SPEC §3, §7).
 PANEL_URL_PATH: Final = "swizzle"
@@ -48,6 +51,9 @@ CARD_FILENAME: Final = "swizzle-card.js"
 
 # Sent after every change, so every open panel follows along.
 SIGNAL_CHANGED: Final = f"{DOMAIN}_changed"
+
+# What guests have asked for changed (SPEC §7b).
+SIGNAL_ORDERS: Final = f"{DOMAIN}_orders"
 
 # Something on the Want to make list can be made now (SPEC §7c, §8).
 EVENT_WANT_READY: Final = f"{DOMAIN}_want_ready"

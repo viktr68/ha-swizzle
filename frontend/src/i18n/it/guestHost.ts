@@ -45,6 +45,13 @@ export default {
   proxyText:
     "Se raggiungi Home Assistant tramite un tuo proxy o tunnel, assicurati che trasmetta l'indirizzo del visitatore. Altrimenti tutti sembrano essere in casa e il link funziona da internet anche se questa opzione è disattivata.",
   noRemote: "In Home Assistant non è impostato un URL esterno, quindi non c'è ancora nulla da usare.",
+  more: "Cosa possono fare gli ospiti",
+  orders: "Chiedere un drink",
+  ordersHint: "Quello che chiedono compare in Stasera, con il loro nome se lo danno. Niente finisce nel registro finché non dici che è fatto. I nomi non vengono conservati.",
+  blind: "Votare in una degustazione alla cieca",
+  blindHint: "La degustazione che prepari compare da sola, e il risultato appare nella vista grande.",
+  vitola: "Andare alla pagina degli ospiti di Vitola",
+  vitolaHint: "Un link ai sigari di stasera, finché quella pagina è attiva.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */

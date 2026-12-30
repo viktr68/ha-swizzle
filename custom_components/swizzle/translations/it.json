@@ -217,6 +217,27 @@
     },
     "guest_options": {
       "message": "Scegli per quale bar è la pagina degli ospiti"
+    },
+    "guest_no_other": {
+      "message": "Vitola non ha una pagina degli ospiti attiva in questo momento. Avvia prima quella"
+    },
+    "order_gone": {
+      "message": "Quell'ordine non è più in attesa. Forse qualcuno se n'è occupato, o l'ospite lo ha ritirato"
+    },
+    "blind_numbers": {
+      "message": "Scegli da 2 a 4 versioni di un drink, o da 2 a 8 cose servite così come sono"
+    },
+    "blind_over": {
+      "message": "Questa degustazione alla cieca è stata svelata, quindi i voti non possono cambiare"
+    },
+    "blind_not_yours": {
+      "message": "Può farlo solo chi ha preparato la degustazione alla cieca"
+    },
+    "blind_knows": {
+      "message": "Hai preparato tu questa degustazione alla cieca, quindi sai cosa sono i numeri"
+    },
+    "blind_enough": {
+      "message": "In questa degustazione alla cieca non c'è posto per altri voti"
     }
   },
   "entity": {

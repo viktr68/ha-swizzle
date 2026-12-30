@@ -18,12 +18,14 @@ from . import (
     access,
     amounts,
     bars,
+    blinds,
     catalog,
     evenings,
     fresh,
     incoming,
     matching,
     menus,
+    orders,
     photos,
     pour_logged,
     pours,
@@ -34,9 +36,10 @@ from . import (
     wants,
     websocket_guest,
 )
-from .const import COLLECTIONS, DOMAIN, SIGNAL_CHANGED, UNSENT
+from .const import COLLECTIONS, DOMAIN, SIGNAL_CHANGED, SIGNAL_ORDERS, UNSENT
 from .fields import (
     ABV,
+    BLIND_FIELDS,
     DRINK_FIELDS,
     EVENING_FIELDS,
     GRAMS,
@@ -47,6 +50,7 @@ from .fields import (
     MENU_FIELDS,
     NAME,
     POUR_FIELDS,
+    SCORES,
     SIZE,
     SWAPS,
     VERSION_FIELDS,
@@ -123,13 +127,17 @@ async def ws_data(hass: HomeAssistant, connection: Connection, msg: Msg) -> None
     # Read before the data, so nothing in the answer is older than the rest of it.
     users = {user.id: user.name for user in await hass.auth.async_get_users()}
     data = store.data
-    makers = {one["created_by"] for name in ("versions", "wants", "pours", "evenings") for one in data[name].values()}
+    makers = {one["created_by"] for name in ("versions", "wants", "pours", "evenings", "blind_tests") for one in data[name].values()}
     raters = {user_id for pour in data["pours"].values() for user_id in pour["ratings"]}
     viewer = connection.user
+    tests = [blinds.for_user(one, viewer.id) for one in data["blind_tests"].values()]
+    raters |= {user_id for test in tests for user_id in test["scores"] or ()}
     connection.send_result(
         msg["id"],
         {
             **{name: list(data[name].values()) for name in COLLECTIONS if name not in UNSENT},
+            # Not what the numbers are, until that is for the viewer to know (SPEC §7c).
+            "blind_tests": tests,
             # Everybody has their own, and sees no one else's.
             "favourites": data["favourites"].get(viewer.id, []),
             # Worked out from the rest, so it is never older or newer than that.
@@ -175,7 +183,20 @@ def ws_subscribe(hass: HomeAssistant, connection: Connection, msg: Msg) -> None:
     def changed() -> None:
         connection.send_event(msg["id"], {})
 
-    connection.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_CHANGED, changed)
+    @callback
+    def ordered() -> None:
+        """What guests asked for is fetched on its own, by who may see it (orders.py)."""
+        if (store := _store(hass)) and not access.is_read_only(store.data["settings"], connection.user):
+            connection.send_event(msg["id"], {"orders": True})
+
+    stops = [async_dispatcher_connect(hass, SIGNAL_CHANGED, changed), async_dispatcher_connect(hass, SIGNAL_ORDERS, ordered)]
+
+    @callback
+    def stop() -> None:
+        for one in stops:
+            one()
+
+    connection.subscriptions[msg["id"]] = stop
     connection.send_result(msg["id"])
 
 
@@ -722,6 +743,110 @@ def ws_want_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None
     wants.delete(store.data, msg["want_id"])
 
 
+# --- What guests ask for (SPEC §7b) ------------------------------------------
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/order/made",
+        vol.Required("order_id"): ID,
+        vol.Optional("serving"): vol.In(pours.SERVINGS),
+    }
+)
+@callback
+@access.shared
+@_with_store
+def ws_order_made(store: SwizzleData, connection: Connection, msg: Msg) -> Msg | None:
+    """It was made, or handed over: logged as any other pour, without the guest's name. Tap water isn't
+    logged (SPEC §4a)."""
+    order, pour = store.orders.get(msg["order_id"]), None
+    if order.key != "ingredient_id":
+        values = {order.key: order.entry_id, "bar_id": order.bar_id, **_fields(msg, "serving")}
+        pour = pour_logged.async_log(store, values, connection.user.id, connection.user.name)
+        store.async_changed()
+    store.orders.settle(order, orders.READY)
+    store.async_orders_changed()
+    return pour
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/order/decline", vol.Required("order_id"): ID})
+@callback
+@access.shared
+@_with_store
+def ws_order_decline(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """Not this one. Nothing is logged."""
+    store.orders.settle(store.orders.get(msg["order_id"]), orders.DECLINED)
+    store.async_orders_changed()
+
+
+# --- Blind taste tests (SPEC §7c) ----------------------------------------------
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/blind/start", **BLIND_FIELDS})
+@callback
+@access.shared
+@_changes
+def ws_blind_start(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    test = blinds.start(store.data, _given(msg, BLIND_FIELDS), connection.user.id)
+    return blinds.for_user(test, connection.user.id)
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/blind/score", vol.Required("test_id"): ID, vol.Required("scores"): SCORES}
+)
+@callback
+@access.own
+@_changes
+def ws_blind_score(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """The caller's own score, which a read-only user has too."""
+    blinds.score(store.data, msg["test_id"], connection.user.id, msg["scores"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/blind/write_down",
+        vol.Required("test_id"): ID,
+        vol.Optional("guest_id"): ID,
+        vol.Optional("name", default=None): NAME,
+        vol.Required("scores"): SCORES,
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_blind_write_down(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """The score of a guest without an account, new or corrected."""
+    blinds.write_down(store.data, msg["test_id"], connection.user.id, msg.get("guest_id"), msg["name"], msg["scores"])
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/blind/strike_out", vol.Required("test_id"): ID, vol.Required("guest_id"): ID}
+)
+@callback
+@access.shared
+@_changes
+def ws_blind_strike_out(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """Take away a score that was written down."""
+    blinds.strike_out(store.data, msg["test_id"], connection.user.id, msg["guest_id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/blind/reveal", vol.Required("test_id"): ID})
+@callback
+@access.shared
+@_changes
+def ws_blind_reveal(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    test = blinds.reveal(store.data, msg["test_id"], connection.user.id, dt_util.utcnow())
+    return blinds.for_user(test, connection.user.id)
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/blind/delete", vol.Required("test_id"): ID})
+@callback
+@access.shared
+@_changes
+def ws_blind_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    blinds.delete(store.data, msg["test_id"], connection.user.id, connection.user.is_admin)
+
+
 # --- The log, favourites and photos ------------------------------------------
 
 
@@ -959,6 +1084,14 @@ COMMANDS = (
     ws_want_save,
     ws_want_tick,
     ws_want_delete,
+    ws_order_made,
+    ws_order_decline,
+    ws_blind_start,
+    ws_blind_score,
+    ws_blind_write_down,
+    ws_blind_strike_out,
+    ws_blind_reveal,
+    ws_blind_delete,
     ws_pour_log,
     ws_pour_save,
     ws_pour_rate,

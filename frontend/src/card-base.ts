@@ -63,7 +63,7 @@ class Source {
 
   private subscribe() {
     if (this.stop) return;
-    const stop = this.hass!.connection?.subscribeMessage(this.soon, { type: "swizzle/subscribe" });
+    const stop = this.hass!.connection?.subscribeMessage<{ orders?: boolean }>((event) => !event?.orders && this.soon(), { type: "swizzle/subscribe" });
     this.stop = stop;
     stop?.catch(() => (this.stop = undefined));
   }

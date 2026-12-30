@@ -2,15 +2,15 @@
 // bar. How many times, and which measure, are for the moment: nothing here is saved.
 
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
-import { MEASURES, type Measure } from "./api";
+import { api, MEASURES, type Measure } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
 import { stateLine, stateStyles } from "./drink-parts";
 import { t, type Key } from "./i18n/index.ts";
-import { follow, replacePage, toPath } from "./nav";
+import { follow, leavePage, replacePage, toPath } from "./nav";
 import { glassBlock, lineRows } from "./recipe-parts";
-import { logDrink } from "./pour-parts";
+import { logDrink, logged } from "./pour-parts";
 import { steps, strengthText, type Version } from "./recipes";
 import { recipeStyles, shared } from "./styles";
 
@@ -22,9 +22,11 @@ interface Kept {
 }
 
 class MakeView extends LitElement {
-  static properties = { app: { attribute: false }, versionId: { attribute: false }, _times: { state: true }, _measure: { state: true }, _busy: { state: true } };
+  static properties = { app: { attribute: false }, versionId: { attribute: false }, orderId: { attribute: false }, _times: { state: true }, _measure: { state: true }, _busy: { state: true } };
   app!: App;
   versionId = "";
+  /** Opened for something a guest asked for (SPEC §7b), which is then what was made. */
+  orderId = "";
   _times = 1;
   _measure?: Measure;
   _busy = false;
@@ -63,9 +65,11 @@ class MakeView extends LitElement {
         </div>
         ${match.state === "swap" ? stateLine(this.app, found, choice) : nothing}
         <div class="controls">
-          <div class="choices" role="group" aria-label=${t("make.times")}>
-            ${TIMES.map((times) => html`<button aria-pressed=${times === this._times} @click=${() => this.keep({ times })}>×${times}</button>`)}
-          </div>
+          ${this.orderId
+            ? nothing
+            : html`<div class="choices" role="group" aria-label=${t("make.times")}>
+                ${TIMES.map((times) => html`<button aria-pressed=${times === this._times} @click=${() => this.keep({ times })}>×${times}</button>`)}
+              </div>`}
           <div class="choices" role="group" aria-label=${t("recipe.measure")}>
             ${MEASURES.map((unit) => html`<button aria-pressed=${unit === measure} @click=${() => this.keep({ measure: unit })}>${unit}</button>`)}
           </div>
@@ -98,7 +102,13 @@ class MakeView extends LitElement {
   /** The pour's page takes this one's place, so back goes to the drink. */
   private async made(version: Version, choice: string) {
     this._busy = true;
-    await logDrink(this.app, version, choice, this._times, replacePage);
+    if (this.orderId) {
+      const { hass, book, run } = this.app;
+      const pour = await run(api.orderMade(hass, this.orderId));
+      if (pour) logged(this.app, pour, book.drink(version.drink_id)!.name);
+      // Back to the queue, for the next one. Refused: somebody else was quicker.
+      leavePage("tonight");
+    } else await logDrink(this.app, version, choice, this._times, replacePage);
     this._busy = false;
   }
 

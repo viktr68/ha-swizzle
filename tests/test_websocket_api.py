@@ -34,6 +34,7 @@ async def test_data_is_one_empty_bar_at_first(
     assert len(matches["bars"]) == 1 and set(matches["drinks"]) == set(catalog.DRINKS)
     assert result == {
         **{name: [] for name in COLLECTIONS if name not in ("bars", *UNSENT)},
+        "blind_tests": [],
         "favourites": [],
         "weighing": {},
         "fresh": {},

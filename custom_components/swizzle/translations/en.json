@@ -217,6 +217,27 @@
     },
     "guest_options": {
       "message": "Choose which bar the guest page is for"
+    },
+    "guest_no_other": {
+      "message": "Vitola has no guest page on right now. Start that one first"
+    },
+    "order_gone": {
+      "message": "That order isn't waiting any more. Someone may have dealt with it, or the guest took it back"
+    },
+    "blind_numbers": {
+      "message": "Pick 2 to 4 versions of one drink, or 2 to 8 things that are served as they are"
+    },
+    "blind_over": {
+      "message": "This blind test has been revealed, so its scores can't change"
+    },
+    "blind_not_yours": {
+      "message": "Only the one who set up the blind test can do that"
+    },
+    "blind_knows": {
+      "message": "You set up this blind test, so you know what the numbers are"
+    },
+    "blind_enough": {
+      "message": "No more scores fit in this blind test"
     }
   },
   "entity": {
