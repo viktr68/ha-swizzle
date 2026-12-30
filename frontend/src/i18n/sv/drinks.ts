@@ -13,6 +13,7 @@ export default {
   noMatch: "Ingen drink stämmer.",
   found: { one: "{count} drink", other: "{count} drinkar" },
   versions: { one: "{count} version", other: "{count} versioner" },
+  versionOf: "Version av {name}",
   hidden: { one: "{count} dold drink", other: "{count} dolda drinkar" },
   gone: "Den här drinken finns inte längre.",
   which: "Versioner",

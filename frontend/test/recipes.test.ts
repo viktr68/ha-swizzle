@@ -7,7 +7,7 @@ import { below, BOX, outline, paths, SHAPES } from "../src/glasses.ts";
 import { en } from "../src/i18n/en/index.ts";
 import { setLanguageCode } from "../src/i18n/index.ts";
 import { Catalog } from "../src/model.ts";
-import { Cookbook, differences, lineText, steps, strength, strengthText } from "../src/recipes.ts";
+import { Cookbook, differences, lineText, steps, strength, strengthText, type Hit } from "../src/recipes.ts";
 import { builtin, dataWith } from "./fixtures.ts";
 
 beforeEach(() => void setLanguageCode("en"));
@@ -24,6 +24,7 @@ const changes = (of: string, more: Partial<RawVersion>, own: Partial<SwizzleData
   return differences(b.version(`${of}.classic`)!, b.version("mine")!, b, measure);
 };
 const names = (drinks: { name: string }[]) => drinks.map((one) => one.name);
+const hits = (found: Hit[]) => found.map(({ drink }) => drink.name);
 
 test("every built-in drink and word has a text", () => {
   const b = book();
@@ -97,41 +98,64 @@ test("in a drink of one's own the first version lends its photo, and is no less 
   assert.deepEqual(b.borrowed(b.version("three")!), { id: "d1", of: null });
 });
 
+test("a version is found by its own name, and all of them by the drink's", () => {
+  const grand = mine("old_fashioned", { id: "grand", name: "Grand Old Fashioned", lines: [line("cognac_orange_liqueur"), line("bourbon")] });
+  const b = book({ versions: [grand, mine("negroni", { name: "Less sweet" })] });
+  const found = (typed: string, filters = {}) => b.search(typed, filters).map(({ version }) => version!.id);
+  assert.deepEqual(found("grand old"), ["grand"]);
+  assert.deepEqual(found("less"), ["mine"]);
+  assert.deepEqual(found("negroni less"), ["mine"]);
+  // The drink's name finds them all, the house version first, and together.
+  assert.deepEqual(found("old fashioned").slice(0, 2), ["old_fashioned.classic", "grand"]);
+  assert.deepEqual(found("negroni").slice(0, 2), ["negroni.classic", "mine"]);
+  assert.equal(book({ versions: [grand], drink_overrides: [{ id: "old_fashioned", house_version_id: "grand" }] }).search("old fashioned")[0].version!.id, "grand");
+  // By what is in it, only those that have it.
+  assert.ok(found("cognac orange").includes("grand") && !found("cognac orange").includes("old_fashioned.classic"));
+  // Every built-in recipe is called "Classic", so that alone finds none.
+  assert.deepEqual(found("classic"), []);
+  assert.equal(found("negroni classic")[0], "negroni.classic");
+  // A filter on what is in it is for the version, and a hidden drink's stay hidden.
+  assert.deepEqual(found("grand", { spirit: "gin" }), []);
+  assert.deepEqual(book({ versions: [grand], drink_overrides: [{ id: "old_fashioned", hidden: true }] }).search("grand old"), []);
+  // With nothing typed it is a list of drinks, and no version is meant.
+  assert.ok(b.search("").length === 150 && b.search("").every((one) => !one.version));
+});
+
 test("a drink is found by its name, another name, or what is in it", () => {
   const b = book({ drink_overrides: [{ id: "sidecar", hidden: true }] });
-  assert.equal(names(b.search("martini"))[0], "Dry Martini");
-  assert.equal(names(b.search("g&t"))[0], "Gin and Tonic");
+  assert.equal(hits(b.search("martini"))[0], "Dry Martini");
+  assert.equal(hits(b.search("g&t"))[0], "Gin and Tonic");
   assert.deepEqual(b.search("&"), []);
-  assert.ok(names(b.search("campari")).includes("Negroni"));
-  assert.equal(names(b.search("pina"))[0], "Piña Colada");
+  assert.ok(hits(b.search("campari")).includes("Negroni"));
+  assert.equal(hits(b.search("pina"))[0], "Piña Colada");
   assert.deepEqual(b.search("sidecar"), []);
   assert.equal(b.search("").length, 149);
-  const without = names(b.search("", { family: "non_alcoholic" }));
+  const without = hits(b.search("", { family: "non_alcoholic" }));
   assert.ok(without.length === 16 && without.includes("Virgin Mojito") && !without.includes("Mojito"), String(without));
-  assert.equal(names(b.search("bucks fizz"))[0], "Mimosa");
-  assert.equal(names(b.search("porto tonico"))[0], "White Port and Tonic");
-  assert.equal(names(b.search("jager bomb"))[0], "Jägerbomb");
-  const cognac = names(b.search("", { spirit: "brandy" }));
+  assert.equal(hits(b.search("bucks fizz"))[0], "Mimosa");
+  assert.equal(hits(b.search("porto tonico"))[0], "White Port and Tonic");
+  assert.equal(hits(b.search("jager bomb"))[0], "Jägerbomb");
+  const cognac = hits(b.search("", { spirit: "brandy" }));
   assert.ok(cognac.includes("Sazerac") && !cognac.includes("Negroni"));
   setLanguageCode("sv");
-  assert.deepEqual(names(book().search("gin and tonic")), ["Gin och tonic"]);
+  assert.deepEqual(hits(book().search("gin and tonic")), ["Gin och tonic"]);
 });
 
 test("a welcome drink is an occasion, not a family: it has both, and a filter of its own", () => {
   const b = book({ drinks: [{ id: "own", name: "Door Opener", aliases: [], families: ["sour"], occasions: ["welcome"], riff_of: null }], versions: [mine("negroni", { drink_id: "own", based_on: null })] });
-  const welcome = names(b.search("", { occasion: "welcome" }));
+  const welcome = hits(b.search("", { occasion: "welcome" }));
   assert.equal(welcome.length, 33);
   for (const name of ["Bellini", "Glögg", "Virgin Bellini", "Door Opener"]) assert.ok(welcome.includes(name), name);
   assert.ok(!welcome.includes("Negroni") && !welcome.includes("Jägerbomb"));
   assert.deepEqual(b.drink("bellini")!.families, ["spritz"]);
-  assert.deepEqual(names(b.search("", { occasion: "welcome", family: "non_alcoholic" })), ["Alcohol-free Glögg", "Fruit Punch", "Virgin Bellini", "Virgin Hugo"]);
-  assert.deepEqual(names(b.search("", { occasion: "welcome", family: "shot" })), []);
+  assert.deepEqual(hits(b.search("", { occasion: "welcome", family: "non_alcoholic" })), ["Alcohol-free Glögg", "Fruit Punch", "Virgin Bellini", "Virgin Hugo"]);
+  assert.deepEqual(hits(b.search("", { occasion: "welcome", family: "shot" })), []);
   // A drink stored before occasions has none.
   const old = book({ drinks: [{ id: "old", name: "Old", aliases: [], families: [], riff_of: null } as never], versions: [mine("negroni", { drink_id: "old", based_on: null })] });
   assert.deepEqual(old.drink("old")!.occasions, []);
   setLanguageCode("sv");
-  assert.equal(names(book().search("välkomst")).length, 0);
-  assert.ok(names(book().search("", { occasion: "welcome" })).includes("Fruktbål"));
+  assert.equal(hits(book().search("välkomst")).length, 0);
+  assert.ok(hits(book().search("", { occasion: "welcome" })).includes("Fruktbål"));
 });
 
 test("a riff knows what it is a riff of, and the other way round", () => {

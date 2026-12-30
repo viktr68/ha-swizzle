@@ -13,6 +13,7 @@ export default {
   noMatch: "Nessun drink corrisponde.",
   found: { one: "{count} drink", other: "{count} drink" },
   versions: { one: "{count} versione", other: "{count} versioni" },
+  versionOf: "Versione di {name}",
   hidden: { one: "{count} drink nascosto", other: "{count} drink nascosti" },
   gone: "Questo drink non c'è più.",
   which: "Versioni",

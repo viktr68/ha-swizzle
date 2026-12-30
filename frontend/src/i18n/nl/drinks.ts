@@ -13,6 +13,7 @@ export default {
   noMatch: "Geen drankje gevonden.",
   found: { one: "{count} drankje", other: "{count} drankjes" },
   versions: { one: "{count} versie", other: "{count} versies" },
+  versionOf: "Versie van {name}",
   hidden: { one: "{count} verborgen drankje", other: "{count} verborgen drankjes" },
   gone: "Dit drankje is er niet meer.",
   which: "Versies",

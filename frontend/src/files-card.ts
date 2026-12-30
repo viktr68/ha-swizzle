@@ -5,7 +5,7 @@ import { LitElement, css, html, nothing } from "lit";
 import { api, SORTS, type BackupLook, type Look, type RecipeLook } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
-import { openVersion } from "./drink-view";
+import { openVersion } from "./drink-parts";
 import { download, lookAt } from "./files";
 import { showDate } from "./freshness.ts";
 import { colon, type Key, t } from "./i18n/index.ts";

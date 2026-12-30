@@ -81,8 +81,8 @@ test("what was done differently is told as the difference from the recipe", () =
 
 test("the filters: favourites and not made yet", () => {
   const { book } = app();
-  assert.deepEqual(book.search("", { favourite: true }).map((one) => one.id), ["daiquiri"]);
-  const unmade = book.search("", { unmade: true }).map((one) => one.id);
+  assert.deepEqual(book.search("", { favourite: true }).map(({ drink }) => drink.id), ["daiquiri"]);
+  const unmade = book.search("", { unmade: true }).map(({ drink }) => drink.id);
   assert.equal(unmade.includes("negroni"), false);
   assert.equal(unmade.length, book.drinks.length - 1);
 });

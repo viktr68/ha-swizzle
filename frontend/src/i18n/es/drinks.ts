@@ -13,6 +13,7 @@ export default {
   noMatch: "Ningún cóctel coincide.",
   found: { one: "{count} cóctel", other: "{count} cócteles" },
   versions: { one: "{count} versión", other: "{count} versiones" },
+  versionOf: "Versión de {name}",
   hidden: { one: "{count} cóctel oculto", other: "{count} cócteles ocultos" },
   gone: "Este cóctel ya no existe.",
   which: "Versiones",

@@ -141,7 +141,7 @@ test("strong or light: a spritz and a highball are light, a Negroni and a sour a
   const { book } = ready({ matches: matches() });
   const of = (id: string) => strongOrLight(book.drink(id)!.house, book);
   assert.deepEqual(["aperol_spritz", "gin_and_tonic", "negroni", "daiquiri"].map(of), ["light", "light", "strong", "strong"]);
-  const names = (strong: string) => book.search("", { strong }).map((drink) => drink.id);
+  const names = (strong: string) => book.search("", { strong }).map(({ drink }) => drink.id);
   assert.ok(names("light").includes("aperol_spritz") && !names("light").includes("negroni"));
   assert.ok(names("strong").includes("negroni") && !names("strong").includes("aperol_spritz"));
 });

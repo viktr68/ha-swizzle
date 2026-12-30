@@ -39,7 +39,7 @@ class DrinksView extends LitElement {
         <span class="muted" role="status">${found.length ? t("drinks.found", { count: found.length }) : t("drinks.noMatch")}</span>
         ${canEdit ? html`<a class="button primary" href=${add} @click=${(ev: MouseEvent) => follow(ev, add)}><ha-icon icon="mdi:plus"></ha-icon>${t("drinks.add")}</a>` : nothing}
       </div>
-      ${found.length ? html`<div class="card list">${found.map((drink) => drinkRow(this.app, drink, choice))}</div>` : nothing}
+      ${found.length ? html`<div class="card list">${found.map(({ drink, version }) => drinkRow(this.app, drink, choice, { only: version }))}</div>` : nothing}
       ${hidden.length
         ? html`<details class="card list">
             <summary>${t("drinks.hidden", { count: hidden.length })}</summary>

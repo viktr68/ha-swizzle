@@ -6,7 +6,7 @@ import { repeat } from "lit/directives/repeat.js";
 import { api, type DrinkFields, type Line, type Pour, type VersionFields } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
-import { openVersion } from "./drink-view";
+import { openVersion } from "./drink-parts";
 import { showGlass } from "./glass-view";
 import { t, type Key } from "./i18n/index.ts";
 import { chosen, ingredientOptions } from "./ingredient-select";

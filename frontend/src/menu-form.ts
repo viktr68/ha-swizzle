@@ -90,7 +90,7 @@ class MenuForm extends LitElement {
     if (!typed) return nothing;
     const { book, catalog, data } = this.app;
     const has = new Set(this._entries.map(entryKey));
-    const drinks = book.search(typed, NO_FILTERS).filter((drink) => !drink.versions.some((version) => has.has(version.id)));
+    const versions = book.search(typed, NO_FILTERS).flatMap(({ version }) => (version && !has.has(version.id) ? version : []));
     const find = finder(typed);
     const seen = new Set<string>();
     const items = data.items
@@ -107,7 +107,7 @@ class MenuForm extends LitElement {
       .sort((a, b) => a.rank - b.rank)
       .map(({ one }) => one);
     const water = !has.has(WATER) && find(t("served.tapWater")) !== undefined ? [onMenu(this.app, entryOf("ingredient_id", WATER), ALL)!] : [];
-    const all = [...drinks.slice(0, MOST).map((drink) => onMenu(this.app, entryOf("version_id", drink.house.id), ALL)!), ...items, ...water].slice(0, MOST + items.length);
+    const all = [...versions.slice(0, MOST).map((version) => onMenu(this.app, entryOf("version_id", version.id), ALL)!), ...items, ...water].slice(0, MOST + items.length);
     if (!all.length) return html`<p class="muted">${t("menus.noMatch")}</p>`;
     return html`<div class="found">
       ${all.map(

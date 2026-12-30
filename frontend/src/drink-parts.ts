@@ -7,7 +7,7 @@ import { ALL, byName } from "./model";
 import { follow, toPath } from "./nav";
 import { picture } from "./photo";
 import type { Found } from "./readiness";
-import { STRONG, type Drink } from "./recipes";
+import { STRONG, type Drink, type Version } from "./recipes";
 
 export interface Filters {
   family: string;
@@ -60,21 +60,34 @@ export function pastLine({ ready }: Pick<App, "ready">, { match }: Found) {
 /** The mark of the Want to make list. */
 export const wantMark = () => html`<span class="state want"><ha-icon icon="mdi:bookmark"></ha-icon><span>${t("want.listed")}</span></span>`;
 
-/** `why`: a line of its own, on why it is there. `quiet`: leave out "Ready" under a heading that says so. `mark`: whether to say it is on the list. */
-export function drinkRow(app: App, drink: Drink, choice: string, { quiet = false, mark = true, why = "" } = {}) {
+/** The version last looked at for each drink, so it is still there after Make or an edit. */
+const open = new Map<string, string>();
+export const openVersion = (version: { id: string; drink_id: string }) => void open.set(version.drink_id, version.id);
+export const forgetVersion = (drinkId: string) => void open.delete(drinkId);
+export const openedVersion = (drinkId: string): string => open.get(drinkId) ?? "";
+
+/** `only`: the row is for this version, under its own name, and opens it. `why`: a line of its own, on why it is there. `quiet`: leave out "Ready" under a heading that says so. `mark`: whether to say it is on the list. */
+export function drinkRow(app: App, drink: Drink, choice: string, { only, quiet = false, mark = true, why = "" }: { only?: Version; quiet?: boolean; mark?: boolean; why?: string } = {}) {
   const { book, catalog, data, hass, ready } = app;
-  const found = ready.drink(drink, choice);
+  const found = only ? ready.version(only.id, choice) : ready.drink(drink, choice);
   const { version, match } = found;
   const path = toPath("drinks", "drink", drink.id);
   const about = version.lines.map((line) => catalog.inline(line.ingredient_id)).join(", ");
   const silent = quiet && match.state === "ready" && !(choice === ALL && ready.used.length > 1);
-  return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
+  const other = version !== drink.house;
+  const go = (ev: MouseEvent) => {
+    if (only) openVersion(only);
+    follow(ev, path);
+  };
+  return html`<a class="row" href=${path} @click=${go}>
     ${picture(hass, book.cover(drink, version), version.glass, 56)}
     <span class="what">
-      <span>${drink.name}${version !== drink.house ? html` <span class="muted">${version.name}</span>` : nothing}</span>
+      ${only && other
+        ? html`<span>${version.name}</span><span class="muted">${t("drinks.versionOf", { name: drink.name })}</span>`
+        : html`<span>${drink.name}${other ? html` <span class="muted">${version.name}</span>` : nothing}</span>`}
       <span class="muted">${about.charAt(0).toLocaleUpperCase(language()) + about.slice(1)}</span>
       ${why ? html`<span class="muted">${why}</span>` : nothing}
-      ${drink.versions.length > 1 ? html`<span class="muted">${t("drinks.versions", { count: drink.versions.length })}</span>` : nothing}
+      ${drink.versions.length > 1 && !(only && other) ? html`<span class="muted">${t("drinks.versions", { count: drink.versions.length })}</span>` : nothing}
       ${silent ? nothing : stateLine(app, found, choice)}
       ${pastLine(app, found)}
       ${data.favourites.includes(drink.id) ? html`<span class="state want"><ha-icon icon="mdi:heart"></ha-icon><span>${t("drinks.favourite")}</span></span>` : nothing}

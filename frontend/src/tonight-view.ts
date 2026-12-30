@@ -62,7 +62,7 @@ class TonightView extends LitElement {
     const choice = ready.pick(this._choice);
     const filtered = Object.values(this._filters).some(Boolean);
     const like = likeFilter(this._filters.like, book);
-    const found = book.search("", this._filters).filter((drink) => !like || like.has(drink.id));
+    const found = book.search("", this._filters).map(({ drink }) => drink).filter((drink) => !like || like.has(drink.id));
     if (like) found.sort((a, b) => like.get(b.id)! - like.get(a.id)!);
     const ids = new Set(found.map((drink) => drink.id));
     // What is wanted comes first.

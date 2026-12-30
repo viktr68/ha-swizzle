@@ -7,7 +7,7 @@ import type { App } from "./app";
 import { define } from "./define";
 import "./delete-button";
 import { rememberedBar } from "./device.ts";
-import { drinkRow, listStyles, pastLine, stateLine, stateStyles, wantMark } from "./drink-parts";
+import { drinkRow, listStyles, forgetVersion, openedVersion, openVersion, pastLine, stateLine, stateStyles, wantMark } from "./drink-parts";
 import { colon, type Key, t } from "./i18n/index.ts";
 import { moreLike, type Alike } from "./like";
 import { follow, leavePage, toPath } from "./nav";
@@ -22,10 +22,6 @@ import { recipeStyles, shared } from "./styles";
 import { shown } from "./units";
 import type { Line, LineMatch } from "./api";
 
-/** The version last looked at for each drink, so it is still there after Make or an edit. */
-const open = new Map<string, string>();
-export const openVersion = (version: { id: string; drink_id: string }) => void open.set(version.drink_id, version.id);
-
 class DrinkView extends LitElement {
   static properties = { app: { attribute: false }, drinkId: { attribute: false }, _version: { state: true }, _other: { state: true }, _busy: { state: true } };
   app!: App;
@@ -37,7 +33,7 @@ class DrinkView extends LitElement {
 
   protected willUpdate(changed: PropertyValues) {
     if (!changed.has("drinkId")) return;
-    this._version = open.get(this.drinkId) ?? "";
+    this._version = openedVersion(this.drinkId);
     this._other = "";
   }
 
@@ -286,7 +282,7 @@ class DrinkView extends LitElement {
     const { hass, run, say } = this.app;
     if ((await run(api.deleteVersion(hass, version.id))) === undefined) return;
     this._version = "";
-    open.delete(this.drinkId);
+    forgetVersion(this.drinkId);
     say(t("drinks.versionDeleted", { name: version.name }));
   }
 
