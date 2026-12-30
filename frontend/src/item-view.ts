@@ -19,12 +19,14 @@ import { showInLog } from "./log-view";
 import { itemsLike } from "./like";
 import { dayOf } from "./log";
 import { ALL, fieldsFor, inUse, isMeasured, itemName, nowThere, stock } from "./model";
+import { makePath } from "./labels";
 import { follow, leavePage, toPath } from "./nav";
 import { picture } from "./photo";
 import "./photos";
 import { beginItem, canPour, logServed, pastPours, pourStyles, usualServing } from "./pour-parts";
 import { OTHER } from "./recipes";
-import { addToList, listOffer, offersList } from "./shopping-list";
+import { addToList, offersList } from "./shopping-list";
+import { spareOffer, statusButtons, statusStyles } from "./status-parts";
 import { shared } from "./styles";
 
 const SHARED = "shared";
@@ -46,10 +48,9 @@ class ItemView extends LitElement {
   newId = "";
   at = "";
   private _new?: { item: Item; again?: Item };
-  /** Chosen but not saved yet: the fields shown follow it. */
+  /** Chosen but not saved yet: the fields shown follow it. The status only for something new. */
   _ingredient = "";
   _status: Status = "have";
-  private _stored?: Status;
   /** "" follows the style. */
   _glass = "";
   _to = "";
@@ -66,10 +67,8 @@ class ItemView extends LitElement {
       const bar = data.bars.some((one) => one.id === this.at) ? this.at : ready.pick(rememberedBar());
       this._new = nowThere(data, catalog, this.newId, bar === ALL ? inUse(data)[0].id : bar, dayOf(new Date().toISOString()));
     }
-    // Weighed empty, or marked by someone else meanwhile: the form follows, so saving it doesn't take that back.
-    if (this.item && this.item.status !== this._stored) this._status = this._stored = this.item.status;
     if (!other) return;
-    this._status = this._stored = this.item?.status ?? "have";
+    this._status = this.item?.status ?? "have";
     this._ingredient = this.item?.ingredient_id ?? "";
     this._glass = this.item?.glass ?? "";
     this._to = "";
@@ -95,11 +94,13 @@ class ItemView extends LitElement {
     const isNew = !!this.newId;
     const bars = isNew && !this._new?.again && inUse(data).length > 1 ? data.bars.filter((bar) => !bar.away || bar.id === item.bar_id) : [];
     const past = isNew ? [] : log.ofThing(item);
+    const label = makePath({ kind: "item", id: item.id });
     return html`
+      ${isNew ? nothing : this.now(item)}
       ${!isNew && item.serve && canPour(this.app, item) ? this.pourButtons(item) : nothing}
       ${this.freshness(item)}
       <form class="card" @submit=${this.save}>
-        <h2>${itemName(item, catalog)}</h2>
+        ${isNew ? html`<h2>${itemName(item, catalog)}</h2>` : nothing}
         <fieldset ?disabled=${!canEdit}>
           ${bars.length
             ? html`<label>${t("add.to")}
@@ -109,13 +110,13 @@ class ItemView extends LitElement {
                 </select>
               </label>`
             : nothing}
-          <div class="field">${t("item.status")}
-            <div class="choices status" role="group" aria-label=${t("item.status")}>
-              ${STATUSES.map(
-                (status) => html`<button type="button" aria-pressed=${this._status === status} @click=${() => (this._status = status)}>${t(`bar.${status}`)}</button>`,
-              )}
-            </div>
-          </div>
+          ${isNew
+            ? html`<div class="field">${t("item.status")}
+                <div class="choices" role="group" aria-label=${t("item.status")}>
+                  ${STATUSES.map((status) => html`<button type="button" aria-pressed=${this._status === status} @click=${() => (this._status = status)}>${t(`bar.${status}`)}</button>`)}
+                </div>
+              </div>`
+            : nothing}
           ${show.label || item.label ? text("label", t("item.label"), t("item.labelHint")) : nothing}
           <label>${t("item.ingredient")}
             <select name="ingredient_id" @change=${(ev: Event) => (this._ingredient = (ev.target as HTMLSelectElement).value)}>
@@ -174,6 +175,7 @@ class ItemView extends LitElement {
       ${pastPours(this.app, past, past.length ? log.what(past[0]) : "", showInLog)}
       ${!isNew && item.serve ? this.alike(item) : nothing}
       ${!isNew && canEdit && data.bars.length > 1 ? this.moveForm(item) : nothing}
+      ${isNew ? nothing : html`<a class="button label" href=${label} @click=${(ev: MouseEvent) => follow(ev, label)}><ha-icon icon="mdi:qrcode"></ha-icon>${t("labels.make")}</a>`}
       ${canEdit && !isNew
         ? html`<div class="card">
             <p class="muted">${t("item.deleteHint")}</p>
@@ -181,6 +183,20 @@ class ItemView extends LitElement {
           </div>`
         : nothing}
     `;
+  }
+
+  /** Have, low or out comes first, in one tap: this is the page a label on the bottle opens (SPEC §7c). */
+  private now(item: Item) {
+    const { catalog, data } = this.app;
+    const bar = data.bars.length > 1 ? (data.bars.find((one) => one.id === item.bar_id)?.name ?? t("common.shared")) : "";
+    const place = data.settings.locations.find((one) => one.id === item.location)?.name;
+    const about = [item.label ? catalog.name(item.ingredient_id) : "", bar, place].filter(Boolean).join(" · ");
+    return html`<div class="card now">
+      <h2>${itemName(item, catalog)}</h2>
+      ${about ? html`<p class="muted">${about}</p>` : nothing}
+      ${statusButtons(this.app, item)}
+      ${spareOffer(this.app, item)}
+    </div>`;
   }
 
   /** What else there is at home like it (SPEC §7c). */
@@ -275,7 +291,7 @@ class ItemView extends LitElement {
     put("ingredient_id", this._ingredient);
     if ((ev.target as HTMLFormElement).elements.namedItem("serve")) put("serve", form.has("serve"));
     if ((ev.target as HTMLFormElement).elements.namedItem("off_menu")) put("off_menu", form.has("off_menu"));
-    put("status", this._status);
+    if (this.newId) put("status", this._status);
     const { hass, run, say } = this.app;
     const every = form.has("every");
     put("glass", every ? null : this._glass || null);
@@ -298,7 +314,7 @@ class ItemView extends LitElement {
     const saved = Object.keys(values).length ? await run(api.saveItem(hass, item.id, values)) : item;
     this._busy = false;
     if (!saved) return;
-    say(t("item.saved"), undefined, saved.status === item.status ? undefined : listOffer(this.app, saved, saved.status));
+    say(t("item.saved"));
     leavePage("bar");
   }
 
@@ -374,7 +390,21 @@ class ItemView extends LitElement {
     shared,
     listStyles,
     pourStyles,
+    statusStyles,
     css`
+      .now h2 {
+        margin-bottom: 4px;
+      }
+      .now .status {
+        width: fit-content;
+      }
+      .now .spare {
+        margin-top: 8px;
+      }
+      .now .status button {
+        min-width: 72px;
+        min-height: 44px;
+      }
       .alike h3 {
         margin: 0;
         padding: 16px 16px 0;
@@ -418,8 +448,11 @@ class ItemView extends LitElement {
         flex: 1;
         min-width: 0;
       }
-      .status {
+      .field .choices {
         margin-top: 6px;
+      }
+      .label {
+        margin-bottom: 12px;
       }
       .muted {
         margin: 0 0 12px;

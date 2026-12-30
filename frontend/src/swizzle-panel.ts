@@ -17,6 +17,7 @@ import "./evening-form";
 import "./evening-view";
 import "./guest-view";
 import "./item-view";
+import "./labels-view";
 import { Log } from "./log";
 import "./log-view";
 import "./make-view";
@@ -32,9 +33,11 @@ import { isForm } from "./recipe-form";
 import { Cookbook } from "./recipes";
 import "./settings-view";
 import "./shopping-view";
+import "./stats-view";
 import { shared } from "./styles";
 import "./tonight-view";
 import "./want-view";
+import "./year-view";
 
 interface PanelRoute {
   prefix: string;
@@ -269,14 +272,14 @@ class SwizzlePanel extends LitElement {
   }
 
   private renderTab(tab: Tab, [page, id, at]: string[]) {
-    if (tab === "tonight") return html`<swizzle-tonight-view .app=${this.app} .orders=${this._orders}></swizzle-tonight-view>`;
+    if (tab === "tonight") return html`<swizzle-tonight-view .app=${this.app} .at=${page === "at" ? (id ?? "") : ""} .orders=${this._orders}></swizzle-tonight-view>`;
     if (tab === "shopping") return html`<swizzle-shopping-view .app=${this.app}></swizzle-shopping-view>`;
     if (tab === "bar") {
       const app = this.app;
       if (page === "add" && app.canEdit) return html`<swizzle-add-view .app=${app}></swizzle-add-view>`;
       if (page === "new" && app.canEdit) return html`<swizzle-item-view .app=${app} .itemId=${""} .newId=${id ?? ""} .at=${at ?? ""}></swizzle-item-view>`;
       if (page === "item") return html`<swizzle-item-view .app=${app} .itemId=${id ?? ""} .newId=${""} .at=${""}></swizzle-item-view>`;
-      return html`<swizzle-bar-view .app=${app}></swizzle-bar-view>`;
+      return html`<swizzle-bar-view .app=${app} .place=${page === "place" ? (id ?? "") : ""}></swizzle-bar-view>`;
     }
     if (tab === "drinks") {
       const app = this.app;
@@ -291,8 +294,11 @@ class SwizzlePanel extends LitElement {
       const app = this.app;
       if (page === "pour") return html`<swizzle-pour-view .app=${app} .pourId=${id ?? ""}></swizzle-pour-view>`;
       if (page === "change") return html`<swizzle-recipe-form .app=${app} .mode=${page} .recordId=${id ?? ""}></swizzle-recipe-form>`;
+      if (page === "stats") return html`<swizzle-stats-view .app=${app}></swizzle-stats-view>`;
+      if (page === "year") return html`<swizzle-year-view .app=${app} .year=${id ?? ""}></swizzle-year-view>`;
       return html`<swizzle-log-view .app=${app}></swizzle-log-view>`;
     }
+    if (tab === "settings" && page === "labels") return html`<swizzle-labels-view .app=${this.app} .target=${id && at ? `${id}/${at}` : ""}></swizzle-labels-view>`;
     if (tab === "settings") return html`<swizzle-settings-view .app=${this.app}></swizzle-settings-view>`;
     const app = this.app;
     if (page === "menu") return html`<swizzle-menu-view .app=${app} .menuId=${id ?? ""}></swizzle-menu-view>`;

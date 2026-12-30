@@ -9,6 +9,8 @@ export default {
   byKind: "Op soort",
   byPlace: "Op plek",
   noPlace: "Geen plek ingesteld",
+  placeGone: "Deze plek is er niet meer.",
+  placeEmpty: "Hier staat niets.",
   have: "In huis",
   low: "Bijna op",
   out: "Op",

@@ -9,6 +9,8 @@ export default {
   byKind: "Efter sort",
   byPlace: "Efter plats",
   noPlace: "Ingen plats vald",
+  placeGone: "Den här platsen finns inte längre.",
+  placeEmpty: "Här står inget.",
   have: "Finns",
   low: "Lite",
   out: "Slut",

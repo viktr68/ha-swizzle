@@ -29,3 +29,26 @@ export const rememberGroup = (by: "kind" | "place"): void => write(GROUP, by);
 /** The groups in Tonight that are folded away. */
 export const rememberedClosed = (): Set<string> => new Set((read(CLOSED) ?? "").split(",").filter(Boolean));
 export const rememberClosed = (groups: Set<string>): void => write(CLOSED, [...groups].join(","));
+
+/** How labels were made last (SPEC §7c). */
+export interface LabelChoices {
+  opens: "app" | "web";
+  /** The web address, when that is what the code opens. "" for the one open now. */
+  base: string;
+  size: "small" | "medium" | "large";
+}
+const LABELS = "swizzle-labels";
+export function rememberedLabels(): LabelChoices {
+  const usual: LabelChoices = { opens: "app", base: "", size: "medium" };
+  try {
+    const kept = JSON.parse(read(LABELS) ?? "{}") as Partial<LabelChoices>;
+    return {
+      opens: kept.opens === "web" ? "web" : usual.opens,
+      base: typeof kept.base === "string" ? kept.base : usual.base,
+      size: kept.size === "small" || kept.size === "large" ? kept.size : usual.size,
+    };
+  } catch {
+    return usual;
+  }
+}
+export const rememberLabels = (choices: LabelChoices): void => write(LABELS, JSON.stringify(choices));

@@ -3,6 +3,8 @@ import type { Translated } from "../types.ts";
 
 export default {
   which: "Qué bar",
+  barGone: "El bar de esa etiqueta ya no existe.",
+  barAway: "{name} está fuera de uso.",
   all: "Todos los bares",
   ready: "Listo ahora",
   readyNone: "Aquí no se puede preparar nada en este momento.",

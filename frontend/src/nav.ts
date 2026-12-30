@@ -8,7 +8,7 @@ export type Tab = (typeof TABS)[number];
 const PREFIX = "/swizzle";
 
 export const toPath = (tab: Tab, ...page: string[]): string =>
-  [PREFIX, ...(tab === TABS[0] ? [] : [tab]), ...page.map(encodeURIComponent)].join("/");
+  [PREFIX, ...(tab === TABS[0] && !page.length ? [] : [tab]), ...page.map(encodeURIComponent)].join("/");
 
 const parts = (path: string): string[] => path.split("/").filter(Boolean);
 

@@ -122,11 +122,11 @@ def test_twelve_months(data, log) -> None:
     ]
     # The Daiquiri was tried in 2025 and the Negroni in January.
     assert found["new"]["count"] == 4
-    assert _drinks(found["new"]["drinks"], "pour_id") == [
-        (name, log[at]["id"]) for name, at in (("aperol_spritz", 13), ("shirley_temple", 11), ("gone: Hot stuff", 7), ("dry_martini", 4))
-    ]
+    assert _drinks(found["new"]["drinks"], "on") == [
+        ("aperol_spritz", "2026-12-31"), ("shirley_temple", "2026-08-01"), ("gone: Hot stuff", "2026-06-01"), ("dry_martini", "2026-02-01"),
+    ]  # fmt: skip
     martini, negroni = found["won"]
-    assert (martini["drink_id"], martini["even"]) == ("dry_martini", False)
+    assert martini["drink_id"] == "dry_martini"
     # (5 + 4 + 4) / 3, and (3 + 4) / 2.
     assert [(one["version_id"], one["stars"], one["pours"]) for one in martini["versions"]] == [
         ("dry_martini.fifty_fifty", 4.33, 2), ("dry_martini.classic", 3.5, 1),
@@ -190,10 +190,13 @@ def test_a_year_looked_back_at(data, home, log) -> None:
 def test_the_year_that_is_on_waits_for_december(data, log) -> None:
     pour = log[14]
     assert stats.years(data, NOW) == [2026, 2025]
-    assert stats.year(data, 2027, ME, NOW) == {"year": 2027, "years": [2026, 2025], "there": False}
+    assert stats.year(data, 2027, ME, NOW) == {"year": 2027, "years": [2026, 2025], "there": False, "waits": True}
+    assert stats.year(data, 2024, ME, NOW)["waits"] is False
     last_of_november = datetime(2027, 11, 30, 23, 59, tzinfo=HOME)
     assert 2027 not in stats.years(data, last_of_november)
     december = datetime(2027, 12, 1, 0, 0, tzinfo=HOME)
+    # A December with nothing in the log isn't one to wait for.
+    assert stats.year(empty_data(), 2027, ME, december) == {"year": 2027, "years": [], "there": False, "waits": False}
     assert stats.years(data, december) == [2027, 2026, 2025]
     # With nothing in it there is nothing to look back at.
     pours.delete(data, pour["id"])
@@ -206,12 +209,6 @@ def test_nothing_was_ever_made(data) -> None:
     assert not any(found[key] for key in ("families", "spirits", "most_made", "best", "best_served", "won"))
     assert found["taste"] == {"pours": 0, "needed": 10, "average": None, "high": None, "rest": None}
     assert stats.year(data, 2026, ME, NOW)["there"] is False
-
-
-def test_two_versions_as_good_are_even(data, home) -> None:
-    for version in ("dry_martini.classic", "dry_martini.fifty_fifty"):
-        _pour(data, home, "2026-05-01", version, mine=4)
-    assert stats.stats(data, "all", ME, NOW)["won"][0]["even"] is True
 
 
 # --- Your taste ---------------------------------------------------------------------

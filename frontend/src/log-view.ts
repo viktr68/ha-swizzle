@@ -7,7 +7,8 @@ import { define } from "./define";
 import { listStyles } from "./drink-parts";
 import { t } from "./i18n/index.ts";
 import { byDay, dayOf, NO_LOG_FILTERS, type LogFilters } from "./log";
-import { navigate } from "./nav";
+import { follow, navigate, toPath } from "./nav";
+import { yearNow } from "./stats";
 import { pourRow, pourStyles } from "./pour-parts";
 import { shared } from "./styles";
 
@@ -47,7 +48,13 @@ class LogView extends LitElement {
     const option = (value: string, name: string, chosen: string) => html`<option value=${value} ?selected=${value === chosen}>${name}</option>`;
     const select = (key: keyof LogFilters, label: string, options: unknown) =>
       html`<select aria-label=${label} @change=${(ev: Event) => this.filter({ [key]: (ev.target as HTMLSelectElement).value })}>${options}</select>`;
+    const year = yearNow(this.app.data, this.app.hass);
+    const link = (path: string, icon: string, text: string) => html`<a class="button" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}><ha-icon icon=${icon}></ha-icon>${text}</a>`;
     return html`
+      <div class="actions links">
+        ${link(toPath("log", "stats"), "mdi:chart-bar", t("stats.title"))}
+        ${year ? link(toPath("log", "year", String(year)), "mdi:calendar-star", t("year.title", { year: String(year) })) : nothing}
+      </div>
       <div class="card find">
         <div class="filters">
           ${select("what", t("log.what"), html`
@@ -79,6 +86,12 @@ class LogView extends LitElement {
       h2 {
         margin: 16px 4px 8px;
         font-size: 16px;
+      }
+      .links {
+        margin-bottom: 12px;
+      }
+      .links ha-icon {
+        --mdc-icon-size: 20px;
       }
       .find {
         padding: 12px 16px;

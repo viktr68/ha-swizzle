@@ -31,7 +31,7 @@ export interface AtBar {
 /** Something counted as missing is there after all: opens its form, filled in as far as is known. */
 export function haveLink(ingredient_id: string, name: string, bar_id?: string) {
   const path = toPath("bar", "new", ingredient_id, ...(bar_id ? [bar_id] : []));
-  return html`<a class="have" href=${path} aria-label=${`${t("ready.haveIt")}: ${name}`} @click=${(ev: MouseEvent) => follow(ev, path)}>${t("ready.haveIt")}</a>`;
+  return html`<a class="pill" href=${path} aria-label=${`${t("ready.haveIt")}: ${name}`} @click=${(ev: MouseEvent) => follow(ev, path)}>${t("ready.haveIt")}</a>`;
 }
 
 /** The ingredients as rows: how much, and of what, and what to know about it at the bar. */

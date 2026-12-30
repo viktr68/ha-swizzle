@@ -2,23 +2,26 @@
 // open for a quick sweep.
 
 import { LitElement, html, css, nothing } from "lit";
-import { api, STATUSES, type Bar, type Item, type Status } from "./api";
+import { api, type Bar, type Item } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import { rememberBar, rememberedBar, rememberedGroup, rememberGroup } from "./device.ts";
 import { beginText, reason, showDate } from "./freshness.ts";
 import { t, type Key } from "./i18n/index.ts";
-import { ALL, groupItems, inUse, itemName, pickBar, sectionsFor, stock, type Section } from "./model";
+import { ALL, groupItems, inUse, itemName, pickBar, sectionsFor, type Section } from "./model";
+import { makePath } from "./labels";
 import { follow, toPath } from "./nav";
 import { amountText } from "./recipes";
 import { beginItem } from "./pour-parts";
-import { listOffer } from "./shopping-list";
+import { spareOffer, statusButtons, statusStyles } from "./status-parts";
 import { shared } from "./styles";
 import { fromMl } from "./units";
 
 class BarView extends LitElement {
-  static properties = { app: { attribute: false }, _choice: { state: true }, _by: { state: true } };
+  static properties = { app: { attribute: false }, place: { attribute: false }, _choice: { state: true }, _by: { state: true } };
   app!: App;
+  /** Only what stands in one place, at any bar in use: what the label on a shelf opens (SPEC §7c). By id. */
+  place = "";
   _choice = rememberedBar();
   _by = rememberedGroup();
 
@@ -33,6 +36,7 @@ class BarView extends LitElement {
   }
 
   render() {
+    if (this.place) return this.onPlace();
     const { data, canEdit } = this.app;
     const choice = pickBar(data, this._choice);
     const used = inUse(data);
@@ -79,6 +83,20 @@ class BarView extends LitElement {
     `;
   }
 
+  private onPlace() {
+    const { data } = this.app;
+    const place = data.settings.locations.find((one) => one.id === this.place);
+    if (!place) return html`<div class="card"><p class="muted">${t("bar.placeGone")}</p></div>`;
+    const sections = sectionsFor(data, ALL).map((one) => ({ ...one, items: one.items.filter((item) => item.location === place.id) })).filter((one) => one.items.length);
+    const path = makePath({ kind: "place", id: place.id });
+    return html`
+      <h1>${place.name}</h1>
+      ${sections.map((one) => this.section(inUse(data).length > 1 ? one : { items: one.items }, "kind"))}
+      ${sections.length ? nothing : html`<div class="card"><p class="muted">${t("bar.placeEmpty")}</p></div>`}
+      <a class="button" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}><ha-icon icon="mdi:qrcode"></ha-icon>${t("labels.make")}</a>
+    `;
+  }
+
   private choice(id: string, chosen: string, content: unknown) {
     return html`<button aria-pressed=${id === chosen} @click=${() => this.pick(id)}>${content}</button>`;
   }
@@ -98,11 +116,11 @@ class BarView extends LitElement {
     </div>`;
   }
 
-  private section({ bar, items }: Section) {
+  private section({ bar, items }: Section, by = this._by) {
     const { data, catalog } = this.app;
-    const groups = groupItems(items, this._by, data, catalog);
+    const groups = groupItems(items, by, data, catalog);
     const title = (key: string) =>
-      this._by === "kind" ? t(`kind.${key}` as Key) : (data.settings.locations.find((place) => place.id === key)?.name ?? t("bar.noPlace"));
+      by === "kind" ? t(`kind.${key}` as Key) : (data.settings.locations.find((place) => place.id === key)?.name ?? t("bar.noPlace"));
     return html`
       ${bar === undefined ? nothing : html`<h2>${bar ? bar.name : t("common.shared")}</h2>`}
       ${groups.map(
@@ -135,20 +153,9 @@ class BarView extends LitElement {
         ${about.length ? html`<span class="muted">${about.join(" · ")}</span>` : nothing}
         ${why ? html`<span class=${fresh.state!}>${t(fresh.state === "past" ? "fresh.past" : "fresh.close", { reason: reason(item, fresh, catalog) })}</span>` : nothing}
       </a>
-      <div class="status" role="group" aria-label=${t("bar.statusOf", { name })}>
-        ${STATUSES.map(
-          (status) => html`<button class=${status} aria-pressed=${item.status === status} ?disabled=${!canEdit} @click=${() => this.setStatus(item, status)}>
-            ${t(`bar.${status}`)}
-          </button>`,
-        )}
-      </div>
+      ${statusButtons(this.app, item)}
       ${begin ? html`<div class="spare"><button aria-label=${`${begin}: ${name}`} @click=${() => beginItem(this.app, item, begin)}>${begin}</button></div>` : nothing}
-      ${item.status === "out" && item.spares && canEdit
-        ? html`<div class="spare">
-            ${t("bar.sparesLeft", { count: item.spares })}
-            <button @click=${() => this.app.run(api.openSpare(this.app.hass, item.id))}>${t("bar.openSpare")}</button>
-          </div>`
-        : nothing}
+      ${spareOffer(this.app, item)}
     </div>`;
   }
 
@@ -157,23 +164,13 @@ class BarView extends LitElement {
     return amountText({ amount: fromMl(ml, unit), unit });
   }
 
-  private async setStatus(item: Item, status: Status) {
-    if (item.status === status) return;
-    const { hass, catalog, run, say } = this.app;
-    if (!(await run(api.setStatus(hass, item.id, status)))) return;
-    // A slip of the thumb loses nothing: undo puts the count, the amount and the dates back too.
-    say(t("bar.statusSet", { name: itemName(item, catalog), status: t(`bar.${status}`) }), () =>
-      run(api.saveItem(hass, item.id, stock(item))),
-      listOffer(this.app, item, status),
-    );
-  }
-
   private async bringBack(bar: Bar) {
     if (await this.app.run(api.putAway(this.app.hass, bar.id, false))) this.app.say(t("bar.broughtBack", { name: bar.name }));
   }
 
   static styles = [
     shared,
+    statusStyles,
     css`
       .pick {
         margin-bottom: 12px;
@@ -187,6 +184,11 @@ class BarView extends LitElement {
         justify-content: space-between;
         gap: 8px;
         margin-bottom: 12px;
+      }
+      h1 {
+        margin: 4px 4px 12px;
+        font-size: 24px;
+        font-weight: 500;
       }
       h2 {
         margin: 20px 4px 8px;
@@ -240,54 +242,6 @@ class BarView extends LitElement {
       .row.out .name {
         color: var(--secondary-text-color);
         text-decoration: line-through;
-      }
-      .status {
-        display: flex;
-        flex: none;
-        border: 1px solid var(--divider-color);
-        border-radius: 20px;
-        overflow: hidden;
-      }
-      .status button {
-        min-height: 40px;
-        min-width: 48px;
-        padding: 0 8px;
-        border: 0;
-        border-radius: 0;
-        color: var(--secondary-text-color);
-      }
-      .status button + button {
-        border-left: 1px solid var(--divider-color);
-      }
-      .status button:focus-visible {
-        outline-offset: -3px;
-      }
-      .status button:disabled {
-        opacity: 1;
-      }
-      .status button[aria-pressed="true"] {
-        color: #fff;
-        font-weight: 600;
-      }
-      .status .have[aria-pressed="true"] {
-        background: #2e7d32;
-      }
-      .status .low[aria-pressed="true"] {
-        background: #b45309;
-      }
-      .status .out[aria-pressed="true"] {
-        background: #616161;
-      }
-      .spare {
-        flex-basis: 100%;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding-bottom: 4px;
-        font-size: 14px;
-      }
-      .spare button {
-        min-height: 36px;
       }
       .plain {
         width: 100%;

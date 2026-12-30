@@ -89,7 +89,7 @@ class BuyNext extends LitElement {
         padding: 0;
         border-radius: 50%;
       }
-      .one a:not(.have) {
+      .one a:not(.pill) {
         color: var(--primary-color);
         display: inline-block;
         padding: 4px 0;

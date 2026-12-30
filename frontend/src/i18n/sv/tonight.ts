@@ -3,6 +3,8 @@ import type { Translated } from "../types.ts";
 
 export default {
   which: "Vilken bar",
+  barGone: "Baren på etiketten finns inte längre.",
+  barAway: "{name} är undanställd.",
   all: "Alla barer",
   ready: "Går att göra nu",
   readyNone: "Inget går att göra här just nu.",

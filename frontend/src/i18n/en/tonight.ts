@@ -2,6 +2,8 @@
 
 export default {
   which: "Which bar",
+  barGone: "The bar on that label no longer exists.",
+  barAway: "{name} is put away.",
   all: "All bars",
   ready: "Ready now",
   readyNone: "Nothing can be made here right now.",

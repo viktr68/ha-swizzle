@@ -1,7 +1,7 @@
 // The Tonight tab (SPEC §7): what can be made at the bar you stand at, what is one short, and what is
 // served as it is.
 
-import { LitElement, css, html, nothing } from "lit";
+import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import type { Order } from "./api";
 import type { App } from "./app";
 import "./buy-next";
@@ -15,7 +15,7 @@ import { t } from "./i18n/index.ts";
 import { likeFilter } from "./like";
 import { eveningsOf, isOn } from "./menus";
 import { ALL } from "./model";
-import { follow, toPath } from "./nav";
+import { follow, replacePage, toPath } from "./nav";
 import { orderCard, orderStyles } from "./order-parts";
 import { picture } from "./photo";
 import { logServed, usualServing } from "./pour-parts";
@@ -28,8 +28,10 @@ import { dismissFirst, firstRow, firstStyles } from "./use-first";
 const last: Filters = { ...NO_FILTERS };
 
 class TonightView extends LitElement {
-  static properties = { app: { attribute: false }, orders: { attribute: false }, _choice: { state: true }, _filters: { state: true }, _closed: { state: true }, _surprise: { state: true } };
+  static properties = { app: { attribute: false }, at: { attribute: false }, orders: { attribute: false }, _choice: { state: true }, _filters: { state: true }, _closed: { state: true }, _surprise: { state: true } };
   app!: App;
+  /** The bar whose label was scanned, by id (SPEC §7c). */
+  at = "";
   /** What guests asked for, the oldest first. */
   orders: Order[] = [];
   _choice = rememberedBar();
@@ -37,6 +39,17 @@ class TonightView extends LitElement {
   _closed = rememberedClosed();
   /** The drink picked by "Surprise me", by id. */
   _surprise = "";
+
+  protected willUpdate(changed: PropertyValues) {
+    if (changed.has("at") && this.scanned && !this.scanned.away) this.pick(this.at);
+  }
+  /** Shown as if it was picked here, and from then on Tonight is Tonight. */
+  protected updated() {
+    if (this.scanned && !this.scanned.away) replacePage(toPath("tonight"));
+  }
+  private get scanned() {
+    return this.at ? this.app.data.bars.find((bar) => bar.id === this.at) : undefined;
+  }
 
   private pick(choice: string) {
     this._choice = choice;
@@ -87,6 +100,7 @@ class TonightView extends LitElement {
     const evenings = eveningsOf(data).filter((one) => isOn(one) && (choice === ALL || one.bar_id === choice));
     const empty = !data.items.some((item) => !data.bars.find((bar) => bar.id === item.bar_id)?.away);
     return html`
+      ${this.at && (!this.scanned || this.scanned.away) ? html`<div class="card"><p>${this.scanned ? t("tonight.barAway", { name: this.scanned.name }) : t("tonight.barGone")}</p></div>` : nothing}
       ${orderCard(this.app, this.orders)}
       ${ready.used.length > 1
         ? html`<div class="choices pick" role="group" aria-label=${t("tonight.which")}>

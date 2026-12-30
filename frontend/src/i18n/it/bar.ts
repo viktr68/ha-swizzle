@@ -9,6 +9,8 @@ export default {
   byKind: "Per tipo",
   byPlace: "Per posizione",
   noPlace: "Senza posizione",
+  placeGone: "Questa posizione non c'è più.",
+  placeEmpty: "Qui non c'è niente.",
   have: "C'è",
   low: "Poco",
   out: "Finito",

@@ -11,13 +11,14 @@ import { starsOf } from "./stars";
 export const eveningPath = (id: string): string => toPath("menus", "evening", id);
 
 /** `where`: say the bar and the menu too. */
-export function eveningRow(app: App, evening: Evening) {
+/** `counted`: say how much is in the log from it. */
+export function eveningRow(app: App, evening: Evening, { counted = true } = {}) {
   const { data, log } = app;
   const path = eveningPath(evening.id);
   const pours = poursOf(evening, log.pours);
   const rated = log.rated(pours);
   const time = eveningTime(evening);
-  const about = [data.bars.length > 1 ? eveningBar(evening, data) : "", eveningMenu(evening, data)?.name ?? evening.gone?.menu ?? "", pours.length ? t("evening.count", { count: pours.length }) : ""];
+  const about = [data.bars.length > 1 ? eveningBar(evening, data) : "", eveningMenu(evening, data)?.name ?? evening.gone?.menu ?? "", counted && pours.length ? t("evening.count", { count: pours.length }) : ""];
   return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
     <ha-icon icon=${isOn(evening) ? "mdi:party-popper" : "mdi:calendar"}></ha-icon>
     <span class="what">

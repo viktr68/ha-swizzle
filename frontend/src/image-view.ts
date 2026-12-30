@@ -34,6 +34,8 @@ export abstract class ImageView extends LitElement {
     const { what } = this;
     if (what === this.drawn) return;
     this.drawn = what;
+    // The picture stays until the next is there, but the one before isn't to be saved or shared as this.
+    this._file = undefined;
     if (what) void this.redraw();
   }
 

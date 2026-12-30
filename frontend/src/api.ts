@@ -7,6 +7,7 @@ export interface Hass {
   fetchWithAuth(path: string, init?: RequestInit): Promise<Response>;
   /** Where Home Assistant was opened, for a link that somebody else can follow. */
   auth?: { data?: { hassUrl?: string } };
+  config?: { internal_url?: string | null; external_url?: string | null; components?: string[]; time_zone?: string };
   states?: Record<string, { state: string; attributes: Record<string, unknown> }>;
   connection?: {
     subscribeMessage<T = unknown>(callback: (event: T) => void, msg: Record<string, unknown>): Promise<() => void>;
@@ -436,6 +437,66 @@ export interface Fresh {
 }
 
 /** Everything the panel shows that the user wrote, and what can be made from it, in one go. */
+/** What one of Home Assistant's own tags is on (SPEC §7c). */
+export type TargetKind = "bar" | "place" | "item";
+export interface TagLink {
+  kind: TargetKind;
+  id: string;
+  /** Whether the phone that scans it is told, so that it can open the page. */
+  notify: boolean;
+}
+
+// --- Stats (SPEC §7c), as stats.py answers ---------------------------------
+
+export const PERIODS = ["12m", "year", "all"] as const;
+export type Period = (typeof PERIODS)[number];
+/** A drink by its id, or by the name it had when it was deleted. */
+export interface DrinkRef {
+  drink_id: string | null;
+  name: string | null;
+}
+/** The average, and from how many pours. */
+export interface Rated {
+  stars: number;
+  pours: number;
+}
+export interface TasteOf {
+  pours: number;
+  /** 0 to 3 for each taste. */
+  tastes: Record<string, number>;
+}
+export interface Stats {
+  period: Period;
+  from: string | null;
+  /** The years there is a look back at, the latest first. */
+  years: number[];
+  made: number;
+  drinks: number;
+  families: { family: string | null; pours: number }[];
+  spirits: { ingredient_id: string | null; pours: number }[];
+  most_made: (DrinkRef & { pours: number })[];
+  best: (DrinkRef & Rated)[];
+  best_served: ({ ingredient_id: string; label: string | null; producer: string | null; vintage: number | null } & Rated)[];
+  /** With the day each was made first. */
+  new: { count: number; drinks: (DrinkRef & { on: string })[] };
+  won: (DrinkRef & { versions: ({ version_id: string | null; name: string | null } & Rated)[] })[];
+  blind_tests: string[];
+  taste: { pours: number; needed: number; average: number | null; high: TasteOf | null; rest: TasteOf | null };
+}
+export type Year = { year: number; years: number[] } & (
+  | { there: false; /** It isn't over, or hasn't begun. */ waits: boolean }
+  | {
+      there: true;
+      new: Stats["new"];
+      best: Stats["best"];
+      most_made: DrinkRef | null;
+      favourites: string[];
+      versions: string[];
+      evenings: string[];
+      photos: string[];
+    }
+);
+
 export interface SwizzleData {
   bars: Bar[];
   items: Item[];
@@ -455,6 +516,8 @@ export interface SwizzleData {
   blind_tests: BlindTest[];
   /** The viewer's own, by drink id. */
   favourites: string[];
+  /** By the id of the tag. */
+  tag_links: Record<string, TagLink>;
   /** By item id. */
   weighing: Record<string, Weighing>;
   /** By item id; those with nothing to say are left out. */
@@ -535,6 +598,10 @@ const ws =
 export const api = {
   data: ws<SwizzleData, []>("data", () => ({})),
   builtin: ws<Builtin, []>("builtin", () => ({})),
+  stats: ws<Stats, [Period]>("stats", (period) => ({ period })),
+  year: ws<Year, [number]>("year", (year) => ({ year })),
+  linkTag: ws<TagLink, [string, TagLink]>("tag/link", (tag_id, { kind, id, notify }) => ({ tag_id, kind, target_id: id, notify })),
+  unlinkTag: ws<null, [string]>("tag/unlink", (tag_id) => ({ tag_id })),
   saveBar: ws<Bar, [Partial<Bar>, string?]>("bar/save", (values, bar_id) => ({ ...values, ...(bar_id && { bar_id }) })),
   putAway: ws<Bar, [string, boolean]>("bar/put_away", (bar_id, away) => ({ bar_id, away })),
   deleteBar: ws<null, [string]>("bar/delete", (bar_id) => ({ bar_id })),

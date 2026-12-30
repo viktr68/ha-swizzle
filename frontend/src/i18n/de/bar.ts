@@ -9,6 +9,8 @@ export default {
   byKind: "Nach Art",
   byPlace: "Nach Platz",
   noPlace: "Ohne Platz",
+  placeGone: "Diesen Platz gibt es nicht mehr.",
+  placeEmpty: "Hier steht nichts.",
   have: "Da",
   low: "Knapp",
   out: "Fehlt",

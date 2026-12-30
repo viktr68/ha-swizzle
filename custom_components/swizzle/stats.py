@@ -123,14 +123,14 @@ def _which_won(made: list[Record]) -> list[Record]:
     for drink, some in _together(made, _drink):
         versions = _by_stars(_together(some, _version))
         if len(versions) > 1:
-            found.append({**drink, "versions": versions[:MOST], "even": versions[0]["stars"] == versions[1]["stars"]})
+            found.append({**drink, "versions": versions[:MOST]})
     return sorted(found, key=lambda one: -sum(version["pours"] for version in one["versions"]))[:MOST]
 
 
-def _first_time(everything: list[Record], among: Callable[[Record], bool]) -> list[Record]:
-    """Drinks made for the first time ever in a period, the latest first."""
-    firsts = [(drink, some[0]) for drink, some in _together(everything, _drink) if among(some[0])]
-    return [{**drink, "pour_id": first["id"]} for drink, first in reversed(firsts)]
+def _first_time(everything: list[Record], among: Callable[[str], bool], now: datetime) -> list[Record]:
+    """Drinks made for the first time ever in a period, the latest first, and which day that was."""
+    firsts = [(drink, some[0]["made_on"]) for drink, some in _together(everything, _drink)]
+    return [{**drink, "on": day_of(first, now).isoformat()} for drink, first in reversed(firsts) if among(first)]
 
 
 # --- Your taste -----------------------------------------------------------------------
@@ -215,7 +215,7 @@ def stats(data: Data, period: str, user_id: str, now: datetime) -> Record:
     families = Counter(family for pour in made for family in _families(data, pour) or [None])
     spirits = Counter(_spirit(data, pour) for pour in made)
     most = sorted(drinks, key=lambda pair: (len(pair[1]), pair[1][-1]["made_on"]), reverse=True)
-    new = _first_time(all_made, lambda pour: among(pour["made_on"]))
+    new = _first_time(all_made, among, now)
     return {
         "period": period,
         "from": begins and begins.isoformat(),
@@ -247,11 +247,11 @@ def year(data: Data, which: int, user_id: str, now: datetime) -> Record:
 
     offered = years(data, now)
     if which not in offered:
-        return {"year": which, "years": offered, "there": False}
+        return {"year": which, "years": offered, "there": False, "waits": (which, 12) > (now.year, now.month)}
     all_made, all_served = _log(data)
     made = [one for one in all_made if among(one["made_on"])]
     drinks = _together(made, _drink)
-    new = _first_time(all_made, lambda pour: among(pour["made_on"]))
+    new = _first_time(all_made, among, now)
     most = max(drinks, key=lambda pair: (len(pair[1]), pair[1][-1]["made_on"]), default=None)
     mine = set(data["favourites"].get(user_id, ()))
     evenings = sorted((one for one in data["evenings"].values() if among(one["started_at"])), key=lambda one: one["started_at"])

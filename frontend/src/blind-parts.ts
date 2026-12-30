@@ -66,6 +66,6 @@ export function blindRow(app: App, test: BlindTest) {
       <span>${blindName(test)}</span>
       <span class="muted">${about.filter(Boolean).join(" · ")}</span>
     </span>
-    ${test.revealed_at || mine || test.yours ? nothing : html`<span class="have">${t("blind.scoreIt")}</span>`}
+    ${test.revealed_at || mine || test.yours ? nothing : html`<span class="pill">${t("blind.scoreIt")}</span>`}
   </a>`;
 }

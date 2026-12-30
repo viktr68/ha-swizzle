@@ -112,7 +112,7 @@ export const shared = css`
     outline: 2px solid var(--primary-color);
     outline-offset: -1px;
   }
-  .have {
+  .pill {
     display: inline-block;
     margin: 4px 0;
     padding: 6px 14px;

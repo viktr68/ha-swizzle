@@ -12,6 +12,7 @@ import { t, type Key } from "./i18n/index.ts";
 import { chosen, flavouredField, ingredientOptions, placed } from "./ingredient-select";
 import { keepsFields, keepsFrom } from "./keeps";
 import { inUse, type Ingredient } from "./model";
+import { follow, toPath } from "./nav";
 import { shared } from "./styles";
 import { setSwaps } from "./swap-form";
 import { parseAmount, showNumber, toMl, toStep } from "./units";
@@ -40,6 +41,7 @@ class SettingsView extends LitElement {
     const { data, catalog, canEdit } = this.app;
     const own = catalog.own();
     const { locations } = data.settings;
+    const labels = toPath("settings", "labels");
     return html`
       <section class="card">
         <h2>${t("settings.bars")}</h2>
@@ -82,6 +84,11 @@ class SettingsView extends LitElement {
         ${own.map((one) => (this._own === one.id ? this.ownForm(one) : this.own(one)))}
       </section>
       ${this.swaps()}
+      <section class="card">
+        <h2>${t("labels.title")}</h2>
+        <p class="muted">${t("labels.hint")}</p>
+        <a class="button" href=${labels} @click=${(ev: MouseEvent) => follow(ev, labels)}><ha-icon icon="mdi:qrcode"></ha-icon>${t("labels.open")}</a>
+      </section>
       ${canEdit ? html`<swizzle-guest-card .app=${this.app}></swizzle-guest-card>` : nothing}
       ${data.access.admin ? html`<swizzle-access-card .app=${this.app}></swizzle-access-card>` : nothing}
       ${canEdit ? html`<swizzle-files-card .app=${this.app}></swizzle-files-card>` : nothing}

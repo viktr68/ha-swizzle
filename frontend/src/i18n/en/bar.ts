@@ -8,6 +8,8 @@ export default {
   byKind: "By kind",
   byPlace: "By place",
   noPlace: "No place set",
+  placeGone: "This place no longer exists.",
+  placeEmpty: "Nothing stands here.",
   have: "Have",
   low: "Low",
   out: "Out",
