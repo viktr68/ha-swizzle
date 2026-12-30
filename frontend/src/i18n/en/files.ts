@@ -35,6 +35,7 @@ export default {
   wants: { one: "{count} on the Want to make list", other: "{count} on the Want to make list" },
   menus: { one: "{count} menu", other: "{count} menus" },
   evenings: { one: "{count} evening", other: "{count} evenings" },
+  blind_tests: { one: "{count} blind taste test", other: "{count} blind taste tests" },
   places: "Places: {names}",
   favourites: { one: "{count} favorite", other: "{count} favorites" },
   photos: { one: "{count} photo", other: "{count} photos" },

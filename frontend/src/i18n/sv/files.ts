@@ -36,6 +36,7 @@ export default {
   wants: { one: "{count} på listan Vill göra", other: "{count} på listan Vill göra" },
   menus: { one: "{count} meny", other: "{count} menyer" },
   evenings: { one: "{count} kväll", other: "{count} kvällar" },
+  blind_tests: { one: "{count} blindtest", other: "{count} blindtester" },
   places: "Platser: {names}",
   favourites: { one: "{count} favorit", other: "{count} favoriter" },
   photos: { one: "{count} foto", other: "{count} foton" },

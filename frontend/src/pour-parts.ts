@@ -16,7 +16,7 @@ import { starsOf } from "./stars";
 export const pourPath = (id: string): string => toPath("log", "pour", id);
 
 /** Said with an undo, which takes it out of the log and puts back what it took. */
-function logged({ hass, run, say }: App, pour: Pour, name: string) {
+export function logged({ hass, run, say }: App, pour: Pour, name: string) {
   say(t("log.logged", { name }), () => {
     // Its own page has nothing to show after that.
     if (location.pathname === pourPath(pour.id)) leavePage("log");

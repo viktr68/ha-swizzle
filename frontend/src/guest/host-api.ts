@@ -18,6 +18,8 @@ export interface GuestStatus<O> {
   /** An admin has allowed the remote address, and Home Assistant has one. */
   remote_allowed: boolean;
   remote_address: boolean;
+  /** The other integration has a guest page on, to link to. */
+  other: boolean;
 }
 
 export interface GuestLinks {

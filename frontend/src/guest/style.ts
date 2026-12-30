@@ -14,8 +14,8 @@ html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 10
 body { margin: 0; font: 1rem/1.4 Georgia, "Times New Roman", serif; }
 html.choosing, html.choosing body { overflow: hidden; }
 h1, h2, h3, p, ul { margin: 0; padding: 0; font-weight: 400; }
-button, select { font: inherit; color: inherit; border-radius: 1.5rem; border: 1px solid var(--line); background: var(--card); min-height: 2.75rem; padding: .5rem 1.1rem; cursor: pointer; }
-button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button, select, input[type="text"] { font: inherit; color: inherit; border-radius: 1.5rem; border: 1px solid var(--line); background: var(--card); min-height: 2.75rem; padding: .5rem 1.1rem; cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .alone { padding: 20vh 1.5rem 0; text-align: center; color: var(--soft); }
 .alone h1 { color: var(--ink); margin-bottom: 1rem; }
 .short { font: 700 6rem/1.2 system-ui, sans-serif; letter-spacing: .08em; color: var(--gold); margin: 1rem 0 2rem; }
@@ -23,6 +23,12 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); out
 header { text-align: center; padding: 2rem 1rem 1rem; }
 h1 { font-size: 1.7rem; line-height: 1.25; letter-spacing: .06em; }
 .stale { color: var(--soft); font-style: italic; margin-top: .5rem; }
+.other { margin-top: .6rem; }
+a { color: var(--gold); }
+.box { border: 1px solid var(--line); border-radius: .8rem; background: var(--card); padding: 1rem 1.1rem; margin: 0 0 1rem; }
+.box h2 { font-size: 1.25rem; }
+.main { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+input[type="text"] { width: 100%; border-radius: .7rem; cursor: text; -webkit-appearance: none; }
 .entries { list-style: none; }
 .entry { display: flex; padding: 1rem 0; border-bottom: 1px solid var(--line); }
 .entry .text { flex: 1; min-width: 0; }

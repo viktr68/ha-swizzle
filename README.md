@@ -44,6 +44,7 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 - **Menus**: a list of drinks, beers and wines for guests. Say how many are coming, and Swizzle tells you what it takes and what to buy.
 - **Evenings**: start one when guests come, and what you log at that bar is kept together, with photos and notes. It never counts drinks per person.
 - **A guest page**: tonight's menu on your guests' phones or on a TV, by a QR code and without a login. See [below](#the-guest-page).
+- **Blind taste tests**: versions of a drink, or a few beers or wines, as #1, #2 and so on. Everyone scores them, and then you reveal which was which.
 - **On paper, and as an image**: print a menu in one of two styles, or save it as an image. A recipe can be an image too, to send to a friend. Both are made on your own device.
 - **Bar**: have, low or out for everything you keep at home, in one or more bars.
 - **Log**: tap Made it, and give the drink stars, a note and photos. Log a beer or a glass of wine too. Made it differently? Save it as a version.
@@ -60,6 +61,10 @@ Your guests scan a QR code and see tonight's menu on their own phones, in their 
 - **What guests see** is a short, fixed list. Never what you have at home, your log, ratings, notes or anybody's name. Mark a drink or a bottle "Not on the guest menu" and it is left out.
 - **No login** means that whoever has the link sees the menu until the page ends. The link stops working then, and a new page has a new one. It opens nothing else in Home Assistant.
 - **On your own network only**, unless an admin allows the address you use from outside, in Settings in the panel. Guests need to be on your Wi-Fi.
+- **Let guests do more,** if you want to. Each of these is a switch when you start the page, and off by default:
+  - **Ask for a drink:** "I'd like this one" on their phones puts it in a queue on Tonight, with a first name if they give one. Nothing is logged until you tap Made it, and the names are forgotten.
+  - **Score a blind taste test** on their own phones. The reveal goes up on the large view.
+  - **Go to Vitola's guest page,** when you have [Vitola](#related) and its guest page is on.
 - **On a TV:** open the short address the panel shows in the TV's web browser, and type the code it gives you into the panel. On a tablet, open the link's large view.
 
 ## Backup and sharing
@@ -146,7 +151,7 @@ npm test
 
 ## Related
 
-[Vitola](https://github.com/viktr68/ha-vitola), a cigar humidor and tasting journal for Home Assistant, is Swizzle's sibling. The two are separate integrations and share no code at run time.
+[Vitola](https://github.com/viktr68/ha-vitola), a cigar humidor and tasting journal for Home Assistant, is Swizzle's sibling. The two are separate integrations and share no code at run time. When both have a guest page on, Swizzle's can have a link to Vitola's.
 
 ## Pictures
 

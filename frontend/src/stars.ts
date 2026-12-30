@@ -1,22 +1,12 @@
 // Five stars with halves (SPEC §4, Pour): to look at, and to set.
 
-import { LitElement, css, html, nothing, svg } from "lit";
+import { LitElement, css, html, nothing } from "lit";
 import { define } from "./define";
 import { language, t } from "./i18n/index.ts";
+import { drawStars as draw, starsAt } from "./star-shape.ts";
 import { shared } from "./styles";
 
-const STAR = "M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z";
-const five = [0, 1, 2, 3, 4].map((i) => svg`<path d=${STAR} transform=${`translate(${i * 24} 0)`} />`);
-
 const inWords = (stars: number): string => t("log.stars", { n: stars.toLocaleString(language(), { maximumFractionDigits: 1 }) });
-
-/** `height` in CSS pixels. */
-function draw(value: number, height: number) {
-  return svg`<svg height=${height} width=${height * 5} viewBox="0 0 120 24" aria-hidden="true">
-    <g fill="var(--divider-color)">${five}</g>
-    <svg width=${value * 24} height="24"><g fill="var(--swizzle-star-color, #f5a623)">${five}</g></svg>
-  </svg>`;
-}
 
 /** Stars to look at. */
 export const starsOf = (value: number, height = 16) => html`<span role="img" aria-label=${inWords(value)} style="display:inline-flex">${draw(value, height)}</span>`;
@@ -41,11 +31,8 @@ class Stars extends LitElement {
     </div>`;
   }
 
-  /** The left part of a star is a half. */
   private at(ev: PointerEvent): number {
-    const box = (ev.currentTarget as HTMLElement).getBoundingClientRect();
-    const place = Math.min(Math.max((ev.clientX - box.left) / box.width, 0), 0.999) * 5;
-    return Math.floor(place) + (place % 1 < 0.45 ? 0.5 : 1);
+    return starsAt(ev.clientX, ev.currentTarget as HTMLElement);
   }
   private down(ev: PointerEvent) {
     if (this.disabled || ev.button) return;

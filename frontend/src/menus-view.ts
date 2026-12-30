@@ -3,6 +3,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import type { Menu } from "./api";
 import type { App } from "./app";
+import { blindRow, blindsOf } from "./blind-parts";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
 import { listStyles } from "./drink-parts";
@@ -24,6 +25,7 @@ class MenusView extends LitElement {
     const { canEdit, data } = this.app;
     const menus = [...data.menus].sort((a, b) => a.name.localeCompare(b.name));
     const evenings = eveningsOf(data);
+    const tests = blindsOf(data);
     const go = (icon: string, text: string, ...page: string[]) => {
       const path = toPath("menus", ...page);
       return html`<a class="button" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}><ha-icon .icon=${icon}></ha-icon>${text}</a>`;
@@ -37,6 +39,9 @@ class MenusView extends LitElement {
       ${evenings.length ? html`<div class="card list">${evenings.slice(0, this._show).map((one) => eveningRow(this.app, one))}</div>` : html`<div class="card"><p class="muted">${t("evening.none")}</p></div>`}
       ${evenings.length > this._show ? html`<div class="tools"><button @click=${() => (this._show += PAGE)}>${t("log.more")}</button></div>` : nothing}
       ${canEdit ? html`<div class="tools">${go("mdi:play", t("evening.start"), "evening-edit", "start")}${go("mdi:plus", t("evening.past"), "evening-edit", "new")}</div>` : nothing}
+      <h2>${t("blind.title")}</h2>
+      ${tests.length ? html`<div class="card list">${tests.map((one) => blindRow(this.app, one))}</div>` : html`<div class="card"><p class="muted">${t("blind.none")}</p></div>`}
+      ${canEdit ? html`<div class="tools">${go("mdi:plus", t("blind.start"), "blind", "new")}</div>` : nothing}
     `;
   }
 

@@ -36,6 +36,7 @@ export default {
   wants: { one: "{count} dans la liste « À essayer »", other: "{count} dans la liste « À essayer »" },
   menus: { one: "{count} carte", other: "{count} cartes" },
   evenings: { one: "{count} soirée", other: "{count} soirées" },
+  blind_tests: { one: "{count} dégustation à l'aveugle", other: "{count} dégustations à l'aveugle" },
   places: "Lieux : {names}",
   favourites: { one: "{count} favori", other: "{count} favoris" },
   photos: { one: "{count} photo", other: "{count} photos" },

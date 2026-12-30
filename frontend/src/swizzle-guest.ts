@@ -2,8 +2,11 @@
 // own that guest.py writes into the page, so it fetches nothing but the menu and its pictures.
 
 import "./i18n/guest.ts";
+import { html } from "lit/html.js";
 import { type Answers, type Pick, type Question, startGuestPage } from "./guest/frame.ts";
+import { BLIND_CSS, blindNews, blindTest } from "./guest-blind.ts";
 import { ENTRY_CSS, entryText, strengthLine } from "./guest-entry.ts";
+import { ORDER_CSS, ordering } from "./guest-orders.ts";
 import { choose, isKind, KINDS, type MenuData, type MenuEntry, offered, STRENGTHS, surprise } from "./guest-picker.ts";
 import { t } from "./i18n/index.ts";
 
@@ -20,9 +23,17 @@ const order = (id: string): number => id.split("").reduce((n, ch) => (n * 31 + c
 
 const pick = (entry: MenuEntry, answers: Answers): Pick<MenuEntry> => ({ entry, why: why(entry, answers) });
 
+const orders = ordering();
+const blind = blindTest();
+
 startGuestPage<MenuEntry, MenuData>({
-  css: ENTRY_CSS,
+  css: ENTRY_CSS + ORDER_CSS + BLIND_CSS,
   entry: entryText,
+  under: orders.under,
+  top: (data, page) => html`${orders.list(data, page)}${blind(data, page)}`,
+  news: blindNews,
+  other: () => t("guestMenu.vitola"),
+  scan: (data) => t(data.ordering ? "guestMenu.scanOrder" : "guest.scan"),
   questions: (data) => {
     const { alcohol, kinds } = offered(data.entries);
     const with_or_without: Question = {

@@ -131,6 +131,7 @@ export const shared = css`
     color: var(--primary-text-color);
   }
   .check input {
+    flex: none;
     width: 20px;
     height: 20px;
     margin: 0;

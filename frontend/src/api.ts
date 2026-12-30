@@ -9,7 +9,7 @@ export interface Hass {
   auth?: { data?: { hassUrl?: string } };
   states?: Record<string, { state: string; attributes: Record<string, unknown> }>;
   connection?: {
-    subscribeMessage(callback: () => void, msg: Record<string, unknown>): Promise<() => void>;
+    subscribeMessage<T = unknown>(callback: (event: T) => void, msg: Record<string, unknown>): Promise<() => void>;
     addEventListener(type: "ready", callback: () => void): void;
     removeEventListener(type: "ready", callback: () => void): void;
   };
@@ -299,6 +299,53 @@ export interface Evening extends EveningFields {
   gone: { bar?: string; menu?: string } | null;
 }
 
+/** One of the glasses in a blind taste test: a version, or something served as it is. `gone`: what it was, once that is deleted. */
+export interface BlindNumber {
+  version_id: string | null;
+  drink_id: string | null;
+  item_id: string | null;
+  gone: { drink?: string; version?: string; label?: string; ingredient_id?: string } | null;
+}
+export type Scores = (number | null)[];
+export interface BlindGuest {
+  id: string;
+  name: string | null;
+  scores: Scores;
+  /** They scored it on the guest page, on their own phone. */
+  phone: boolean;
+}
+/** A blind taste test (SPEC §7c), as far as the viewer may know it (blinds.py). */
+export interface BlindTest {
+  id: string;
+  name: string | null;
+  created_by: string;
+  created_at: string;
+  revealed_at: string | null;
+  count: number;
+  /** How many have scored. */
+  scored: number;
+  /** The viewer's own. */
+  yours: Scores | null;
+  /** #1 first. Until the reveal only for whoever set it up. */
+  numbers: BlindNumber[] | null;
+  /** By user, from the reveal on. */
+  scores: Record<string, Scores> | null;
+  /** Until the reveal only those that were written down, and only for whoever set it up. */
+  guests: BlindGuest[];
+}
+
+/** Something a guest asked for on the guest page (SPEC §7b). */
+export interface Order {
+  id: string;
+  version_id: string | null;
+  item_id: string | null;
+  /** Tap water. */
+  ingredient_id: string | null;
+  bar_id: string;
+  name: string | null;
+  at: string;
+}
+
 /** What so many drinks take of one ingredient (SPEC §7, For guests): in ml, and by unit what isn't measured in it. */
 export interface Need {
   ingredient_id: string;
@@ -405,6 +452,7 @@ export interface SwizzleData {
   pours: Pour[];
   menus: Menu[];
   evenings: Evening[];
+  blind_tests: BlindTest[];
   /** The viewer's own, by drink id. */
   favourites: string[];
   /** By item id. */
@@ -432,7 +480,7 @@ export interface Person {
 }
 
 /** What a file is (SPEC §11a), once the server has looked at it. */
-export const SORTS = ["bars", "items", "ingredients", "changes", "drinks", "versions", "pours", "wants", "menus", "evenings"] as const;
+export const SORTS = ["bars", "items", "ingredients", "changes", "drinks", "versions", "pours", "wants", "menus", "evenings", "blind_tests"] as const;
 type Told = Record<(typeof SORTS)[number], { count: number; names: string[] }>;
 interface LookAt {
   /** What to import it by, for a quarter of an hour. */
@@ -532,6 +580,21 @@ export const api = {
   saveEvening: ws<Evening, [Partial<EveningFields>, string?]>("evening/save", (values, evening_id) => ({ ...values, ...(evening_id && { evening_id }) })),
   endEvening: ws<Evening, [string]>("evening/end", (evening_id) => ({ evening_id })),
   deleteEvening: ws<null, [string]>("evening/delete", (evening_id) => ({ evening_id })),
+  /** The queue comes over HTTP, since there are names in it and Home Assistant can log what goes over the websocket. */
+  async orders(hass: Hass): Promise<Order[]> {
+    const response = await hass.fetchWithAuth("/api/swizzle/orders");
+    return response.ok ? ((await response.json()) as Order[]) : [];
+  },
+  /** Made, or handed over: logged as any other, but tap water, which isn't. `serving` is for what is served as it is. */
+  orderMade: ws<Pour | null, [string, ("glass" | "bottle")?]>("order/made", (order_id, serving) => ({ order_id, ...(serving && { serving }) })),
+  declineOrder: ws<null, [string]>("order/decline", (order_id) => ({ order_id })),
+  startBlind: ws<BlindTest, [string | null, { version_id?: string; item_id?: string }[]]>("blind/start", (name, numbers) => ({ name, numbers })),
+  scoreBlind: ws<null, [string, Scores]>("blind/score", (test_id, scores) => ({ test_id, scores })),
+  /** A guest's score, by whoever set the test up. With an id it corrects one. */
+  writeDown: ws<null, [string, string | null, Scores, string?]>("blind/write_down", (test_id, name, scores, guest_id) => ({ test_id, name, scores, ...(guest_id && { guest_id }) })),
+  strikeOut: ws<null, [string, string]>("blind/strike_out", (test_id, guest_id) => ({ test_id, guest_id })),
+  revealBlind: ws<BlindTest, [string]>("blind/reveal", (test_id) => ({ test_id })),
+  deleteBlind: ws<null, [string]>("blind/delete", (test_id) => ({ test_id })),
   setFavourite: ws<string[], [string, boolean]>("drink/favourite", (drink_id, on) => ({ drink_id, on })),
   setPhotos: ws<null, [PhotosOf, string, string[]]>("photos/set", (of, id_of, photo_ids) => ({ of, id_of, photo_ids })),
   addToList: ws<{ added: string[]; already: string[] }, [{ item_ids?: string[]; ingredient_ids?: string[] }]>("shopping/add", (wanted) => wanted),

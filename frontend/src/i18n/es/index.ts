@@ -2,6 +2,7 @@ import access, { same as accessSame } from "./access.ts";
 import add, { same as addSame } from "./add.ts";
 import amount, { same as amountSame } from "./amount.ts";
 import bar, { same as barSame } from "./bar.ts";
+import blind, { same as blindSame } from "./blind.ts";
 import card, { same as cardSame } from "./card.ts";
 import common, { same as commonSame } from "./common.ts";
 import diff, { same as diffSame } from "./diff.ts";
@@ -27,6 +28,7 @@ import menus, { same as menusSame } from "./menus.ts";
 import method, { same as methodSame } from "./method.ts";
 import nav, { same as navSame } from "./nav.ts";
 import occasion, { same as occasionSame } from "./occasion.ts";
+import orders, { same as ordersSame } from "./orders.ts";
 import photos, { same as photosSame } from "./photos.ts";
 import print, { same as printSame } from "./print.ts";
 import ready, { same as readySame } from "./ready.ts";
@@ -42,13 +44,14 @@ import unitName, { same as unitNameSame } from "./unitName.ts";
 import unitOf, { same as unitOfSame } from "./unitOf.ts";
 import want, { same as wantSame } from "./want.ts";
 
-export const es = { access, add, amount, bar, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, item, kind, like, log, made, make, menus, method, nav, occasion, photos, print, ready, recipe, served, settings, shopping, swap, taste, tonight, unit, unitName, unitOf, want };
+export const es = { access, add, amount, bar, blind, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, item, kind, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, swap, taste, tonight, unit, unitName, unitOf, want };
 
 export const same: Record<string, string[]> = {
   access: accessSame,
   add: addSame,
   amount: amountSame,
   bar: barSame,
+  blind: blindSame,
   card: cardSame,
   common: commonSame,
   diff: diffSame,
@@ -74,6 +77,7 @@ export const same: Record<string, string[]> = {
   method: methodSame,
   nav: navSame,
   occasion: occasionSame,
+  orders: ordersSame,
   photos: photosSame,
   print: printSame,
   ready: readySame,

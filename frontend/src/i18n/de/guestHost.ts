@@ -41,6 +41,13 @@ export default {
   remoteText: "Aus: Der Link funktioniert nur zu Hause. An: Wer eine Gästeseite startet, kann den Link auch aus dem Internet erreichbar machen. Dann sehen alle, die ihn haben, die Karte ohne Anmeldung, bis die Seite endet. Nur ein Administrator kann das ändern.",
   proxyText: "Wenn du Home Assistant über einen eigenen Proxy oder Tunnel erreichst, achte darauf, dass er die Adresse des Besuchers weitergibt. Sonst sieht es so aus, als wären alle zu Hause, und der Link funktioniert auch aus dem Internet, selbst wenn das hier aus ist.",
   noRemote: "In Home Assistant ist keine externe URL eingestellt, also gibt es noch nichts zu nutzen.",
+  more: "Was Gäste tun können",
+  orders: "Etwas bestellen",
+  ordersHint: "Was sie möchten, erscheint unter „Heute“, mit Vornamen, wenn sie einen angeben. Eingetragen wird erst etwas, wenn du sagst, dass es fertig ist. Die Namen werden nicht aufgehoben.",
+  blind: "Bei einer Blindverkostung bewerten",
+  blindHint: "Die Verkostung, die du startest, erscheint von selbst, und die Auflösung kommt auf die große Ansicht.",
+  vitola: "Zur Gästeseite von Vitola wechseln",
+  vitolaHint: "Ein Link zu den Zigarren von heute Abend, solange die Seite läuft.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose German is intentionally the same as the English. */

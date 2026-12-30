@@ -46,6 +46,13 @@ export default {
   proxyText:
     "Når du Home Assistant genom en egen proxy eller tunnel? Se då till att den skickar vidare besökarens adress. Annars ser alla ut att vara hemma, och länken fungerar från internet även när det här är av.",
   noRemote: "Home Assistant har ingen extern adress inställd, så det finns inget att använda än.",
+  more: "Vad gästerna kan göra",
+  orders: "Be om en drink",
+  ordersHint: "Det de ber om dyker upp under Ikväll, med förnamn om de skriver ett. Inget loggas förrän du säger att den är gjord. Namnen sparas inte.",
+  blind: "Sätta betyg i ett blindtest",
+  blindHint: "Blindtestet du startar visas av sig självt, och avslöjandet kommer upp i den stora vyn.",
+  vitola: "Gå till Vitolas gästsida",
+  vitolaHint: "En länk till kvällens cigarrer, så länge den sidan är igång.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

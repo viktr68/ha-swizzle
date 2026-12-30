@@ -137,7 +137,7 @@ export const eveningName = (evening: Evening): string => evening.name ?? showDat
 export const eveningBar = (evening: Evening, data: SwizzleData): string => data.bars.find((bar) => bar.id === evening.bar_id)?.name ?? evening.gone?.bar ?? "";
 export const eveningMenu = (evening: Evening, data: SwizzleData): Menu | undefined => data.menus.find((menu) => menu.id === evening.menu_id);
 
-const clock = (moment: string): string => new Date(moment).toLocaleTimeString(language(), { hour: "2-digit", minute: "2-digit" });
+export const clock = (moment: string): string => new Date(moment).toLocaleTimeString(language(), { hour: "2-digit", minute: "2-digit" });
 /** "30 Dec 2026 19:00–23:30", or since when it has been on. */
 export function eveningTime(evening: Evening): string {
   const start = `${showDate(dayOf(evening.started_at))} ${clock(evening.started_at)}`;

@@ -46,6 +46,13 @@ export default {
   proxyText:
     "Si vous accédez à Home Assistant par votre propre proxy ou tunnel, vérifiez qu'il transmet l'adresse du visiteur. Sinon, tout le monde semble être à la maison et le lien fonctionne depuis Internet même si ce réglage est désactivé.",
   noRemote: "Aucune URL externe n'est définie dans Home Assistant ; il n'y a donc encore rien à utiliser.",
+  more: "Ce que les invités peuvent faire",
+  orders: "Demander un cocktail",
+  ordersHint: "Leurs demandes arrivent dans Ce soir, avec leur prénom s'ils en donnent un. Rien n'est noté dans le journal avant que vous disiez que c'est fait. Les prénoms ne sont pas conservés.",
+  blind: "Noter une dégustation à l'aveugle",
+  blindHint: "La dégustation que vous préparez s'affiche toute seule, et la révélation apparaît sur la grande vue.",
+  vitola: "Aller à la page des invités de Vitola",
+  vitolaHint: "Un lien vers les cigares de ce soir, tant que cette page est active.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose French is intentionally the same as the English. */

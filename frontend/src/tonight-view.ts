@@ -2,8 +2,10 @@
 // served as it is.
 
 import { LitElement, css, html, nothing } from "lit";
+import type { Order } from "./api";
 import type { App } from "./app";
 import "./buy-next";
+import { blindRow, toScore } from "./blind-parts";
 import { define } from "./define";
 import { rememberBar, rememberClosed, rememberedBar, rememberedClosed } from "./device.ts";
 import { drinkRow, filterFields, listStyles, NO_FILTERS, stateStyles, type Filters } from "./drink-parts";
@@ -14,6 +16,7 @@ import { likeFilter } from "./like";
 import { eveningsOf, isOn } from "./menus";
 import { ALL } from "./model";
 import { follow, toPath } from "./nav";
+import { orderCard, orderStyles } from "./order-parts";
 import { picture } from "./photo";
 import { logServed, usualServing } from "./pour-parts";
 import type { OnOffer } from "./readiness";
@@ -25,8 +28,10 @@ import { dismissFirst, firstRow, firstStyles } from "./use-first";
 const last: Filters = { ...NO_FILTERS };
 
 class TonightView extends LitElement {
-  static properties = { app: { attribute: false }, _choice: { state: true }, _filters: { state: true }, _closed: { state: true }, _surprise: { state: true } };
+  static properties = { app: { attribute: false }, orders: { attribute: false }, _choice: { state: true }, _filters: { state: true }, _closed: { state: true }, _surprise: { state: true } };
   app!: App;
+  /** What guests asked for, the oldest first. */
+  orders: Order[] = [];
   _choice = rememberedBar();
   _filters = { ...last };
   _closed = rememberedClosed();
@@ -78,15 +83,18 @@ class TonightView extends LitElement {
     const want = toPath("drinks", "want");
     // The filters are about drinks; without alcohol, a soda fits too.
     const served = ready.served(choice).filter(({ group }) => !filtered || (group === "soft" && this._filters.family === "non_alcoholic" && !this._filters.spirit && !this._filters.favourite && !this._filters.unmade && !like && this._filters.strong !== "strong"));
+    const tests = toScore(data);
     const evenings = eveningsOf(data).filter((one) => isOn(one) && (choice === ALL || one.bar_id === choice));
     const empty = !data.items.some((item) => !data.bars.find((bar) => bar.id === item.bar_id)?.away);
     return html`
+      ${orderCard(this.app, this.orders)}
       ${ready.used.length > 1
         ? html`<div class="choices pick" role="group" aria-label=${t("tonight.which")}>
             ${ready.used.map((bar) => html`<button aria-pressed=${bar.id === choice} @click=${() => this.pick(bar.id)}><ha-icon .icon=${bar.icon}></ha-icon>${bar.name}</button>`)}
             <button aria-pressed=${choice === ALL} @click=${() => this.pick(ALL)}>${t("tonight.all")}</button>
           </div>`
         : nothing}
+      ${tests.length ? html`<div class="card list">${tests.map((one) => blindRow(this.app, one))}</div>` : nothing}
       ${evenings.length ? html`<div class="card list">${evenings.map((one) => eveningRow(this.app, one))}</div>` : nothing}
       ${first.length
         ? html`<h2>${t("fresh.title")}</h2>
@@ -167,6 +175,7 @@ class TonightView extends LitElement {
     listStyles,
     stateStyles,
     firstStyles,
+    orderStyles,
     css`
       .first .use {
         padding: 4px 12px 4px 16px;

@@ -39,6 +39,13 @@ export default {
   letInDone: "Done. The TV shows the menu in a few seconds.",
   settingsHint: "Tonight's menu for guests, on a TV and on their own phones, without a login. You start it when guests come.",
   open: "Open the guest page",
+  more: "What guests can do",
+  orders: "Ask for a drink",
+  ordersHint: "What they ask for comes up in Tonight, with their first name if they give one. Nothing is logged until you say it's made. The names aren't kept.",
+  blind: "Score a blind taste test",
+  blindHint: "The test you set up shows by itself, and the reveal goes up on the large view.",
+  vitola: "Go to Vitola's guest page",
+  vitolaHint: "A link to tonight's cigars, for as long as that page is on.",
   remoteCheck: "Allow the guest page on the remote address",
   remoteText:
     "Off, the link only works at home. On, whoever starts a guest page can choose to let its link work from the internet: anyone who has the link then sees the menu without a login, until the page ends. Only an admin can change this.",
