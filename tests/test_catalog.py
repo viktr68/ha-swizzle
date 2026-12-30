@@ -25,7 +25,7 @@ def test_the_tree() -> None:
             assert catalog.INGREDIENTS[parent]["kind"] == record["kind"]
         seen.add(record["id"])
     assert {r["kind"] for r in raw} == set(catalog.KINDS)
-    assert {r["id"] for r in raw if r.get("staple")} == {"water", "ice", "sugar", "salt"}
+    assert {r["id"] for r in raw if r.get("staple")} == {"water", "hot_water", "ice", "sugar", "salt"}
 
 
 def test_aliases_point_to_one_ingredient() -> None:
@@ -71,7 +71,7 @@ def test_glasses() -> None:
 
 def test_the_recipes() -> None:
     lists = catalog.LISTS
-    assert len(catalog.DRINKS) == 40
+    assert len(catalog.DRINKS) == 119
     for drink in catalog.DRINKS.values():
         assert set(drink) == {"id", *catalog.DRINK_DEFAULTS}, drink["id"]
         assert drink["families"] and set(drink["families"]) <= set(lists["families"])

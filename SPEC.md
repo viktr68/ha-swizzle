@@ -441,10 +441,11 @@ Guests on the guest page (§7b) are not HA users and can only look. Starting and
 
 ## 11. Built-in recipes and ingredients
 
-- **How many:** 100 to 150 at 1.0, starting with about 40 in the first release that has recipes. The selection starts from the IBA's official list (around 100 drinks, the closest thing to a standard) plus modern standards it lacks.
-- **Written here, not copied.** Ingredient lists and amounts are facts; wording is not. Since built-in versions carry no free text (§4), there is little to copy in the first place. Each built-in version records its `source` as a plain attribution: after the IBA's recipe, or the usual way. Amounts in the first 40 that say IBA were checked against the IBA's own pages on 2026-12-30; the glass can differ (a coupe where the IBA says cocktail glass).
+- **How many:** 119 since 2026-12-30, 13 of them without alcohol; 100 to 150 at 1.0. The selection starts from the IBA's official list (102 drinks, the closest thing to a standard), leaving out what needs something few homes have, plus modern standards it lacks.
+- **Written here, not copied.** Ingredient lists and amounts are facts; wording is not. Since built-in versions carry no free text (§4), there is little to copy in the first place. Each built-in version records its `source` as a plain attribution: after the IBA's recipe, or the usual way. Every amount that says IBA was checked against the IBA's own page for that drink on 2026-12-30; what doesn't follow the page says the usual way. The glass and the ice can differ (a coupe where the IBA says cocktail glass), a few drops of egg white are 15 ml, and some optional extras, and what the IBA serves beside the drink, are left out.
+- **Names:** the ones the drinks go by, except two: the Passion Fruit Martini, whose usual name is an alias that search finds, and Iced Tea Lemonade, often called by a golfer's name that is registered for tea drinks. Which other names are trademarks, and whether that matters here, is not settled.
 - **No open dataset is adopted** (Q3). Bar Assistant keeps its 500+ recipes in a separate public data repository; the app is MIT-licensed, but the data repository's license was not confirmed, and nothing is taken from it.
-- **Ingredients:** a built-in tree of about 270, enough for the built-in recipes and a typical bar, with names translated like the rest of the app.
+- **Ingredients:** a built-in tree of about 280, enough for the built-in recipes and a typical bar, with names translated like the rest of the app.
 - **The user's own:** add a drink by hand; export and import Swizzle's own JSON (a backup, and a way to share a recipe file). Import from other apps' export files waits for a real file to build against.
 
 ---
