@@ -17,6 +17,12 @@ export interface TonightConfig extends CardConfig {
   /** Also what is served as it is. */
   show_served?: boolean;
 }
+export interface MenuConfig extends CardConfig {
+  menu?: string;
+  view?: "list" | "tiles";
+  rows?: number;
+  show_ingredients?: boolean;
+}
 export interface BarConfig extends CardConfig {
   show_past?: boolean;
   show_out?: boolean;

@@ -5,7 +5,7 @@ import type { Menu } from "./api.ts";
 import { drawGlassAt, drawToFit, font, SANS, SERIF, wrapWords } from "./canvas.ts";
 import { BOX, paths, SHAPES } from "./glasses.ts";
 import { language, t } from "./i18n/index.ts";
-import { groupName, menuGroups, type Home, type OnMenu } from "./menus.ts";
+import { groupName, guestGroups, type Home, type OnMenu } from "./menus.ts";
 import { strength } from "./recipes.ts";
 
 export const STYLES = ["classic", "plain"] as const;
@@ -60,9 +60,7 @@ function row(home: Home, one: OnMenu, options: PrintOptions): PrintRow {
 
 /** What is printed: without what is off the guest menu, and without what can't be made when the menu says so. */
 export function printGroups(home: Home, menu: Menu, choice: string, options: PrintOptions): PrintGroup[] {
-  const groups = menuGroups(home, menu, choice, true)
-    .map(({ group, things }) => ({ group, things: things.filter((one) => one.can || !menu.only_makeable) }))
-    .filter(({ things }) => things.length);
+  const groups = guestGroups(home, menu, choice);
   return groups.map(({ group, things }) => ({ title: groups.length > 1 ? groupName(group) : "", rows: things.map((one) => row(home, one, options)) }));
 }
 

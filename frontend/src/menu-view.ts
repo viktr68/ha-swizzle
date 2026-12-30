@@ -10,7 +10,7 @@ import { listStyles, stateLine, stateStyles } from "./drink-parts";
 import { startEvening } from "./evening-form";
 import { openGuestPage } from "./guest-view";
 import { t } from "./i18n/index.ts";
-import { groupName, HAVE, haveOf, menuGroups, needText, toBuy, type OnMenu } from "./menus";
+import { aboutOf, groupName, HAVE, haveOf, menuGroups, needText, toBuy, type OnMenu } from "./menus";
 import { ALL, itemName } from "./model";
 import { follow, leavePage, toPath } from "./nav";
 import { picture } from "./photo";
@@ -104,8 +104,7 @@ class MenuView extends LitElement {
 
   private thing(one: OnMenu, choice: string) {
     const path = one.drink ? toPath("drinks", "drink", one.drink.id) : one.item ? toPath("bar", "item", one.item.id) : "";
-    const { catalog } = this.app;
-    const about = one.version ? one.version.lines.map((line) => catalog.inline(line.ingredient_id)).join(", ") : [one.item?.label ? catalog.name(one.item.ingredient_id) : "", one.item?.producer].filter(Boolean).join(" · ");
+    const about = aboutOf(one, this.app.catalog);
     const state = one.found
       ? stateLine(this.app, one.found, choice)
       : one.can

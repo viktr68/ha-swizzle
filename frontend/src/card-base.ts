@@ -288,6 +288,45 @@ export abstract class SwizzleCard<C extends CardConfig> extends OnHome<C> {
   `;
 }
 
+/** Drinks as a list or as tiles, as Tonight and A menu have them. */
+export const listStyles = css`
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 12px;
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 8px;
+    text-align: center;
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid var(--divider-color);
+    border-radius: 12px;
+  }
+  .tile .what {
+    width: 100%;
+  }
+  .tile .pic {
+    width: 100%;
+    text-align: center;
+  }
+  .tile swizzle-photo {
+    aspect-ratio: 4 / 3;
+  }
+  .row .pic {
+    min-width: 48px;
+    text-align: center;
+  }
+  .row swizzle-photo {
+    width: 48px;
+    height: 48px;
+  }
+`;
+
 // --- Its settings form ---------------------------------------------------------------------
 
 export abstract class SwizzleCardEditor<C extends CardConfig> extends OnHome<C> {

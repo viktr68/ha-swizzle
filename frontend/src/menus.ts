@@ -89,6 +89,18 @@ export function menuGroups(home: Home, menu: Menu, choice: string, guests = fals
   return GROUPS.map((group) => ({ group, things: all.filter((one) => one.group === group) })).filter(({ things }) => things.length);
 }
 
+/** What guests get to see of a menu: not what is left out for them, nor what can't be made when the menu says so. */
+export const guestGroups = (home: Home, menu: Menu, choice: string): { group: Group; things: OnMenu[] }[] =>
+  menuGroups(home, menu, choice, true)
+    .map(({ group, things }) => ({ group, things: things.filter((one) => one.can || !menu.only_makeable) }))
+    .filter(({ things }) => things.length);
+
+/** What is in a drink; what a bottle is and who made it. */
+export const aboutOf = (one: OnMenu, catalog: Catalog): string =>
+  one.version
+    ? one.version.lines.map((line) => catalog.inline(line.ingredient_id)).join(", ")
+    : [one.item?.label ? catalog.name(one.item.ingredient_id) : "", one.item?.producer].filter(Boolean).join(" · ");
+
 // --- For guests ------------------------------------------------------------------
 
 /** Whether there is enough of something, the most urgent last. */

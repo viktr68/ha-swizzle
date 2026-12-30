@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import type { Bar, Evening, Item, Menu, Need, Pour, SwizzleData } from "../src/api.ts";
 import { setLanguageCode } from "../src/i18n/index.ts";
 import { dayOf, toField } from "../src/log.ts";
-import { entryOf, eveningName, eveningsOf, eveningTime, haveOf, isOn, menuGroups, needText, poursOf, toBuy } from "../src/menus.ts";
+import { entryOf, eveningName, eveningsOf, eveningTime, guestGroups, haveOf, isOn, menuGroups, needText, poursOf, toBuy } from "../src/menus.ts";
 import { Catalog } from "../src/model.ts";
 import { Readiness } from "../src/readiness.ts";
 import { Cookbook } from "../src/recipes.ts";
@@ -102,4 +102,12 @@ test("an evening is on until it is ended or a day has passed, and is called by i
   assert.deepEqual(eveningsOf(data).map((one) => one.id), ["on", "new", "old"]);
   const pours = [{ id: "3", evening_id: "e" }, { id: "2", evening_id: null }, { id: "1", evening_id: "e" }] as Pour[];
   assert.deepEqual(poursOf(evening({}), pours).map((one) => one.id), ["1", "3"]);
+});
+
+test("guests don't see what is off the menu, nor what can't be made when the menu says so", () => {
+  const at = home({ items: [item({}), item({ id: "red", ingredient_id: "red_wine", label: "Rouge", off_menu: true })] });
+  const all = menu(entryOf("version_id", house("daiquiri")), entryOf("item_id", "red"), entryOf("version_id", house("negroni")), entryOf("item_id", "ipa"));
+  const names = (one: Menu) => guestGroups(at, one, "in").map(({ things }) => things.map(({ name }) => name));
+  assert.deepEqual(names(all), [["Daiquiri", "Negroni"], ["Fog"]]);
+  assert.deepEqual(names({ ...all, only_makeable: true }), [["Negroni"], ["Fog"]]);
 });

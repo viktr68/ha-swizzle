@@ -8,6 +8,7 @@ import "./card-tonight";
 import "./card-bar";
 import "./card-first";
 import "./card-drink";
+import "./card-menu";
 
 // The card picker reads the cards' names at once when it opens, so the language has to be here before.
 const page = document.documentElement;
