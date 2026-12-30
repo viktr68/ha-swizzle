@@ -91,9 +91,13 @@ export class Cookbook {
   }
 
   /** Drinks for what was typed, by name, other name or ingredient, and for the filters. By name when nothing was typed. */
-  search(typed: string, { family = "", spirit = "" } = {}): Drink[] {
+  search(typed: string, { family = "", spirit = "", strong = "" } = {}): Drink[] {
     const fits = this.drinks.filter(
-      (drink) => !drink.hidden && (!family || drink.families.includes(family)) && (!spirit || this.spirits(drink).some((one) => one.id === spirit)),
+      (drink) =>
+        !drink.hidden &&
+        (!family || drink.families.includes(family)) &&
+        (!spirit || this.spirits(drink).some((one) => one.id === spirit)) &&
+        (!strong || drink.versions.some((version) => strongOrLight(version, this) === strong)),
     );
     if (!typed.trim()) return fits;
     const find = finder(typed);
@@ -153,7 +157,7 @@ export function lineText(line: Line, catalog: Catalog, to: Measure, times = 1): 
   return `${amountText(amount)} ${name}`;
 }
 
-const listOf = (names: string[]): string => new Intl.ListFormat(language(), { type: "conjunction" }).format(names);
+export const listOf = (names: string[]): string => new Intl.ListFormat(language(), { type: "conjunction" }).format(names);
 
 // --- The difference between two versions ---------------------------------
 
@@ -243,6 +247,13 @@ export function strength(version: Version, book: Cookbook): number | undefined {
   // What is topped up afterwards isn't shaken or stirred with the ice.
   const still = version.lines.filter((line) => !isTop(line, catalog)).reduce((sum, line) => sum + roughMl(line), 0);
   return (100 * alcohol) / (volume + (iced ? still * DILUTION[version.method] : 0));
+}
+
+/** Where strong begins, in %: spritzes and highballs are under it, sours and stirred drinks over. */
+export const STRONG = 15;
+export function strongOrLight(version: Version, book: Cookbook): "strong" | "light" | undefined {
+  const percent = strength(version, book);
+  return percent === undefined ? undefined : percent < STRONG ? "light" : "strong";
 }
 
 export function strengthText(version: Version, book: Cookbook): string {

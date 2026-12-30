@@ -11,16 +11,22 @@ import how, { same as howSame } from "./how.ts";
 import ice, { same as iceSame } from "./ice.ts";
 import item, { same as itemSame } from "./item.ts";
 import kind, { same as kindSame } from "./kind.ts";
+import made, { same as madeSame } from "./made.ts";
 import make, { same as makeSame } from "./make.ts";
 import method, { same as methodSame } from "./method.ts";
 import nav, { same as navSame } from "./nav.ts";
+import ready, { same as readySame } from "./ready.ts";
 import recipe, { same as recipeSame } from "./recipe.ts";
+import served, { same as servedSame } from "./served.ts";
 import settings, { same as settingsSame } from "./settings.ts";
+import shopping, { same as shoppingSame } from "./shopping.ts";
+import tonight, { same as tonightSame } from "./tonight.ts";
 import unit, { same as unitSame } from "./unit.ts";
 import unitName, { same as unitNameSame } from "./unitName.ts";
 import unitOf, { same as unitOfSame } from "./unitOf.ts";
+import want, { same as wantSame } from "./want.ts";
 
-export const sv = { add, bar, common, diff, drinks, edit, empty, family, glassGroup, how, ice, item, kind, make, method, nav, recipe, settings, unit, unitName, unitOf };
+export const sv = { add, bar, common, diff, drinks, edit, empty, family, glassGroup, how, ice, item, kind, made, make, method, nav, ready, recipe, served, settings, shopping, tonight, unit, unitName, unitOf, want };
 
 export const same: Record<string, string[]> = {
   add: addSame,
@@ -36,12 +42,18 @@ export const same: Record<string, string[]> = {
   ice: iceSame,
   item: itemSame,
   kind: kindSame,
+  made: madeSame,
   make: makeSame,
   method: methodSame,
   nav: navSame,
+  ready: readySame,
   recipe: recipeSame,
+  served: servedSame,
   settings: settingsSame,
+  shopping: shoppingSame,
+  tonight: tonightSame,
   unit: unitSame,
   unitName: unitNameSame,
   unitOf: unitOfSame,
+  want: wantSame,
 };

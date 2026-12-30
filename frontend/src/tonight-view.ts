@@ -1,0 +1,191 @@
+// The Tonight tab (SPEC §7): what can be made at the bar you stand at, what is one short, and what is
+// served as it is.
+
+import { LitElement, css, html, nothing } from "lit";
+import type { App } from "./app";
+import "./buy-next";
+import { define } from "./define";
+import { rememberBar, rememberClosed, rememberedBar, rememberedClosed } from "./device.ts";
+import { drinkRow, filterFields, listStyles, NO_FILTERS, stateStyles, type Filters } from "./drink-parts";
+import { drawGlass } from "./glass-view";
+import { t } from "./i18n/index.ts";
+import { ALL } from "./model";
+import { follow, toPath } from "./nav";
+import type { OnOffer } from "./readiness";
+import type { Drink } from "./recipes";
+import { shared } from "./styles";
+
+/** Kept while a drink is open, so back returns to the same list. */
+const last: Filters = { ...NO_FILTERS };
+
+class TonightView extends LitElement {
+  static properties = { app: { attribute: false }, _choice: { state: true }, _filters: { state: true }, _closed: { state: true }, _surprise: { state: true } };
+  app!: App;
+  _choice = rememberedBar();
+  _filters = { ...last };
+  _closed = rememberedClosed();
+  /** The drink picked by "Surprise me", by id. */
+  _surprise = "";
+
+  private pick(choice: string) {
+    this._choice = choice;
+    this._surprise = "";
+    rememberBar(choice);
+  }
+
+  private filter(change: Partial<Filters>) {
+    this._filters = { ...Object.assign(last, change) };
+  }
+
+  private toggle(group: string, open: boolean) {
+    if (open !== this._closed.has(group)) return;
+    const closed = new Set(this._closed);
+    if (open) closed.delete(group);
+    else closed.add(group);
+    this._closed = closed;
+    rememberClosed(closed);
+  }
+
+  private surprise(from: Drink[]) {
+    const others = from.length > 1 ? from.filter((drink) => drink.id !== this._surprise) : from;
+    this._surprise = others[Math.floor(Math.random() * others.length)].id;
+  }
+
+  render() {
+    const { book, data, ready } = this.app;
+    const choice = ready.pick(this._choice);
+    const filtered = Object.values(this._filters).some(Boolean);
+    const found = book.search("", this._filters);
+    const ids = new Set(found.map((drink) => drink.id));
+    // What is wanted comes first.
+    const inState = (state: string) => {
+      const some = found.filter((drink) => ready.drink(drink, choice).match.state === state);
+      return [...some.filter((drink) => ready.want(drink.id)), ...some.filter((drink) => !ready.want(drink.id))];
+    };
+    const [now, fetch] = [inState("ready"), inState("fetch")];
+    const surprise = now.find((drink) => drink.id === this._surprise);
+    const wanted = data.wants.filter((want) => !want.done_on).length;
+    const want = toPath("drinks", "want");
+    // The filters are about drinks; without alcohol, a soda fits too.
+    const served = ready.served(choice).filter(({ group }) => !filtered || (group === "soft" && this._filters.family === "non_alcoholic" && !this._filters.spirit && this._filters.strong !== "strong"));
+    const empty = !data.items.some((item) => !data.bars.find((bar) => bar.id === item.bar_id)?.away);
+    return html`
+      ${ready.used.length > 1
+        ? html`<div class="choices pick" role="group" aria-label=${t("tonight.which")}>
+            ${ready.used.map((bar) => html`<button aria-pressed=${bar.id === choice} @click=${() => this.pick(bar.id)}><ha-icon .icon=${bar.icon}></ha-icon>${bar.name}</button>`)}
+            <button aria-pressed=${choice === ALL} @click=${() => this.pick(ALL)}>${t("tonight.all")}</button>
+          </div>`
+        : nothing}
+      ${empty
+        ? this.empty()
+        : html`<details class="card list" ?open=${filtered}>
+            <summary>${t("tonight.filter")}</summary>
+            <div class="inside">${filterFields(this.app, this._filters, (change) => this.filter(change))}</div>
+          </details>`}
+      <div class="tools">
+        ${now.length ? html`<button @click=${() => this.surprise(now)}><ha-icon icon="mdi:dice-multiple"></ha-icon>${t("tonight.surprise")}</button>` : nothing}
+        <a class="button" href=${want} @click=${(ev: MouseEvent) => follow(ev, want)}><ha-icon icon="mdi:bookmark-outline"></ha-icon>${t("want.title")}${wanted ? ` (${wanted})` : ""}</a>
+      </div>
+      <div role="status">
+        ${surprise
+          ? html`<div class="card list surprise">
+              <h3>${t("tonight.how")}</h3>
+              ${drinkRow(this.app, surprise, choice, { quiet: true })}
+              ${now.length > 1 ? html`<button @click=${() => this.surprise(now)}>${t("tonight.another")}</button>` : nothing}
+            </div>`
+          : nothing}
+      </div>
+
+      ${empty && !now.length ? nothing : html`<h2>${t("tonight.ready")}${now.length ? html` <span class="muted">${now.length}</span>` : nothing}</h2>`}
+      ${now.length
+        ? html`<div class="card list">${now.map((drink) => drinkRow(this.app, drink, choice, { quiet: true }))}</div>`
+        : empty
+          ? nothing
+          : html`<div class="card"><p class="muted">${t(filtered ? "tonight.noMatch" : "tonight.readyNone")}</p></div>`}
+      ${fetch.length
+        ? html`<h2>${t("tonight.fetch")} <span class="muted">${fetch.length}</span></h2>
+            <div class="card list">${fetch.map((drink) => drinkRow(this.app, drink, choice))}</div>`
+        : nothing}
+      ${ready.matches.buy_next.some((one) => one.versions.some((id) => ids.has(book.version(id)!.drink_id)))
+        ? html`<h2>${t("tonight.short")}</h2>
+            <swizzle-buy-next .app=${this.app} .only=${filtered ? ids : undefined}></swizzle-buy-next>`
+        : nothing}
+      ${served.map(
+        ({ group, items }) => html`<details class="card list" ?open=${!this._closed.has(group)} @toggle=${(ev: Event) => this.toggle(group, (ev.target as HTMLDetailsElement).open)}>
+          <summary>${t(`served.${group}`)} <span class="muted">${items.length}</span></summary>
+          ${items.map((item) => this.offer(item))}
+        </details>`,
+      )}
+    `;
+  }
+
+  private empty() {
+    const add = toPath("bar", "add");
+    return html`<div class="card empty">
+      <h2>${t("tonight.emptyTitle")}</h2>
+      <p class="muted">${t("tonight.emptyText")}</p>
+      ${this.app.canEdit ? html`<a class="button primary" href=${add} @click=${(ev: MouseEvent) => follow(ev, add)}><ha-icon icon="mdi:plus"></ha-icon>${t("tonight.emptyAdd")}</a>` : nothing}
+    </div>`;
+  }
+
+  private offer({ id, name, about, glass }: OnOffer) {
+    const inside = html`<span class="pic">${drawGlass(glass, 56)}</span>
+      <span class="what"><span>${name}</span>${about ? html`<span class="muted">${about}</span>` : nothing}</span>`;
+    if (!id) return html`<div class="row">${inside}</div>`;
+    const path = toPath("bar", "item", id);
+    return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${inside}</a>`;
+  }
+
+  static styles = [
+    shared,
+    listStyles,
+    stateStyles,
+    css`
+      ha-icon {
+        --mdc-icon-size: 20px;
+      }
+      .pick {
+        margin-bottom: 12px;
+      }
+      h2 {
+        margin: 20px 4px 8px;
+      }
+      p {
+        margin: 0;
+      }
+      .inside {
+        padding: 0 16px 12px;
+      }
+      .tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .surprise {
+        border-color: var(--primary-color);
+      }
+      .surprise h3 {
+        margin: 0;
+        padding: 12px 16px 0;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--secondary-text-color);
+      }
+      .surprise button {
+        margin: 0 16px 12px;
+      }
+      .empty {
+        text-align: center;
+        padding: 32px 16px;
+      }
+      .empty h2 {
+        margin: 0 0 4px;
+      }
+      .empty p {
+        margin: 0 0 16px;
+      }
+    `,
+  ];
+}
+define("swizzle-tonight-view", TonightView);

@@ -1,0 +1,136 @@
+// A drink in a list, and the filters above it: the same in Tonight, Drinks and the Want to make list.
+
+import { css, html, nothing } from "lit";
+import type { App } from "./app";
+import { drawGlass } from "./glass-view";
+import { language, t, type Key } from "./i18n/index.ts";
+import { ALL, byName } from "./model";
+import { follow, toPath } from "./nav";
+import type { Found } from "./readiness";
+import { STRONG, type Drink } from "./recipes";
+
+export interface Filters {
+  family: string;
+  spirit: string;
+  strong: string;
+}
+export const NO_FILTERS: Filters = { family: "", spirit: "", strong: "" };
+
+export function filterFields({ book }: App, { family, spirit, strong }: Filters, set: (change: Partial<Filters>) => void) {
+  const shown = book.drinks.filter((drink) => !drink.hidden);
+  const spirits = [...new Set(shown.flatMap((drink) => book.spirits(drink)))].sort(byName);
+  const families = book.lists.families.filter((one) => shown.some((drink) => drink.families.includes(one)));
+  const field = (key: keyof Filters, label: string, any: string, chosen: string, options: [string, string][]) =>
+    html`<select aria-label=${label} @change=${(ev: Event) => set({ [key]: (ev.target as HTMLSelectElement).value })}>
+      <option value="" ?selected=${!chosen}>${any}</option>
+      ${options.map(([value, name]) => html`<option value=${value} ?selected=${value === chosen}>${name}</option>`)}
+    </select>`;
+  return html`<div class="filters">
+    ${field("family", t("drinks.family"), t("drinks.allFamilies"), family, families.map((one) => [one, t(`family.${one}` as Key)]))}
+    ${field("spirit", t("drinks.spirit"), t("drinks.allSpirits"), spirit, spirits.map((one) => [one.id, one.name]))}
+    ${field("strong", t("ready.strength"), t("ready.anyStrength"), strong, [["light", t("ready.light", { percent: STRONG })], ["strong", t("ready.strong", { percent: STRONG })]])}
+  </div>`;
+}
+
+const ICON = { ready: "mdi:check-circle", swap: "mdi:check-circle", fetch: "mdi:walk", short: "mdi:cart-outline" };
+
+/** How ready it is: a sign and the words. */
+export function stateLine({ ready }: App, found: Found, choice: string) {
+  return html`<span class="state ${found.match.state}"><ha-icon icon=${ICON[found.match.state]}></ha-icon><span>${ready.text(found, choice)}</span></span>`;
+}
+
+/** The mark of the Want to make list. */
+export const wantMark = () => html`<span class="state want"><ha-icon icon="mdi:bookmark"></ha-icon><span>${t("want.listed")}</span></span>`;
+
+/** `quiet`: leave out "Ready" under a heading that says so. `mark`: whether to say it is on the list. */
+export function drinkRow(app: App, drink: Drink, choice: string, { quiet = false, mark = true } = {}) {
+  const { catalog, ready } = app;
+  const found = ready.drink(drink, choice);
+  const { version, match } = found;
+  const path = toPath("drinks", "drink", drink.id);
+  const about = version.lines.map((line) => catalog.inline(line.ingredient_id)).join(", ");
+  const silent = quiet && match.state === "ready" && !(choice === ALL && ready.used.length > 1);
+  return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
+    <span class="pic">${drawGlass(version.glass, 56)}</span>
+    <span class="what">
+      <span>${drink.name}${version !== drink.house ? html` <span class="muted">${version.name}</span>` : nothing}</span>
+      <span class="muted">${about.charAt(0).toLocaleUpperCase(language()) + about.slice(1)}</span>
+      ${drink.versions.length > 1 ? html`<span class="muted">${t("drinks.versions", { count: drink.versions.length })}</span>` : nothing}
+      ${silent ? nothing : stateLine(app, found, choice)}
+      ${mark && ready.want(drink.id) ? wantMark() : nothing}
+    </span>
+  </a>`;
+}
+
+export const stateStyles = css`
+  .state {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .state ha-icon {
+    flex: none;
+    --mdc-icon-size: 18px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--secondary-text-color);
+  }
+  .state.ready ha-icon {
+    color: var(--success-color, #2e7d32);
+  }
+  .state.want ha-icon {
+    color: var(--primary-color);
+  }
+`;
+
+export const listStyles = css`
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0 12px;
+  }
+  .list {
+    padding: 0;
+    overflow: hidden;
+  }
+  .list summary {
+    padding: 0 16px;
+    line-height: 48px;
+    cursor: pointer;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px 8px 12px;
+    min-height: 56px;
+    box-sizing: border-box;
+    color: inherit;
+    text-decoration: none;
+  }
+  .row + .row,
+  summary + .row {
+    border-top: 1px solid var(--divider-color);
+  }
+  .row:focus-visible {
+    outline-offset: -2px;
+  }
+  .pic {
+    flex: none;
+    line-height: 0;
+    color: var(--secondary-text-color);
+  }
+  .what {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+  }
+  .what .muted {
+    font-size: 13px;
+  }
+`;

@@ -14,10 +14,14 @@ import "./item-view";
 import "./make-view";
 import { Catalog } from "./model";
 import { fromPath, isModified, leavePage, navigate, pageOf, TABS, toPath, type Tab } from "./nav";
+import { Readiness } from "./readiness";
 import { isForm } from "./recipe-form";
 import { Cookbook } from "./recipes";
 import "./settings-view";
+import "./shopping-view";
 import { shared } from "./styles";
+import "./tonight-view";
+import "./want-view";
 
 interface PanelRoute {
   prefix: string;
@@ -153,13 +157,15 @@ class SwizzlePanel extends LitElement {
     const panel = this;
     this._appLanguage = language();
     const catalog = new Catalog(this._builtin!, this._data!.ingredients, this._data!.ingredient_overrides);
+    const book = new Cookbook(this._builtin!, this._data!, catalog);
     return (this._app = {
       get hass() {
         return panel.hass;
       },
       data: this._data!,
       catalog,
-      book: new Cookbook(this._builtin!, this._data!, catalog),
+      book,
+      ready: new Readiness(this._data!, catalog, book),
       canEdit: !this._data!.access.read_only,
       run: this.run,
       say: (text, undo) => this.toast({ text, undo }),
@@ -217,6 +223,8 @@ class SwizzlePanel extends LitElement {
   }
 
   private renderTab(tab: Tab, [page, id]: string[]) {
+    if (tab === "tonight") return html`<swizzle-tonight-view .app=${this.app}></swizzle-tonight-view>`;
+    if (tab === "shopping") return html`<swizzle-shopping-view .app=${this.app}></swizzle-shopping-view>`;
     if (tab === "bar") {
       const app = this.app;
       if (page === "add" && app.canEdit) return html`<swizzle-add-view .app=${app}></swizzle-add-view>`;
@@ -226,6 +234,7 @@ class SwizzlePanel extends LitElement {
     if (tab === "drinks") {
       const app = this.app;
       if (page === "drink") return html`<swizzle-drink-view .app=${app} .drinkId=${id ?? ""}></swizzle-drink-view>`;
+      if (page === "want") return html`<swizzle-want-view .app=${app}></swizzle-want-view>`;
       if (page === "make") return html`<swizzle-make-view .app=${app} .versionId=${id ?? ""}></swizzle-make-view>`;
       if (isForm(page) && app.canEdit) return html`<swizzle-recipe-form .app=${app} .mode=${page} .recordId=${id ?? ""}></swizzle-recipe-form>`;
       return html`<swizzle-drinks-view .app=${app}></swizzle-drinks-view>`;

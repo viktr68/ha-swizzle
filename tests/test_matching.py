@@ -202,6 +202,12 @@ def test_a_staple_is_assumed(data) -> None:
     assert _state(data, _drink(data, "sugar", "salt", "water", "ice")) == "ready"
 
 
+def test_a_staple_is_simply_there_and_not_made_from_itself(data) -> None:
+    # A sugar cube, which is a kind of sugar, can be a spoon of sugar; sugar itself is just sugar.
+    found = _at(data, _drink(data, "sugar", "sugar_cube"))
+    assert found["lines"] == [None, {"how": "made", "made": "sugar_cube"}]
+
+
 def test_a_kind_of_staple_is_not_assumed(data) -> None:
     assert _at(data, _drink(data, "demerara_sugar"))["buy"] == ["demerara_sugar"]
 

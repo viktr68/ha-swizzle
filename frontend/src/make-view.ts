@@ -5,6 +5,7 @@ import { LitElement, html, css, nothing } from "lit";
 import { MEASURES, type Measure } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
+import { rememberedBar } from "./device.ts";
 import { t, type Key } from "./i18n/index.ts";
 import { follow, replacePage, toPath } from "./nav";
 import { glassBlock, lineRows } from "./recipe-parts";
@@ -22,11 +23,12 @@ class MakeView extends LitElement {
   private _awake?: { release(): Promise<void> };
 
   render() {
-    const { book, data, canEdit } = this.app;
+    const { book, data, canEdit, ready } = this.app;
     const version = book.version(this.versionId);
     const drink = version && book.drink(version.drink_id);
     if (!version || !drink) return html`<div class="card"><p class="muted">${t("drinks.gone")}</p></div>`;
     const measure = this._measure ?? data.settings.units;
+    const { match } = ready.version(version.id, ready.pick(rememberedBar()));
     const tweak = toPath("drinks", "tweak", version.id);
     return html`
       <div class="card">
@@ -44,7 +46,7 @@ class MakeView extends LitElement {
         </div>
         ${this._times * version.serves > 1 ? html`<p class="total" role="status">${t("make.total", { count: this._times * version.serves })}</p>` : nothing}
         <div class="top">
-          <ul class="lines">${lineRows(version.lines, book, measure, this._times)}</ul>
+          <ul class="lines">${lineRows(version.lines, book, measure, this._times, { ready, found: match.lines })}</ul>
           <div class="side">
             ${glassBlock(version, book, 190)}
             <span>${t(`ice.${version.ice}` as Key)}</span>
@@ -52,7 +54,7 @@ class MakeView extends LitElement {
         </div>
         ${version.garnish.length
           ? html`<h3>${t("recipe.garnish")}</h3>
-              <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, measure, this._times)}</ul>`
+              <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, measure, this._times, { ready, found: match.garnish })}</ul>`
           : nothing}
       </div>
       <div class="card">
@@ -152,7 +154,8 @@ class MakeView extends LitElement {
         font-size: 26px;
         font-weight: 600;
       }
-      .lines .about {
+      .lines .about,
+      .lines .atbar {
         font-size: 16px;
       }
       .steps {

@@ -3,8 +3,8 @@
 import { LitElement, html, css, nothing } from "lit";
 import { api, type Item } from "./api";
 import type { App } from "./app";
-import { remembered } from "./bar-view";
 import { define } from "./define";
+import { rememberedBar } from "./device.ts";
 import { t, type Key } from "./i18n/index.ts";
 import { chosen, ingredientOptions } from "./ingredient-select";
 import { ALL, fold, inUse, itemName, pickBar, type Ingredient } from "./model";
@@ -26,7 +26,7 @@ class AddView extends LitElement {
 
   protected willUpdate() {
     if (this._to) return;
-    const bar = pickBar(this.app.data, remembered());
+    const bar = pickBar(this.app.data, rememberedBar());
     this._to = bar === ALL ? inUse(this.app.data)[0].id : bar;
   }
 

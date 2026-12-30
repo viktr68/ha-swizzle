@@ -36,6 +36,8 @@ export const dataWith = (own: Partial<SwizzleData>): SwizzleData => ({
   drink_overrides: [],
   settings: { locations: [{ id: "shelf", name: "Shelf" }, { id: "fridge", name: "Fridge" }], units: "ml" },
   access: { read_only: false, admin: true },
+  wants: [],
   people: {},
+  matches: { bars: {}, drinks: {}, buy_next: [], out: [] },
   ...own,
 });

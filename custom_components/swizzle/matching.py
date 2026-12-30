@@ -166,12 +166,10 @@ class Stock:
         """Make it, or a kind of it, from what is on hand; with as little to fetch as possible."""
         best: Way | None = None
         for made in self._makes.get(ingredient_id, ()):
-            if made in making:
-                continue  # made from itself, by way of something else
-            parts = [
-                self._find(part, bar_id, None, bought, making | {made})
-                for part in bars.ingredient(self.data, made)["from"]
-            ]
+            sources = bars.ingredient(self.data, made)["from"]
+            if made in making or any(ingredient_id in self.up(source) for source in sources):
+                continue  # nothing is made from itself: a sugar cube is no way to have sugar
+            parts = [self._find(source, bar_id, None, bought, making | {made}) for source in sources]
             if any(part is None for part in parts):
                 continue
             way = Way("made", made=made, fetch=_distinct(part.fetch for part in parts if part))

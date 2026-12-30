@@ -177,6 +177,12 @@ export function pickBar(data: SwizzleData, remembered: string | null): string {
   return data.bars.find((bar) => bar.id === remembered)?.id ?? inUse(data)[0]?.id ?? "";
 }
 
+/** The same for what can be made: a bar that is put away makes nothing, so the first one in use then. */
+export function pickBarInUse(data: SwizzleData, remembered: string | null): string {
+  const choice = pickBar(data, remembered);
+  return choice === ALL || inUse(data).some((bar) => bar.id === choice) ? choice : (inUse(data)[0]?.id ?? "");
+}
+
 export interface Section {
   /** The bar these are at; null for what all bars share; undefined when it goes without saying. */
   bar?: Bar | null;

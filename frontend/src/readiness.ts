@@ -1,0 +1,144 @@
+// What can be made, in words. The server has worked it out (matching.py, SPEC §5); here it is only
+// looked up for the bar the user looks at, and named. No drawing here.
+
+import { STATES, type Bar, type Fetch, type LineMatch, type Match, type Matches, type Served, type SwizzleData, type Want } from "./api.ts";
+import { language, t, type Key } from "./i18n/index.ts";
+import { ALL, inUse, itemName, pickBarInUse, type Catalog } from "./model.ts";
+import { listOf, type Cookbook, type Drink, type Version } from "./recipes.ts";
+
+/** A version as it is at a bar. */
+export interface Found {
+  version: Version;
+  match: Match;
+  /** The bar this is said about, and all where it is as good: more than one only when looking at them all. */
+  bar: Bar;
+  bars: Bar[];
+}
+
+/** One thing served as it is, and what to say about where it is. */
+export interface OnOffer {
+  id: string | null;
+  name: string;
+  about: string;
+  glass: string | null;
+}
+export const GROUPS = ["beer", "wine", "soft", "other"] as const;
+
+export class Readiness {
+  readonly matches: Matches;
+  readonly used: Bar[];
+  private data: SwizzleData;
+  private catalog: Catalog;
+  private book: Cookbook;
+
+  constructor(data: SwizzleData, catalog: Catalog, book: Cookbook) {
+    this.data = data;
+    this.catalog = catalog;
+    this.book = book;
+    this.matches = data.matches;
+    this.used = inUse(data);
+  }
+
+  /** The bar to look at, or all of them. */
+  pick(remembered: string | null): string {
+    return pickBarInUse(this.data, remembered);
+  }
+
+  private bar(id: string): Bar {
+    return this.data.bars.find((bar) => bar.id === id)!;
+  }
+
+  /** A drink's most ready version, at a bar or anywhere. */
+  drink(drink: Drink, choice: string): Found {
+    const at = choice === ALL ? this.matches.drinks[drink.id].at : [{ bar_id: choice, version_id: this.matches.bars[choice].drinks[drink.id] }];
+    const { bar_id, version_id } = at[0];
+    return { version: this.book.version(version_id)!, match: this.matches.bars[bar_id].versions[version_id], bar: this.bar(bar_id), bars: at.map((one) => this.bar(one.bar_id)) };
+  }
+
+  /** One version, at a bar or where it is the most ready. */
+  version(id: string, choice: string): Found {
+    const ids = choice === ALL ? this.used.map((bar) => bar.id) : [choice];
+    const of = (bar: string) => this.matches.bars[bar].versions[id];
+    const best = Math.min(...ids.map((bar) => STATES.indexOf(of(bar).state)));
+    const at = ids.filter((bar) => STATES.indexOf(of(bar).state) === best);
+    return { version: this.book.version(id)!, match: of(at[0]), bar: this.bar(at[0]), bars: at.map((bar) => this.bar(bar)) };
+  }
+
+  /** What an item or a staple at another bar is called inside a sentence. */
+  private thing({ ingredient_id, item_id }: { ingredient_id: string; item_id: string | null }): string {
+    const item = this.data.items.find((one) => one.id === item_id);
+    if (!item) return this.catalog.inline(ingredient_id);
+    return item.label ? itemName(item, this.catalog) : this.catalog.inline(item.ingredient_id);
+  }
+
+  /** "gin and Campari from Cabinet, lemons from Cellar" */
+  private from(fetch: Fetch[]): string {
+    const bars = [...new Set(fetch.map((one) => one.bar_id))];
+    return bars.map((bar) => t("ready.from", { names: listOf(fetch.filter((one) => one.bar_id === bar).map((one) => this.thing(one))), bar: this.bar(bar).name })).join(", ");
+  }
+
+  names(ingredients: string[]): string {
+    return listOf(ingredients.map((id) => this.catalog.inline(id)));
+  }
+
+  /** How ready it is, in a line: "Ready", "Fetch Campari from Cellar", "One short: lemons". */
+  text({ match, bar, bars }: Found, choice: string): string {
+    const several = choice === ALL && this.used.length > 1;
+    if (match.state === "ready") return several ? t("ready.readyAt", { bars: listOf(bars.map((one) => one.name)) }) : t("ready.ready");
+    const fetch = match.fetch.length ? t(several ? "ready.fetchAt" : "ready.fetch", { list: this.from(match.fetch), bar: bar.name }) : "";
+    const short = match.buy.length ? t("ready.short", { count: match.buy.length, list: this.names(match.buy) }) : "";
+    return [short, fetch].filter(Boolean).join(" · ");
+  }
+
+  /** What to say about one line of a recipe, which asks for this ingredient. */
+  line(found: LineMatch, asked: string): string {
+    const made = (id: string) => {
+      const { made: how, from = [] } = this.catalog.get(id)!;
+      const names = from.map((one) => this.catalog.inline(one));
+      return t(`made.${how ?? "other"}` as Key, { from: listOf(names), a: names[0], b: names[1] });
+    };
+    if (found.how === "missing") return found.buy === asked ? t("ready.missing") : t("ready.missingBuy", { name: this.catalog.inline(found.buy) });
+    if (found.how === "made") return made(found.made);
+    if (found.how === "other_bottle") return t("ready.instead", { name: this.thing({ ingredient_id: "", item_id: found.item_id }) });
+    return [this.from(found.fetch), found.made ? made(found.made) : ""].filter(Boolean).join(" · ");
+  }
+
+  /** What is served as it is, group by group, what is here before what has to be fetched. */
+  served(choice: string): { group: Served["group"]; items: OnOffer[] }[] {
+    const seen = new Map<string | null, { one: Served; bars: Bar[] }>();
+    for (const bar of choice === ALL ? this.used : [this.bar(choice)]) {
+      for (const one of this.matches.bars[bar.id].served) {
+        if (choice === ALL && one.state === "fetch") continue; // it is listed at its own bar
+        const there = seen.get(one.item_id);
+        if (there) there.bars.push(bar);
+        else seen.set(one.item_id, { one, bars: [bar] });
+      }
+    }
+    const offers = [...seen.values()].map(({ one, bars }) => {
+      const item = this.data.items.find((other) => other.id === one.item_id);
+      const where = one.state === "fetch" ? t("ready.fetchFrom", { bar: this.bar(one.bar_id!).name }) : choice === ALL && bars.length < this.used.length ? bars[0].name : "";
+      const what = item?.label ? this.catalog.name(item.ingredient_id) : "";
+      const offer: OnOffer = {
+        id: one.item_id,
+        name: item ? itemName(item, this.catalog) : t("served.tapWater"),
+        about: [what, item?.producer, where].filter(Boolean).join(" · "),
+        glass: item ? (item.glass ?? this.catalog.glass(item.ingredient_id)) : this.catalog.glass("still_water"),
+      };
+      return { one, offer };
+    });
+    const order = (o: (typeof offers)[number]) => (o.one.item_id === null ? 1 : o.one.state === "fetch" ? 2 : 0);
+    offers.sort((a, b) => order(a) - order(b) || a.offer.name.localeCompare(b.offer.name, language()));
+    return GROUPS.map((group) => ({ group, items: offers.filter((o) => o.one.group === group).map((o) => o.offer) })).filter((one) => one.items.length);
+  }
+
+  /** A version's name among others: the drink's, with its own when there is more than one. */
+  versionName(version: Version): string {
+    const drink = this.book.drink(version.drink_id)!;
+    return drink.versions.length > 1 ? `${drink.name} (${version.name})` : drink.name;
+  }
+
+  /** The drink's place on the Want to make list, while it is still to be made. */
+  want(drinkId: string): Want | undefined {
+    return this.data.wants.find((one) => one.drink_id === drinkId && !one.done_on);
+  }
+}
