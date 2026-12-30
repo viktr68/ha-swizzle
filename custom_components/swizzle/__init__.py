@@ -1,0 +1,85 @@
+"""Swizzle: home bar, recipes and drink log for Home Assistant."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+from pathlib import Path
+
+from homeassistant.components import frontend, panel_custom
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.typing import ConfigType
+
+from . import websocket_api
+from .const import (
+    DOMAIN,
+    PANEL_COMPONENT,
+    PANEL_FILENAME,
+    PANEL_ICON,
+    PANEL_STATIC_URL,
+    PANEL_TITLE,
+    PANEL_URL_PATH,
+)
+from .storage import SwizzleData
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+FRONTEND_DIR = Path(__file__).parent / "frontend"
+
+
+@dataclass
+class SwizzleRuntime:
+    """What a loaded entry holds."""
+
+    store: SwizzleData
+
+
+type SwizzleConfigEntry = ConfigEntry[SwizzleRuntime]
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register things that live for the whole HA run (no way to remove them)."""
+    websocket_api.async_register(hass)
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(PANEL_STATIC_URL, str(FRONTEND_DIR), cache_headers=False)]
+    )
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> bool:
+    """Load the store and show the panel."""
+    store = SwizzleData(hass)
+    await store.async_load()
+    entry.runtime_data = SwizzleRuntime(store=store)
+
+    await panel_custom.async_register_panel(
+        hass,
+        frontend_url_path=PANEL_URL_PATH,
+        webcomponent_name=PANEL_COMPONENT,
+        sidebar_title=PANEL_TITLE,
+        sidebar_icon=PANEL_ICON,
+        # ?v= is a hash of the file, so browsers fetch it again whenever it changes.
+        module_url=f"{PANEL_STATIC_URL}/{PANEL_FILENAME}?v={await _file_hash(hass, PANEL_FILENAME)}",
+        require_admin=False,
+        config={},
+    )
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> bool:
+    """Save, then remove the panel."""
+    await entry.runtime_data.store.async_flush()
+    frontend.async_remove_panel(hass, PANEL_URL_PATH)
+    return True
+
+
+async def _file_hash(hass: HomeAssistant, filename: str) -> str:
+    """Short content hash of a bundle, so browsers fetch it again whenever it changes."""
+
+    def read() -> str:
+        return hashlib.sha256((FRONTEND_DIR / filename).read_bytes()).hexdigest()[:12]
+
+    return await hass.async_add_executor_job(read)

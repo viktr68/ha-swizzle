@@ -1,0 +1,21 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add Swizzle",
+        "description": "Swizzle adds a sidebar panel for your home bar, recipes and drink log. Everything else is set up there."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Swizzle is already set up."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Swizzle is not loaded"
+    },
+    "read_only": {
+      "message": "An admin has made you read-only, so you can't change this"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "domain": "swizzle",
+  "name": "Swizzle",
+  "codeowners": [
+    "@viktr68"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/viktr68/ha-swizzle",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/viktr68/ha-swizzle/issues",
+  "single_config_entry": true,
+  "version": "0.0.1"
+}

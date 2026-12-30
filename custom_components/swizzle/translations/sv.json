@@ -1,0 +1,21 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lägg till Swizzle",
+        "description": "Swizzle lägger till en panel i sidofältet för din hemmabar, dina recept och din drinklogg. Allt annat ställer du in där."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Swizzle är redan tillagt."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Swizzle är inte inläst"
+    },
+    "read_only": {
+      "message": "En administratör har ställt in att du bara kan läsa, så du kan inte ändra det här"
+    }
+  }
+}

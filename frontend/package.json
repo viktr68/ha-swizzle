@@ -1,0 +1,19 @@
+{
+  "name": "swizzle-panel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run texts && tsc --noEmit && node build.mjs",
+    "watch": "npm run texts && node build.mjs --watch",
+    "typecheck": "npm run texts && tsc --noEmit",
+    "test": "npm run texts && node --test \"test/*.test.ts\"",
+    "texts": "node scripts/backend-texts.mjs"
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
