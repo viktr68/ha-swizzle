@@ -1,0 +1,37 @@
+import type en from "../en/item.ts";
+import type { Translated } from "../types.ts";
+
+export default {
+  gone: "Den här finns inte längre i baren.",
+  label: "Namn på etiketten",
+  labelHint: "t.ex. Absolut",
+  producer: "Producent",
+  vintage: "Årgång",
+  ingredient: "Vad det är",
+  status: "Hur mycket som finns",
+  spares: "Oöppnade i reserv",
+  count: "Antal",
+  countHint: "Lämna tomt om du inte räknar dem",
+  place: "Plats",
+  bought: "Köpt eller gjord",
+  opened: "Öppnad",
+  bestBefore: "Bäst före",
+  abv: "Alkoholhalt, %",
+  serve: "Serveras som den är",
+  serveHint: "Som en öl eller ett glas vin. Den kan ändå användas i en drink.",
+  notes: "Anteckningar",
+  saved: "Sparat",
+  move: "Flytta",
+  moveTo: "Flytta till",
+  moveHow: "Hur mycket",
+  moveAll: "Allt",
+  moveSpares: { one: "{count} i reserv", other: "{count} i reserv" },
+  moveCount: { one: "{count} av dem", other: "{count} av dem" },
+  moved: "{name} flyttad till {bar}",
+  nowShared: "{name} delas av alla barer",
+  deleteHint: "Om det bara har tagit slut, markera det som slut i stället.",
+  deleted: "{name} borttagen",
+} satisfies Translated<typeof en>;
+
+/** Keys whose Swedish is intentionally the same as the English. */
+export const same: string[] = [];

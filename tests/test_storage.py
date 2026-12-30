@@ -21,6 +21,16 @@ from custom_components.swizzle.const import (
 from custom_components.swizzle.storage import empty_data
 
 
+def _started(data: dict[str, Any]) -> dict[str, Any]:
+    """Check the bar and the places every home starts with, and return the rest."""
+    data = {**data, "settings": dict(data["settings"])}
+    assert [(b["name"], b["icon"], b["away"]) for b in data["bars"].values()] == [
+        ("Bar", "mdi:glass-cocktail", False)
+    ]
+    assert [p["name"] for p in data["settings"].pop("locations")] == ["Shelf", "Fridge", "Freezer"]
+    return {**data, "bars": {}}
+
+
 async def _setup(hass: HomeAssistant) -> MockConfigEntry:
     entry = MockConfigEntry(domain=DOMAIN, title="Swizzle", data={})
     entry.add_to_hass(hass)
@@ -29,7 +39,7 @@ async def _setup(hass: HomeAssistant) -> MockConfigEntry:
     return entry
 
 
-async def test_first_run_writes_empty_store(
+async def test_first_run_writes_a_store_with_one_bar(
     hass: HomeAssistant, hass_storage: dict[str, Any]
 ) -> None:
     entry = await _setup(hass)
@@ -37,8 +47,17 @@ async def test_first_run_writes_empty_store(
     saved = hass_storage[STORAGE_KEY]
     assert saved["version"] == STORAGE_VERSION
     assert saved["minor_version"] == STORAGE_MINOR_VERSION
-    assert saved["data"] == empty_data()
-    assert not any(saved["data"].values())
+    assert _started(saved["data"]) == empty_data()
+    assert not any(empty_data().values())
+
+
+async def test_first_run_in_the_homes_language(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    hass.config.language = "sv-FI"
+    entry = await _setup(hass)
+    places = entry.runtime_data.store.data["settings"]["locations"]
+    assert [p["name"] for p in places] == ["Hylla", "Kylskåp", "Frys"]
 
 
 async def test_data_survives_a_reload(hass: HomeAssistant, hass_storage: dict[str, Any]) -> None:
@@ -46,7 +65,7 @@ async def test_data_survives_a_reload(hass: HomeAssistant, hass_storage: dict[st
     entry = await _setup(hass)
     store = entry.runtime_data.store
     store.data["items"]["i1"] = {"id": "i1", "label": "Rye"}
-    store.async_schedule_save()
+    store.async_changed()
 
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
@@ -60,7 +79,7 @@ async def test_changes_are_saved(
     entry = await _setup(hass)
     store = entry.runtime_data.store
     store.data["items"]["i1"] = {"id": "i1", "label": "Rye"}
-    store.async_schedule_save()
+    store.async_changed()
     freezer.tick(5)
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
@@ -72,17 +91,17 @@ async def test_migrates_an_older_store(
 ) -> None:
     hass_storage[STORAGE_KEY] = {
         "version": 1,
-        "minor_version": 0,
+        "minor_version": 1,
         "key": STORAGE_KEY,
         "data": {"items": {"i1": {"id": "i1", "label": "Rye"}}},
     }
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
     expected = {**empty_data(), "items": {"i1": {"id": "i1", "label": "Rye"}}}
-    assert entry.runtime_data.store.data == expected
+    assert _started(entry.runtime_data.store.data) == expected
     # The migrated shape is written back at the new version.
     assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION
-    assert hass_storage[STORAGE_KEY]["data"] == expected
+    assert _started(hass_storage[STORAGE_KEY]["data"]) == expected
 
 
 async def test_newer_store_refuses_to_load(

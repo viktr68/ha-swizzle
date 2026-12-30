@@ -20,6 +20,14 @@ _ENGLISH: dict[str, dict[str, str]] = json.loads(
 )["exceptions"]
 
 
+class SwizzleError(Exception):
+    """A change Swizzle refuses, by the key of its text."""
+
+    def __init__(self, key: str) -> None:
+        super().__init__(_ENGLISH[key]["message"])
+        self.key = key
+
+
 def send_error(connection: Any, msg_id: int, code: str, key: str) -> None:
     """A websocket error the panel translates: English message, plus its key."""
     connection.send_error(

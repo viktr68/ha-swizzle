@@ -15,8 +15,8 @@ const options = { bundle: true, format: "esm", target: "es2022", minify: !watch,
 /** A language file's source: its default export is the texts (store.ts, `Texts`). */
 const source = (lang) => `
   import { ${lang} as areas } from "./src/i18n/${lang}/index.ts";
-  import { exceptions } from "./src/i18n/backend/${lang}.ts";
-  export default { areas, exceptions };`;
+  import { exceptions, ingredients } from "./src/i18n/backend/${lang}.ts";
+  export default { areas, exceptions, ingredients };`;
 
 const hashes = {};
 await Promise.all(

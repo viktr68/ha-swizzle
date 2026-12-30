@@ -1,0 +1,19 @@
+// What the panel hands to each of its screens.
+
+import type { Hass, SwizzleData } from "./api";
+import type { Catalog } from "./model";
+
+export interface App {
+  hass: Hass;
+  data: SwizzleData;
+  catalog: Catalog;
+  /** False for a read-only user: the buttons that change things are left out. */
+  canEdit: boolean;
+  /**
+   * Do something on the server, then show what changed. A refusal is shown to the user, and gives
+   * undefined.
+   */
+  run<T>(change: Promise<T>): Promise<T | undefined>;
+  /** A line at the bottom of the screen for a few seconds, with Undo when there is a way back. */
+  say(text: string, undo?: () => void): void;
+}

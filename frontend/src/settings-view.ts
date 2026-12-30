@@ -1,0 +1,209 @@
+// The Settings tab: bars, places, and the user's own ingredients.
+
+import { LitElement, html, css, nothing } from "lit";
+import { api, type Bar, type Place } from "./api";
+import type { App } from "./app";
+import { define } from "./define";
+import "./delete-button";
+import { t } from "./i18n/index.ts";
+import { inUse } from "./model";
+import { shared } from "./styles";
+
+/** Icons for a bar. A short list: what a home bar looks like, inside and out. */
+const ICONS = ["glass-cocktail", "cart", "glass-wine", "beer", "bottle-wine", "cupboard", "fridge", "sofa", "grill", "umbrella-beach", "pool", "home"].map((name) => `mdi:${name}`);
+
+const NEW = "new";
+
+class SettingsView extends LitElement {
+  static properties = { app: { attribute: false }, _open: { state: true }, _icon: { state: true } };
+  app!: App;
+  /** The bar whose form is open: its id, or "new". */
+  _open = "";
+  _icon = ICONS[0];
+
+  render() {
+    const { data, catalog, canEdit } = this.app;
+    const own = catalog.own();
+    const { locations } = data.settings;
+    return html`
+      ${canEdit ? nothing : html`<p class="muted">${t("settings.readOnly")}</p>`}
+      <section class="card">
+        <h2>${t("settings.bars")}</h2>
+        <p class="muted">${t("settings.barsHint")}</p>
+        ${data.bars.map((bar) => (this._open === bar.id ? this.barForm(bar) : this.bar(bar)))}
+        ${canEdit ? (this._open === NEW ? this.barForm() : html`<button @click=${() => this.edit()}><ha-icon icon="mdi:plus"></ha-icon>${t("settings.addBar")}</button>`) : nothing}
+      </section>
+      <section class="card">
+        <h2>${t("settings.places")}</h2>
+        <p class="muted">${t("settings.placesHint")}</p>
+        ${locations.map(
+          (place) => html`<div class="line">
+            <input aria-label=${t("settings.placeName")} maxlength="80" ?disabled=${!canEdit} .value=${place.name} @change=${(ev: Event) => this.renamePlace(place, ev.target as HTMLInputElement)} />
+            ${canEdit
+              ? this.removePlace(place)
+              : nothing}
+          </div>`,
+        )}
+        ${canEdit
+          ? html`<form class="line" @submit=${this.addPlace}>
+              <input name="name" required maxlength="80" aria-label=${t("settings.addPlace")} placeholder=${t("settings.addPlace")} />
+              <button class="icon" aria-label=${t("settings.addPlace")}><ha-icon icon="mdi:plus"></ha-icon></button>
+            </form>`
+          : nothing}
+      </section>
+      <section class="card">
+        <h2>${t("settings.own")}</h2>
+        <p class="muted">${t(own.length ? "settings.ownHint" : "settings.ownNone")}</p>
+        ${own.map(
+          (one) => html`<div class="line">
+            <input aria-label=${t("add.ownName")} maxlength="80" ?disabled=${!canEdit} .value=${one.name} @change=${(ev: Event) => this.renameOwn(one.id, one.name, ev.target as HTMLInputElement)} />
+            ${canEdit
+              ? html`<swizzle-delete-button label=${`${t("common.delete")}: ${one.name}`} @confirmed=${() => this.app.run(api.deleteIngredient(this.app.hass, one.id))}></swizzle-delete-button>`
+              : nothing}
+          </div>`,
+        )}
+      </section>
+    `;
+  }
+
+  private bar(bar: Bar) {
+    const { data, hass, run, canEdit } = this.app;
+    const last = !bar.away && inUse(data).length === 1;
+    const used = data.items.some((item) => item.bar_id === bar.id);
+    return html`<div class="bar">
+      <ha-icon .icon=${bar.icon}></ha-icon>
+      <span class="name">${bar.name}${bar.away ? html` <span class="muted">· ${t("settings.away")}</span>` : nothing}</span>
+      ${canEdit
+        ? html`<span class="actions">
+            <button aria-label=${t("settings.editBar", { name: bar.name })} class="icon" @click=${() => this.edit(bar)}><ha-icon icon="mdi:pencil"></ha-icon></button>
+            ${last ? nothing : html`<button @click=${() => run(api.putAway(hass, bar.id, !bar.away))}>${t(bar.away ? "settings.bringBack" : "settings.putAway")}</button>`}
+            ${last || used
+              ? nothing
+              : html`<swizzle-delete-button label=${t("settings.deleteBar", { name: bar.name })} @confirmed=${() => run(api.deleteBar(hass, bar.id))}></swizzle-delete-button>`}
+          </span>`
+        : nothing}
+    </div>`;
+  }
+
+  private edit(bar?: Bar) {
+    this._open = bar?.id ?? NEW;
+    this._icon = bar?.icon ?? ICONS[1];
+  }
+
+  private barForm(bar?: Bar) {
+    const icons = bar && !ICONS.includes(bar.icon) ? [bar.icon, ...ICONS] : ICONS;
+    return html`<form class="barform" @submit=${(ev: SubmitEvent) => this.saveBar(ev, bar)}>
+      <label>${t("settings.barName")}<input name="name" required maxlength="80" .value=${bar?.name ?? ""} /></label>
+      <div class="field">${t("settings.barIcon")}
+        <div class="choices icons" role="group" aria-label=${t("settings.barIcon")}>
+          ${icons.map(
+            (icon) => html`<button type="button" aria-label=${icon.slice(4).replaceAll("-", " ")} aria-pressed=${icon === this._icon} @click=${() => (this._icon = icon)}>
+              <ha-icon .icon=${icon}></ha-icon>
+            </button>`,
+          )}
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary">${t("common.save")}</button>
+        <button type="button" @click=${() => (this._open = "")}>${t("common.cancel")}</button>
+      </div>
+    </form>`;
+  }
+
+  private async saveBar(ev: SubmitEvent, bar?: Bar) {
+    ev.preventDefault();
+    const name = String(new FormData(ev.target as HTMLFormElement).get("name"));
+    if (await this.app.run(api.saveBar(this.app.hass, { name, icon: this._icon }, bar?.id))) this._open = "";
+  }
+
+  private savePlaces(places: Partial<Place>[]) {
+    return this.app.run(api.savePlaces(this.app.hass, places));
+  }
+
+  /** Things standing there lose their place, so then it asks first. */
+  private removePlace(place: Place) {
+    const { items, settings } = this.app.data;
+    const label = t("settings.removePlace", { name: place.name });
+    const remove = () => this.savePlaces(settings.locations.filter((one) => one.id !== place.id));
+    return items.some((item) => item.location === place.id)
+      ? html`<swizzle-delete-button label=${label} @confirmed=${remove}></swizzle-delete-button>`
+      : html`<button class="icon" aria-label=${label} @click=${remove}><ha-icon icon="mdi:close"></ha-icon></button>`;
+  }
+
+  private async addPlace(ev: SubmitEvent) {
+    ev.preventDefault();
+    const form = ev.target as HTMLFormElement;
+    const name = String(new FormData(form).get("name"));
+    if (await this.savePlaces([...this.app.data.settings.locations, { name }])) form.reset();
+  }
+
+  private async renamePlace(place: Place, input: HTMLInputElement) {
+    const name = input.value.trim();
+    const saved = name && (await this.savePlaces(this.app.data.settings.locations.map((one) => (one.id === place.id ? { ...one, name } : one))));
+    if (!saved) input.value = place.name;
+  }
+
+  private async renameOwn(id: string, was: string, input: HTMLInputElement) {
+    const name = input.value.trim();
+    if (!name || !(await this.app.run(api.saveIngredient(this.app.hass, { name }, id)))) input.value = was;
+  }
+
+  static styles = [
+    shared,
+    css`
+      .muted {
+        margin: 0 0 12px;
+      }
+      ha-icon {
+        --mdc-icon-size: 22px;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--divider-color);
+        margin-bottom: 8px;
+      }
+      .bar .name {
+        flex: 1 1 100px;
+        overflow-wrap: anywhere;
+      }
+      .bar .muted {
+        margin: 0;
+      }
+      .icon {
+        flex: none;
+        width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border-radius: 50%;
+      }
+      .barform {
+        padding: 8px 0 16px;
+      }
+      .icons {
+        margin-top: 6px;
+      }
+      .icons button {
+        width: 44px;
+        min-height: 44px;
+        padding: 0;
+      }
+      .line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .line input {
+        flex: 1 1 140px;
+        width: auto;
+        margin: 0;
+      }
+    `,
+  ];
+}
+define("swizzle-settings-view", SettingsView);

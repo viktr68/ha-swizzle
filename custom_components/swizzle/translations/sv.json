@@ -16,6 +16,36 @@
     },
     "read_only": {
       "message": "En administratör har ställt in att du bara kan läsa, så du kan inte ändra det här"
+    },
+    "not_found": {
+      "message": "Det finns inte längre. Någon kan ha tagit bort det"
+    },
+    "name_missing": {
+      "message": "Ge det ett namn först"
+    },
+    "kind_missing": {
+      "message": "Välj vilken sorts ingrediens det är"
+    },
+    "last_bar": {
+      "message": "Minst en bar måste vara i bruk"
+    },
+    "bar_has_items": {
+      "message": "Flytta, dela eller ta bort det som finns i baren först"
+    },
+    "ingredient_in_use": {
+      "message": "Något använder fortfarande ingrediensen"
+    },
+    "under_itself": {
+      "message": "En ingrediens kan inte ligga under sig själv"
+    },
+    "no_spares": {
+      "message": "Det finns inga i reserv kvar"
+    },
+    "same_bar": {
+      "message": "Det finns redan där"
+    },
+    "bad_quantity": {
+      "message": "Det finns inte så många att flytta"
     }
   }
 }

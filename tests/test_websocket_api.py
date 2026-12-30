@@ -17,12 +17,16 @@ async def _data(client) -> dict[str, Any]:
     return await client.receive_json()
 
 
-async def test_data_is_empty_at_first(hass: HomeAssistant, hass_ws_client, loaded_entry) -> None:
+async def test_data_is_one_empty_bar_at_first(
+    hass: HomeAssistant, hass_ws_client, loaded_entry
+) -> None:
     reply = await _data(await hass_ws_client(hass))
     assert reply["success"]
-    assert reply["result"] == {
-        **{name: [] for name in COLLECTIONS},
-        "settings": {},
+    result = reply["result"]
+    assert [bar["name"] for bar in result.pop("bars")] == ["Bar"]
+    assert list(result.pop("settings")) == ["locations"]
+    assert result == {
+        **{name: [] for name in COLLECTIONS if name != "bars"},
         "access": {"read_only": False, "admin": True},
     }
 
@@ -68,7 +72,7 @@ async def test_every_command_has_a_mark(hass: HomeAssistant, loaded_entry) -> No
 async def test_a_shared_command_refuses_a_read_only_user(
     hass: HomeAssistant, hass_admin_user, loaded_entry
 ) -> None:
-    """No command changes anything yet, so the rule is tested on made-up ones."""
+    """The rule itself, on made-up commands: both a sync and an async one."""
     ran: list[str] = []
 
     @access.shared
