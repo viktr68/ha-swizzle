@@ -9,7 +9,7 @@ import pytest
 from homeassistant.core import HomeAssistant
 
 from custom_components.swizzle import websocket_api
-from custom_components.swizzle.access import OWN, READS, SHARED, access_of
+from custom_components.swizzle.access import ADMIN, OWN, READS, SHARED, access_of
 from custom_components.swizzle.catalog import INGREDIENTS
 
 
@@ -120,6 +120,7 @@ async def test_other_panels_are_told(hass: HomeAssistant, hass_ws_client, send) 
 async def test_everything_that_writes_is_shared_or_somebodys_own() -> None:
     marks = {
         READS: {"ws_data", "ws_builtin", "ws_subscribe", "ws_scale_read"},
+        ADMIN: {"ws_access_users", "ws_access_save"},
         OWN: {"ws_pour_log", "ws_pour_save", "ws_pour_rate", "ws_pour_delete", "ws_photos_set"},
     }
     for command in websocket_api.COMMANDS:

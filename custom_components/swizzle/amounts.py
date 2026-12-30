@@ -201,7 +201,11 @@ def take(item: Record, ml: float, day: str) -> Record | None:
         opened = day
     remaining = round(remaining, 2) if remaining > EXACT else 0
     status = "out" if not remaining else "have" if spares != item["spares"] or item["status"] == "out" else item["status"]
-    records.changed(item, {"remaining_ml": remaining, "spares": spares, "status": status, "opened_on": opened})
+    # Another bottle than the one somebody dismissed (SPEC §7c).
+    not_first = item["not_first"] and spares == item["spares"]
+    records.changed(
+        item, {"remaining_ml": remaining, "spares": spares, "status": status, "opened_on": opened, "not_first": not_first}
+    )
     return {"ml": round(ml, 2), "count": None, "amount_at": item["amount_at"], "opened_on": opened, "before": before}
 
 

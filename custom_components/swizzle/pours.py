@@ -75,7 +75,7 @@ def _cans(item: Record, ml: float, servings: int) -> int:
     return ceil((ml - amounts.EXACT) / item["size_ml"]) if item["size_ml"] <= OPENED_ML else 0
 
 
-def _takes(data: Data, pour: Record, before: list[str]) -> list[tuple[str, float | None]]:
+def _takes(data: Data, pour: Record, before: list[str], now: datetime) -> list[tuple[str, float | None]]:
     """Which items a pour used, and how many ml of each where that can be said."""
     if pour["item_id"] is not None:
         item = data["items"][pour["item_id"]]
@@ -87,7 +87,8 @@ def _takes(data: Data, pour: Record, before: list[str]) -> list[tuple[str, float
     times = pour["servings"] / serves
     needs = [None if (need := amounts.needed(line)) is None else need * times for line in lines]
     used: dict[str, float | None] = {}
-    for line, item_id in zip(lines, matching.poured_from(data, lines, pour["bar_id"], needs, before), strict=True):
+    poured = matching.poured_from(data, lines, pour["bar_id"], needs, before, now.date())
+    for line, item_id in zip(lines, poured, strict=True):
         if item_id is None:
             continue
         ml = amounts.poured(line, times)
@@ -105,7 +106,7 @@ def _take(data: Data, pour: Record, before: list[str], now: datetime) -> None:
     made_on = datetime.fromisoformat(pour["made_on"])
     day = _day(pour, now)
     used = []
-    for item_id, ml in _takes(data, pour, before):
+    for item_id, ml in _takes(data, pour, before, now):
         item, took = data["items"][item_id], None
         # Whoever said how much is left after this was made has seen what it took.
         if item["amount_at"] is None or datetime.fromisoformat(item["amount_at"]) <= made_on:

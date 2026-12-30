@@ -35,6 +35,8 @@
   "make_none_at": "Det går inte att göra någon drink i {bar} just nu.",
   "make_none_with": "Det går inte att göra någon drink med {name} just nu.",
   "make_none_with_at": "Det går inte att göra någon drink med {name} i {bar} just nu.",
+  "instead": "{use} i stället för {what}",
+  "with_swap": "{drink} med {swaps}",
   "buy": "Med {name} hemma går det att göra flest nya.",
 
   "recipe_name": "{drink}, {version}.",
