@@ -14,4 +14,10 @@ Each version here is a GitHub release whose tag equals the `version` in `custom_
 - A setting for ml, cl or oz.
 - An ingredient that a recipe uses can't be deleted.
 - Soft drinks and bottled water start out as served as they are, like beer and wine, and so does what you add under one of them.
-- Tonight, Shopping, Log and Menus are still empty.
+- Tonight: what you can make at the bar you stand at, what you can make if you fetch a bottle from another bar, and what is one purchase away. Beer, wine, and soft drinks and water have groups of their own. Filter by kind, spirit and strength, or let it surprise you.
+- Swizzle knows that lemons are lemon juice, that sugar and water are syrup, and that water, ice, sugar and salt are at home unless you say they are out.
+- Every drink shows whether you can make it, and each line of its recipe what is missing, where to fetch it, or how to make it.
+- Shopping: what has run out, and which purchase would open up the most drinks.
+- Want to make: a list for the household of drinks to try, or a beer or wine by name. Swizzle marks a drink there when you can make it, and sends the event `swizzle_want_ready`.
+- Sensors for drinks ready to make, drinks one purchase away, what is running low and what is out.
+- Log and Menus are still empty.

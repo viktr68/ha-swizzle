@@ -2,9 +2,9 @@
 
 **Home bar, recipes and drink log for Home Assistant.**
 
-> **Status: early.** The Bar works: one or more bars, what is in them, and what is running low. So do Drinks: 40 built-in recipes, your own next to them, and a Make screen to follow. Swizzle doesn't yet tell you what you can make from your bar, the other screens are empty, and there is no release. What it will do, and in which order, is in [SPEC.md](SPEC.md).
+> **Status: early.** The Bar, the Drinks, Tonight and Shopping work: Swizzle knows what you have, 40 recipes and your own, what you can make now, and what to buy next. You can't log drinks yet, the Log and Menus screens are empty, and there is no release. What it will do, and in which order, is in [SPEC.md](SPEC.md).
 
-Swizzle will answer one question at a glance: what can I make right now, and what one purchase would open up the most? It puts three things together:
+Swizzle answers one question at a glance: what can I make right now, and what one purchase would open up the most? It puts three things together:
 
 - **Recipe book**: drinks, each with one or more versions (the classic, your own, a friend's).
 - **Bar**: what you have at home, from bottles and bitters to limes and eggs.
@@ -16,10 +16,22 @@ Needs Home Assistant 2026.11 or later.
 
 ## What works today
 
+- **Tonight**: what you can make at the bar you stand at, what needs a bottle from another bar, and what is one purchase away. Beer, wine and soft drinks too.
+- **Shopping**: what has run out, and which purchase would open up the most drinks.
+- **Want to make**: drinks to try. Swizzle tells you when you can make one.
 - **Drinks**: search by name or ingredient. Each drink has one or more versions, with the glass drawn and the steps written out.
 - **Your own version**: change anything in a recipe and save it as a version of your own. The original stays, and Swizzle shows what differs.
 - **Make**: the recipe in large type for a phone or tablet at the bar, for one or several drinks, in ml, cl or oz.
 - **Bar**: have, low or out for everything you keep at home, in one or more bars.
+
+### For automations
+
+| | |
+|---|---|
+| `sensor.swizzle_ready` | Drinks you can make now; their names, by bar, in the attribute `bars` |
+| `sensor.swizzle_one_short` | Drinks one purchase away; the best purchases in `buy_next` |
+| `sensor.swizzle_low`, `sensor.swizzle_out` | How many things are running low or out; their names in `items` |
+| Event `swizzle_want_ready` | A drink on the Want to make list can now be made: `drink`, `drink_id`, `bars` |
 
 ## Development
 
