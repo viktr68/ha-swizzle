@@ -29,6 +29,9 @@ test("an ounce is 30 ml, rounded to what a bar measure shows", () => {
   assert.equal(to(1, "oz", "ml"), "30 ml");
   assert.equal(to(1.5, "oz", "cl"), "4.5 cl");
   assert.equal(to(0.25, "oz", "ml"), "7.5 ml");
+  assert.equal(to(0.75, "oz", "ml"), "22.5 ml");
+  assert.equal(to(0.75, "oz", "cl"), "2.25 cl");
+  assert.equal(to(1.25, "oz", "ml"), "37.5 ml");
   assert.equal(to(0.4, "oz", "ml"), "12.5 ml");
   assert.equal(to(0.67, "oz", "ml"), "20 ml");
   assert.equal(to(50, "ml", "oz"), "1.75 oz");

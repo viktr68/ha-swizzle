@@ -29,7 +29,8 @@ export function shown({ amount, unit }: Amount, to: Measure, times = 1): Amount 
   if (!isMeasure(unit) || unit === to) return { amount: total, unit };
   const ml = total * ML[unit];
   if (unit !== "oz" && to !== "oz") return { amount: clean(ml / ML[to]), unit: to };
-  const step = to === "oz" ? ML.oz / 4 : ml < 15 ? 2.5 : 5;
+  // 2.5 ml, so that every quarter of an ounce is exact: ¾ oz is 22.5 ml.
+  const step = to === "oz" ? ML.oz / 4 : 2.5;
   return { amount: clean((Math.max(1, Math.round(clean(ml / step))) * step) / ML[to]), unit: to };
 }
 

@@ -421,7 +421,7 @@ It takes an optional `language` (else Home Assistant's) and returns `entries`, t
 A household setting: **ml, cl or oz**, defaulting from HA's unit system (metric → ml, US customary → oz). Dashes, barspoons, teaspoons, tablespoons and pieces are never converted.
 
 - 1 oz is taken as **30 ml**, the bartender's ounce that bar measures are marked in, not 29.57.
-- Converted amounts are rounded to what a bar measure can show: steps of 5 ml (2.5 below 15), ¼ oz. A recipe viewed in the unit it was written in is shown exactly as written. So ¾ oz shows as 25 ml, not 22.5.
+- Converted amounts are rounded to what a bar measure can show: steps of 2.5 ml, or ¼ oz. Every quarter of an ounce is then exact in ml: ¾ oz is 22.5 ml and 1¼ oz is 37.5 (changed 2026-12-30 from steps of 5 above 15 ml, which made ¾ oz 25 ml and a sour too sour). A recipe viewed in the unit it was written in is shown exactly as written.
 - Between ml and cl nothing is rounded, since both are on the same measures. Nothing is ever rounded down to nothing.
 - With several servings, the amount is multiplied first and rounded after.
 - The Make screen has a switch for the moment, for following a recipe with the other kind of measure.
