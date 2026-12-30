@@ -7,6 +7,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
+from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
 from . import bars
 from .const import (
@@ -46,7 +47,12 @@ class SwizzleStore(Store[dict[str, Any]]):
             # Every minor step: make sure every collection and settings exist.
             for name, empty in empty_data().items():
                 data.setdefault(name, empty)
-            # A step that changes records goes here: `if old_minor_version < 2: ...`
+            if old_minor_version < 3:
+                for item in data["items"].values():
+                    item.setdefault("glass", None)
+                    item.setdefault("glass_text", None)
+                for ingredient in data["ingredients"].values():
+                    ingredient.setdefault("glass", None)
         return data
 
 
@@ -71,6 +77,12 @@ class SwizzleData:
         # A home always has a bar, also one whose store is older than bars.
         if bars.ensure_start(self.data, self._hass.config.language) or stored is None:
             await self._store.async_save(self.data)
+
+    @property
+    def settings(self) -> dict[str, Any]:
+        """The settings, with what isn't chosen yet taken from Home Assistant (SPEC §9)."""
+        us = self._hass.config.units is US_CUSTOMARY_SYSTEM
+        return {"units": "oz" if us else "ml", **self.data["settings"]}
 
     @callback
     def async_changed(self) -> None:

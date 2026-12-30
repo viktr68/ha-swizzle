@@ -46,6 +46,21 @@
     },
     "bad_quantity": {
       "message": "There aren't that many to move"
+    },
+    "amount_missing": {
+      "message": "Say how much of each ingredient"
+    },
+    "lines_missing": {
+      "message": "A recipe needs at least one ingredient"
+    },
+    "glass_missing": {
+      "message": "Choose a glass, or describe it in a few words"
+    },
+    "riff_of_itself": {
+      "message": "A drink can't be a riff on itself"
+    },
+    "last_version": {
+      "message": "This is the drink's only version. Delete the drink instead"
     }
   }
 }
