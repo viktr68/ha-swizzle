@@ -30,4 +30,8 @@ Each version here is a GitHub release whose tag equals the `version` in `custom_
 - How much is left in a bottle, for those who want to know: type it, set it by eye on a drawing, or weigh it in grams or ounces, also with a scale in Home Assistant. Drinks you log lower it, and a drink that needs more than is left is shown as one short.
 - Photos of drinks and bottles. They are kept in Home Assistant's config folder and shown only to who is signed in.
 - Logging a drink ticks it off the Want to make list, and sends the event `swizzle_pour_logged`.
+- The shopping list: pick a to-do list in Settings, and add what is out, or what is worth buying next, with one tap. What is already on it isn't added twice.
+- Dashboard cards: Tonight as a list or as tiles, Bar status, and A drink. Each has a settings form and can be for one bar.
+- Voice: ask Assist what you can make, how to make a drink and what you have, and tell it what you are out of or what you made. In English and Swedish. It needs a file copied once, see the readme; AI agents get the same as tools.
+- Actions for automations: `swizzle.what_can_i_make`, `swizzle.get_recipe`, `swizzle.log_pour`, `swizzle.set_item_status` and `swizzle.add_to_shopping_list`.
 - Menus is still empty.
