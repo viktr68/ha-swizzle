@@ -11,6 +11,8 @@ import pytest
 from custom_components.swizzle import bars, catalog, matching, recipes, wants
 from custom_components.swizzle.storage import empty_data
 
+pytestmark = pytest.mark.usefixtures("checked_recipes")
+
 HERE, OTHER, AWAY = "here", "other", "away"
 
 

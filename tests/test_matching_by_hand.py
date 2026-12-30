@@ -93,7 +93,7 @@ BY_HAND: dict[str, tuple[Any, Any]] = {
 
 
 @pytest.fixture(scope="module")
-def home() -> dict[str, Any]:
+def home(checked_recipes) -> dict[str, Any]:
     data = empty_data()
     ids = {name: bars.save_bar(data, {"name": name}, None, None)["id"] for name in (CABINET, CELLAR, PATIO)}
     data["settings"]["locations"] = []

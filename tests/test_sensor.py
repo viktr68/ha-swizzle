@@ -9,6 +9,8 @@ from homeassistant.helpers import entity_registry as er
 
 from custom_components.swizzle import bars, recipes
 
+pytestmark = pytest.mark.usefixtures("checked_recipes")
+
 
 @pytest.fixture
 def store(loaded_entry):

@@ -13,6 +13,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
+from custom_components.swizzle import catalog
 from custom_components.swizzle.bars import ITEM_DEFAULTS
 from custom_components.swizzle.const import (
     DOMAIN,
@@ -125,7 +126,7 @@ async def test_a_store_from_phase_2_gets_the_want_to_make_list(
     hass_storage[STORAGE_KEY] = {"version": 1, "minor_version": 3, "key": STORAGE_KEY, "data": {**old, "items": {"i1": RYE}}}
     store = (await _setup(hass)).runtime_data.store
     assert (store.data["wants"], store.data["items"]) == ({}, {"i1": RYE})
-    assert len(store.matches["drinks"]) == 40
+    assert set(store.matches["drinks"]) == set(catalog.DRINKS)
 
 
 async def test_units_follow_home_assistant_until_chosen(
