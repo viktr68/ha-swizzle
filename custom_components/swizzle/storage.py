@@ -9,7 +9,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
-from . import bars
+from . import bars, matching
 from .const import (
     COLLECTIONS,
     SIGNAL_CHANGED,
@@ -69,6 +69,7 @@ class SwizzleData:
             atomic_writes=True,
         )
         self.data: dict[str, Any] = {}
+        self._matches: dict[str, Any] | None = None
 
     async def async_load(self) -> None:
         """Load from disk, creating a fresh store on first run."""
@@ -84,9 +85,17 @@ class SwizzleData:
         us = self._hass.config.units is US_CUSTOMARY_SYSTEM
         return {"units": "oz" if us else "ml", **self.data["settings"]}
 
+    @property
+    def matches(self) -> dict[str, Any]:
+        """What can be made (matching.py), worked out once after each change."""
+        if self._matches is None:
+            self._matches = matching.matches(self.data)
+        return self._matches
+
     @callback
     def async_changed(self) -> None:
         """Save soon and tell the open panels; call after any change to self.data."""
+        self._matches = None
         self._store.async_delay_save(lambda: self.data, SAVE_DELAY)
         async_dispatcher_send(self._hass, SIGNAL_CHANGED)
 

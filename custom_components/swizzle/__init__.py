@@ -9,6 +9,7 @@ from pathlib import Path
 from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
@@ -24,8 +25,11 @@ from .const import (
     PANEL_URL_PATH,
 )
 from .storage import SwizzleData
+from .want_ready import WantReady
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+PLATFORMS = (Platform.SENSOR,)
 
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 
@@ -54,6 +58,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> b
     store = SwizzleData(hass)
     await store.async_load()
     entry.runtime_data = SwizzleRuntime(store=store)
+    entry.async_on_unload(WantReady(hass, store).async_start())
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     await panel_custom.async_register_panel(
         hass,
@@ -70,7 +76,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> b
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> bool:
-    """Save, then remove the panel."""
+    """Save, then remove the sensors and the panel."""
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
     await entry.runtime_data.store.async_flush()
     frontend.async_remove_panel(hass, PANEL_URL_PATH)
     return True

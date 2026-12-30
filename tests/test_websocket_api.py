@@ -26,6 +26,8 @@ async def test_data_is_one_empty_bar_at_first(
     assert [bar["name"] for bar in result.pop("bars")] == ["Bar"]
     settings = result.pop("settings")
     assert (set(settings), settings["units"]) == ({"locations", "units"}, "ml")
+    matches = result.pop("matches")
+    assert len(matches["bars"]) == 1 and len(matches["drinks"]) == 40
     assert result == {
         **{name: [] for name in COLLECTIONS if name != "bars"},
         "access": {"read_only": False, "admin": True},

@@ -77,6 +77,7 @@ def delete_drink(data: Data, drink_id: str) -> None:
     """Delete one of the user's own drinks and its versions. Riffs on it stay, on their own."""
     records.get(data["drinks"], drink_id)
     del data["drinks"][drink_id]
+    data["wants"] = {k: w for k, w in data["wants"].items() if w["drink_id"] != drink_id}
     data["versions"] = {k: v for k, v in data["versions"].items() if v["drink_id"] != drink_id}
     for other in data["drinks"].values():
         if other["riff_of"] == drink_id:
