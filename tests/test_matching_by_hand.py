@@ -75,16 +75,16 @@ BY_HAND: dict[str, tuple[Any, Any]] = {
     "daiquiri": (fetch("white_rum"), READY),
     "margarita": (READY, fetch("tequila", "triple_sec")),
     "gin_and_tonic": (READY, fetch("gin", "tonic_water")),
-    "moscow_mule": (fetch("vodka", "ginger_beer"), READY),
+    "moscow_mule": (short("vodka"), short("vodka")),
     "cuba_libre": (fetch("white_rum", "cola"), READY),
     "mojito": (fetch("white_rum"), fetch("soda_water")),
     "aperol_spritz": (fetch("aperol", "prosecco"), fetch("soda_water")),
     "irish_coffee": (fetch("irish_whiskey"), READY),
-    "white_russian": (fetch("vodka"), fetch("coffee_liqueur")),
+    "white_russian": (short("vodka"), short("vodka")),
     "whiskey_sour": (short("lemon"), short("lemon")),
     "french_75": (short("lemon"), short("lemon")),
     "dark_n_stormy": (short("dark_rum"), short("dark_rum")),
-    "espresso_martini": (short("espresso"), short("espresso")),
+    "espresso_martini": (short("vodka", "espresso"),) * 2,
     "cosmopolitan": (short("cranberry_juice"), short("cranberry_juice")),
     "last_word": (short("green_chartreuse", "maraschino_liqueur"),) * 2,
     "pisco_sour": (short("pisco", "lemon"),) * 2,
@@ -123,7 +123,7 @@ def test_how_many_can_be_made(home) -> None:
         "negroni", "americano", "old_fashioned", "dry_martini", "boulevardier", "margarita", "gin_and_tonic",
         "mint_julep", "virgin_mojito",
         # in the cellar
-        "daiquiri", "moscow_mule", "cuba_libre", "irish_coffee",
+        "daiquiri", "cuba_libre", "irish_coffee",
     }
 
 
@@ -133,7 +133,7 @@ def test_buy_next(home) -> None:
     assert {one: sorted(v.split(".")[0] for v in found[one]["versions"]) for one in found} == {
         "lemon": ["french_75", "gin_fizz", "sidecar", "tom_collins", "whiskey_sour"],
         "dark_rum": ["dark_n_stormy"],
-        "espresso": ["espresso_martini"],
+        "vodka": ["moscow_mule", "white_russian"],
         "cranberry_juice": ["cosmopolitan"],
         "cachaca": ["caipirinha"],
         "demerara_sugar": ["queens_park_swizzle"],
@@ -167,5 +167,5 @@ def test_what_is_out(home) -> None:
         items[one["item_id"]]["ingredient_id"]: [items[e["item_id"]]["ingredient_id"] for e in one["elsewhere"]]
         for one in home["found"]["out"]
     }
-    # The dry vermouth has a spare. A citrus vodka in the cellar is vodka too.
-    assert out == {"vodka": ["citrus_vodka"], "dark_rum": [], "lemon": []}
+    # The dry vermouth has a spare. The citrus vodka in the cellar is no vodka.
+    assert out == {"vodka": [], "dark_rum": [], "lemon": []}

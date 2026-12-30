@@ -16,6 +16,7 @@ Each version here is a GitHub release whose tag equals the `version` in `custom_
 - Soft drinks and bottled water start out as served as they are, like beer and wine, and so does what you add under one of them.
 - Tonight: what you can make at the bar you stand at, what you can make if you fetch a bottle from another bar, and what is one purchase away. Beer, wine, and soft drinks and water have groups of their own. Filter by kind, spirit and strength, or let it surprise you.
 - Swizzle knows that lemons are lemon juice, that sugar and water are syrup, and that water, ice, sugar and salt are at home unless you say they are out.
+- A flavoured spirit, such as citrus vodka or spiced rum, only counts when the recipe asks for it.
 - Every drink shows whether you can make it, and each line of its recipe what is missing, where to fetch it, or how to make it.
 - Shopping: what has run out, and which purchase would open up the most drinks.
 - Want to make: a list for the household of drinks to try, or a beer or wine by name. Swizzle marks a drink there when you can make it, and sends the event `swizzle_want_ready`.

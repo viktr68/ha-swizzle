@@ -90,9 +90,14 @@ class Stock:
                 self._at[place].setdefault(asked, item["id"])
 
     def up(self, ingredient_id: str) -> tuple[str, ...]:
-        """An ingredient and everything above it in the tree."""
+        """What an ingredient counts as: itself and what is above it in the tree.
+
+        It ends at a flavoured one: a citrus vodka is no vodka to a recipe that just says vodka.
+        """
         if ingredient_id not in self._up:
-            self._up[ingredient_id] = tuple(bars.line_up(self.data, ingredient_id))
+            line = bars.line_up(self.data, ingredient_id)
+            ends = (n for n, one in enumerate(line, 1) if bars.ingredient(self.data, one).get("flavoured"))
+            self._up[ingredient_id] = tuple(line[: next(ends, None)])
         return self._up[ingredient_id]
 
     def item_for(self, ingredient_id: str, place: str | None) -> str | None:

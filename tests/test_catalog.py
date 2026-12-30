@@ -16,7 +16,7 @@ def test_the_tree() -> None:
     for record in raw:
         assert set(record) <= {
             "id", "kind", "parent_id", "abv", "staple", "aliases", "glass", "serve", "fizzy", "foams",
-            "from", "made",
+            "from", "made", "flavoured",
         }, record
         assert record.get("glass", "rocks") in catalog.GLASS_IDS
         assert record["kind"] in catalog.KINDS
@@ -26,6 +26,7 @@ def test_the_tree() -> None:
             assert catalog.INGREDIENTS[parent]["kind"] == record["kind"]
         seen.add(record["id"])
     assert {r["kind"] for r in raw} == set(catalog.KINDS)
+    assert {r["id"] for r in raw if r.get("flavoured")} == {"citrus_vodka", "vanilla_vodka", "spiced_rum"}
     assert {r["id"] for r in raw if r.get("staple")} == {"water", "hot_water", "ice", "sugar", "salt"}
 
 

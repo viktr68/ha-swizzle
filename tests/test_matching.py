@@ -116,6 +116,23 @@ def test_the_tree_goes_all_the_way_down_also_through_the_users_own(data) -> None
     ]
 
 
+def test_a_flavoured_spirit_only_counts_when_it_is_asked_for(data) -> None:
+    _add(data, "citrus_vodka", _own(data, "Lemon peel vodka", "citrus_vodka"), "spiced_rum")
+    assert _state(data, _drink(data, "citrus_vodka")) == "ready"
+    assert _at(data, _drink(data, "vodka", name="Plain"))["buy"] == ["vodka"]
+    assert _at(data, _drink(data, "rum", name="Rum"))["buy"] == ["rum"]
+
+
+def test_a_flavoured_spirit_at_another_bar_is_not_what_to_fetch(data) -> None:
+    _add(data, "vanilla_vodka", bar=OTHER)
+    assert _at(data, _drink(data, "vodka"))["buy"] == ["vodka"]
+
+
+def test_a_flavoured_bottle_the_recipe_names_still_counts(data) -> None:
+    bottle = _add(data, "citrus_vodka")
+    assert _state(data, _drink(data, {"ingredient_id": "vodka", "item_id": bottle["id"]})) == "ready"
+
+
 def test_low_counts_and_out_does_not(data) -> None:
     item = _add(data, "gin", status="low")
     version = _drink(data, "gin")
@@ -441,12 +458,19 @@ def test_out_says_which_other_bar_has_it(data) -> None:
 # --- The same answers, worked out another way ---------------------------------
 
 
+def _counts_as(everything: dict[str, Any], one: str | None) -> set[str]:
+    if one is None:
+        return set()
+    record = everything[one]
+    return {one} if record.get("flavoured") else {one} | _counts_as(everything, record.get("parent_id"))
+
+
 def _simply(data, bar_ids: list[str]) -> set[str]:
     """Every ingredient there is at these bars together, by going round until nothing is added."""
     everything = {**catalog.INGREDIENTS, **data["ingredients"]}
     places = {None, *bar_ids}
     items = [i for i in data["items"].values() if i["bar_id"] in places]
-    have = {up for i in items if i["status"] != "out" or i["spares"] for up in bars.line_up(data, i["ingredient_id"])}
+    have = {up for i in items if i["status"] != "out" or i["spares"] for up in _counts_as(everything, i["ingredient_id"])}
     for bar_id in bar_ids:
         out = {i["ingredient_id"] for i in items if i["bar_id"] in (bar_id, None) and i["status"] == "out" and not i["spares"]}
         have |= {one for one, r in everything.items() if r.get("staple") and one not in out}
@@ -454,7 +478,7 @@ def _simply(data, bar_ids: list[str]) -> set[str]:
         up
         for one, r in everything.items()
         if r.get("from") and set(r["from"]) <= have
-        for up in bars.line_up(data, one)
+        for up in _counts_as(everything, one)
     } - have:
         have |= more
     return have
@@ -464,7 +488,7 @@ def _simply(data, bar_ids: list[str]) -> set[str]:
 def test_random_bars_agree_with_a_simpler_way(data, seed: int) -> None:
     rnd = random.Random(seed)
     asked = [line["ingredient_id"] for v in catalog.VERSIONS.values() for line in v["lines"]]
-    pool = [*asked, "london_dry_gin", "lemon", "lime", "egg", "honey", "ice", "sugar", "water", "demerara_sugar"]
+    pool = [*asked, "london_dry_gin", *["citrus_vodka", "vanilla_vodka", "spiced_rum"] * 3, "lemon", "lime", "egg", "honey", "ice", "sugar", "water", "demerara_sugar"]
     for one in rnd.choices(pool, k=rnd.randint(5, 45)):
         status, spares = rnd.choice(["have", "have", "low", "out"]), rnd.choice([0, 0, 0, 1])
         _add(data, one, bar=rnd.choice([HERE, HERE, OTHER, AWAY, None]), status=status, spares=spares)
