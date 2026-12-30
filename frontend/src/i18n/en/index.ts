@@ -3,6 +3,7 @@
 import add from "./add.ts";
 import amount from "./amount.ts";
 import bar from "./bar.ts";
+import card from "./card.ts";
 import common from "./common.ts";
 import diff from "./diff.ts";
 import drinks from "./drinks.ts";
@@ -32,4 +33,4 @@ import unitName from "./unitName.ts";
 import unitOf from "./unitOf.ts";
 import want from "./want.ts";
 
-export const en = { add, amount, bar, common, diff, drinks, edit, empty, family, glassGroup, how, ice, item, kind, log, made, make, method, nav, occasion, photos, ready, recipe, served, settings, shopping, tonight, unit, unitName, unitOf, want };
+export const en = { add, amount, bar, card, common, diff, drinks, edit, empty, family, glassGroup, how, ice, item, kind, log, made, make, method, nav, occasion, photos, ready, recipe, served, settings, shopping, tonight, unit, unitName, unitOf, want };
