@@ -1,12 +1,13 @@
 // The Settings tab: bars, places, the user's own ingredients, swaps, who may only look, and files.
 
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { api, GLASSES, MEASURES, WEIGHTS, type Bar, type Place } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import "./access-card";
 import "./delete-button";
 import "./files-card";
+import { guestHostApi, type GuestStatus } from "./guest/host-api.ts";
 import "./guest-card";
 import { t, type Key } from "./i18n/index.ts";
 import { chosen, flavouredField, ingredientOptions, placed } from "./ingredient-select";
@@ -28,7 +29,7 @@ const SCALE_UNITS = ["g", "kg", "oz", "lb"];
 const CAN_ADD = 1;
 
 class SettingsView extends LitElement {
-  static properties = { app: { attribute: false }, _open: { state: true }, _icon: { state: true }, _own: { state: true }, _under: { state: true } };
+  static properties = { app: { attribute: false }, _open: { state: true }, _icon: { state: true }, _own: { state: true }, _under: { state: true }, _guest: { state: true } };
   app!: App;
   /** The bar whose form is open: its id, or "new". */
   _open = "";
@@ -36,6 +37,16 @@ class SettingsView extends LitElement {
   /** The ingredient whose form is open, and what it is put under there. */
   _own = "";
   _under = "";
+  /** The guest pages that are on. */
+  _guest?: GuestStatus<unknown>;
+
+  protected willUpdate(changed: PropertyValues) {
+    if (changed.has("app") && this.app.canEdit) void this.loadGuest();
+  }
+  private async loadGuest() {
+    // Not through `run`, which gets the data again and so ends up here once more.
+    this._guest = await guestHostApi.status(this.app.hass).catch(() => this._guest);
+  }
 
   render() {
     const { data, catalog, canEdit } = this.app;
@@ -89,7 +100,7 @@ class SettingsView extends LitElement {
         <p class="muted">${t("labels.hint")}</p>
         <a class="button" href=${labels} @click=${(ev: MouseEvent) => follow(ev, labels)}><ha-icon icon="mdi:qrcode"></ha-icon>${t("labels.open")}</a>
       </section>
-      ${canEdit ? html`<swizzle-guest-card .app=${this.app}></swizzle-guest-card>` : nothing}
+      ${canEdit ? html`<swizzle-guest-card .app=${this.app} .status=${this._guest}></swizzle-guest-card>` : nothing}
       ${data.access.admin ? html`<swizzle-access-card .app=${this.app}></swizzle-access-card>` : nothing}
       ${canEdit ? html`<swizzle-files-card .app=${this.app}></swizzle-files-card>` : nothing}
     `;
@@ -239,16 +250,23 @@ class SettingsView extends LitElement {
     const { data, hass, run, canEdit } = this.app;
     const last = !bar.away && inUse(data).length === 1;
     const used = data.items.some((item) => item.bar_id === bar.id);
+    // Its guest page goes with it, so then it says so first.
+    const sure = this._guest?.pages.some((page) => page.place === bar.id) ? t("settings.pageEnds", { name: bar.name }) : "";
+    const putAway = () => run(api.putAway(hass, bar.id, !bar.away));
     return html`<div class="bar">
       <ha-icon .icon=${bar.icon}></ha-icon>
       <span class="name">${bar.name}${bar.away ? html` <span class="muted">· ${t("settings.away")}</span>` : nothing}</span>
       ${canEdit
         ? html`<span class="actions">
             <button aria-label=${t("settings.editBar", { name: bar.name })} class="icon" @click=${() => this.edit(bar)}><ha-icon icon="mdi:pencil"></ha-icon></button>
-            ${last ? nothing : html`<button @click=${() => run(api.putAway(hass, bar.id, !bar.away))}>${t(bar.away ? "settings.bringBack" : "settings.putAway")}</button>`}
+            ${last
+              ? nothing
+              : sure
+                ? html`<swizzle-delete-button text=${t("settings.putAway")} .sure=${sure} yes=${t("settings.putAway")} @confirmed=${putAway}></swizzle-delete-button>`
+                : html`<button @click=${putAway}>${t(bar.away ? "settings.bringBack" : "settings.putAway")}</button>`}
             ${last || used
               ? nothing
-              : html`<swizzle-delete-button label=${t("settings.deleteBar", { name: bar.name })} @confirmed=${() => run(api.deleteBar(hass, bar.id))}></swizzle-delete-button>`}
+              : html`<swizzle-delete-button label=${t("settings.deleteBar", { name: bar.name })} .sure=${sure} @confirmed=${() => run(api.deleteBar(hass, bar.id))}></swizzle-delete-button>`}
           </span>`
         : nothing}
     </div>`;

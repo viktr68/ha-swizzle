@@ -8,6 +8,7 @@ export default {
   startText: "Pour them out of sight and mark the glasses #1, #2 and so on. Only you see what the numbers are until you reveal them, so you don't score.",
   name: "What to call it",
   nameHint: "Everyone sees this, so don't give anything away.",
+  barHint: "The guest page at this bar shows the test.",
   what: "What to taste",
   versions: "Versions of a drink",
   items: "Beer, wine and the like",

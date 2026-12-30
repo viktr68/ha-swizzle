@@ -9,6 +9,7 @@ export default {
   startText: "Häll upp utom synhåll och märk glasen #1, #2 och så vidare. Bara du ser vad numren är tills du avslöjar dem, så du sätter inga betyg.",
   name: "Vad det ska heta",
   nameHint: "Alla ser det här, så avslöja inget.",
+  barHint: "Gästsidan vid den här baren visar testet.",
   what: "Vad ni ska smaka på",
   versions: "Versioner av en drink",
   items: "Öl, vin och liknande",

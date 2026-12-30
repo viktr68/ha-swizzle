@@ -9,6 +9,7 @@ export default {
   startText: "Versa lontano dagli sguardi e segna i bicchieri #1, #2 e così via. Solo tu vedi cosa sono i numeri finché non li sveli, quindi tu non voti.",
   name: "Come si chiama",
   nameHint: "Lo vedono tutti, quindi non svelare nulla.",
+  barHint: "La pagina degli ospiti di questo bar mostra la degustazione.",
   what: "Cosa assaggiare",
   versions: "Versioni di un drink",
   items: "Birra, vino e simili",

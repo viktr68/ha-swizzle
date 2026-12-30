@@ -4,7 +4,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import { api, type BlindGuest, type BlindTest, type Scores } from "./api";
 import type { App } from "./app";
-import { averages, blindDrink, blindName, numberName, whoScored } from "./blind-parts";
+import { averages, blindBar, blindDrink, blindName, numberName, whoScored } from "./blind-parts";
 import { define } from "./define";
 import "./delete-button";
 import { showDate } from "./freshness.ts";
@@ -40,7 +40,7 @@ class BlindView extends LitElement {
       <div class="card">
         <h2>${blindName(test)}</h2>
         <p class="muted">
-          ${[drink, test.revealed_at ? t("blind.revealed", { date: showDate(dayOf(test.revealed_at)) }) : "", mine ? "" : t("blind.by", { name: log.person(test.created_by) }), t("blind.scored", { count: test.scored })].filter(Boolean).join(" · ")}
+          ${[drink, test.revealed_at ? t("blind.revealed", { date: showDate(dayOf(test.revealed_at)) }) : "", mine ? "" : t("blind.by", { name: log.person(test.created_by) }), blindBar(data, test), t("blind.scored", { count: test.scored })].filter(Boolean).join(" · ")}
         </p>
         ${test.revealed_at ? this.outcome(test) : mine ? this.running(test) : this.scoring(test)}
       </div>

@@ -9,6 +9,7 @@ export default {
   startText: "Schenk ein, wo es niemand sieht, und beschrifte die Gläser mit #1, #2 und so weiter. Nur du siehst, was die Nummern sind, bis du sie auflöst, daher bewertest du nicht mit.",
   name: "Wie sie heißen soll",
   nameHint: "Das sehen alle, also verrate nichts.",
+  barHint: "Die Gästeseite an dieser Bar zeigt die Verkostung.",
   what: "Was ihr probiert",
   versions: "Versionen eines Drinks",
   items: "Bier, Wein und Ähnliches",

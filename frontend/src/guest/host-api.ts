@@ -1,18 +1,24 @@
-// The host's side of the guest page (SPEC §7b): the websocket commands of websocket_guest.py and the link.
+// The host's side of the guest pages (SPEC §7b): the websocket commands of websocket_guest.py and the link.
 // Shared, like that file; only DOMAIN is the product's.
 
 import type { Hass } from "../api";
 
 export const DOMAIN = "swizzle";
 
-export interface GuestStatus<O> {
-  running: boolean;
-  /** The product's own choices for the page that runs. */
-  options: O | null;
+/** One that is on. */
+export interface GuestPage<O> {
+  /** Where it is, in the product's own sense: one at a time at each place. */
+  place: string;
+  /** The product's own choices for it. */
+  options: O;
   /** Its link works from the internet. */
   remote: boolean;
-  started_at: string | null;
-  ends_at: string | null;
+  started_at: string;
+  ends_at: string;
+}
+
+export interface GuestStatus<O> {
+  pages: GuestPage<O>[];
   hours: number[];
   default_hours: number;
   /** An admin has allowed the remote address, and Home Assistant has one. */
@@ -34,13 +40,13 @@ export const guestHostApi = {
   status: <O>(hass: Hass) => hass.callWS<GuestStatus<O>>({ type: command("status") }),
   start: <O extends object>(hass: Hass, options: O, hours: number, remote: boolean) =>
     hass.callWS<GuestStatus<O>>({ type: command("start"), options, hours, remote }),
-  end: <O>(hass: Hass) => hass.callWS<GuestStatus<O>>({ type: command("end") }),
-  letIn: (hass: Hass, short: string) => hass.callWS<void>({ type: command("let_in"), short }),
+  end: <O>(hass: Hass, place: string) => hass.callWS<GuestStatus<O>>({ type: command("end"), place }),
+  letIn: (hass: Hass, place: string, short: string) => hass.callWS<void>({ type: command("let_in"), place, short }),
   view: <V>(hass: Hass, options: object, language: string) => hass.callWS<V>({ type: command("view"), options, language }),
 
-  /** The link holds the code, so it comes over HTTP: Home Assistant can log what goes over the websocket. Null: nothing runs. */
-  async links(hass: Hass): Promise<GuestLinks | null> {
-    const response = await hass.fetchWithAuth(`/api/${DOMAIN}/guest_link`);
+  /** The link holds the code, so it comes over HTTP: Home Assistant can log what goes over the websocket. Null: nothing runs there. */
+  async links(hass: Hass, place: string): Promise<GuestLinks | null> {
+    const response = await hass.fetchWithAuth(`/api/${DOMAIN}/guest_link?place=${encodeURIComponent(place)}`);
     if (response.status === 404) return null;
     if (!response.ok) throw new Error(response.statusText || String(response.status));
     const links = (await response.json()) as GuestLinks;

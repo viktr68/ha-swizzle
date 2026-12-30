@@ -271,6 +271,8 @@ export interface MenuEntry {
   ingredient_id: string | null;
 }
 export interface MenuFields {
+  /** The bar it is for, where things start with it; null: any bar. */
+  bar_id: string | null;
   name: string;
   entries: MenuEntry[];
   /** Guests are shown only what can be made now. */
@@ -319,6 +321,8 @@ export interface BlindGuest {
 export interface BlindTest {
   id: string;
   name: string | null;
+  /** Where it is held: the guest page there has it. Null: that bar is gone. */
+  bar_id: string | null;
   created_by: string;
   created_at: string;
   revealed_at: string | null;
@@ -655,7 +659,7 @@ export const api = {
   /** Made, or handed over: logged as any other, but tap water, which isn't. `serving` is for what is served as it is. */
   orderMade: ws<Pour | null, [string, ("glass" | "bottle")?]>("order/made", (order_id, serving) => ({ order_id, ...(serving && { serving }) })),
   declineOrder: ws<null, [string]>("order/decline", (order_id) => ({ order_id })),
-  startBlind: ws<BlindTest, [string | null, { version_id?: string; item_id?: string }[]]>("blind/start", (name, numbers) => ({ name, numbers })),
+  startBlind: ws<BlindTest, [string | null, string, { version_id?: string; item_id?: string }[]]>("blind/start", (name, bar_id, numbers) => ({ name, bar_id, numbers })),
   scoreBlind: ws<null, [string, Scores]>("blind/score", (test_id, scores) => ({ test_id, scores })),
   /** A guest's score, by whoever set the test up. With an id it corrects one. */
   writeDown: ws<null, [string, string | null, Scores, string?]>("blind/write_down", (test_id, name, scores, guest_id) => ({ test_id, name, scores, ...(guest_id && { guest_id }) })),

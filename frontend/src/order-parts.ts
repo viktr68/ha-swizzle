@@ -34,14 +34,16 @@ function made(app: App, order: Order, one: OnMenu | undefined) {
 function row(app: App, order: Order) {
   const { hass, data, run } = app;
   const one = thing(app, order);
-  const bar = data.bars.length > 1 ? data.bars.find((some) => some.id === order.bar_id)?.name : "";
+  // Where it has to be made: at each bar somebody else may be looking at the same list.
+  const bar = data.bars.length > 1 ? data.bars.find((some) => some.id === order.bar_id) : undefined;
   // The recipe, opened for this order.
   const path = one?.version ? toPath("drinks", "make", one.version.id, order.id) : "";
   const inside = html`${one ? picture(hass, one.photo, one.glass, 56) : nothing}
     <span class="what">
       <span>${one?.name ?? t("orders.gone")}</span>
       ${order.name ? html`<span class="whom">${t("orders.forWhom", { name: order.name })}</span>` : nothing}
-      <span class="muted">${[t("orders.at", { time: clock(order.at) }), bar].filter(Boolean).join(" · ")}</span>
+      ${bar ? html`<span class="where"><ha-icon .icon=${bar.icon}></ha-icon>${bar.name}</span>` : nothing}
+      <span class="muted">${t("orders.at", { time: clock(order.at) })}</span>
     </span>`;
   return html`<div class="order">
     ${path ? html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${inside}</a>` : html`<div class="row">${inside}</div>`}
@@ -76,6 +78,13 @@ export const orderStyles = css`
   }
   .order .whom {
     font-weight: 500;
+  }
+  .order .where {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    --mdc-icon-size: 18px;
   }
   .settle {
     display: flex;

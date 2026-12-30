@@ -1,35 +1,32 @@
-// The guest page in Settings (SPEC §7b): the way to it, and whether its link may work from the internet.
+// The guest pages in Settings (SPEC §7b): the way to them, where one is on, and whether a link may work from the internet.
 
 import { LitElement, css, html, nothing } from "lit";
 import { api } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
-import { guestHostApi, type GuestStatus } from "./guest/host-api.ts";
+import type { GuestStatus } from "./guest/host-api.ts";
 import { openGuestPage } from "./guest-view";
 import { t } from "./i18n/index.ts";
+import { listOf } from "./recipes.ts";
 import { shared } from "./styles";
 
 class GuestCard extends LitElement {
-  static properties = { app: { attribute: false }, _status: { state: true }, _busy: { state: true } };
+  static properties = { app: { attribute: false }, status: { attribute: false }, _busy: { state: true } };
   app!: App;
-  _status?: GuestStatus<unknown>;
+  /** Asked for by the settings, which need it too. */
+  status?: GuestStatus<unknown>;
   _busy = false;
 
-  protected firstUpdated() {
-    if (this.app.data.access.admin) void this.load();
-  }
-
-  private async load() {
-    this._status = (await this.app.run(guestHostApi.status(this.app.hass))) ?? this._status;
-  }
-
   render() {
-    const status = this._status;
+    const { status } = this;
+    const { access, bars } = this.app.data;
+    const on = bars.filter((bar) => status?.pages.some((page) => page.place === bar.id)).map((bar) => bar.name);
     return html`<section class="card">
       <h2>${t("guestHost.title")}</h2>
       <p class="muted">${t("guestHost.settingsHint")}</p>
+      ${on.length ? html`<p class="on"><ha-icon icon="mdi:access-point"></ha-icon><span>${bars.length > 1 ? t("guestHost.onAt", { bars: listOf(on) }) : t("guestHost.running")}</span></p>` : nothing}
       <button @click=${() => openGuestPage()}><ha-icon icon="mdi:qrcode"></ha-icon>${t("guestHost.open")}</button>
-      ${status
+      ${status && access.admin
         ? html`<label class="check">
               <input type="checkbox" ?disabled=${this._busy} .checked=${status.remote_allowed} @change=${(ev: Event) => this.allow(ev.target as HTMLInputElement)} />
               <span>${t("guestHost.remoteCheck")}<span class="hint">${t("guestHost.remoteText")}</span></span>
@@ -44,7 +41,6 @@ class GuestCard extends LitElement {
   private async allow(input: HTMLInputElement) {
     this._busy = true;
     if ((await this.app.run(api.saveSettings(this.app.hass, { guest_remote: input.checked }))) === undefined) input.checked = !input.checked;
-    await this.load();
     this._busy = false;
   }
 
@@ -53,6 +49,11 @@ class GuestCard extends LitElement {
     css`
       p {
         margin: 0 0 12px;
+      }
+      .on {
+        display: flex;
+        gap: 8px;
+        font-weight: 500;
       }
       .check {
         margin: 16px 0 8px;

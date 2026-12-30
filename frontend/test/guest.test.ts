@@ -3,7 +3,8 @@
 import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fullLink, isLarge, spaced } from "../src/guest/frame.ts";
+import { fullLink, isLarge, spaced, visitorId } from "../src/guest/frame.ts";
+import { guestHostApi } from "../src/guest/host-api.ts";
 import { facts, strengthLine } from "../src/guest-entry.ts";
 import { choose, type MenuEntry, offered, surprise } from "../src/guest-picker.ts";
 import { CODES } from "../src/i18n/languages.ts";
@@ -143,4 +144,38 @@ test("the built page can be written into a script tag, and names no other addres
     const help = /help: "([^"]+)"/.exec(read(`../src/i18n/${lang}/guest.ts`))![1];
     assert.ok(said.includes(help), help);
   }
+});
+
+test("a phone is known by another id on each page, and finds each again", () => {
+  let kept: string | null = null;
+  const store = () => ({ getItem: () => kept, setItem: (_: string, value: string) => void (kept = value) });
+  const at = (page: string) => visitorId(`/api/swizzle/guest/${page}`, store);
+  const [up, down] = [at("up"), at("down")];
+  assert.match(up, /^[0-9a-f]{32}$/);
+  assert.notEqual(up, down);
+  // Back to the first, and to the second again.
+  assert.deepEqual([at("up"), at("down"), at("up")], [up, down, up]);
+  // One page's address that begins like another's is another page.
+  assert.notEqual(at("u"), up);
+  // Only so many are kept, and those that were kept before there could be several still are.
+  for (const page of ["1", "2", "3", "4", "5"]) at(page);
+  assert.equal(kept!.split("\n").length, 5);
+  assert.notEqual(at("up"), up);
+  kept = `/api/swizzle/guest/old ${"a".repeat(32)}`;
+  assert.equal(at("old"), "a".repeat(32));
+  // Something else there, or nothing may be kept: it still gets one.
+  kept = "/api/swizzle/guest/old <b>";
+  assert.match(at("old"), /^[0-9a-f]{32}$/);
+  assert.match(visitorId("x", () => { throw new Error("private"); }), /^[0-9a-f]{32}$/);
+});
+
+test("the host asks for the link of one bar, over HTTP", async () => {
+  const asked: string[] = [];
+  const answer = { link: "/api/swizzle/guest/abc", large: "/api/swizzle/guest/abc?view=large", tv: "/api/swizzle/tv" };
+  const hass = {
+    auth: { data: { hassUrl: "http://home.test:8123/" } },
+    fetchWithAuth: async (path: string) => (asked.push(path), { ok: true, status: 200, json: async () => answer }),
+  } as unknown as Parameters<typeof guestHostApi.links>[0];
+  assert.equal((await guestHostApi.links(hass, "a&b"))!.link, "http://home.test:8123/api/swizzle/guest/abc");
+  assert.deepEqual(asked, ["/api/swizzle/guest_link?place=a%26b"]);
 });

@@ -4,9 +4,9 @@
 import { css, html, nothing, type PropertyValues } from "lit";
 import type { Menu } from "./api";
 import { define } from "./define";
-import { rememberedBar } from "./device.ts";
 import { t } from "./i18n/index.ts";
 import { companionApp, imageStyles, ImageView } from "./image-view";
+import { menuChoice } from "./menu-bar.ts";
 import { drawMenu, PRINT_OPTIONS, printDocument, printGroups, STYLES, type PrintOptions } from "./menu-print";
 import { shared } from "./styles";
 
@@ -44,7 +44,7 @@ class PrintView extends ImageView {
   }
 
   private get groups() {
-    return printGroups(this.app, this.menu!, this.app.ready.pick(rememberedBar()), this._options);
+    return printGroups(this.app, this.menu!, menuChoice(this.menu!, this.app.ready), this._options);
   }
   private get heading(): string {
     return this._title.trim() || this.menu!.name;

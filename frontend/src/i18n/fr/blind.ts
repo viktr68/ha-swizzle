@@ -9,6 +9,7 @@ export default {
   startText: "Servez à l'abri des regards et marquez les verres #1, #2, etc. Vous seul voyez ce que sont les numéros jusqu'à la révélation, donc vous ne notez pas.",
   name: "Comment l'appeler",
   nameHint: "Tout le monde le voit, alors ne dévoilez rien.",
+  barHint: "La page des invités de ce bar affiche la dégustation.",
   what: "Quoi goûter",
   versions: "Versions d'un cocktail",
   items: "Bière, vin et autres",

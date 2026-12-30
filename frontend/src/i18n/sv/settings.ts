@@ -12,6 +12,7 @@ export default {
   away: "Undanställd",
   bringBack: "Ta fram",
   deleteBar: "Ta bort {name}",
+  pageEnds: "Gästsidan vid {name} är igång och avslutas också.",
   places: "Platser",
   placesHint: "Var sakerna står i en bar. Listan är densamma för alla barer.",
   placeName: "Plats",

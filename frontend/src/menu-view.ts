@@ -5,11 +5,11 @@ import { api, type Menu, type Need } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import "./delete-button";
-import { rememberBar, rememberedBar } from "./device.ts";
 import { listStyles, stateLine, stateStyles } from "./drink-parts";
 import { startEvening } from "./evening-form";
 import { openGuestPage } from "./guest-view";
 import { language, t } from "./i18n/index.ts";
+import { menuChoice, pickMenuBar } from "./menu-bar.ts";
 import { aboutOf, groupName, HAVE, haveOf, menuGroups, needText, toBuy, type OnMenu } from "./menus";
 import { ALL, itemName } from "./model";
 import { follow, leavePage, toPath } from "./nav";
@@ -24,7 +24,6 @@ class MenuView extends LitElement {
   static properties = {
     app: { attribute: false },
     menuId: { attribute: false },
-    _choice: { state: true },
     _guests: { state: true },
     _own: { state: true },
     _open: { state: true },
@@ -32,7 +31,6 @@ class MenuView extends LitElement {
   };
   app!: App;
   menuId = "";
-  _choice = rememberedBar();
   _guests = lastGuests;
   /** Those of which there are to be more or fewer than one for each guest, by version. */
   _own: Record<string, number> = {};
@@ -57,7 +55,7 @@ class MenuView extends LitElement {
     const { menu, app } = this;
     if (!menu) return html`<div class="card"><p class="muted">${t("menus.gone")}</p></div>`;
     const { canEdit, ready } = app;
-    const choice = ready.pick(this._choice);
+    const choice = menuChoice(menu, ready);
     const groups = menuGroups(app, menu, choice);
     const go = (icon: string, text: string, ...page: string[]) => {
       const path = toPath("menus", ...page, menu.id);
@@ -93,8 +91,8 @@ class MenuView extends LitElement {
   }
 
   private pick(choice: string) {
-    this._choice = choice;
-    rememberBar(choice);
+    pickMenuBar(this.menu!, this.app.ready.used, choice);
+    this.requestUpdate();
   }
 
   /** One bar: a guest page and an evening are always at one. */
@@ -131,7 +129,7 @@ class MenuView extends LitElement {
     const menu = this.menu;
     if (!menu) return;
     const { hass, ready, run } = this.app;
-    const choice = ready.pick(this._choice);
+    const choice = menuChoice(menu, ready);
     const drinks = menuGroups(this.app, menu, choice).find((one) => one.group === "drink")?.things ?? [];
     const question = JSON.stringify([this.bar(choice), this.wanted(drinks)]);
     if (question === this.asked && !again) return;

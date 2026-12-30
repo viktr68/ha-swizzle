@@ -5,8 +5,9 @@ import { api, type Item } from "./api";
 import type { App } from "./app";
 import { blindPath } from "./blind-parts";
 import { define } from "./define";
+import { rememberedBar } from "./device.ts";
 import { t } from "./i18n/index.ts";
-import { itemName } from "./model";
+import { ALL, itemName } from "./model";
 import { leavePage, replacePage } from "./nav";
 import { listStyles } from "./drink-parts";
 import { shared } from "./styles";
@@ -17,12 +18,14 @@ const LEAST = 2;
 const MOST: Record<Kind, number> = { versions: 4, items: 8 };
 
 class BlindForm extends LitElement {
-  static properties = { app: { attribute: false }, _kind: { state: true }, _drink: { state: true }, _chosen: { state: true }, _busy: { state: true } };
+  static properties = { app: { attribute: false }, _kind: { state: true }, _drink: { state: true }, _chosen: { state: true }, _bar: { state: true }, _busy: { state: true } };
   app!: App;
   _kind: Kind = "versions";
   _drink = "";
   /** The ids, #1 first. */
   _chosen: string[] = [];
+  /** Where it is held, when that was picked. */
+  _bar = "";
   _busy = false;
 
   private get drinks() {
@@ -36,6 +39,12 @@ class BlindForm extends LitElement {
     return data.items
       .filter((one) => one.serve && (one.status !== "out" || one.spares > 0) && !(one.bar_id && away.has(one.bar_id)))
       .sort((a, b) => itemName(a, catalog).localeCompare(itemName(b, catalog)));
+  }
+
+  private get bar(): string {
+    const { ready } = this.app;
+    const looked = ready.pick(this._bar || rememberedBar());
+    return looked === ALL ? ready.used[0].id : looked;
   }
 
   private toggle(id: string) {
@@ -54,8 +63,8 @@ class BlindForm extends LitElement {
   }
 
   render() {
-    const { book, catalog, data } = this.app;
-    const { drinks, items } = this;
+    const { book, catalog, data, ready } = this.app;
+    const { bar, drinks, items } = this;
     const kind = this._kind;
     const drink = book.drink(this._drink);
     const several = data.bars.length > 1;
@@ -73,6 +82,14 @@ class BlindForm extends LitElement {
       <h2>${t("blind.start")}</h2>
       <p class="muted">${t("blind.startText")}</p>
       <label>${t("blind.name")}<input name="name" maxlength="80" /><span class="hint">${t("blind.nameHint")}</span></label>
+      ${ready.used.length > 1
+        ? html`<label>${t("menus.atBar")}
+            <select @change=${(ev: Event) => (this._bar = (ev.target as HTMLSelectElement).value)}>
+              ${ready.used.map((one) => html`<option value=${one.id} ?selected=${one.id === bar}>${one.name}</option>`)}
+            </select>
+            <span class="hint">${t("blind.barHint")}</span>
+          </label>`
+        : nothing}
       <h3>${t("blind.what")}</h3>
       <div class="choices" role="group" aria-label=${t("blind.what")}>
         ${(["versions", "items"] as const).map(
@@ -122,7 +139,7 @@ class BlindForm extends LitElement {
     const name = String(new FormData(ev.target as HTMLFormElement).get("name")).trim() || null;
     const key = this._kind === "versions" ? "version_id" : "item_id";
     this._busy = true;
-    const test = await run(api.startBlind(hass, name, this._chosen.map((id) => ({ [key]: id }))));
+    const test = await run(api.startBlind(hass, name, this.bar, this._chosen.map((id) => ({ [key]: id }))));
     this._busy = false;
     if (!test) return;
     say(t("blind.started"));

@@ -9,6 +9,7 @@ export default {
   startText: "Schenk uit het zicht in en merk de glazen #1, #2 enzovoort. Alleen jij ziet wat de nummers zijn tot je ze onthult, dus jij beoordeelt niet mee.",
   name: "Hoe het heet",
   nameHint: "Iedereen ziet dit, dus verklap niets.",
+  barHint: "De gastenpagina aan deze bar toont de proeverij.",
   what: "Wat jullie proeven",
   versions: "Versies van een drankje",
   items: "Bier, wijn en dergelijke",

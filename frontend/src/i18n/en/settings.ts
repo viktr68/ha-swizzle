@@ -11,6 +11,7 @@ export default {
   away: "Put away",
   bringBack: "Bring back",
   deleteBar: "Delete {name}",
+  pageEnds: "The guest page at {name} is on, and ends too.",
   places: "Places",
   placesHint: "Where things stand in a bar. The list is the same for all bars.",
   placeName: "Place",

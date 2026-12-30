@@ -9,6 +9,7 @@ export default {
   startText: "Sirve sin que nadie vea y marca los vasos #1, #2, etc. Solo tú ves qué es cada número hasta que lo reveles, así que tú no calificas.",
   name: "Cómo se llama",
   nameHint: "Todos lo ven, así que no des pistas.",
+  barHint: "La página de invitados de este bar muestra la cata.",
   what: "Qué van a probar",
   versions: "Versiones de un cóctel",
   items: "Cerveza, vino y similares",

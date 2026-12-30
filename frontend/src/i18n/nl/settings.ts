@@ -12,6 +12,7 @@ export default {
   away: "Opgeborgen",
   bringBack: "Haal terug",
   deleteBar: "Verwijder {name}",
+  pageEnds: "De gastenpagina van {name} is actief en stopt dan ook.",
   places: "Plekken",
   placesHint: "Waar alles staat in een bar. De lijst is voor alle bars gelijk.",
   placeName: "Plek",

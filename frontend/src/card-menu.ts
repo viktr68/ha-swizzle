@@ -6,8 +6,9 @@ import { listStyles, offer, SwizzleCard, SwizzleCardEditor, type Home } from "./
 import { cut, on, type MenuConfig } from "./card-options.ts";
 import { define } from "./define";
 import { language, t } from "./i18n/index.ts";
+import { menuBar } from "./menu-bar.ts";
 import { aboutOf, groupName, guestGroups, type OnMenu } from "./menus";
-import { ALL } from "./model";
+import { ALL, inUse } from "./model";
 import { follow, toPath } from "./nav";
 import { picture } from "./photo";
 import { listOf } from "./recipes";
@@ -87,6 +88,18 @@ class MenuCard extends SwizzleCard<MenuConfig> {
 }
 
 class MenuCardEditor extends SwizzleCardEditor<MenuConfig> {
+  /** The card's bar goes along with its menu's, unless it has one of its own. */
+  protected change(key: keyof MenuConfig & string, value: unknown) {
+    if (key === "menu") {
+      const { data } = this.home!;
+      const barOf = (id: unknown) => menuBar(data.menus.find((menu) => menu.id === id), inUse(data));
+      const { bar, ...rest } = this._config!;
+      const next = bar === barOf(rest.menu) ? barOf(value) : bar;
+      this._config = { ...rest, ...(next && { bar: next }) };
+    }
+    super.change(key, value);
+  }
+
   protected fields({ data }: Home) {
     return html`
       ${this.select("menu", "card.menu", [["", t("card.menuNone")], ...data.menus.map((one): [string, string] => [one.id, one.name])])}

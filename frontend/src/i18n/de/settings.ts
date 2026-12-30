@@ -12,6 +12,7 @@ export default {
   away: "Weggeräumt",
   bringBack: "Zurückholen",
   deleteBar: "{name} löschen",
+  pageEnds: "Die Gästeseite an der Bar „{name}“ läuft und endet dann auch.",
   places: "Plätze",
   placesHint: "Wo die Sachen in einer Bar stehen. Die Liste gilt für alle Bars.",
   placeName: "Platz",

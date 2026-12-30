@@ -8,6 +8,7 @@ import { rememberedBar } from "./device.ts";
 import { eveningPath } from "./evening-parts";
 import { t } from "./i18n/index.ts";
 import { fromField, toField } from "./log";
+import { menuBar } from "./menu-bar.ts";
 import { ALL } from "./model";
 import { leavePage, openPage, replacePage, toPath } from "./nav";
 import { shared } from "./styles";
@@ -26,11 +27,23 @@ class EveningForm extends LitElement {
   eveningId = "";
   _busy = false;
   private preset = asked;
+  /** The bar was picked, so it doesn't follow the menu. */
+  private barPicked = false;
 
   connectedCallback() {
     super.connectedCallback();
     this.preset = asked;
     asked = {};
+  }
+
+  /** Starting one with a menu that belongs to a bar starts it there, unless a bar was picked. */
+  private follow(ev: Event) {
+    if (this.evening || this.barPicked || this.preset.bar_id) return;
+    const { data, ready } = this.app;
+    const { value, form } = ev.target as HTMLSelectElement;
+    const bar = menuBar(data.menus.find((menu) => menu.id === value), ready.used);
+    const field = form!.elements.namedItem("bar_id") as HTMLSelectElement | null;
+    if (bar && field) field.value = bar;
   }
 
   private get evening(): Evening | undefined {
@@ -54,7 +67,7 @@ class EveningForm extends LitElement {
       <div class="pair">
         ${bars.length > 1 || (evening && !bar)
           ? html`<label>${t("evening.bar")}
-              <select name="bar_id">
+              <select name="bar_id" @change=${() => (this.barPicked = true)}>
                 ${evening && !bar ? html`<option value="" selected>${evening.gone?.bar ?? ""}</option>` : nothing}
                 ${bars.map((one) => html`<option value=${one.id} ?selected=${one.id === bar}>${one.name}</option>`)}
               </select>
@@ -62,7 +75,7 @@ class EveningForm extends LitElement {
           : nothing}
         ${menus.length || evening?.gone?.menu
           ? html`<label>${t("evening.menu")}
-              <select name="menu_id">
+              <select name="menu_id" @change=${this.follow}>
                 <option value="">${evening?.gone?.menu ?? t("evening.noMenu")}</option>
                 ${menus.map((one) => html`<option value=${one.id} ?selected=${one.id === menu}>${one.name}</option>`)}
               </select>

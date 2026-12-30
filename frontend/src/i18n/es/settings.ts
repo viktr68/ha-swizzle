@@ -12,6 +12,7 @@ export default {
   away: "Fuera de uso",
   bringBack: "Volver a usar",
   deleteBar: "Eliminar {name}",
+  pageEnds: "La página de invitados de {name} está activa y también terminará.",
   places: "Lugares",
   placesHint: "Dónde están las cosas en un bar. La lista es la misma para todos los bares.",
   placeName: "Lugar",

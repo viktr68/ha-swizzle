@@ -12,6 +12,7 @@ export default {
   away: "Rangé",
   bringBack: "Ressortir",
   deleteBar: "Supprimer {name}",
+  pageEnds: "La page des invités de {name} est en cours et se terminera aussi.",
   places: "Lieux",
   placesHint: "Où se trouvent les produits dans un bar. La liste est la même pour tous les bars.",
   placeName: "Lieu",

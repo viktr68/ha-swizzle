@@ -5,11 +5,11 @@ import type { Menu } from "./api";
 import type { App } from "./app";
 import { blindRow, blindsOf } from "./blind-parts";
 import { define } from "./define";
-import { rememberedBar } from "./device.ts";
 import { listStyles } from "./drink-parts";
 import { eveningRow } from "./evening-parts";
 import { openGuestPage } from "./guest-view";
 import { t } from "./i18n/index.ts";
+import { forgetPicked, menuBar, menuChoice } from "./menu-bar.ts";
 import { eveningsOf, menuGroups } from "./menus";
 import { follow, toPath } from "./nav";
 import { shared } from "./styles";
@@ -20,6 +20,11 @@ class MenusView extends LitElement {
   static properties = { app: { attribute: false }, _show: { state: true } };
   app!: App;
   _show = PAGE;
+
+  connectedCallback() {
+    super.connectedCallback();
+    forgetPicked();
+  }
 
   render() {
     const { canEdit, data } = this.app;
@@ -47,10 +52,13 @@ class MenusView extends LitElement {
 
   private menu(menu: Menu) {
     const path = toPath("menus", "menu", menu.id);
-    const things = menuGroups(this.app, menu, this.app.ready.pick(rememberedBar())).flatMap((group) => group.things);
+    const { ready } = this.app;
+    const things = menuGroups(this.app, menu, menuChoice(menu, ready)).flatMap((group) => group.things);
+    const own = ready.used.length > 1 && menuBar(menu, ready.used);
+    const bar = own ? `${ready.used.find((one) => one.id === own)!.name} · ` : "";
     const about = things.length ? t("menus.makeable", { n: things.filter((one) => one.can).length, all: things.length }) : t("menus.empty");
     return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
-      <span class="what"><span>${menu.name}</span><span class="muted">${about}</span></span>
+      <span class="what"><span>${menu.name}</span><span class="muted">${bar}${about}</span></span>
     </a>`;
   }
 

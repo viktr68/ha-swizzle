@@ -50,6 +50,9 @@ export function averages(count: number, all: Scores[]): { average: number | null
   });
 }
 
+/** Where it is held, when there are several bars. */
+export const blindBar = ({ bars }: SwizzleData, test: BlindTest): string => (bars.length > 1 ? (bars.find((bar) => bar.id === test.bar_id)?.name ?? "") : "");
+
 /** For a list. One that is waiting for the viewer's score says so. */
 export function blindRow(app: App, test: BlindTest) {
   const { data, log } = app;
@@ -58,6 +61,7 @@ export function blindRow(app: App, test: BlindTest) {
   const about = [
     test.revealed_at ? t("blind.revealed", { date: showDate(dayOf(test.revealed_at)) }) : t("blind.waiting"),
     test.revealed_at ? blindDrink(app, test) : mine ? "" : t("blind.by", { name: log.person(test.created_by) }),
+    test.revealed_at ? "" : blindBar(data, test),
     test.scored ? t("blind.scored", { count: test.scored }) : "",
   ];
   return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>

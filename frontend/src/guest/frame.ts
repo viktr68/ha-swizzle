@@ -119,21 +119,26 @@ async function ask<T>(path: string, init: RequestInit = {}): Promise<T | null | 
 }
 
 const KEPT = "guest-page";
+/** How many pages a phone remembers: it can go from one to another and back. */
+const PAGES_KEPT = 5;
 /**
  * Something this phone made up to be known by on one guest page, so it finds what it sent in again after the tab
  * was closed. Another page gets another one, and nothing else about the phone is told.
  */
 export function visitorId(base: string, store: () => { getItem(key: string): string | null; setItem(key: string, value: string): void }): string {
+  // A line for each page, the newest first: where it is and the id there.
+  let kept: string[] = [];
   try {
-    const [page, id] = (store().getItem(KEPT) ?? "").split(" ");
-    if (page === base && /^[0-9a-f]{32}$/.test(id ?? "")) return id;
+    kept = (store().getItem(KEPT) ?? "").split("\n").filter((line) => /^\S+ [0-9a-f]{32}$/.test(line));
+    const found = kept.find((line) => line.startsWith(`${base} `));
+    if (found) return found.slice(base.length + 1);
   } catch {
     // Not allowed to keep anything: it lasts as long as the tab then.
   }
   let made = "";
   crypto.getRandomValues(new Uint8Array(16)).forEach((n) => (made += (n + 256).toString(16).slice(1)));
   try {
-    store().setItem(KEPT, `${base} ${made}`);
+    store().setItem(KEPT, [`${base} ${made}`, ...kept].slice(0, PAGES_KEPT).join("\n"));
   } catch {
     // As above.
   }

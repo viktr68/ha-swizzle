@@ -37,10 +37,21 @@ class MenuForm extends LitElement {
     const { menu } = this;
     if (!menu && this.menuId !== NEW) return html`<div class="card"><p class="muted">${t("menus.gone")}</p></div>`;
     const things = this._entries.map((entry) => onMenu(this.app, entry, ALL));
+    // One that is put away is only there to be kept.
+    const bars = this.app.data.bars.filter((bar) => !bar.away || bar.id === menu?.bar_id);
     return html`
       <form class="card" id="menu" @submit=${this.save}>
         <h2>${menu?.name ?? t("menus.add")}</h2>
         <label>${t("menus.name")}<input name="name" required maxlength="80" placeholder=${t("menus.nameHint")} .defaultValue=${menu?.name ?? ""} /></label>
+        ${bars.length > 1
+          ? html`<label>${t("menus.bar")}
+              <select name="bar_id">
+                <option value="">${t("menus.anyBar")}</option>
+                ${bars.map((bar) => html`<option value=${bar.id} ?selected=${bar.id === menu?.bar_id}>${bar.name}</option>`)}
+              </select>
+              <span class="hint">${t("menus.barHint")}</span>
+            </label>`
+          : nothing}
         <label class="check">
           <input type="checkbox" name="only_makeable" .defaultChecked=${menu?.only_makeable ?? false} />
           <span>${t("menus.onlyMakeable")}<span class="hint">${t("menus.onlyMakeableHint")}</span></span>
@@ -135,7 +146,7 @@ class MenuForm extends LitElement {
     const form = new FormData(ev.target as HTMLFormElement);
     const { hass, run, say } = this.app;
     const { menu } = this;
-    const values = { name: String(form.get("name")).trim(), only_makeable: form.has("only_makeable"), notes: String(form.get("notes")).trim() || null, entries: this._entries };
+    const values = { name: String(form.get("name")).trim(), only_makeable: form.has("only_makeable"), notes: String(form.get("notes")).trim() || null, entries: this._entries, ...(form.has("bar_id") && { bar_id: String(form.get("bar_id")) || null }) };
     this._busy = true;
     const saved = await run(api.saveMenu(hass, values, menu?.id));
     this._busy = false;
