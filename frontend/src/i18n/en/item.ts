@@ -17,7 +17,7 @@ export default {
   bestBefore: "Best before",
   abv: "Strength, %",
   serve: "Served as it is",
-  serveHint: "Like a beer or a glass of wine. It can still go into a drink.",
+  serveHint: "Like a beer, a glass of wine or a cola. It can still go into a drink.",
   notes: "Notes",
   saved: "Saved",
   move: "Move",

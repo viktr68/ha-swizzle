@@ -94,7 +94,10 @@ def test_a_bar_with_something_in_it_is_not_deleted(data, cart) -> None:
 
 
 @pytest.mark.parametrize(
-    ("ingredient_id", "serve"), [("ipa", True), ("rioja", True), ("port", True), ("bourbon", False), ("lime", False)]
+    ("ingredient_id", "serve"), [("ipa", True), ("rioja", True), ("port", True), ("bourbon", False), ("lime", False),
+     ("cola", True), ("tonic_water", True), ("root_beer", True), ("still_water", True), ("sparkling_water", True),
+     ("coffee", False), ("milk_coffee", False), ("smoked_tea", False), ("mate", False), ("coconut_water", False),
+     ("lemon_juice", False), ("water", False)],
 )
 def test_what_is_served_as_it_is(data, home, ingredient_id, serve) -> None:
     assert _add(data, home, ingredient_id)["serve"] is serve
@@ -237,6 +240,11 @@ def test_own_ingredients_follow_the_tree(data, home) -> None:
     barrel = bars.save_ingredient(data, {"name": "Barrel-aged gin", "parent_id": "gin", "kind": "juice"}, None, "u1")
     assert barrel["kind"] == "spirit"  # its parent's, whatever was sent
     assert _add(data, home, barrel["id"])["serve"] is False
+    craft = bars.save_ingredient(data, {"name": "Craft cola", "parent_id": "cola"}, None, "u1")
+    cherry = bars.save_ingredient(data, {"name": "Cherry cola", "parent_id": craft["id"]}, None, "u1")
+    assert _add(data, home, cherry["id"])["serve"] is True  # what is above it says so
+    mixer = bars.save_ingredient(data, {"name": "House mixer", "kind": "mixer"}, None, "u1")
+    assert _add(data, home, mixer["id"])["serve"] is False  # nobody says: its kind decides
     top = bars.save_ingredient(data, {"name": "Shrub", "kind": "syrup"}, None, "u1")
     under = bars.save_ingredient(data, {"name": "Raspberry shrub", "parent_id": top["id"]}, None, "u1")
     assert under["kind"] == "syrup"

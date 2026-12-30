@@ -17,7 +17,7 @@
        {"ingredient_id": "sugar", "amount": 2, "unit": "barspoon"}],
      "garnish": []}
   ]},
-  {"id": "dry_martini", "families": ["stirred"], "aliases": ["Martini"], "versions": [
+  {"id": "dry_martini", "families": ["stirred_strong"], "aliases": ["Martini"], "versions": [
     {"id": "dry_martini.classic", "name": "classic", "source": "iba", "method": "stir", "glass": "cocktail", "ice": "none",
      "lines": [
        {"ingredient_id": "gin", "amount": 60, "unit": "ml"},
@@ -32,7 +32,7 @@
      "garnish": [
        {"ingredient_id": "lemon", "amount": 1, "unit": "twist", "optional": true}]}
   ]},
-  {"id": "manhattan", "families": ["stirred"], "versions": [
+  {"id": "manhattan", "families": ["stirred_strong"], "versions": [
     {"id": "manhattan.classic", "name": "classic", "source": "iba", "method": "stir", "glass": "cocktail", "ice": "none",
      "lines": [
        {"ingredient_id": "rye_whiskey", "amount": 50, "unit": "ml"},
@@ -49,7 +49,7 @@
      "garnish": [
        {"ingredient_id": "lemon", "amount": 1, "unit": "twist", "optional": true}]}
   ]},
-  {"id": "negroni", "families": ["stirred"], "versions": [
+  {"id": "negroni", "families": ["stirred_strong"], "versions": [
     {"id": "negroni.classic", "name": "classic", "source": "iba", "method": "build", "glass": "rocks", "ice": "cubes",
      "lines": [
        {"ingredient_id": "gin", "amount": 30, "unit": "ml"},
@@ -58,7 +58,7 @@
      "garnish": [
        {"ingredient_id": "orange", "amount": 0.5, "unit": "slice", "optional": true}]}
   ]},
-  {"id": "boulevardier", "families": ["stirred"], "riff_of": "negroni", "versions": [
+  {"id": "boulevardier", "families": ["stirred_strong"], "riff_of": "negroni", "versions": [
     {"id": "boulevardier.classic", "name": "classic", "source": "iba", "method": "stir", "glass": "cocktail", "ice": "none",
      "lines": [
        {"ingredient_id": "bourbon", "amount": 45, "unit": "ml"},
@@ -67,7 +67,7 @@
      "garnish": [
        {"ingredient_id": "orange", "amount": 1, "unit": "twist", "optional": true}]}
   ]},
-  {"id": "old_fashioned", "families": ["stirred"], "versions": [
+  {"id": "old_fashioned", "families": ["stirred_strong"], "versions": [
     {"id": "old_fashioned.classic", "name": "classic", "source": "iba", "method": "build", "glass": "rocks", "ice": "one_large",
      "lines": [
        {"ingredient_id": "bourbon", "amount": 45, "unit": "ml"},
@@ -78,7 +78,7 @@
        {"ingredient_id": "orange", "amount": 1, "unit": "twist", "optional": true},
        {"ingredient_id": "cocktail_cherry", "amount": 1, "unit": "piece", "optional": true}]}
   ]},
-  {"id": "sazerac", "families": ["stirred"], "versions": [
+  {"id": "sazerac", "families": ["stirred_strong"], "versions": [
     {"id": "sazerac.classic", "name": "classic", "source": "iba", "method": "stir", "glass": "rocks", "ice": "none",
      "lines": [
        {"ingredient_id": "cognac", "amount": 50, "unit": "ml"},
@@ -319,7 +319,7 @@
        {"ingredient_id": "celery", "amount": 1, "unit": "piece", "optional": true},
        {"ingredient_id": "lemon", "amount": 1, "unit": "wedge", "optional": true}]}
   ]},
-  {"id": "mint_julep", "families": ["stirred"], "versions": [
+  {"id": "mint_julep", "families": ["stirred_strong"], "versions": [
     {"id": "mint_julep.classic", "name": "classic", "source": "iba", "method": "build", "glass": "julep_cup", "ice": "crushed",
      "lines": [
        {"ingredient_id": "bourbon", "amount": 60, "unit": "ml"},

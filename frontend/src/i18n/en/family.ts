@@ -2,7 +2,7 @@
 
 export default {
   sour: "Sour",
-  stirred: "Stirred and strong",
+  stirred_strong: "Stirred and strong",
   highball: "Highball",
   fizz: "Fizz",
   spritz: "Spritz",

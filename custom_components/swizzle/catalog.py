@@ -25,7 +25,7 @@ KINDS = (
     "pantry",
     "other",
 )
-# Kinds that are served as they are unless the user says otherwise (SPEC §4a).
+# Kinds that are served as they are where neither the ingredient nor anything above it says (SPEC §4a).
 SERVED_AS_IS = frozenset({"fortified_wine", "wine", "beer_cider"})
 
 

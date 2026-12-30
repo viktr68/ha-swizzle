@@ -233,6 +233,7 @@ export function fieldsFor(kind: string) {
     count: counted,
     spares: !counted,
     abv: ["spirit", "liqueur", "fortified_wine", "wine", "beer_cider", "bitters"].includes(kind),
+    serve: ["spirit", "liqueur", "fortified_wine", "wine", "beer_cider", "bitters", "juice", "mixer"].includes(kind),
     label: kind !== "fresh",
     maker: ["spirit", "fortified_wine", "wine", "beer_cider"].includes(kind),
     vintage: ["fortified_wine", "wine"].includes(kind),

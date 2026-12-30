@@ -115,6 +115,8 @@ The fields of an ingredient and an item are added with the phase that uses them 
 
 `name`, `aliases`, `families` (from a fixed list: sour, stirred and strong, highball, fizz, spritz, tiki, flip, punch, frozen, creamy and coffee, hot, shot, non-alcoholic), `riff_of` (another drink: a Boulevardier is a riff on a Negroni, not a version of it), `house_version_id`, `photo_ids`, `tags` (free), `off_menu` (not on the guest menu, §7b), `builtin`, `hidden`, `archived`.
 
+The families are stored as fixed keys: `sour`, `stirred_strong`, `highball`, `fizz`, `spritz`, `tiki`, `flip`, `punch`, `frozen`, `creamy`, `hot`, `shot`, `non_alcoholic`. More may be added. Those keys, and the ids of the built-in drinks and ingredients, never change once released: Vitola and the user's own data rely on them.
+
 A drink always has at least one version, so the last one can't be deleted on its own. Deleting a drink deletes its versions; its riffs stay and are no longer riffs on anything. The house version is the one the user picked, else the first.
 
 ### Version (one way to make a drink)
@@ -145,7 +147,7 @@ A pour with changes offers **Save as a new version**. That is how most versions 
 
 Not everything at a bar is mixed. An item can be marked **served as it is** (`serve`): a beer, a cider, a wine, a neat whisky, an alcohol-free beer, a cola, a tonic, a bottle of sparkling water. It is still an item like any other, and can still go into a drink: the sparkling wine in the fridge is both a glass of its own and part of a French 75, and the tonic is both a drink for whoever is driving and half of a gin and tonic.
 
-- **On by default** for beer and cider, wine and fortified wine, and for **soft drinks and bottled water** (widened 2026-12-30): cola, lemon-lime and other sodas, tonic, ginger beer, ginger ale, soda water, and still and sparkling water. Off for everything else, including the mixers nobody asks for a glass of from the shelf (coffee, tea, coconut water) and juice. One tap changes it. The default is the ingredient's own `serve`, passed down the tree, so a soda the user adds under *Cola* is served too; where the ingredient says nothing, beer and cider, wine and fortified wine are on by their kind.
+- **On by default** for beer and cider, wine and fortified wine, and for **soft drinks and bottled water** (widened 2026-12-30): cola, lemon-lime and other sodas, tonic, ginger beer, ginger ale, root beer, soda water, and still and sparkling water. Off for everything else, including the mixers nobody asks for a glass of from the shelf (coffee, tea, mate, hot chocolate, coconut water) and juice. One tap changes it. The default is the ingredient's own `serve`, passed down the tree, so a soda the user adds under *Cola* is served too; where neither it nor anything above it says, beer and cider, wine and fortified wine are on by their kind.
 - **A glass of water is always there.** Tap water is a staple (§5), not an item, and it is served as it is: it has a place in Tonight and on the guest page with the soft drinks, is never out unless the staple is marked out, and can be asked for like anything else (§7b). It is not logged and lowers nothing. The host can take it off the guest menu like any other entry. Bottled water, still or sparkling, is an ordinary item.
 - **The style is the ingredient** (*Beer › IPA*, *Red wine › Rioja*), so the tree, search and filters work as they do for everything else. The built-in tree has the common styles; the user adds their own. `label` is the name, and `producer` and `vintage` are there for those who want them.
 - **When it can be served.** On hand and not out. At another bar in use, it is "ready if you fetch". It is never "short", and never in "buy next", which is about ingredients.
@@ -165,7 +167,7 @@ Every drink says what to serve it in, with a picture.
 - **The drawings are Swizzle's own**: simple line drawings (SVG) shipped in the panel, all to one scale, in the theme's colours. Nothing is fetched and no pictures are taken from elsewhere.
 - **Mixed drinks:** the glass is part of the version, so two versions of a drink can differ, and it counts as a difference between them.
 - **Beer, wine and the like:** the glass follows the **style**, not just "beer" or "wine". The built-in styles come with one, below; a style without its own takes it from the nearest one up the tree. The user can change it for a style, or for one item (a brewery's own glass). A change to a built-in style is an override, kept with the user's data (§3), and it holds for the styles below it that have no glass of their own.
-- **Spirits and the rest,** served as they are: whisky in a nosing glass, brandy in a snifter, other spirits and liqueurs in a rocks glass, soft drinks, juice and water in a highball.
+- **Spirits and the rest,** served as they are: whisky in a nosing glass, brandy in a snifter, other spirits and liqueurs in a rocks glass, soft drinks, juice and water in a highball, and coffee, tea, mate and hot chocolate in a coffee mug.
 
   | Style | Glass |
   |---|---|
@@ -180,7 +182,8 @@ Every drink says what to serve it in, with a picture.
   | Dubbel, tripel, quadrupel | goblet |
   | Imperial stout, barley wine | snifter |
   | Any other beer, cider | pint |
-  | Full reds (Cabernet Sauvignon, Merlot, Syrah, Rioja) | large red |
+  | Full reds (Cabernet Sauvignon, Merlot, Rioja) | large red |
+  | Syrah / Shiraz, Malbec | all-purpose |
   | Light, scented reds (Pinot Noir, Gamay, Nebbiolo) | wide red |
   | Crisp whites (Riesling, Sauvignon Blanc), rosé | small white |
   | Full, oaked whites (Chardonnay) | wide white |
@@ -188,10 +191,10 @@ Every drink says what to serve it in, with a picture.
   | Champagne and other bottle-aged sparkling wine | sparkling tulip |
   | Dessert wine | dessert wine |
   | Port | port |
-  | Sherry | sherry (copita) |
+  | Sherry | all-purpose |
   | Any other wine | all-purpose |
 
-  A first draft: customs differ, and it needs checking against good sources before release. Looked at so far (2026-12-30): the IPA glass, the large and wide reds (Cabernet, Pinot Noir), wide white, sparkling tulip and port have support. Two are disputed: sherry's own trade body prefers a white wine glass to the copita, and some put Syrah in an ordinary red wine glass. For most beer styles and for cava no good source was found yet.
+  A first draft: customs differ, and it needs checking against good sources before release. Looked at so far (2026-12-30): the IPA glass, the large and wide reds (Cabernet, Pinot Noir), wide white, sparkling tulip and port have support. Three follow a source (settled 2026-12-30): Syrah and Malbec go in an ordinary red wine glass, not the large Bordeaux, and sherry in a white wine glass with a generous bowl, not the copita. For all three that is the all-purpose glass, since the small white is drawn narrow. The copita stays in the list for those who want it. For most beer styles and for cava no good source was found yet.
 - **No such glass at home?** Each glass names its nearest stand-in, and few homes have them all: "or an all-purpose wine glass", "or a pint glass", "or a rocks glass". Which glasses the household owns isn't tracked (Q7), and a glass never stops a drink from being ready.
 - **Where it shows:** a drink's page and an item's page, large on the Make screen beside the ice and the garnish, on the guest page, on printed menus and recipe cards, and in what Assist reads out.
 
@@ -419,7 +422,7 @@ Guests on the guest page (§7b) are not HA users and can only look. Starting and
 - **How many:** 100 to 150 at 1.0, starting with about 40 in the first release that has recipes. The selection starts from the IBA's official list (around 100 drinks, the closest thing to a standard) plus modern standards it lacks.
 - **Written here, not copied.** Ingredient lists and amounts are facts; wording is not. Since built-in versions carry no free text (§4), there is little to copy in the first place. Each built-in version records its `source` as a plain attribution: after the IBA's recipe, or the usual way. Amounts in the first 40 that say IBA were checked against the IBA's own pages on 2026-12-30; the glass can differ (a coupe where the IBA says cocktail glass).
 - **No open dataset is adopted** (Q3). Bar Assistant keeps its 500+ recipes in a separate public data repository; the app is MIT-licensed, but the data repository's license was not confirmed, and nothing is taken from it.
-- **Ingredients:** a built-in tree of about 260, enough for the built-in recipes and a typical bar, with names translated like the rest of the app.
+- **Ingredients:** a built-in tree of about 270, enough for the built-in recipes and a typical bar, with names translated like the rest of the app.
 - **The user's own:** add a drink by hand; export and import Swizzle's own JSON (a backup, and a way to share a recipe file). Import from other apps' export files waits for a real file to build against.
 
 ---

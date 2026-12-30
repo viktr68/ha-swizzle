@@ -101,12 +101,12 @@ class ItemView extends LitElement {
             ${show.opened || item.opened_on ? day("opened_on", t("item.opened")) : nothing}
             ${day("best_before", t("item.bestBefore"))}
           </div>
-          ${show.abv
-            ? html`${number("abv", t("item.abv"), { max: 100, step: "0.1", placeholder: usual == null ? "" : String(usual) })}
-                <label class="check">
-                  <input type="checkbox" name="serve" .defaultChecked=${item.serve} />
-                  <span>${t("item.serve")}<span class="hint">${t("item.serveHint")}</span></span>
-                </label>`
+          ${show.abv ? number("abv", t("item.abv"), { max: 100, step: "0.1", placeholder: usual == null ? "" : String(usual) }) : nothing}
+          ${show.serve || item.serve
+            ? html`<label class="check">
+                <input type="checkbox" name="serve" .defaultChecked=${item.serve} />
+                <span>${t("item.serve")}<span class="hint">${t("item.serveHint")}</span></span>
+              </label>`
             : nothing}
           ${catalog.glass(this._ingredient) || item.glass ? this.glassField(item) : nothing}
           <label>${t("item.notes")}<textarea name="notes" rows="3" maxlength="2000" .defaultValue=${item.notes ?? ""}></textarea></label>

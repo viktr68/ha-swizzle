@@ -3,7 +3,7 @@ import type { Translated } from "../types.ts";
 
 export default {
   sour: "Sour",
-  stirred: "Rörd och stark",
+  stirred_strong: "Rörd och stark",
   highball: "Highball",
   fizz: "Fizz",
   spritz: "Spritz",

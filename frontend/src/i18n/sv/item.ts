@@ -18,7 +18,7 @@ export default {
   bestBefore: "Bäst före",
   abv: "Alkoholhalt, %",
   serve: "Serveras som den är",
-  serveHint: "Som en öl eller ett glas vin. Den kan ändå användas i en drink.",
+  serveHint: "Som en öl, ett glas vin eller en cola. Den kan ändå användas i en drink.",
   notes: "Anteckningar",
   saved: "Sparat",
   move: "Flytta",

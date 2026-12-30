@@ -116,6 +116,12 @@ def _line_up(data: Data, ingredient_id: str | None) -> list[str]:
     return line
 
 
+def inherited(data: Data, ingredient_id: str, key: str) -> Any:
+    """What an ingredient says, or else the nearest one above it that does. None: nobody has said."""
+    said = (ingredient(data, one).get(key) for one in _line_up(data, ingredient_id))
+    return next((value for value in said if value is not None), None)
+
+
 def save_ingredient(data: Data, values: Record, ingredient_id: str | None, user_id: str | None) -> Record:
     """Make one of the user's own ingredients, or change it. One under another is of its kind."""
     own = data["ingredients"]
@@ -220,10 +226,12 @@ def save_item(data: Data, values: Record, item_id: str | None, user_id: str | No
 
 
 def add_item(data: Data, values: Record, user_id: str | None) -> Record:
-    """A new item; what is served as it is by default comes from its kind (SPEC §4a)."""
+    """A new item. Whether it starts out served as it is comes from the tree, else its kind (SPEC §4a)."""
     if "serve" not in values and values.get("ingredient_id") is not None:
-        kind = ingredient(data, values["ingredient_id"])["kind"]
-        values = {**values, "serve": kind in catalog.SERVED_AS_IS}
+        serve = inherited(data, values["ingredient_id"], "serve")
+        if serve is None:
+            serve = ingredient(data, values["ingredient_id"])["kind"] in catalog.SERVED_AS_IS
+        values = {**values, "serve": serve}
     return save_item(data, values, None, user_id)
 
 

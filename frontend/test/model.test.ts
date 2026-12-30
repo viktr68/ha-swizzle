@@ -114,6 +114,7 @@ test("best before has passed the day after, and never for what is out", () => {
 
 test("limes are counted and bottles have spares", () => {
   assert.deepEqual([fieldsFor("fresh").count, fieldsFor("fresh").spares, fieldsFor("fresh").abv], [true, false, false]);
+  assert.deepEqual(["mixer", "juice", "wine", "fresh", "syrup"].map((kind) => fieldsFor(kind).serve), [true, true, true, false, false]);
   assert.deepEqual([fieldsFor("spirit").count, fieldsFor("spirit").spares, fieldsFor("wine").vintage], [false, true, true]);
 });
 
@@ -135,7 +136,7 @@ test("the glass follows the style, up the tree, then the kind (SPEC §4b)", () =
     tulip: ["saison", "belgian_strong_ale", "sour_beer"],
     goblet: ["dubbel", "tripel", "quadrupel"],
     snifter: ["imperial_stout", "barley_wine", "cognac"],
-    large_red: ["cabernet_sauvignon", "merlot", "syrah", "rioja"],
+    large_red: ["cabernet_sauvignon", "merlot", "rioja"],
     wide_red: ["pinot_noir", "gamay", "nebbiolo"],
     small_white: ["riesling", "sauvignon_blanc", "rose_wine"],
     wide_white: ["chardonnay"],
@@ -143,8 +144,8 @@ test("the glass follows the style, up the tree, then the kind (SPEC §4b)", () =
     sparkling_tulip: ["champagne", "cremant", "sparkling_wine"],
     dessert_wine: ["dessert_wine"],
     port: ["ruby_port", "port"],
-    sherry: ["fino_sherry"],
-    all_purpose: ["red_wine", "malbec", "white_wine", "pinot_grigio", "madeira", "sake"],
+    coffee_mug: ["milk_coffee", "smoked_tea", "mate", "hot_chocolate"],
+    all_purpose: ["red_wine", "syrah", "malbec", "sherry", "fino_sherry", "white_wine", "pinot_grigio", "madeira", "sake"],
     highball: ["cola", "tonic_water", "orange_juice"],
   };
   for (const [glass, ids] of Object.entries(table)) for (const id of ids) assert.equal(c.glass(id), glass, id);

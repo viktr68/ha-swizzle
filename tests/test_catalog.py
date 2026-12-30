@@ -15,7 +15,7 @@ def test_the_tree() -> None:
     seen: set[str] = set()
     for record in raw:
         assert set(record) <= {
-            "id", "kind", "parent_id", "abv", "staple", "aliases", "glass", "fizzy", "foams"
+            "id", "kind", "parent_id", "abv", "staple", "aliases", "glass", "serve", "fizzy", "foams"
         }, record
         assert record.get("glass", "rocks") in catalog.GLASS_IDS
         assert record["kind"] in catalog.KINDS
