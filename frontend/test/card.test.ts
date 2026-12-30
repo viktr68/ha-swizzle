@@ -34,6 +34,9 @@ test("what is low or out is told for the card's bar, with what all bars share", 
   assert.deepEqual(ids("a", "out"), ["1", "3"]);
   assert.deepEqual(ids(ALL, "out"), ["1", "2", "3"]);
   assert.deepEqual(ids("b", "low"), []);
+  const old = { days: 60, from: "opened", until: "2026-01-01", why: "opened", state: "past" } as const;
+  const past = { ...data, fresh: { "2": old, "4": old, "5": { ...old, state: "close" as const } } };
+  assert.deepEqual(statusItems(past, ALL, "past").map((one) => one.id), ["2"]);
 });
 
 test("a part shows unless it is switched off", () => {

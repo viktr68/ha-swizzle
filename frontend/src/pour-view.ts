@@ -4,7 +4,7 @@ import { LitElement, css, html, nothing } from "lit";
 import { live } from "lit/directives/live.js";
 import { api, type Pour, type PourFields } from "./api";
 import type { App } from "./app";
-import { showDate } from "./bar-view";
+import { showDate } from "./freshness.ts";
 import { define } from "./define";
 import "./delete-button";
 import { drawGlass } from "./glass-view";

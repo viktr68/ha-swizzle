@@ -12,19 +12,19 @@ beforeEach(() => void setLanguageCode("en"));
 
 const bar = (id: string, name: string, away = false): Bar => ({ id, name, icon: null, away, notes: null }) as Bar;
 const item = (id: string, ingredient_id: string, bar_id: string | null, label: string | null = null): Item => ({ id, ingredient_id, bar_id, label, producer: null, glass: null, status: "have" }) as Item;
-const match = (more: Partial<Match> = {}): Match => ({ state: "ready", buy: [], fetch: [], lines: [], garnish: [], ...more });
+const match = (more: Partial<Match> = {}): Match => ({ state: "ready", buy: [], fetch: [], swaps: [], past: [], lines: [], garnish: [], ...more });
 
 const BARS = [bar("a", "Cabinet"), bar("b", "Cellar")];
 const NEGRONI = "negroni.classic";
 /** Every version at every bar as `found` says, by bar and version; ready when it says nothing. */
 function matches(found: Record<string, Record<string, Match>> = {}, more: Partial<Matches> = {}): Matches {
   const drinks = Object.fromEntries(builtin.drinks.map((drink) => [drink.id, builtin.versions.find((one) => one.drink_id === drink.id)!.id]));
-  const bars = Object.fromEntries(BARS.map(({ id }) => [id, { versions: Object.fromEntries(builtin.versions.map((one) => [one.id, found[id]?.[one.id] ?? match()])), drinks, served: [] }]));
+  const bars = Object.fromEntries(BARS.map(({ id }) => [id, { versions: Object.fromEntries(builtin.versions.map((one) => [one.id, found[id]?.[one.id] ?? match()])), drinks, served: [], first: [] }]));
   return { bars, drinks: {}, buy_next: [], out: [], ...more };
 }
 function ready(own: Partial<SwizzleData>) {
   const data = dataWith({ bars: BARS, ...own });
-  const catalog = new Catalog(builtin, data.ingredients);
+  const catalog = new Catalog(builtin, data.ingredients, data.ingredient_overrides);
   const book = new Cookbook(builtin, data, catalog);
   return { ready: new Readiness(data, catalog, book), book };
 }
@@ -67,6 +67,33 @@ test("a line of a recipe says what is missing, elsewhere, another bottle, or mad
   assert.equal(one.line({ how: "made", made: "lemon_juice" }, "lemon_juice"), "squeeze lemons");
   assert.equal(one.line({ how: "made", made: "rich_simple_syrup" }, "rich_simple_syrup"), "make it: two parts sugar to one part water");
   assert.equal(one.line({ how: "fetch", fetch: [{ ingredient_id: "lemon", item_id: "l", bar_id: "b" }], made: "lemon_juice" }, "lemon_juice"), "lemons from Cellar · squeeze lemons");
+});
+
+test("a swap is always named, also beside what is short or elsewhere", () => {
+  const swaps = [{ for: "rye_whiskey", use: "bourbon" }];
+  const old = match({ state: "swap", swaps });
+  const one = ready({ items: [item("c", "campari", "b"), item("b", "bourbon", "a", "Old Smith")], matches: matches({ a: { [NEGRONI]: old, "daiquiri.classic": match({ state: "short", buy: ["lemon"], swaps }) } }) }).ready;
+  assert.equal(one.text(one.version(NEGRONI, "a"), "a"), "With a swap: bourbon for rye whiskey");
+  assert.equal(one.text(one.version("daiquiri.classic", "a"), "a"), "One short: lemons · With a swap: bourbon for rye whiskey");
+  const both = ready({ matches: matches({ a: { [NEGRONI]: old }, b: { [NEGRONI]: old } }) }).ready;
+  assert.equal(both.text(both.version(NEGRONI, ALL), ALL), "At Cabinet, with a swap: bourbon for rye whiskey");
+  assert.equal(one.line({ how: "swap", use: "bourbon", item_id: "b", made: null, fetch: [] }, "rye_whiskey"), "swapped for bourbon (Old Smith)");
+  assert.equal(one.line({ how: "swap", use: "lime_juice", item_id: null, made: "lime_juice", fetch: [] }, "lemon_juice"), "swapped for lime juice · squeeze limes");
+  assert.equal(one.line({ how: "swap", use: "campari", item_id: "c", made: null, fetch: [{ ingredient_id: "campari", item_id: "c", bar_id: "b" }] }, "aperol"), "swapped for Campari · Campari from Cellar");
+});
+
+test("what is past its best is named with why, and what to use first is there once", () => {
+  const items = [{ ...item("v", "sweet_vermouth", null), opened_on: "2020-01-01" }, { ...item("l", "lime", "a"), bought_on: "2020-01-01" }] as Item[];
+  const fresh = { v: { days: 60, from: "opened", until: "2020-03-01", why: "opened", state: "past" }, l: { days: 14, from: "bought", until: "2020-01-15", why: "bought", state: "close" } } as SwizzleData["fresh"];
+  const all = matches();
+  const drink = (version_id: string, state: "ready" | "fetch") => ({ drink_id: version_id.split(".")[0], version_id, state });
+  all.bars.a.first = [{ item_id: "l", drinks: [drink("daiquiri.classic", "ready")] }, { item_id: "v", drinks: [drink(NEGRONI, "ready")] }];
+  all.bars.b.first = [{ item_id: "v", drinks: [drink(NEGRONI, "ready"), drink("americano.classic", "ready")] }];
+  const one = ready({ items, fresh, matches: all }).ready;
+  assert.match(one.past(["v", "l"]), /^Past its best: sweet vermouth, opened \d+ years ago; limes, bought \d+ years ago$/);
+  assert.equal(one.past([]), "");
+  assert.deepEqual(one.first(ALL).map(({ item: { id }, drinks }) => [id, ...drinks.map((found) => found.version.drink_id)]), [["l", "daiquiri"], ["v", "negroni", "americano"]]);
+  assert.deepEqual(one.first("b").map((two) => two.item.id), ["v"]);
 });
 
 test("everything that can be made from something says how, in both languages", () => {

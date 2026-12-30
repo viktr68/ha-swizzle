@@ -49,6 +49,11 @@ for (const [code, { name, areas, same }] of Object.entries(TRANSLATED)) {
   });
 }
 
+test("an error's placeholders are filled in", () => {
+  setLanguageCode("en");
+  assert.match(errorText({ translation_domain: "swizzle", translation_key: "import_unknown_ingredient", translation_placeholders: { name: "Yuzu" } }), /Yuzu/);
+});
+
 test("the language follows Home Assistant's, falling back to English", () => {
   for (const tag of ["sv", "sv-FI", "sv_SE", "SV"]) assert.equal(pickLanguage(tag), "sv");
   for (const tag of ["en", "en-GB", "de", "xx", "", undefined]) assert.equal(pickLanguage(tag), "en");

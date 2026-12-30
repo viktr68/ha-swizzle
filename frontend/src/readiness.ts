@@ -1,7 +1,8 @@
 // What can be made, in words. The server has worked it out (matching.py, SPEC §5); here it is only
 // looked up for the bar the user looks at, and named. No drawing here.
 
-import { STATES, type Bar, type Fetch, type LineMatch, type Match, type Matches, type Served, type SwizzleData, type Want } from "./api.ts";
+import { STATES, type Bar, type Fetch, type Item, type LineMatch, type Match, type Matches, type Served, type SwizzleData, type Swap, type Want } from "./api.ts";
+import { pastList } from "./freshness.ts";
 import { language, t, type Key } from "./i18n/index.ts";
 import { ALL, inUse, itemName, pickBarInUse, type Catalog } from "./model.ts";
 import { amountText, listOf, type Cookbook, type Drink, type Version } from "./recipes.ts";
@@ -25,6 +26,14 @@ export interface OnOffer {
   /** It stands at another bar. */
   fetch: boolean;
 }
+/** Something to use up, and what to make with it. */
+export interface ToUse {
+  item: Item;
+  drinks: Found[];
+}
+/** How many drinks are named for each, as in matching.py. */
+const FIRST_DRINKS = 3;
+
 export const GROUPS = ["beer", "wine", "soft", "other"] as const;
 
 export class Readiness {
@@ -84,13 +93,25 @@ export class Readiness {
     return listOf(ingredients.map((id) => this.catalog.inline(id)));
   }
 
-  /** How ready it is, in a line: "Ready", "Fetch Campari from Cellar", "One short: lemons". */
+  /** "bourbon for rye whiskey" */
+  swaps(swaps: Swap[]): string {
+    return listOf(swaps.map((one) => t("swap.one", { use: this.catalog.inline(one.use), for: this.catalog.inline(one.for) })));
+  }
+
+  /** What is past its best, and why; "" when nothing is. */
+  past(ids: string[] | undefined): string {
+    const list = ids?.length ? pastList(ids, this.data, this.catalog) : "";
+    return list && t("fresh.past", { reason: list });
+  }
+
+  /** How ready it is, in a line: "Ready", "Fetch Campari from Cellar", "One short: lemons". A swap is always named. */
   text({ match, bar, bars }: Found, choice: string): string {
     const several = choice === ALL && this.used.length > 1;
     if (match.state === "ready") return several ? t("ready.readyAt", { bars: listOf(bars.map((one) => one.name)) }) : t("ready.ready");
     const fetch = match.fetch.length ? t(several ? "ready.fetchAt" : "ready.fetch", { list: this.from(match.fetch), bar: bar.name }) : "";
     const short = match.buy.length ? t("ready.short", { count: match.buy.length, list: this.names(match.buy) }) : "";
-    return [short, fetch].filter(Boolean).join(" · ");
+    const swap = match.swaps.length ? t(several && match.state === "swap" ? "swap.withAt" : "swap.with", { list: this.swaps(match.swaps), bar: bar.name }) : "";
+    return [short, fetch, swap].filter(Boolean).join(" · ");
   }
 
   /** What to say about one line of a recipe, which asks for this ingredient. */
@@ -107,7 +128,13 @@ export class Readiness {
     }
     if (found.how === "made") return made(found.made);
     if (found.how === "other_bottle") return t("ready.instead", { name: this.thing({ ingredient_id: "", item_id: found.item_id }) });
-    return [this.from(found.fetch), found.made ? made(found.made) : ""].filter(Boolean).join(" · ");
+    if (found.how === "there") return "";
+    const how = [this.from(found.fetch), found.made ? made(found.made) : ""];
+    if (found.how === "fetch") return how.filter(Boolean).join(" · ");
+    // The ingredient that stands in, with the name on the bottle when that is another.
+    const item = found.fetch.length ? undefined : this.data.items.find((one) => one.id === found.item_id);
+    const use = this.catalog.inline(found.use);
+    return [t("swap.line", { name: item?.label ? `${use} (${itemName(item, this.catalog)})` : use }), ...how].filter(Boolean).join(" · ");
   }
 
   /** What is served as it is, group by group, what is here before what has to be fetched. */
@@ -137,6 +164,27 @@ export class Readiness {
     const order = (o: (typeof offers)[number]) => (o.one.item_id === null ? 1 : o.one.state === "fetch" ? 2 : 0);
     offers.sort((a, b) => order(a) - order(b) || a.offer.name.localeCompare(b.offer.name, language()));
     return GROUPS.map((group) => ({ group, items: offers.filter((o) => o.one.group === group).map((o) => o.offer) })).filter((one) => one.items.length);
+  }
+
+  /** What to use first, the soonest first (SPEC §7c). What all bars share is there once. */
+  first(choice: string): ToUse[] {
+    const seen = new Map<string, ToUse>();
+    for (const bar of choice === ALL ? this.used : [this.bar(choice)]) {
+      const { first, versions } = this.matches.bars[bar.id];
+      for (const { item_id, drinks } of first) {
+        const item = this.data.items.find((one) => one.id === item_id)!;
+        const there = seen.get(item_id) ?? { item, drinks: [] };
+        seen.set(item_id, there);
+        for (const { drink_id, version_id } of drinks) {
+          if (there.drinks.some((one) => one.version.drink_id === drink_id)) continue;
+          there.drinks.push({ version: this.book.version(version_id)!, match: versions[version_id], bar, bars: [bar] });
+        }
+      }
+    }
+    const until = ({ item }: ToUse) => this.data.fresh[item.id]?.until ?? "";
+    return [...seen.values()]
+      .map(({ item, drinks }) => ({ item, drinks: drinks.sort((a, b) => STATES.indexOf(a.match.state) - STATES.indexOf(b.match.state)).slice(0, FIRST_DRINKS) }))
+      .sort((a, b) => until(a).localeCompare(until(b)));
   }
 
   /** A version's name among others: the drink's, with its own when there is more than one. */

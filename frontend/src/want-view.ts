@@ -3,7 +3,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import { api, type Want } from "./api";
 import type { App } from "./app";
-import { showDate } from "./bar-view";
+import { showDate } from "./freshness.ts";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
 import { drinkRow, listStyles, stateStyles } from "./drink-parts";

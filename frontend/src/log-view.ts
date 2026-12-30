@@ -2,7 +2,7 @@
 
 import { LitElement, css, html, nothing } from "lit";
 import type { App } from "./app";
-import { showDate } from "./bar-view";
+import { showDate } from "./freshness.ts";
 import { define } from "./define";
 import { listStyles } from "./drink-parts";
 import { t } from "./i18n/index.ts";

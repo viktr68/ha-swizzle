@@ -17,6 +17,8 @@ export default {
   ownUnder: "Vad är det?",
   ownPick: "Välj…",
   ownOther: "{kind}: något annat",
+  flavoured: "Smaksatt",
+  flavouredHint: "Som en pepparvodka. Ett recept som vill ha {name} kan då inte göras med den, bara ett som vill ha just den här.",
   ownHint: "Välj det som är närmast. Ett recept som vill ha gin kan då göras med din egen gin också.",
 } satisfies Translated<typeof en>;
 

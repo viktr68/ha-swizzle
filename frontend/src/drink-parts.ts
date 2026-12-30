@@ -41,11 +41,17 @@ export function filterFields({ book }: App, { family, occasion, spirit, strong, 
   </div>`;
 }
 
-const ICON = { ready: "mdi:check-circle", swap: "mdi:check-circle", fetch: "mdi:walk", short: "mdi:cart-outline" };
+const ICON = { ready: "mdi:check-circle", swap: "mdi:swap-horizontal-circle", fetch: "mdi:walk", short: "mdi:cart-outline" };
 
 /** How ready it is: a sign and the words. */
 export function stateLine({ ready }: Pick<App, "ready">, found: Found, choice: string) {
   return html`<span class="state ${found.match.state}"><ha-icon icon=${ICON[found.match.state]}></ha-icon><span>${ready.text(found, choice)}</span></span>`;
+}
+
+/** What in it is past its best, and why. It can be made all the same (SPEC §5). */
+export function pastLine({ ready }: Pick<App, "ready">, { match }: Found) {
+  const text = ready.past(match.past);
+  return text ? html`<span class="state past"><ha-icon icon="mdi:clock-alert-outline"></ha-icon><span>${text}</span></span>` : nothing;
 }
 
 /** The mark of the Want to make list. */
@@ -66,6 +72,7 @@ export function drinkRow(app: App, drink: Drink, choice: string, { quiet = false
       <span class="muted">${about.charAt(0).toLocaleUpperCase(language()) + about.slice(1)}</span>
       ${drink.versions.length > 1 ? html`<span class="muted">${t("drinks.versions", { count: drink.versions.length })}</span>` : nothing}
       ${silent ? nothing : stateLine(app, found, choice)}
+      ${pastLine(app, found)}
       ${data.favourites.includes(drink.id) ? html`<span class="state want"><ha-icon icon="mdi:heart"></ha-icon><span>${t("drinks.favourite")}</span></span>` : nothing}
       ${mark && ready.want(drink.id) ? wantMark() : nothing}
     </span>
@@ -88,7 +95,11 @@ export const stateStyles = css`
     align-items: center;
     color: var(--secondary-text-color);
   }
-  .state.ready ha-icon {
+  .state.past ha-icon {
+    color: var(--warning-color, #b45309);
+  }
+  .state.ready ha-icon,
+  .state.swap ha-icon {
     color: var(--success-color, #2e7d32);
   }
   .state.want ha-icon {

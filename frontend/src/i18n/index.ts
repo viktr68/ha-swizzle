@@ -95,10 +95,10 @@ export const language = (): string => store.language;
 /** A thrown error's text: one of Swizzle's own in the current language, else its message. */
 export function errorText(err: unknown): string {
   if (err && typeof err === "object") {
-    const e = err as { translation_domain?: string; translation_key?: string; message?: unknown };
+    const e = err as { translation_domain?: string; translation_key?: string; translation_placeholders?: Params | null; message?: unknown };
     if (e.translation_domain === "swizzle" && e.translation_key) {
       const text = store.texts[store.language]?.exceptions[e.translation_key] ?? store.texts.en?.exceptions[e.translation_key];
-      if (text) return text;
+      if (text) return fill(text, e.translation_placeholders ?? undefined);
     }
     if ("message" in e) return String(e.message);
   }

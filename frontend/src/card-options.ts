@@ -18,8 +18,13 @@ export interface TonightConfig extends CardConfig {
   show_served?: boolean;
 }
 export interface BarConfig extends CardConfig {
+  show_past?: boolean;
   show_out?: boolean;
   show_low?: boolean;
+  rows?: number;
+}
+/** Use these first. */
+export interface FirstConfig extends CardConfig {
   rows?: number;
 }
 export interface DrinkConfig extends CardConfig {
@@ -50,8 +55,10 @@ export function cut<T>(list: T[], rows: number | undefined): { shown: T[]; more:
   return { shown: list.slice(0, most), more: list.length - most };
 }
 
-/** What has run out or runs low at a bar, with what all bars share. */
-export function statusItems(data: SwizzleData, choice: string, status: "low" | "out"): Item[] {
+export const BAR_PARTS = ["past", "out", "low"] as const;
+
+/** What is past its best, has run out or runs low at a bar, with what all bars share. */
+export function statusItems(data: SwizzleData, choice: string, part: (typeof BAR_PARTS)[number]): Item[] {
   const used = new Set(inUse(data).map((bar) => bar.id));
-  return data.items.filter((item) => item.status === status && (item.bar_id === null || (choice === ALL ? used.has(item.bar_id) : item.bar_id === choice)));
+  return data.items.filter((item) => (part === "past" ? data.fresh[item.id]?.state === "past" : item.status === part) && (item.bar_id === null || (choice === ALL ? used.has(item.bar_id) : item.bar_id === choice)));
 }

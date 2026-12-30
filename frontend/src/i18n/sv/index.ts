@@ -1,3 +1,4 @@
+import access, { same as accessSame } from "./access.ts";
 import add, { same as addSame } from "./add.ts";
 import amount, { same as amountSame } from "./amount.ts";
 import bar, { same as barSame } from "./bar.ts";
@@ -8,6 +9,8 @@ import drinks, { same as drinksSame } from "./drinks.ts";
 import edit, { same as editSame } from "./edit.ts";
 import empty, { same as emptySame } from "./empty.ts";
 import family, { same as familySame } from "./family.ts";
+import files, { same as filesSame } from "./files.ts";
+import fresh, { same as freshSame } from "./fresh.ts";
 import glassGroup, { same as glassGroupSame } from "./glassGroup.ts";
 import how, { same as howSame } from "./how.ts";
 import ice, { same as iceSame } from "./ice.ts";
@@ -25,15 +28,17 @@ import recipe, { same as recipeSame } from "./recipe.ts";
 import served, { same as servedSame } from "./served.ts";
 import settings, { same as settingsSame } from "./settings.ts";
 import shopping, { same as shoppingSame } from "./shopping.ts";
+import swap, { same as swapSame } from "./swap.ts";
 import tonight, { same as tonightSame } from "./tonight.ts";
 import unit, { same as unitSame } from "./unit.ts";
 import unitName, { same as unitNameSame } from "./unitName.ts";
 import unitOf, { same as unitOfSame } from "./unitOf.ts";
 import want, { same as wantSame } from "./want.ts";
 
-export const sv = { add, amount, bar, card, common, diff, drinks, edit, empty, family, glassGroup, how, ice, item, kind, log, made, make, method, nav, occasion, photos, ready, recipe, served, settings, shopping, tonight, unit, unitName, unitOf, want };
+export const sv = { access, add, amount, bar, card, common, diff, drinks, edit, empty, family, files, fresh, glassGroup, how, ice, item, kind, log, made, make, method, nav, occasion, photos, ready, recipe, served, settings, shopping, swap, tonight, unit, unitName, unitOf, want };
 
 export const same: Record<string, string[]> = {
+  access: accessSame,
   add: addSame,
   amount: amountSame,
   bar: barSame,
@@ -44,6 +49,8 @@ export const same: Record<string, string[]> = {
   edit: editSame,
   empty: emptySame,
   family: familySame,
+  files: filesSame,
+  fresh: freshSame,
   glassGroup: glassGroupSame,
   how: howSame,
   ice: iceSame,
@@ -61,6 +68,7 @@ export const same: Record<string, string[]> = {
   served: servedSame,
   settings: settingsSame,
   shopping: shoppingSame,
+  swap: swapSame,
   tonight: tonightSame,
   unit: unitSame,
   unitName: unitNameSame,

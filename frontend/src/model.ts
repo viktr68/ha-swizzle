@@ -47,17 +47,23 @@ export interface Found {
 export class Catalog {
   readonly kinds: string[];
   private kindGlass: Record<string, string>;
+  private kindDays: Record<string, number>;
+  /** Built-in ones as they are built in, where the user changed how long they keep. */
+  private builtinDays = new Map<string, number | null>();
   private all = new Map<string, Ingredient>();
   private below = new Map<string | null, Ingredient[]>();
 
   constructor(builtin: Builtin, own: RawIngredient[], overrides: SwizzleData["ingredient_overrides"] = []) {
     this.kinds = builtin.kinds;
     this.kindGlass = builtin.lists.kind_glass;
+    this.kindDays = builtin.lists.kind_fresh_days;
     for (const raw of builtin.ingredients) this.all.set(raw.id, { ...raw, name: builtinName(raw.id), builtin: true });
     for (const raw of own) this.all.set(raw.id, { ...raw, name: raw.name ?? "", builtin: false });
-    for (const { id, glass } of overrides) {
+    for (const { id, glass, fresh_days, substitutes } of overrides) {
       const one = this.all.get(id);
-      if (one && glass) this.all.set(id, { ...one, glass });
+      if (!one) continue;
+      if (fresh_days != null) this.builtinDays.set(id, one.fresh_days ?? null);
+      this.all.set(id, { ...one, ...(glass && { glass }), ...(fresh_days != null && { fresh_days }), ...(substitutes && { substitutes }) });
     }
     for (const one of this.all.values()) {
       const parent = one.parent_id ?? null;
@@ -153,6 +159,36 @@ export class Catalog {
     return this.line(id).some((one) => one[what]);
   }
 
+  /** How many days it keeps (SPEC §6b), as fresh.py has it. Null: it just keeps, or nobody has said. */
+  keeps(id: string): number | null {
+    return this.nearestDays(this.line(id));
+  }
+  /** What the user said of this very ingredient; undefined: nothing. 0: it just keeps. */
+  saidKeeps(id: string): number | undefined {
+    const one = this.all.get(id);
+    return one && (!one.builtin || this.builtinDays.has(id)) ? (one.fresh_days ?? undefined) : undefined;
+  }
+  /** The same as `keeps`, had the user said nothing of this one. */
+  usuallyKeeps(id: string): number | null {
+    const [one, ...above] = this.line(id);
+    if (!one) return null;
+    const own = this.builtinDays.has(id) ? this.builtinDays.get(id) : one.builtin ? one.fresh_days : null;
+    return this.nearestDays([{ ...one, fresh_days: own }, ...above]);
+  }
+  private nearestDays(line: Ingredient[]): number | null {
+    const said = line.find((one) => one.fresh_days != null)?.fresh_days;
+    return said === undefined ? (this.kindDays[line[0]?.kind] ?? null) : said || null;
+  }
+
+  /** What may stand in for it, the first choice first (SPEC §5). */
+  swaps(id: string): Ingredient[] {
+    return (this.all.get(id)?.substitutes ?? []).flatMap((one) => this.all.get(one) ?? []);
+  }
+  /** Everything something may stand in for. */
+  swapped(): Ingredient[] {
+    return [...this.all.values()].filter((one) => one.substitutes?.length).sort(byName);
+  }
+
   /** What it is served in: its own glass, else the nearest one's up the tree, else its kind's (SPEC §4b). */
   glass(id: string): string | null {
     const line = this.line(id);
@@ -167,8 +203,8 @@ export function itemName(item: Pick<Item, "label" | "ingredient_id" | "vintage">
 }
 
 /** What a tap that changes how much there is can lose, to put it back. */
-export const stock = ({ status, count, spares, size_ml, remaining_ml, amount_at, bought_on, opened_on, best_before }: Item) =>
-  ({ status, count, spares, size_ml, remaining_ml, amount_at, bought_on, opened_on, best_before });
+export const stock = ({ status, count, spares, size_ml, remaining_ml, amount_at, bought_on, opened_on, best_before, not_first }: Item) =>
+  ({ status, count, spares, size_ml, remaining_ml, amount_at, bought_on, opened_on, best_before, not_first });
 
 /** Kinds that are poured by the ml, so that how much is left can be kept track of. As in amounts.py. */
 export const isMeasured = (kind: string | undefined): boolean =>
@@ -231,13 +267,6 @@ export function groupItems(items: Item[], by: "kind" | "place", data: SwizzleDat
         .sort((a, b) => names.get(a.id)!.localeCompare(names.get(b.id)!, language())),
     }))
     .filter((group) => group.items.length);
-}
-
-/** Whether the best-before date has passed, on this device's calendar. The day itself is still good. */
-export function isPast(item: Item, now = new Date()): boolean {
-  const two = (n: number) => String(n).padStart(2, "0");
-  const today = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-  return item.status !== "out" && item.best_before !== null && item.best_before < today;
 }
 
 /** Which fields a kind's form shows (SPEC §4, §6). */
