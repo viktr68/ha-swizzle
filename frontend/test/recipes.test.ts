@@ -26,7 +26,7 @@ const names = (drinks: { name: string }[]) => drinks.map((one) => one.name);
 
 test("every built-in drink and word has a text", () => {
   const b = book();
-  assert.equal(b.drinks.length, 40);
+  assert.equal(b.drinks.length, 119);
   for (const drink of b.drinks) {
     assert.notEqual(drink.name, drink.id);
     for (const version of drink.versions) assert.ok(version.name !== classic("negroni").name && version.source!.length > 5);
@@ -56,8 +56,9 @@ test("a drink is found by its name, another name, or what is in it", () => {
   assert.ok(names(b.search("campari")).includes("Negroni"));
   assert.equal(names(b.search("pina"))[0], "Piña Colada");
   assert.deepEqual(b.search("sidecar"), []);
-  assert.equal(b.search("").length, 39);
-  assert.deepEqual(names(b.search("", { family: "non_alcoholic" })), ["Shirley Temple", "Virgin Mary", "Virgin Mojito"]);
+  assert.equal(b.search("").length, 118);
+  const without = names(b.search("", { family: "non_alcoholic" }));
+  assert.ok(without.length === 13 && without.includes("Virgin Mojito") && !without.includes("Mojito"), String(without));
   const cognac = names(b.search("", { spirit: "brandy" }));
   assert.ok(cognac.includes("Sazerac") && !cognac.includes("Negroni"));
   setLanguageCode("sv");
@@ -65,7 +66,7 @@ test("a drink is found by its name, another name, or what is in it", () => {
 });
 
 test("a riff knows what it is a riff of, and the other way round", () => {
-  assert.deepEqual(names(book().riffs("negroni")), ["Boulevardier"]);
+  assert.deepEqual(names(book().riffs("negroni")), ["Boulevardier", "Negroni Sbagliato"]);
 });
 
 // --- Differences ---
