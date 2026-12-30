@@ -18,7 +18,7 @@ from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
-from .messages import send_error
+from .messages import SwizzleError, send_error
 
 ATTR = "swizzle_access"
 SHARED = "shared"
@@ -48,7 +48,17 @@ def is_read_only(settings: dict[str, Any], user: User | None) -> bool:
 
 def for_panel(settings: dict[str, Any], user: User | None) -> dict[str, Any]:
     """What the panel needs to know about the viewer."""
-    return {"read_only": is_read_only(settings, user), "admin": user is None or user.is_admin}
+    return {
+        "read_only": is_read_only(settings, user),
+        "admin": user is None or user.is_admin,
+        "user_id": None if user is None else user.id,
+    }
+
+
+def check_own(settings: dict[str, Any], user: User, pour: dict[str, Any]) -> None:
+    """A read-only user changes only the pours they logged themselves."""
+    if is_read_only(settings, user) and pour["made_by"] != user.id:
+        raise SwizzleError("not_yours")
 
 
 def _refused(hass: HomeAssistant, connection: Any, msg: dict[str, Any]) -> bool:

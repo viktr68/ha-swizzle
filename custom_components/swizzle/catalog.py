@@ -70,7 +70,7 @@ VERSION_DEFAULTS: dict[str, Any] = {
     "garnish": [],
     "notes": None,
 }
-DRINK_DEFAULTS: dict[str, Any] = {"name": None, "aliases": [], "families": [], "riff_of": None}
+DRINK_DEFAULTS: dict[str, Any] = {"name": None, "aliases": [], "families": [], "riff_of": None, "photo_ids": []}
 
 
 def _recipes() -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:

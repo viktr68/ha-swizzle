@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 from pytest_homeassistant_custom_component.common import (
@@ -34,6 +36,7 @@ def _started(data: dict[str, Any]) -> dict[str, Any]:
     return {**data, "bars": {}}
 
 
+NEW_IN_5 = ("size_ml", "remaining_ml", "empty_g", "full_g", "amount_at", "photo_ids")
 RYE = {**ITEM_DEFAULTS, "id": "i1", "ingredient_id": "rye_whiskey", "label": "Rye"}
 
 
@@ -100,7 +103,7 @@ async def test_migrates_an_older_store(
         "minor_version": 1,
         "key": STORAGE_KEY,
         "data": {
-            "items": {"i1": {k: v for k, v in RYE.items() if k not in ("glass", "glass_text")}},
+            "items": {"i1": {k: v for k, v in RYE.items() if k not in ("glass", "glass_text", *NEW_IN_5)}},
             "ingredients": {"g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin"}},
         },
     }
@@ -110,7 +113,7 @@ async def test_migrates_an_older_store(
         **empty_data(),
         "items": {"i1": RYE},
         "ingredients": {
-            "g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin", "glass": None}
+            "g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin", "glass": None, "density": None}
         },
     }
     assert _started(entry.runtime_data.store.data) == expected
@@ -129,6 +132,40 @@ async def test_a_store_from_phase_2_gets_the_want_to_make_list(
     assert set(store.matches["drinks"]) == set(catalog.DRINKS)
 
 
+async def test_nothing_is_lost_from_a_store_of_phase_3(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """A home written by the Phase 3 code itself: three bars, one put away, shared items, own
+    ingredients and drinks, a changed and a hidden drink, and the Want to make list."""
+    text = (Path(__file__).parent / "fixtures" / "store_phase_3.json").read_text(encoding="utf-8")
+    old = json.loads(text)["data"]
+    hass_storage[STORAGE_KEY] = json.loads(text)
+    entry = await _setup(hass)
+    assert entry.state is ConfigEntryState.LOADED
+    new = entry.runtime_data.store.data
+
+    assert {name: len(old[name]) for name in ("bars", "items", "drinks", "versions", "wants")} == {
+        "bars": 3, "items": 9, "drinks": 1, "versions": 2, "wants": 3
+    }
+    assert len(old["drink_overrides"]) == 2 and len(old["ingredients"]) == len(old["ingredient_overrides"]) == 1
+    for name, records in old.items():
+        if name == "settings":
+            assert new[name] == records
+            continue
+        # Every record is there, in the same order, and says everything it said.
+        assert list(new[name]) == list(records), name
+        for record_id, record in records.items():
+            assert {key: new[name][record_id][key] for key in record} == record
+    # What is new says nothing yet, so everything counts as it did.
+    for item in new["items"].values():
+        assert {key: item[key] for key in NEW_IN_5} == {**dict.fromkeys(NEW_IN_5), "photo_ids": []}
+    assert (new["pours"], new["photos"], new["bottles"], new["favourites"]) == ({}, {}, {}, {})
+    ready = {one for one, at in entry.runtime_data.store.matches["drinks"].items() if at["state"] == "ready"}
+    assert {"negroni", next(iter(old["drinks"]))} - ready == {next(iter(old["drinks"]))}  # no soda
+    assert hass_storage[STORAGE_KEY]["minor_version"] == 5
+    assert hass_storage[STORAGE_KEY]["data"] == new
+
+
 async def test_units_follow_home_assistant_until_chosen(
     hass: HomeAssistant, hass_storage: dict[str, Any]
 ) -> None:
@@ -136,6 +173,7 @@ async def test_units_follow_home_assistant_until_chosen(
     assert store.settings["units"] == "ml"
     hass.config.units = US_CUSTOMARY_SYSTEM
     assert store.settings["units"] == "oz"
+    assert store.settings["weights"] == "oz"
     assert "units" not in store.data["settings"]
     store.data["settings"]["units"] = "cl"
     assert store.settings["units"] == "cl"

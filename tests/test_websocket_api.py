@@ -9,7 +9,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 
 from custom_components.swizzle import access, catalog
-from custom_components.swizzle.const import COLLECTIONS, DOMAIN
+from custom_components.swizzle.const import COLLECTIONS, DOMAIN, UNSENT
 
 
 async def _data(client) -> dict[str, Any]:
@@ -18,19 +18,21 @@ async def _data(client) -> dict[str, Any]:
 
 
 async def test_data_is_one_empty_bar_at_first(
-    hass: HomeAssistant, hass_ws_client, loaded_entry
+    hass: HomeAssistant, hass_ws_client, hass_admin_user, loaded_entry
 ) -> None:
     reply = await _data(await hass_ws_client(hass))
     assert reply["success"]
     result = reply["result"]
     assert [bar["name"] for bar in result.pop("bars")] == ["Bar"]
     settings = result.pop("settings")
-    assert (set(settings), settings["units"]) == ({"locations", "units"}, "ml")
+    assert (set(settings), settings["units"]) == ({"locations", "units", "weights", "scale", "glass_ml"}, "ml")
     matches = result.pop("matches")
     assert len(matches["bars"]) == 1 and set(matches["drinks"]) == set(catalog.DRINKS)
     assert result == {
-        **{name: [] for name in COLLECTIONS if name != "bars"},
-        "access": {"read_only": False, "admin": True},
+        **{name: [] for name in COLLECTIONS if name not in ("bars", *UNSENT)},
+        "favourites": [],
+        "weighing": {},
+        "access": {"read_only": False, "admin": True, "user_id": hass_admin_user.id},
         "people": {},
     }
 
@@ -41,14 +43,14 @@ async def test_data_tells_the_viewers_access(
     member = await hass.auth.async_create_user("Member")
     refresh = await hass.auth.async_create_refresh_token(member, "https://example.com/app")
     client = await hass_ws_client(hass, hass.auth.async_create_access_token(refresh))
-    assert (await _data(client))["result"]["access"] == {"read_only": False, "admin": False}
+    assert (await _data(client))["result"]["access"] == {"read_only": False, "admin": False, "user_id": member.id}
 
     settings = loaded_entry.runtime_data.store.data["settings"]
     settings["read_only_users"] = [member.id, hass_admin_user.id]
-    assert (await _data(client))["result"]["access"] == {"read_only": True, "admin": False}
+    assert (await _data(client))["result"]["access"] == {"read_only": True, "admin": False, "user_id": member.id}
     # An admin is never read-only, listed or not.
     admin = await hass_ws_client(hass)
-    assert (await _data(admin))["result"]["access"] == {"read_only": False, "admin": True}
+    assert (await _data(admin))["result"]["access"] == {"read_only": False, "admin": True, "user_id": hass_admin_user.id}
 
 
 async def test_data_when_not_loaded(hass: HomeAssistant, hass_ws_client, loaded_entry) -> None:

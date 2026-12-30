@@ -56,6 +56,7 @@ def add_drink(data: Data, values: Record, first: Record, user_id: str | None) ->
     if not values.get("name"):
         raise SwizzleError("name_missing")
     _check_riff(data, None, values.get("riff_of"))
+    values = {"photo_ids": [], **values}
     checked = _checked(data, {**catalog.VERSION_DEFAULTS, **first, "based_on": None})
     made = records.new({**catalog.DRINK_DEFAULTS, "house_version_id": None, **values}, user_id)
     data["drinks"][made["id"]] = made
@@ -75,13 +76,31 @@ def save_drink(data: Data, drink_id: str, values: Record) -> Record:
 
 def delete_drink(data: Data, drink_id: str) -> None:
     """Delete one of the user's own drinks and its versions. Riffs on it stay, on their own."""
-    records.get(data["drinks"], drink_id)
+    name = records.get(data["drinks"], drink_id)["name"]
+    for one in versions_of(data, drink_id):
+        _leave_the_log(data, one)
+    for pour in data["pours"].values():
+        if pour["drink_id"] == drink_id:
+            pour["drink_id"] = None
+            pour["gone"] = {**(pour["gone"] or {}), "drink": name}
     del data["drinks"][drink_id]
     data["wants"] = {k: w for k, w in data["wants"].items() if w["drink_id"] != drink_id}
     data["versions"] = {k: v for k, v in data["versions"].items() if v["drink_id"] != drink_id}
     for other in data["drinks"].values():
         if other["riff_of"] == drink_id:
             records.changed(other, {"riff_of": None})
+
+
+def _leave_the_log(data: Data, gone: Record) -> None:
+    """What was made stays in the log when its version goes: the pour keeps the recipe, and its
+    name (SPEC §4, Pour)."""
+    for pour in data["pours"].values():
+        if pour["version_id"] != gone["id"]:
+            continue
+        pour["version_id"] = None
+        pour["gone"] = {**(pour["gone"] or {}), "version": gone["name"], "serves": gone["serves"]}
+        if pour["changes"] is None:
+            pour["changes"] = {"lines": gone["lines"], "garnish": gone["garnish"]}
 
 
 def _override(data: Data, drink_id: str, values: Record) -> Record:
@@ -101,6 +120,11 @@ def hide_drink(data: Data, drink_id: str, hidden: bool) -> Record:
     return _override(data, drink_id, {"hidden": hidden})
 
 
+def set_photos(data: Data, drink_id: str, photo_ids: list[str]) -> Record:
+    """The user's own photos of a built-in drink."""
+    return _override(data, drink_id, {"photo_ids": photo_ids})
+
+
 def set_house_version(data: Data, version_id: str) -> Record:
     """Make a version the one the household makes."""
     drink_id = version(data, version_id)["drink_id"]
@@ -111,6 +135,17 @@ def set_house_version(data: Data, version_id: str) -> Record:
 
 
 # --- Versions --------------------------------------------------------------
+
+
+def checked_lines(data: Data, values: Record) -> Record:
+    """Lines and garnish as they will be kept, or the reason why not."""
+    if not values["lines"]:
+        raise SwizzleError("lines_missing")
+    return {
+        "lines": [_checked_line(data, line, {}) for line in values["lines"]],
+        # A garnish can be left out unless the line says otherwise.
+        "garnish": [_checked_line(data, line, {"optional": True}) for line in values.get("garnish") or []],
+    }
 
 
 def _checked_line(data: Data, raw: Record, defaults: Record) -> Record:
@@ -131,16 +166,13 @@ def _checked(data: Data, values: Record) -> Record:
     """A whole version, as it will be kept, or the reason why not."""
     if not values["name"]:
         raise SwizzleError("name_missing")
-    if not values["lines"]:
-        raise SwizzleError("lines_missing")
+    lines = checked_lines(data, values)
     if values["glass"] is None or (values["glass"] == OTHER and not values["glass_text"]):
         raise SwizzleError("glass_missing")
     return {
         **values,
         "glass_text": values["glass_text"] if values["glass"] == OTHER else None,
-        "lines": [_checked_line(data, line, {}) for line in values["lines"]],
-        # A garnish can be left out unless the line says otherwise.
-        "garnish": [_checked_line(data, line, {"optional": True}) for line in values["garnish"]],
+        **lines,
     }
 
 
@@ -171,6 +203,7 @@ def delete_version(data: Data, version_id: str) -> None:
     for other in data["versions"].values():
         if other["based_on"] == version_id:
             other["based_on"] = own["based_on"]
+    _leave_the_log(data, own)
     del data["versions"][version_id]
     if drink_id in catalog.DRINKS:
         if data["drink_overrides"].get(drink_id, {}).get("house_version_id") == version_id:

@@ -28,6 +28,11 @@ class SwizzleError(Exception):
         self.key = key
 
 
+def error_body(key: str) -> dict[str, str]:
+    """The same for an answer over HTTP."""
+    return {"message": _ENGLISH[key]["message"], "translation_key": key}
+
+
 def send_error(connection: Any, msg_id: int, code: str, key: str) -> None:
     """A websocket error the panel translates: English message, plus its key."""
     connection.send_error(

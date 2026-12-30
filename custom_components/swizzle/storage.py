@@ -7,9 +7,10 @@ from typing import Any
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
-from . import bars, matching
+from . import amounts, bars, matching, photos, pours
 from .const import (
     COLLECTIONS,
     SIGNAL_CHANGED,
@@ -24,6 +25,7 @@ SAVE_DELAY = 2  # seconds; batches bursts of edits into one write
 def empty_data() -> dict[str, Any]:
     """Return the shape of a fresh store."""
     data: dict[str, Any] = {name: {} for name in COLLECTIONS}
+    data["favourites"] = {}  # by user: the ids of their drinks
     data["settings"] = {}
     return data
 
@@ -53,6 +55,15 @@ class SwizzleStore(Store[dict[str, Any]]):
                     item.setdefault("glass_text", None)
                 for ingredient in data["ingredients"].values():
                     ingredient.setdefault("glass", None)
+            if old_minor_version < 5:
+                for item in data["items"].values():
+                    for key in ("size_ml", "remaining_ml", "empty_g", "full_g", "amount_at"):
+                        item.setdefault(key, None)
+                    item.setdefault("photo_ids", [])
+                for ingredient in data["ingredients"].values():
+                    ingredient.setdefault("density", None)
+                for drink in data["drinks"].values():
+                    drink.setdefault("photo_ids", [])
         return data
 
 
@@ -60,7 +71,7 @@ class SwizzleData:
     """In-memory copy of the store, saved back with a short delay."""
 
     def __init__(self, hass: HomeAssistant) -> None:
-        self._hass = hass
+        self.hass = hass
         self._store = SwizzleStore(
             hass,
             STORAGE_VERSION,
@@ -76,14 +87,26 @@ class SwizzleData:
         stored = await self._store.async_load()
         self.data = empty_data() if stored is None else stored
         # A home always has a bar, also one whose store is older than bars.
-        if bars.ensure_start(self.data, self._hass.config.language) or stored is None:
+        if bars.ensure_start(self.data, self.hass.config.language) or stored is None:
             await self._store.async_save(self.data)
 
     @property
     def settings(self) -> dict[str, Any]:
         """The settings, with what isn't chosen yet taken from Home Assistant (SPEC §9)."""
-        us = self._hass.config.units is US_CUSTOMARY_SYSTEM
-        return {"units": "oz" if us else "ml", **self.data["settings"]}
+        us = self.hass.config.units is US_CUSTOMARY_SYSTEM
+        chosen = self.data["settings"]
+        return {
+            "units": "oz" if us else "ml",
+            "weights": "oz" if us else "g",
+            "scale": None,
+            **chosen,
+            "glass_ml": {**pours.GLASS_ML, **chosen.get("glass_ml", {})},
+        }
+
+    @property
+    def weighing(self) -> dict[str, Any]:
+        """What the panel says next to a bottle that can be weighed."""
+        return amounts.for_panel(self.data)
 
     @property
     def matches(self) -> dict[str, Any]:
@@ -96,8 +119,18 @@ class SwizzleData:
     def async_changed(self) -> None:
         """Save soon and tell the open panels; call after any change to self.data."""
         self._matches = None
+        if self.data["photos"]:
+            self.async_sweep_photos()
         self._store.async_delay_save(lambda: self.data, SAVE_DELAY)
-        async_dispatcher_send(self._hass, SIGNAL_CHANGED)
+        async_dispatcher_send(self.hass, SIGNAL_CHANGED)
+
+    @callback
+    def async_sweep_photos(self) -> bool:
+        """Delete the photos nothing refers to any more. True when there were any."""
+        if not (gone := photos.sweep(self.data, dt_util.utcnow())):
+            return False
+        self.hass.async_add_executor_job(photos.remove_files, photos.directory(self.hass), gone)
+        return True
 
     async def async_flush(self) -> None:
         """Write now, e.g. before unloading, so nothing waits on the delay."""

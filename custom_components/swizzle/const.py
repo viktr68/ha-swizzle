@@ -10,7 +10,8 @@ NAME: Final = "Swizzle"
 # Storage: one JSON file at .storage/swizzle.data (SPEC §3).
 STORAGE_KEY: Final = "swizzle.data"
 STORAGE_VERSION: Final = 1
-STORAGE_MINOR_VERSION: Final = 4  # 2: bars; 3: glasses, and what is changed on built-ins; 4: wants
+# 2: bars; 3: glasses, and what is changed on built-ins; 4: wants; 5: the log, amounts and photos
+STORAGE_MINOR_VERSION: Final = 5
 
 # Record collections kept in the store (SPEC §4). Each is a dict keyed by UUID.
 # Only what the user wrote: built-in ingredients and recipes ship as files (SPEC §3).
@@ -25,7 +26,11 @@ COLLECTIONS: Final = (
     "pours",
     "menus",
     "wants",  # the Want to make list
+    "photos",
+    "bottles",  # what a bottle of a brand and size weighs, for the next one
 )
+# Kept for the server's own use: the panel gets none of it.
+UNSENT: Final = ("photos", "bottles")
 
 # Sidebar panel (SPEC §3, §7).
 PANEL_URL_PATH: Final = "swizzle"
@@ -40,3 +45,6 @@ SIGNAL_CHANGED: Final = f"{DOMAIN}_changed"
 
 # Something on the Want to make list can be made now (SPEC §7c, §8).
 EVENT_WANT_READY: Final = f"{DOMAIN}_want_ready"
+
+# A drink was made, or something served as it is (SPEC §4, §8).
+EVENT_POUR_LOGGED: Final = f"{DOMAIN}_pour_logged"

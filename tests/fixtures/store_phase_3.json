@@ -1,0 +1,443 @@
+{
+ "version": 1,
+ "minor_version": 4,
+ "key": "swizzle.data",
+ "data": {
+  "bars": {
+   "146221b9cc644438bb3b69cd2aa2de91": {
+    "id": "146221b9cc644438bb3b69cd2aa2de91",
+    "name": "Bar",
+    "icon": "mdi:glass-cocktail",
+    "away": false,
+    "notes": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": null
+   },
+   "58017c72e1124b9692b11ec4a8372cea": {
+    "id": "58017c72e1124b9692b11ec4a8372cea",
+    "name": "Patio",
+    "icon": "mdi:umbrella",
+    "away": false,
+    "notes": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   },
+   "f4c083402fc04d76b33c32c9081f4388": {
+    "id": "f4c083402fc04d76b33c32c9081f4388",
+    "name": "Cellar",
+    "icon": "mdi:glass-cocktail",
+    "away": true,
+    "notes": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   }
+  },
+  "ingredients": {
+   "69ee1a838d7140bc86b1267243e25bbd": {
+    "id": "69ee1a838d7140bc86b1267243e25bbd",
+    "name": "Pepper vodka",
+    "parent_id": "vodka",
+    "kind": "spirit",
+    "abv": 38,
+    "glass": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   }
+  },
+  "ingredient_overrides": {
+   "lager": {
+    "id": "lager",
+    "glass": "mug"
+   }
+  },
+  "items": {
+   "ac53473f2eb548d78313efb0d4a52656": {
+    "id": "ac53473f2eb548d78313efb0d4a52656",
+    "bar_id": "146221b9cc644438bb3b69cd2aa2de91",
+    "ingredient_id": "london_dry_gin",
+    "label": "House gin",
+    "producer": null,
+    "vintage": null,
+    "abv": 43.1,
+    "status": "have",
+    "spares": 2,
+    "count": null,
+    "bought_on": null,
+    "opened_on": "2026-11-02",
+    "best_before": null,
+    "location": "d6e4aee2e391475894add7e105d2bf17",
+    "serve": false,
+    "glass": null,
+    "glass_text": null,
+    "notes": "The green one",
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   },
+   "b4d7f4ef31a0410eb0b0de7ca9b66581": {
+    "id": "b4d7f4ef31a0410eb0b0de7ca9b66581",
+    "bar_id": "146221b9cc644438bb3b69cd2aa2de91",
+    "ingredient_id": "campari",
+    "label": null,
+    "producer": null,
+    "vintage": null,
+    "abv": null,
+    "status": "low",
+    "spares": 0,
+    "count": null,
+    "bought_on": null,
+    "opened_on": null,
+    "best_before": null,
+    "location": null,
+    "serve": false,
+    "glass": null,
+    "glass_text": null,
+    "notes": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   },
+   "a8dda5ffaeec4bada0d9a540f5144d2d": {
+    "id": "a8dda5ffaeec4bada0d9a540f5144d2d",
+    "bar_id": "146221b9cc644438bb3b69cd2aa2de91",
+    "ingredient_id": "sweet_vermouth",
+    "label": null,
+    "producer": null,
+    "vintage": null,
+    "abv": null,
+    "status": "have",
+    "spares": 0,
+    "count": null,
+    "bought_on": null,
+    "opened_on": "2026-12-01",
+    "best_before": null,
+    "location": null,
+    "serve": true,
+    "glass": null,
+    "glass_text": null,
+    "notes": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   },
+   "5dd320256b464ff19da91655a5db6b78": {
+    "id": "5dd320256b464ff19da91655a5db6b78",
+    "bar_id": null,
+    "ingredient_id": "lime",
+    "label": null,
+    "producer": null,
+    "vintage": null,
+    "abv": null,
+    "status": "have",
+    "spares": 0,
+    "count": 5,
+    "bought_on": "2026-12-28",
+    "opened_on": null,
+    "best_before": null,
+    "location": null,
+    "serve": false,
+    "glass": null,
+    "glass_text": null,
+    "notes": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   },
+   "752f01a54b764213bba4a0689e1c0606": {
+    "id": "752f01a54b764213bba4a0689e1c0606",
+    "bar_id": null,
+    "ingredient_id": "lemon",
+    "label": null,
+    "producer": null,
+    "vintage": null,
+    "abv": null,
+    "status": "out",
+    "spares": 0,
+    "count": null,
+    "bought_on": null,
+    "opened_on": null,
+    "best_before": null,
+    "location": null,
+    "serve": false,
+    "glass": null,
+    "glass_text": null,
+    "notes": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   },
+   "64f3825f67a9427c82b0627ffa11c18d": {
+    "id": "64f3825f67a9427c82b0627ffa11c18d",
+    "bar_id": "58017c72e1124b9692b11ec4a8372cea",
+    "ingredient_id": "lager",
+    "label": "Lager",
+    "producer": null,
+    "vintage": null,
+    "abv": null,
+    "status": "have",
+    "spares": 0,
+    "count": 6,
+    "bought_on": null,
+    "opened_on": null,
+    "best_before": "2027-05-01",
+    "location": null,
+    "serve": true,
+    "glass": null,
+    "glass_text": null,
+    "notes": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   },
+   "2928b7ec9eb1412895e13a8a63e50578": {
+    "id": "2928b7ec9eb1412895e13a8a63e50578",
+    "bar_id": "58017c72e1124b9692b11ec4a8372cea",
+    "ingredient_id": "rioja",
+    "label": "Reserva",
+    "producer": "Bodega",
+    "vintage": 2018,
+    "abv": null,
+    "status": "have",
+    "spares": 0,
+    "count": null,
+    "bought_on": null,
+    "opened_on": null,
+    "best_before": null,
+    "location": null,
+    "serve": true,
+    "glass": "large_red",
+    "glass_text": null,
+    "notes": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   },
+   "385ab777ac5e4a11af4a5688a8a5e589": {
+    "id": "385ab777ac5e4a11af4a5688a8a5e589",
+    "bar_id": "146221b9cc644438bb3b69cd2aa2de91",
+    "ingredient_id": "69ee1a838d7140bc86b1267243e25bbd",
+    "label": null,
+    "producer": null,
+    "vintage": null,
+    "abv": null,
+    "status": "have",
+    "spares": 0,
+    "count": null,
+    "bought_on": null,
+    "opened_on": null,
+    "best_before": null,
+    "location": null,
+    "serve": false,
+    "glass": null,
+    "glass_text": null,
+    "notes": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   },
+   "3ba117259afe425a9941c3363c72db23": {
+    "id": "3ba117259afe425a9941c3363c72db23",
+    "bar_id": "146221b9cc644438bb3b69cd2aa2de91",
+    "ingredient_id": "cola",
+    "label": null,
+    "producer": null,
+    "vintage": null,
+    "abv": null,
+    "status": "have",
+    "spares": 0,
+    "count": null,
+    "bought_on": null,
+    "opened_on": null,
+    "best_before": null,
+    "location": null,
+    "serve": true,
+    "glass": "other",
+    "glass_text": "The old mug",
+    "notes": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   }
+  },
+  "drinks": {
+   "834ec9f6ba484573a678a9d090be957f": {
+    "id": "834ec9f6ba484573a678a9d090be957f",
+    "name": "Garden Fizz",
+    "aliases": [
+     "GF"
+    ],
+    "families": [
+     "fizz"
+    ],
+    "riff_of": "gin_fizz",
+    "house_version_id": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   }
+  },
+  "drink_overrides": {
+   "negroni": {
+    "id": "negroni",
+    "house_version_id": "d8d2c54617bf4f3588db0410707fdbf4"
+   },
+   "bloody_mary": {
+    "id": "bloody_mary",
+    "hidden": true
+   }
+  },
+  "versions": {
+   "7fbda4579208421d854021e4e5fe7283": {
+    "id": "7fbda4579208421d854021e4e5fe7283",
+    "name": "First",
+    "based_on": null,
+    "source": null,
+    "method": "shake",
+    "glass": "highball",
+    "glass_text": null,
+    "ice": "cubes",
+    "serves": 1,
+    "lines": [
+     {
+      "ingredient_id": "gin",
+      "amount": 1.5,
+      "unit": "oz",
+      "how": null,
+      "optional": false,
+      "item_id": "ac53473f2eb548d78313efb0d4a52656",
+      "note": null
+     },
+     {
+      "ingredient_id": "soda_water",
+      "amount": null,
+      "unit": "top_up",
+      "how": null,
+      "optional": false,
+      "item_id": null,
+      "note": null
+     }
+    ],
+    "garnish": [
+     {
+      "ingredient_id": "mint",
+      "amount": 1,
+      "unit": "sprig",
+      "how": null,
+      "optional": true,
+      "item_id": null,
+      "note": null
+     }
+    ],
+    "notes": "Slap the mint",
+    "drink_id": "834ec9f6ba484573a678a9d090be957f",
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   },
+   "d8d2c54617bf4f3588db0410707fdbf4": {
+    "id": "d8d2c54617bf4f3588db0410707fdbf4",
+    "name": "Less bitter",
+    "based_on": "negroni.classic",
+    "source": null,
+    "method": "stir",
+    "glass": "rocks",
+    "glass_text": null,
+    "ice": "one_large",
+    "serves": 1,
+    "lines": [
+     {
+      "ingredient_id": "gin",
+      "amount": 40,
+      "unit": "ml",
+      "how": null,
+      "optional": false,
+      "item_id": null,
+      "note": null
+     },
+     {
+      "ingredient_id": "campari",
+      "amount": 20,
+      "unit": "ml",
+      "how": null,
+      "optional": false,
+      "item_id": null,
+      "note": null
+     },
+     {
+      "ingredient_id": "sweet_vermouth",
+      "amount": 30,
+      "unit": "ml",
+      "how": null,
+      "optional": false,
+      "item_id": null,
+      "note": null
+     }
+    ],
+    "garnish": [],
+    "notes": null,
+    "drink_id": "negroni",
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   }
+  },
+  "pours": {},
+  "menus": {},
+  "wants": {
+   "b41dc79d5dd8427297a008d4491433ad": {
+    "id": "b41dc79d5dd8427297a008d4491433ad",
+    "drink_id": "last_word",
+    "text": null,
+    "note": "Needs Chartreuse",
+    "done_on": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   },
+   "cf76f8331c0547b4a3e9c29322a881d5": {
+    "id": "cf76f8331c0547b4a3e9c29322a881d5",
+    "drink_id": null,
+    "text": "That smoked beer",
+    "note": null,
+    "done_on": null,
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   },
+   "b073bc847f00443fa2374fc7dea75018": {
+    "id": "b073bc847f00443fa2374fc7dea75018",
+    "drink_id": "834ec9f6ba484573a678a9d090be957f",
+    "text": null,
+    "note": null,
+    "done_on": "2026-12-30",
+    "created_at": "2026-12-30T09:30:55+00:00",
+    "updated_at": "2026-12-30T09:30:55+00:00",
+    "created_by": "user-1"
+   }
+  },
+  "settings": {
+   "locations": [
+    {
+     "id": "d6e4aee2e391475894add7e105d2bf17",
+     "name": "Shelf"
+    },
+    {
+     "id": "2fe7049ee72544fc8d37e241d966e066",
+     "name": "Fridge"
+    },
+    {
+     "id": "22b54d443bcc401b81ccff6c189b324b",
+     "name": "Freezer"
+    }
+   ],
+   "units": "cl",
+   "read_only_users": [
+    "guest-1"
+   ]
+  }
+ }
+}

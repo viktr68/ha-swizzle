@@ -7,7 +7,7 @@ raise `SwizzleError` before they change anything, so a refused change leaves no 
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -29,6 +29,11 @@ ITEM_DEFAULTS: Record = {
     "status": "have",
     "spares": 0,
     "count": None,
+    "size_ml": None,  # one bottle (SPEC §6a, all optional)
+    "remaining_ml": None,  # in the open one; the spares are full
+    "empty_g": None,
+    "full_g": None,
+    "amount_at": None,  # since when the amount or the count is right: when somebody last said so
     "bought_on": None,
     "opened_on": None,
     "best_before": None,
@@ -37,11 +42,18 @@ ITEM_DEFAULTS: Record = {
     "glass": None,  # as its style says (SPEC §4b)
     "glass_text": None,
     "notes": None,
+    "photo_ids": [],
 }
 # What makes two items the same thing at two bars (SPEC §4, Item: moving).
 SAME_THING = ("ingredient_id", "label", "producer", "vintage")
 # What part of an item takes along to a bar that doesn't have it yet.
-IDENTITY = (*SAME_THING, "abv", "serve", "glass", "glass_text", "bought_on", "best_before")
+IDENTITY = (
+    *(*SAME_THING, "abv", "serve", "glass", "glass_text", "bought_on", "best_before"),
+    *("size_ml", "empty_g", "full_g"),
+)
+# What was in the bottle that is in use, and when that was known.
+CONTENTS = ("status", "count", "remaining_ml", "amount_at", "bought_on", "opened_on", "best_before")
+WEIGHTS = ("empty_g", "full_g")
 
 
 # --- First run -------------------------------------------------------------
@@ -96,6 +108,10 @@ def delete_bar(data: Data, bar_id: str) -> None:
         raise SwizzleError("last_bar")
     if any(item["bar_id"] == bar_id for item in data["items"].values()):
         raise SwizzleError("bar_has_items")
+    for pour in data["pours"].values():
+        if pour["bar_id"] == bar_id:
+            pour["bar_id"] = None
+            pour["gone"] = {**(pour["gone"] or {}), "bar": bar["name"]}
     del data["bars"][bar_id]
 
 
@@ -126,9 +142,8 @@ def save_ingredient(data: Data, values: Record, ingredient_id: str | None, user_
     """Make one of the user's own ingredients, or change it. One under another is of its kind."""
     own = data["ingredients"]
     current = records.get(own, ingredient_id) if ingredient_id is not None else {}
-    merged = {"name": None, "parent_id": None, "kind": None, "abv": None, "glass": None} | {
-        key: current[key] for key in ("name", "parent_id", "kind", "abv", "glass") if key in current
-    }
+    fields = ("name", "parent_id", "kind", "abv", "glass", "density")
+    merged = {key: current.get(key) for key in fields}
     merged |= values
     if not merged["name"]:
         raise SwizzleError("name_missing")
@@ -150,17 +165,28 @@ def save_ingredient(data: Data, values: Record, ingredient_id: str | None, user_
     return current
 
 
-def set_glass(data: Data, ingredient_id: str, glass: str | None) -> Record:
-    """What a style is served in (SPEC §4b). None: as built in, or as what is above it says."""
+def _say(data: Data, ingredient_id: str, key: str, value: Any) -> Record:
+    """What the user says of an ingredient, also a built-in one. None: as it was."""
     if (own := data["ingredients"].get(ingredient_id)) is not None:
-        return records.changed(own, {"glass": glass})
+        return records.changed(own, {key: value})
     records.get(catalog.INGREDIENTS, ingredient_id)
     overrides = data["ingredient_overrides"]
-    if glass is None:
+    kept = {k: v for k, v in {**overrides.get(ingredient_id, {}), key: value}.items() if v is not None and k != "id"}
+    if kept:
+        overrides[ingredient_id] = {"id": ingredient_id, **kept}
+    else:
         overrides.pop(ingredient_id, None)
-        return {"id": ingredient_id, "glass": None}
-    overrides[ingredient_id] = {"id": ingredient_id, "glass": glass}
-    return overrides[ingredient_id]
+    return {"id": ingredient_id, key: value, **kept}
+
+
+def set_glass(data: Data, ingredient_id: str, glass: str | None) -> Record:
+    """What a style is served in (SPEC §4b). None: as built in, or as what is above it says."""
+    return _say(data, ingredient_id, "glass", glass)
+
+
+def set_density(data: Data, ingredient_id: str, density: float | None) -> Record:
+    """Grams per ml, for weighing (SPEC §6a). None: as built in, or as what is above it says."""
+    return _say(data, ingredient_id, "density", density)
 
 
 def recipe_lines(data: Data) -> Iterator[Record]:
@@ -170,12 +196,22 @@ def recipe_lines(data: Data) -> Iterator[Record]:
         yield from version["garnish"]
 
 
+def _poured_lines(data: Data) -> Iterator[Record]:
+    """Every ingredient the log speaks of: what was made another way, and what is gone from the bar."""
+    for pour in data["pours"].values():
+        if changes := pour["changes"]:
+            yield from changes["lines"]
+            yield from changes["garnish"]
+        if (pour["gone"] or {}).get("ingredient_id"):
+            yield pour["gone"]
+
+
 def delete_ingredient(data: Data, ingredient_id: str) -> None:
     """Delete one of the user's own ingredients that nothing uses."""
     records.get(data["ingredients"], ingredient_id)
     if any(i["ingredient_id"] == ingredient_id for i in data["items"].values()) or any(
         i["parent_id"] == ingredient_id for i in data["ingredients"].values()
-    ) or any(line["ingredient_id"] == ingredient_id for line in recipe_lines(data)):
+    ) or any(line["ingredient_id"] == ingredient_id for line in (*recipe_lines(data), *_poured_lines(data))):
         raise SwizzleError("ingredient_in_use")
     del data["ingredients"][ingredient_id]
 
@@ -199,15 +235,111 @@ def _check_item(data: Data, values: Record) -> None:
 
 
 def _agree(item: Record) -> Record:
-    """Nothing left to count is out, and what is out has nothing left to count. Only a glass in
-    the user's own words has words."""
+    """Nothing left is out, and what is out has nothing left. Only a glass in the user's own words
+    has words, and what is counted isn't measured too."""
     if item["glass"] != "other":
         item["glass_text"] = None
-    if item["count"] == 0:
+    if item["count"] is not None or not item["size_ml"]:
+        item["remaining_ml"] = None
+    elif item["remaining_ml"] is not None:
+        item["remaining_ml"] = min(item["remaining_ml"], item["size_ml"])
+    if item["count"] == 0 or item["remaining_ml"] == 0:
         item["status"] = "out"
-    elif item["status"] == "out" and item["count"] is not None:
-        item["count"] = 0
+    elif item["status"] == "out":
+        for left in ("count", "remaining_ml"):
+            if item[left] is not None:
+                item[left] = 0
     return item
+
+
+def _again(item: Record, values: Record) -> Record:
+    """What follows when something that was out isn't any more: some again that isn't counted, and
+    a full bottle where the amount is kept track of. And an amount means there is some."""
+    if item["status"] == "out" and values.get("remaining_ml") and "status" not in values:
+        values = {**values, "status": "have"}
+    if values.get("status", "out") == "out" or item["status"] != "out":
+        return values
+    if item["count"] == 0 and "count" not in values:
+        values = {**values, "count": None}
+    if item["remaining_ml"] == 0 and "remaining_ml" not in values:
+        values = {**values, "remaining_ml": values.get("size_ml") or item["size_ml"]}
+    return values
+
+
+def _same_text(one: str | None, other: str | None) -> bool:
+    return (one or "").strip().casefold() == (other or "").strip().casefold()
+
+
+def _remembered(data: Data, item: Record) -> Record | None:
+    """What a bottle of the same brand and size weighed (SPEC §6a). Without a brand, nothing says it
+    is the same bottle."""
+    if not item["label"] or not item["size_ml"]:
+        return None
+    return next(
+        (
+            one
+            for one in data["bottles"].values()
+            if one["ingredient_id"] == item["ingredient_id"]
+            and one["size_ml"] == item["size_ml"]
+            and _same_text(one["label"], item["label"])
+        ),
+        None,
+    )
+
+
+def _remember(data: Data, item: Record) -> None:
+    """Keep what this bottle weighs for the next one like it."""
+    if not item["label"] or not item["size_ml"]:
+        return
+    weights = {key: item[key] for key in WEIGHTS}
+    known = _remembered(data, item)
+    if not any(weights.values()):
+        if known is not None:
+            del data["bottles"][known["id"]]
+    elif known is not None:
+        records.changed(known, weights)
+    else:
+        one = records.new({key: item[key] for key in ("ingredient_id", "label", "size_ml")} | weights, None)
+        data["bottles"][one["id"]] = one
+
+
+def _recalled(data: Data, item: Record) -> Record:
+    known = _remembered(data, item)
+    return {key: known[key] if known else None for key in WEIGHTS}
+
+
+def resized(data: Data, item: Record, size_ml: float) -> Record:
+    """The same thing in a bottle of another size, which weighs something else."""
+    other = {**item, "size_ml": size_ml}
+    return other | _recalled(data, other)
+
+
+def _weighed(data: Data, item: Record, before: Record | None, values: Record) -> None:
+    """Keep a bottle's weights right when what it is changes."""
+    if any(key in values for key in WEIGHTS):
+        _remember(data, item)
+        return
+    if before is not None and before["size_ml"] != item["size_ml"]:
+        item.update({key: None for key in WEIGHTS})
+    if item["empty_g"] is None and item["full_g"] is None:
+        item.update(_recalled(data, item))
+    elif before is not None and any(before[key] != item[key] for key in ("label", "ingredient_id")):
+        _remember(data, item)
+
+
+def _said_now() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+def _stamp(item: Record, before: Record | None, values: Record) -> None:
+    """Since when what is left is right (SPEC §6a): a pour made before that lowers nothing, and one
+    that is taken back puts nothing back, since whoever looked has seen what it took."""
+    if "amount_at" in values:
+        return
+    before = before or ITEM_DEFAULTS
+    weighed_again = values.get("remaining_ml") is not None  # and found to be the same
+    if weighed_again or any(item[key] != before[key] for key in ("count", "remaining_ml", "size_ml")):
+        item["amount_at"] = _said_now()
 
 
 def save_item(data: Data, values: Record, item_id: str | None, user_id: str | None) -> Record:
@@ -215,12 +347,17 @@ def save_item(data: Data, values: Record, item_id: str | None, user_id: str | No
     if item_id is not None:
         item = records.get(data["items"], item_id)
         _check_item(data, values)
-        if item["count"] == 0 and values.get("status", "out") != "out" and "count" not in values:
-            values = {**values, "count": None}  # some again, not counted
-        return _agree(records.changed(item, values))
+        before = dict(item)
+        _agree(records.changed(item, _again(item, values)))
+        _weighed(data, item, before, values)
+        _stamp(item, before, values)
+        return item
     values = {**ITEM_DEFAULTS, **values}
+    values["photo_ids"] = list(values["photo_ids"])
     _check_item(data, values)
     item = _agree(records.new(values, user_id))
+    _weighed(data, item, None, {key: values[key] for key in WEIGHTS if values[key] is not None})
+    _stamp(item, None, {key: value for key, value in values.items() if value is not None})
     data["items"][item["id"]] = item
     return item
 
@@ -249,7 +386,10 @@ def open_spare(data: Data, item_id: str, today: date) -> Record:
     item = records.get(data["items"], item_id)
     if item["spares"] < 1:
         raise SwizzleError("no_spares")
-    return records.changed(item, {"spares": item["spares"] - 1, "status": "have", "opened_on": today.isoformat()})
+    values = {"spares": item["spares"] - 1, "status": "have", "opened_on": today.isoformat()}
+    if item["remaining_ml"] is not None:
+        values |= {"remaining_ml": item["size_ml"], "amount_at": _said_now()}
+    return records.changed(item, values)
 
 
 def delete_item(data: Data, item_id: str) -> None:
@@ -259,11 +399,22 @@ def delete_item(data: Data, item_id: str) -> None:
 
 
 def _replace_item(data: Data, item_id: str, by: str | None) -> None:
-    """Take an item away. Recipes that ask for that very bottle ask for `by`, or for any."""
-    for line in recipe_lines(data):
-        if line["item_id"] == item_id:
+    """Take an item away. Recipes that ask for that very bottle ask for `by`, or for any. The log
+    speaks of `by`, or remembers what it was."""
+    for line in (*recipe_lines(data), *_poured_lines(data)):
+        if line.get("item_id") == item_id:
             line["item_id"] = by
-    del data["items"][item_id]
+    gone = data["items"].pop(item_id)
+    for pour in data["pours"].values():
+        if pour["item_id"] == item_id:
+            pour["item_id"] = by
+            if by is None:
+                pour["gone"] = {**(pour["gone"] or {}), **{key: gone[key] for key in SAME_THING}}
+        if by is None:
+            pour["items_used"] = [one for one in pour["items_used"] if one["item_id"] != item_id]
+        for used in pour["items_used"]:
+            if used["item_id"] == item_id:
+                used["item_id"] = by
 
 
 def thing(item: Record) -> tuple[Any, ...]:
@@ -271,23 +422,35 @@ def thing(item: Record) -> tuple[Any, ...]:
     return tuple(v.strip().casefold() if isinstance(v := item[f], str) else v for f in SAME_THING)
 
 
-def _is_open(item: Record) -> bool:
-    return item["opened_on"] is not None or item["status"] == "low"
+def is_open(item: Record) -> bool:
+    """Whether the bottle in use has been opened, as far as anyone has said."""
+    begun = item["remaining_ml"] is not None and item["remaining_ml"] < item["size_ml"]
+    return item["opened_on"] is not None or item["status"] == "low" or begun
+
+
+def _fits_with(item: Record, other: Record) -> bool:
+    """The same thing, as far as anyone has said in the same size."""
+    sizes = {item["size_ml"], other["size_ml"]} - {None}
+    return thing(item) == thing(other) and len(sizes) < 2
 
 
 def _arrive(there: Record, moved: Record) -> None:
     """Add what is moved to the same thing at the other bar."""
     if there["status"] == "out":
-        values = {f: moved[f] for f in ("status", "count", "bought_on", "opened_on", "best_before")}
+        values = {f: moved[f] for f in CONTENTS}
         records.changed(there, values | {"spares": there["spares"] + moved["spares"]})
     elif there["count"] is not None and moved["count"] is not None:
-        records.changed(there, {"count": there["count"] + moved["count"], "spares": there["spares"] + moved["spares"]})
+        count = {"count": there["count"] + moved["count"], "amount_at": _said_now()}
+        records.changed(there, {**count, "spares": there["spares"] + moved["spares"]})
     elif there["count"] is not None or moved["count"] is not None:
         # One of them isn't counted, so together they aren't either.
         records.changed(there, {"count": None, "spares": there["spares"] + moved["spares"]})
     else:
         bottle = 0 if moved["status"] == "out" else 1
         records.changed(there, {"spares": there["spares"] + moved["spares"] + bottle})
+    # What one of them knows of the bottle, both do now.
+    there.update({f: moved[f] for f in ("size_ml", *WEIGHTS) if there[f] is None})
+    there["photo_ids"] = list(dict.fromkeys([*there["photo_ids"], *moved["photo_ids"]]))
 
 
 def move_item(
@@ -305,7 +468,7 @@ def move_item(
     if item["bar_id"] == bar_id:
         raise SwizzleError("same_bar")
     there = next(
-        (i for i in items.values() if i["bar_id"] == bar_id and thing(i) == thing(item)), None
+        (i for i in items.values() if i["bar_id"] == bar_id and _fits_with(i, item)), None
     )
     counted = item["count"] is not None
     if quantity is not None:
@@ -316,7 +479,7 @@ def move_item(
 
     if quantity is None:
         # Two open bottles stay two items: a spare is an unopened one.
-        if there is None or (there["status"] != "out" and not counted and _is_open(item)):
+        if there is None or (there["status"] != "out" and not counted and is_open(item)):
             # A place is within a bar, so it stays behind.
             return records.changed(item, {"bar_id": bar_id, "location": None})
         _arrive(there, item)
@@ -326,9 +489,11 @@ def move_item(
         return there
 
     part = {**ITEM_DEFAULTS, **{f: item[f] for f in IDENTITY}, "bar_id": bar_id}
-    part |= {"count": quantity} if counted else {"spares": quantity - 1}
+    part |= {"count": quantity, "amount_at": _said_now()} if counted else {"spares": quantity - 1}
+    if item["remaining_ml"] is not None:
+        part |= {"remaining_ml": item["size_ml"], "amount_at": _said_now()}  # a spare is full
     left = {"count": item["count"] - quantity} if counted else {"spares": item["spares"] - quantity}
-    _agree(records.changed(item, left))
+    _agree(records.changed(item, left | {"amount_at": _said_now()} if counted else left))
     if there is None:
         return save_item(data, part, None, user_id)
     _arrive(there, part)
