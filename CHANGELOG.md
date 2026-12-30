@@ -21,4 +21,10 @@ Each version here is a GitHub release whose tag equals the `version` in `custom_
 - Shopping: what has run out, and which purchase would open up the most drinks.
 - Want to make: a list for the household of drinks to try, or a beer or wine by name. Swizzle marks a drink there when you can make it, and sends the event `swizzle_want_ready`.
 - Sensors for drinks ready to make, drinks one purchase away, what is running low and what is out.
-- Log and Menus are still empty.
+- The Log: tap Made it on a drink or while you make it, or log a beer or a glass of wine from Tonight. Each one can have stars with halves from everyone at home, a note, who it was for, and photos. Correct or delete it, and what it took from the bar is put back.
+- Made it differently this time? Write down what you changed, and save it as a new version if you liked it.
+- Favourites, and filters for them and for drinks you haven't made yet.
+- How much is left in a bottle, for those who want to know: type it, set it by eye on a drawing, or weigh it in grams or ounces, also with a scale in Home Assistant. Drinks you log lower it, and a drink that needs more than is left is shown as one short.
+- Photos of drinks and bottles. They are kept in Home Assistant's config folder and shown only to who is signed in.
+- Logging a drink ticks it off the Want to make list, and sends the event `swizzle_pour_logged`.
+- Menus is still empty.

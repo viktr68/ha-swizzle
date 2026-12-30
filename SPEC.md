@@ -1,7 +1,7 @@
 # Swizzle — spec
 
 **Swizzle: home bar, recipes and drink log for Home Assistant.**
-Status: v0.1 draft, 2026-12-29. Owner: viktr68. Phases 0 to 3 (§13), the skeleton, the Bar, the Drinks and matching, are built and not yet reviewed. No questions are open: the name and nine others in §12 were settled on 2026-12-29, and several bars in one home (Q11), weighing bottles (Q12), the guest page (Q6, changed), beer and wine served as they are (Q13, changing Q4), nine ideas from Vitola (Q14), glasses (Q15), every language Vitola has by 1.0 (Q9, firmed up) and soft drinks and water served as they are (Q13, widened) on 2026-12-30. This file is still the thing to mark up.
+Status: v0.1 draft, 2026-12-29. Owner: viktr68. Phases 0 to 4 (§13), the skeleton, the Bar, the Drinks, matching, and the log with amounts, are built and not yet reviewed. No questions are open: the name and nine others in §12 were settled on 2026-12-29, and several bars in one home (Q11), weighing bottles (Q12), the guest page (Q6, changed), beer and wine served as they are (Q13, changing Q4), nine ideas from Vitola (Q14), glasses (Q15), every language Vitola has by 1.0 (Q9, firmed up) and soft drinks and water served as they are (Q13, widened) on 2026-12-30. This file is still the thing to mark up.
 
 ---
 
@@ -59,7 +59,7 @@ Same shape as Vitola, in its own repository.
 |---|---|---|
 | User data | `helpers.storage.Store` JSON at `.storage/swizzle.data`, schema-versioned with migrations | Bars, items, the user's drinks and versions, pours, menus, the Want to make list, evenings, blind tests, settings. |
 | Built-in data | JSON files shipped inside the integration: ingredients and recipes | **Read-only and separate from user data**, so a release can add or correct recipes without touching anything the user wrote. Built-in records have fixed ids. The names of built-in drinks, versions, sources and glasses are translated like the ingredients' names. |
-| Photos | `/config/swizzle/photos/<uuid>.<ext>` + thumbnails, served by an auth-required view with signed paths | Never under `www/`. Resized, re-encoded, EXIF removed. Same as Vitola. One exception to the login: the guest page serves the photos of what is on its menu through its own view, while its link lives (§7b). |
+| Photos | `/config/swizzle/photos/<uuid>.jpg` + thumbnails, served by an auth-required view with signed paths | Never under `www/`. JPEG, PNG or WebP of at most 15 MB goes in; it is checked by its content, made at most 2048 px (480 px for the thumbnail), re-encoded as JPEG, and EXIF is removed. A photo belongs to one drink, item or pour, at most 20 on each. It is deleted when nothing refers to it any more; an upload that was never put anywhere, after a day. One exception to the login: the guest page serves the photos of what is on its menu through its own view, while its link lives (§7b). |
 | API for the panel | Websocket commands `swizzle/*` | Any HA user; an admin can make chosen users read-only (§10). |
 | Guest page | One read-only page outside HA's login, behind a random link that ends (§7b) | Off until a user starts it. The only thing Swizzle serves without a login, apart from the panel's own code files. |
 | Actions | `swizzle.what_can_i_make`, `swizzle.get_recipe`, `swizzle.suggest`, `swizzle.log_pour`, `swizzle.add_item`, `swizzle.set_item_status`, `swizzle.add_to_shopping_list` — all return response data | So automations, scripts and voice can drive it. |
@@ -139,6 +139,16 @@ A **line**: `ingredient_id`, `amount`, `unit`, `how` (optional: muddle, float or
 
 A pour with changes offers **Save as a new version**. That is how most versions will come to exist: make it, tweak it, like it, keep it.
 
+Settled while building it (Phase 4):
+
+- **`servings` is the number of drinks**, not how many times the recipe: a punch for eight made once is 8. For something served as it is, it is how many glasses, bottles or cans.
+- **`rating` is stored as `ratings`,** one number per user. `changes` holds the whole list of lines and garnish as they were made, and nothing when they are the recipe's own.
+- **Correcting a pour** puts back what it took and takes it again, from the same bottle as long as that still fits. Deleting it puts it back. The exception: when somebody has said since how much is left (typed, weighed or counted), that is right already and is left alone. For the same reason a pour dated before the last weighing lowers nothing.
+- **What is deleted stays readable in the log.** When a drink, version, item or bar goes, its pours keep its name.
+- **Saved as a new version,** the pour is then a pour of that version, without changes.
+- **Logging a drink on the Want to make list ticks it off.** Deleting its only pour puts it back on the list.
+- `made_on` can't be in the future. `evening_id` comes with evenings (Phase 7).
+
 ### Menu
 
 `name`, `entries` (ordered; each a version, or an item served as it is), `only_makeable`, `notes`. For the tablet at the bar and for planning an evening (§7).
@@ -151,7 +161,7 @@ Not everything at a bar is mixed. An item can be marked **served as it is** (`se
 - **A glass of water is always there.** Tap water is a staple (§5), not an item, and it is served as it is: it has a place in Tonight and on the guest page with the soft drinks, is never out unless the staple is marked out, and can be asked for like anything else (§7b). It is not logged and lowers nothing. The host can take it off the guest menu like any other entry. Bottled water, still or sparkling, is an ordinary item.
 - **The style is the ingredient** (*Beer › IPA*, *Red wine › Rioja*), so the tree, search and filters work as they do for everything else. The built-in tree has the common styles; the user adds their own. `label` is the name, and `producer` and `vintage` are there for those who want them.
 - **When it can be served.** On hand and not out. At another bar in use, it is "ready if you fetch". It is never "short", and never in "buy next", which is about ingredients.
-- **Logging one** is a pour with an `item_id`: a glass, or a bottle or can. It takes the same rating, notes, photos and "for" as any pour. A can or bottle lowers the `count`, when there is one. A glass lowers `remaining_ml`, when that is tracked, by a glass size set once in Settings (wine 150 ml, soft drinks and water 250 ml, unless changed).
+- **Logging one** is a pour with an `item_id`: a glass, or a bottle or can. It takes the same rating, notes, photos and "for" as any pour. A can or bottle lowers the `count`, when there is one. A glass lowers `remaining_ml`, when that is tracked, by a glass size set once in Settings (wine 150 ml, fortified wine 75 ml, spirits and liqueurs 40 ml, beer and cider 330 ml, soft drinks, juice and water 250 ml, unless changed).
 - **Remembered when it is gone.** An item that has run out stays, with its ratings, so "which IPA was it we liked?" has an answer. Bought again, it goes back to *have*. Ratings of the same thing at two bars are shown together (same ingredient, label, producer and vintage).
 - **Not a cellar** (§1). This is for what is drunk soon. Wine laid down to age is another app's job.
 
@@ -229,7 +239,7 @@ So buying a bag of lemons makes lemon juice, lemon twists and lemon wheels avail
 
 **At another bar.** A line not met at this bar but met by an item at another one that isn't put away makes the drink "ready if you fetch": it names the item and the bar ("the Campari is at the other bar"). Such a line is never counted in "short by N"; only what no bar in use has is short.
 
-**Amounts** matter only where the user tracks them (§6): if an item has `remaining_ml` and it is less than the recipe needs, the line is short ("not enough"). Otherwise having it is enough.
+**Amounts** matter only where the user tracks them (§6): if an item has `remaining_ml` and it is less than the recipe needs, the line is short ("not enough"). Otherwise having it is enough. Unopened spares count as full bottles. Two lines that ask for the same thing share what is there, whichever order they are written in. A bottle with enough goes before one without, and enough at another bar is something to fetch. A top up needs only that something is left. What there isn't enough of is something to buy, like what there is none of. This is about the recipe made once, also when the Make screen shows it several times over.
 
 **Past its best.** An item past its freshness window still counts, with a flag on the drink ("the vermouth was opened 4 months ago"). Swizzle warns; it doesn't decide what is drinkable.
 
@@ -243,7 +253,7 @@ Decided (Q2): **the default is have / low / out, not millilitres.** Measuring ev
 
 | Kind | Tracked by | Notes |
 |---|---|---|
-| Spirits, liqueurs | status; `remaining_ml` optional per bottle, typed, weighed or set by eye (§6a) | With an amount set, logging a pour lowers it. Without, nothing changes on a pour. |
+| Spirits, liqueurs | status; `remaining_ml` optional per bottle, typed, weighed or set by eye (§6a) | With an amount set, logging a pour lowers it. Without, nothing changes on a pour. Wine, beer, syrups, juice and mixers can have an amount too; bitters can't. |
 | Fortified wine, wine, cream liqueurs | status + `opened_on`; `spares` for unopened bottles | Freshness window from the ingredient (vermouth, sherry, an open bottle of wine). |
 | Beer and cider | status, or `count` of cans or bottles; `best_before` optional | Flagged when the date is close or has passed. |
 | Bitters | status only | A dash never empties a bottle in a way worth counting. |
@@ -271,23 +281,46 @@ For those who want it, and never asked of anyone else. A bottle with a `size_ml`
 
 With both weights known, the amount is simply how far between them the bottle is, and no density is needed. The weights are remembered for the next bottle with the same ingredient, label and size.
 
-- **Density.** Spirits are a little lighter than water (about 0.95 g per ml at 40 %), syrups and sweet liqueurs heavier. Defaults ship per ingredient and are editable. They need checking against good sources before release.
+- **Density.** Spirits are a little lighter than water (about 0.95 g per ml at 40 %), syrups and sweet liqueurs heavier. Defaults ship per ingredient and are editable. See the table below.
 - **Like with like.** Pourers and caps weigh something: weigh the bottle the same way each time. The panel says so once, where the weight is entered.
 - **A weight that can't be right** (under the empty bottle, over the full one) is questioned, not saved. An empty bottle offers *out*.
 - **Between weighings**, logged pours lower the amount as usual, and the next weighing corrects it.
 - **A scale in Home Assistant.** Pick a weight sensor in Settings and the weighing form gets a "read the scale" button. The sensor's own unit (g, kg, oz, lb) is converted. Nothing is read until the user taps it.
 
+Settled while building it (Phase 4):
+
+- **Counted or measured, not both.** Something with a `count` has no `remaining_ml`: clear the count first. It can have a `size_ml`, which is then the size of each.
+- **What a drink takes.** Of a measured bottle, what the recipe says; a top up counts as 60 ml. When the open bottle is finished the next spare is opened, and with none left the item is out. Of counted beer and mixers, as many whole ones as it takes when each is 500 ml or less, and one for each drink when no size is given. A bigger bottle does for several drinks, so it isn't counted down. Counted limes and eggs aren't either.
+- **Nothing left is out,** and what is marked out has nothing left. Bought again, a tracked bottle starts full.
+- **The size** is written in ml or cl, as on the bottle, also in a household that measures in ounces.
+- **What is questioned:** a weight more than 5 g outside what is possible. When the empty weight was worked out from the density, 3 % of the contents is allowed instead, since the density is a figure for the kind, not for this bottle. An empty bottle over 500 g plus 2 g for each ml it holds is not believed, nor two weights that would make the contents lighter than 0.75 or heavier than 1.5 g per ml.
+- **Remembered weights** need a label: without one, the next bottle can be any brand.
+
+**The densities** (g per ml, at about 20 °C). The user's own figure goes first, then the nearest built-in one up the tree, then the kind's.
+
+| What | Figure | Source |
+|---|---|---|
+| Spirits | by strength: 0.948 at 40 % | Ethanol and water at 20 °C, Lange's Handbook of Chemistry (10th ed.) as given on Wikipedia's ethanol data page; checked against Engineering ToolBox and the FAO |
+| Dry, sweet and other vermouth | 1.01, 1.05, 1.03 | FAO/INFOODS Density Database 2.0; "other" is between the two |
+| Sherry, fino, port, dessert wine, wine | 1.00, 0.99, 1.03, 1.03, 1.00 | FAO/INFOODS |
+| Beer and cider, juice, mixers, cola | 1.01, 1.04, 1.02, 1.04 | FAO/INFOODS |
+| Cherry liqueur, advocaat, liqueurs in general | 1.12, 1.09, 1.07 | FAO/INFOODS (liqueurs range from 1.03 to 1.15) |
+| Simple syrup 1:1, rich syrup 2:1 | 1.23, 1.33 | Sucrose tables: Engineering ToolBox, and Brewer's Friend's Brix formula |
+| Grenadine, maple syrup, lime cordial | 1.18, 1.32, 1.10 | FAO/INFOODS; one other page says 1.29 for grenadine |
+| Orange liqueur 1.04, cognac orange 1.03, blue curaçao 1.07, bitter aperitif 1.06, green Chartreuse 1.00, Bénédictine 1.07, herbal bitter 1.01, crème de cassis 1.12, raspberry 1.13, apricot 1.04, melon 1.09, banana 1.08, sloe gin 1.03, crème de cacao 1.12, crème de menthe 1.10, coffee 1.10, amaretto 1.08, hazelnut 1.07, coconut 1.04, sambuca 1.09, cream liqueur 1.05, limoncello 1.08 | as listed | **Less sure:** bartenders' tables (goodcocktails.com, drinksworld.com) that name no source of their own |
+| Aperol, amari, yellow Chartreuse, Galliano, Drambuie, Licor 43, maraschino, crème de mûre, peach, passion fruit, Pimm's, elderflower, violet, ginger, allspice, falernum, Swedish punsch, bianco vermouth, aromatised wines, other sherries, madeira, marsala, sake, agave, honey and other syrups, orgeat, cordials, purées | their kind's, or the nearest one up the tree | **Not confirmed.** Weigh the bottle both full and empty and no density is needed |
+
 ---
 
 ## 7. The panel (screens)
 
-- **Tonight** — the first screen. Ready now, ready with a swap, ready if you fetch something, and one short. With several bars, it is for one bar, picked at the top and remembered on each device; if that bar is put away, the first one in use is shown. Filters: base spirit, family, strong or light, non-alcoholic, favourites, not made yet. A "surprise me" pick among the ready ones. What is served as it is (§4a) comes after the drinks, in groups of its own (Beer and cider; Wine, with fortified wine; Soft drinks and water, with juice and tap water; Other), each of which can be folded away, remembered on the device. Something at another bar is listed as something to fetch, unless the same thing is here. What is on the Want to make list comes first and is marked. Light is under 15 %, strong 15 % and up. The favourites and not-made-yet filters come with the log (Phase 4). "Use these first" (§7c) is at the top when there is something in it.
+- **Tonight** — the first screen. Ready now, ready with a swap, ready if you fetch something, and one short. With several bars, it is for one bar, picked at the top and remembered on each device; if that bar is put away, the first one in use is shown. Filters: base spirit, family, strong or light, non-alcoholic, favourites, not made yet. A "surprise me" pick among the ready ones. What is served as it is (§4a) comes after the drinks, in groups of its own (Beer and cider; Wine, with fortified wine; Soft drinks and water, with juice and tap water; Other), each of which can be folded away, remembered on the device. Something at another bar is listed as something to fetch, unless the same thing is here. What is on the Want to make list comes first and is marked. Light is under 15 %, strong 15 % and up. Favourites are the viewer's own; not made yet means by nobody in the household. "Use these first" (§7c) is at the top when there is something in it.
 - **Drinks** — every drink, with search (name, alias, ingredient) and the same filters. Each row shows its state, at the bar picked in Tonight (the same choice as on the Bar screen).
 - **A drink** — photo, versions as tabs, the house version first; the difference from the version it is based on; the glass (§4b); riffs and what it is a riff of; its state, and at each line what is missing, at another bar, another bottle than the one named, or made on the spot; "More like this" (§7c); past pours. Buttons: Make, Want to make, New version, Set as house version.
 - **Make** — the recipe in large type for a tablet or a phone propped on the bar: amounts, method, glass (drawn, §4b), ice, garnish. A servings control (×1, ×2, ×4…) and a unit switch. **Made it** logs the pour at the bar picked in Tonight, so tracked amounts are lowered on the right bottle.
 - **Bar** — one bar's items by kind or by location, the quick status rows of §6, what is low, out or past its best. With several bars: a picker, a view of everything at once with each item's bar, and moving an item, or one bottle of it, to another bar or sharing it. A bar that is put away is listed last, marked as such.
 - **Shopping** — for all bars together: what is out, at which bar, and whether another bar has it, with a button for having bought it, plus "buy next" (§5): what would open up the most.
-- **Log** — pours, newest first; filter by drink, by what was served as it is, person, rating.
+- **Log** — pours, newest first; filter by drink, by what was served as it is, person, rating (the average of a pour's ratings, or not rated by the viewer). A pour has a page of its own for stars, photos, notes and corrections, and logging a drink opens it. What is served as it is can also be logged from its row in Tonight, a bottle or can of beer and a glass of anything else, without leaving the list.
 - **Want to make**, **Evenings** and **Stats** — §7c.
 - **Menus** — build a menu; print it (§7c); see what it needs that the bar picked lacks; scale it for a number of guests (a later phase).
 - **Settings** — units, the shopping list entity, the scale (§6a), bars, locations, read-only users, export and import.
@@ -383,7 +416,7 @@ Nine ideas carried over from Vitola on 2026-12-30, fitted to drinks. All are wor
 - `sensor.swizzle_one_short` — drinks one purchase away; the best purchases in an attribute.
 - `sensor.swizzle_low` and `sensor.swizzle_out` — item counts over all bars, names and bars in attributes.
 - `sensor.swizzle_past_best` — items past their freshness window; those close to it in an attribute. Comes with freshness (Phase 6).
-- Event `swizzle_pour_logged` (Phase 4; drink, version, bar, who) — for automations: a scene when a drink is made, a light when the limes are gone.
+- Event `swizzle_pour_logged` (`pour_id`; `drink_id`, `drink`, `version_id` and `version`, or `item_id` and `item`; `serving`, `servings`, `bar_id`, `bar`, `made_on`, `user_id`, `who`) — for automations: a scene when a drink is made, a light when the limes are gone.
 - Event `swizzle_want_ready` (`drink_id`, `drink`, and `bars`: the `bar_id` and `bar` of each bar it is ready at) — something on the Want to make list can be made now.
 
 ### 8a. Shopping list
@@ -442,7 +475,7 @@ A household setting: **ml, cl or oz**, defaulting from HA's unit system (metric 
 
 Vitola's rule, carried over: an admin can make chosen HA users read-only. A read-only user sees everything and can log their own pours and rate them; they can score a blind test; they can't change bars, items, recipes, menus, the Want to make list, evenings or settings. Enforced in one place on the server, with a test that fails when a new write command forgets to declare its access.
 
-Ratings and favourites are per user. Recipes, versions and every bar are the household's: there are no private bars.
+Ratings and favourites are per user. A read-only user rates only their own pours, and marks no favourites (settled in Phase 4: "log and rate their own pours and nothing else"). Their pours lower bottles and tick off the Want to make list like anyone's, since that is what happened. Everybody else can correct any pour, but gives only their own rating. Recipes, versions and every bar are the household's: there are no private bars.
 
 Guests on the guest page (§7b) are not HA users and can only look. Starting and ending the page changes what the household shares, so a read-only user can't.
 
