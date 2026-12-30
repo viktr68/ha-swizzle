@@ -1,6 +1,7 @@
 import add, { same as addSame } from "./add.ts";
 import amount, { same as amountSame } from "./amount.ts";
 import bar, { same as barSame } from "./bar.ts";
+import card, { same as cardSame } from "./card.ts";
 import common, { same as commonSame } from "./common.ts";
 import diff, { same as diffSame } from "./diff.ts";
 import drinks, { same as drinksSame } from "./drinks.ts";
@@ -30,12 +31,13 @@ import unitName, { same as unitNameSame } from "./unitName.ts";
 import unitOf, { same as unitOfSame } from "./unitOf.ts";
 import want, { same as wantSame } from "./want.ts";
 
-export const sv = { add, amount, bar, common, diff, drinks, edit, empty, family, glassGroup, how, ice, item, kind, log, made, make, method, nav, occasion, photos, ready, recipe, served, settings, shopping, tonight, unit, unitName, unitOf, want };
+export const sv = { add, amount, bar, card, common, diff, drinks, edit, empty, family, glassGroup, how, ice, item, kind, log, made, make, method, nav, occasion, photos, ready, recipe, served, settings, shopping, tonight, unit, unitName, unitOf, want };
 
 export const same: Record<string, string[]> = {
   add: addSame,
   amount: amountSame,
   bar: barSame,
+  card: cardSame,
   common: commonSame,
   diff: diffSame,
   drinks: drinksSame,

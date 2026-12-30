@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from homeassistant.components.frontend import DATA_PANELS
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL, DATA_PANELS
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 
@@ -28,6 +28,21 @@ async def test_panel_files_are_served(hass: HomeAssistant, hass_client, loaded_e
         response = await client.get(url)
         assert response.status == 200, url
         assert "javascript" in response.headers["Content-Type"]
+
+
+def _cards(hass: HomeAssistant) -> list[str]:
+    return [url for url in hass.data[DATA_EXTRA_MODULE_URL].urls if url.startswith("/swizzle_static/swizzle-card.js?v=")]
+
+
+async def test_the_cards_need_no_resource(hass: HomeAssistant, hass_client, loaded_entry) -> None:
+    """Every page loads them by itself, while Swizzle is there (SPEC §7a)."""
+    (url,) = _cards(hass)
+    response = await (await hass_client()).get(url)
+    assert response.status == 200
+    source = await response.text()
+    assert all(f"swizzle-{card}-card" in source for card in ("tonight", "bar", "drink"))
+    assert await hass.config_entries.async_unload(loaded_entry.entry_id)
+    assert _cards(hass) == []
 
 
 async def test_unload_removes_panel(hass: HomeAssistant, loaded_entry) -> None:

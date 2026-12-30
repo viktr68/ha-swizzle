@@ -44,7 +44,7 @@ export function filterFields({ book }: App, { family, occasion, spirit, strong, 
 const ICON = { ready: "mdi:check-circle", swap: "mdi:check-circle", fetch: "mdi:walk", short: "mdi:cart-outline" };
 
 /** How ready it is: a sign and the words. */
-export function stateLine({ ready }: App, found: Found, choice: string) {
+export function stateLine({ ready }: Pick<App, "ready">, found: Found, choice: string) {
   return html`<span class="state ${found.match.state}"><ha-icon icon=${ICON[found.match.state]}></ha-icon><span>${ready.text(found, choice)}</span></span>`;
 }
 

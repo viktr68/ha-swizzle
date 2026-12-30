@@ -1,6 +1,7 @@
 // Drinks, versions, what differs between them, and the steps (SPEC §4). Run: npm test.
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import type { Item, Line, RawVersion, SwizzleData } from "../src/api.ts";
 import { below, BOX, outline, paths, SHAPES } from "../src/glasses.ts";
 import { en } from "../src/i18n/en/index.ts";
@@ -269,6 +270,14 @@ test("the strength is a fair estimate", () => {
     if (drink.families.includes("non_alcoholic")) assert.equal(strengthText(version, b), "without alcohol");
     else assert.ok(n > 4 && n <= 40, `${version.id}: ${n}`);
   }
+});
+
+// tests/test_strength.py holds the server to the same numbers: the panel and the actions must agree.
+test("the server and the panel say the same strength", () => {
+  const expected = JSON.parse(readFileSync(new URL("../../tests/fixtures/strengths.json", import.meta.url), "utf8")) as Record<string, number>;
+  const b = book();
+  for (const one of builtin.versions) assert.ok(Math.abs(strength(b.version(one.id)!, b)! - expected[one.id]) < 0.001, one.id);
+  assert.equal(Object.keys(expected).length, builtin.versions.length);
 });
 
 test("without knowing how strong something is, nothing is said", () => {

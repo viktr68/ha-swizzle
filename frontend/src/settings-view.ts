@@ -17,6 +17,9 @@ const NEW = "new";
 /** What a scale can say, as scale.py reads it. */
 const SCALE_UNITS = ["g", "kg", "oz", "lb"];
 
+/** What a to-do list says when things can be added to it, as shopping.py reads it. */
+const CAN_ADD = 1;
+
 class SettingsView extends LitElement {
   static properties = { app: { attribute: false }, _open: { state: true }, _icon: { state: true } };
   app!: App;
@@ -45,6 +48,7 @@ class SettingsView extends LitElement {
           )}
         </div>
       </section>
+      ${this.shopping()}
       ${this.measuring()}
       <section class="card">
         <h2>${t("settings.places")}</h2>
@@ -77,6 +81,36 @@ class SettingsView extends LitElement {
         )}
       </section>
     `;
+  }
+
+  /** Which to-do list things are put on (SPEC §8a), and what is wrong with it when something is. */
+  private shopping() {
+    const { data, hass, canEdit, run } = this.app;
+    const { shopping_list: picked, shopping_low } = data.settings;
+    const states = hass.states ?? {};
+    const name = (id: string) => String(states[id]?.attributes.friendly_name ?? id);
+    const lists = Object.keys(states)
+      .filter((id) => id.startsWith("todo.") && Number(states[id].attributes.supported_features) & CAN_ADD)
+      .sort((a, b) => name(a).localeCompare(name(b)));
+    if (picked && !lists.includes(picked)) lists.unshift(picked);
+    const wrong = !picked ? "" : !states[picked] ? "listGone" : states[picked].state === "unavailable" ? "listSilent" : "";
+    return html`<section class="card">
+      <h2>${t("settings.shopping")}</h2>
+      <p class="muted">${t("settings.shoppingHint")}</p>
+      <label>${t("settings.list")}
+        <select ?disabled=${!canEdit} @change=${(ev: Event) => run(api.saveSettings(hass, { shopping_list: (ev.target as HTMLSelectElement).value || null }))}>
+          <option value="" ?selected=${!picked}>${t("common.none")}</option>
+          ${lists.map((id) => html`<option value=${id} ?selected=${id === picked}>${name(id)}</option>`)}
+        </select>
+        ${wrong ? html`<span class="hint bad" role="alert">${t(`settings.${wrong}`)}</span>` : lists.length ? nothing : html`<span class="hint">${t("settings.listNone")}</span>`}
+      </label>
+      ${picked
+        ? html`<label class="check">
+            <input type="checkbox" ?disabled=${!canEdit} .checked=${shopping_low} @change=${(ev: Event) => run(api.saveSettings(hass, { shopping_low: (ev.target as HTMLInputElement).checked }))} />
+            <span>${t("settings.listLow")}</span>
+          </label>`
+        : nothing}
+    </section>`;
   }
 
   /** Only for those who keep track of how much is left (SPEC §6a), so folded away until then. */
@@ -209,6 +243,9 @@ class SettingsView extends LitElement {
   static styles = [
     shared,
     css`
+      .hint.bad {
+        color: var(--error-color);
+      }
       .muted {
         margin: 0 0 12px;
       }

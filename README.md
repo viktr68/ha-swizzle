@@ -2,7 +2,7 @@
 
 **Home bar, recipes and drink log for Home Assistant.**
 
-> **Status: early.** The Bar, the Drinks, Tonight, Shopping and the Log work: Swizzle knows what you have, 150 drinks and your own, what you can make now, what to buy next, and what you have made. The Menus screen is empty, and there is no release. What it will do, and in which order, is in [SPEC.md](SPEC.md).
+> **Status: early, and not released yet.** Everything below works. The Menus screen is still empty. What comes next, and in which order, is in [SPEC.md](SPEC.md).
 
 Swizzle answers one question at a glance: what can I make right now, and what one purchase would open up the most? It puts three things together:
 
@@ -12,12 +12,28 @@ Swizzle answers one question at a glance: what can I make right now, and what on
 
 It runs inside Home Assistant, with no extra server, no account, and no AI or cloud calls of its own. The panel is in English and Swedish.
 
+## Install
+
 Needs Home Assistant 2026.11 or later.
+
+1. Open the repository in the Marketplace:
+
+   [![Open Swizzle in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=viktr68&repository=ha-swizzle&category=integration)
+
+   Or go to **Settings → Marketplace → Add from link**, paste `https://github.com/viktr68/ha-swizzle` and pick **Integration**.
+2. Download Swizzle there and restart Home Assistant.
+3. Go to **Settings → Devices & services → Add integration** and pick **Swizzle**. It appears in the sidebar.
+
+By hand instead: copy `custom_components/swizzle` into the `custom_components` folder of your Home Assistant configuration, restart, and do step 3.
+
+To remove it, delete Swizzle under Devices & services, and then in the Marketplace.
+
+Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, for photos, the `swizzle/photos` folder. Home Assistant's own backups include both.
 
 ## What works today
 
 - **Tonight**: what you can make at the bar you stand at, what needs a bottle from another bar, and what is one purchase away. Beer, wine and soft drinks too.
-- **Shopping**: what has run out, and which purchase would open up the most drinks.
+- **Shopping**: what has run out, and which purchase would open up the most drinks. Pick a to-do list in Settings, and you can add things to it with one tap.
 - **Want to make**: drinks to try. Swizzle tells you when you can make one.
 - **Drinks**: search by name or ingredient. Each drink has one or more versions, with the glass drawn and the steps written out.
 - **Your own version**: change anything in a recipe and save it as a version of your own. The original stays, and Swizzle shows what differs.
@@ -26,9 +42,55 @@ Needs Home Assistant 2026.11 or later.
 - **Log**: tap Made it, and give the drink stars, a note and photos. Log a beer or a glass of wine too. Made it differently? Save it as a version.
 - **How much is left**, if you want to know: type it, set it by eye, or weigh the bottle, also with a scale in Home Assistant. Drinks you log lower it.
 
-### For automations
+## Dashboard cards
 
-| | |
+Three cards, ready in the card picker as soon as Swizzle is set up. There is no resource to add.
+
+- **Swizzle: Tonight**: what can be made now, as a list or as tiles. On a tablet by the bar it is a menu for your guests.
+- **Swizzle: Bar status**: what is out and what is running low.
+- **Swizzle: A drink**: one recipe, such as the drink of the week.
+
+Each has a settings form. With several bars, pick which one the card is for.
+
+## Voice
+
+Ask Assist, in English or Swedish:
+
+- "What can I make?", "What can I make with gin?", "What drinks can we make at the cellar bar?"
+- "How do I make a Negroni?"
+- "Do we have Campari?", "What beer do we have?"
+- "We're out of limes." Swizzle marks them as out and puts them on your shopping list, if you have picked one.
+- "I made a Negroni."
+
+**One step first:** Home Assistant doesn't let an integration bring its own sentences. Copy the file for your language into your configuration folder, and restart:
+
+| Language | Copy | To |
+|---|---|---|
+| English | [`docs/assist/en/swizzle.yaml`](docs/assist/en/swizzle.yaml) | `custom_sentences/en/swizzle.yaml` |
+| Swedish | [`docs/assist/sv/swizzle.yaml`](docs/assist/sv/swizzle.yaml) | `custom_sentences/sv/swizzle.yaml` |
+
+If you use an AI agent as your assistant, skip this: it gets the same abilities by itself when it is allowed to use Assist. Swizzle makes no AI calls of its own.
+
+## For automations
+
+| Action | What it does |
+|---|---|
+| `swizzle.what_can_i_make` | Answers with everything that can be had now, the best guess first |
+| `swizzle.get_recipe` | Answers with a recipe, also as a text to read out |
+| `swizzle.log_pour` | Logs a drink, or a beer or a glass of wine |
+| `swizzle.set_item_status` | Sets something in the bar to have, low or out |
+| `swizzle.add_to_shopping_list` | Puts things on the to-do list picked in Settings |
+
+All of them answer with data. The fields are described where you pick the action in Home Assistant. Drinks, things and bars go by name or id. For example, a button that logs the house drink:
+
+```yaml
+action: swizzle.log_pour
+data:
+  drink: Negroni
+  bar: Living room
+```
+
+| Sensor or event | What it tells |
 |---|---|
 | `sensor.swizzle_ready` | Drinks you can make now; their names, by bar, in the attribute `bars` |
 | `sensor.swizzle_one_short` | Drinks one purchase away; the best purchases in `buy_next` |

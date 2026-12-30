@@ -11,6 +11,8 @@ import pytest
 
 TRANSLATIONS = Path(__file__).parents[1] / "custom_components/swizzle/translations"
 LANGUAGES = sorted(path.stem for path in TRANSLATIONS.glob("*.json") if path.stem != "en")
+# The same word in both languages.
+SAME = {"sv": {"Drink", "Version", "Bar", "Status"}}
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
 
@@ -38,4 +40,4 @@ def test_same_keys_and_placeholders(lang: str) -> None:
     assert set(other) == set(en)
     for key, text in en.items():
         assert set(PLACEHOLDER.findall(text)) == set(PLACEHOLDER.findall(other[key])), key
-        assert other[key] != text, f"{key} is left in English"
+        assert other[key] != text or text in SAME[lang], f"{key} is left in English"

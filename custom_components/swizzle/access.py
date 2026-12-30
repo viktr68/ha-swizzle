@@ -1,10 +1,11 @@
 """Who can edit (SPEC §10): the one place Swizzle decides it.
 
-Every websocket command carries a mark:
+Every websocket command and every action carries a mark:
 - `shared`: changes what the household shares; refused for a read-only user.
 - `own`: the caller's own pours and ratings; the handler checks whose they are.
 - `reads`: changes nothing.
-A test fails when a `swizzle/*` command has no mark.
+A test fails when a `swizzle/*` command or a `swizzle.*` action has no mark. What Assist changes is
+asked about here too (`check_shared`).
 """
 
 from __future__ import annotations
@@ -15,7 +16,8 @@ import inspect
 from typing import Any
 
 from homeassistant.auth.models import User
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Context, HomeAssistant
+from homeassistant.exceptions import UnknownUser
 
 from .const import DOMAIN
 from .messages import SwizzleError, send_error
@@ -44,6 +46,22 @@ def is_read_only(settings: dict[str, Any], user: User | None) -> bool:
     if user is None or user.is_admin:
         return False
     return user.id in (settings.get(SETTING) or [])
+
+
+async def async_user(hass: HomeAssistant, context: Context) -> User | None:
+    """Who is behind an action or something said to Assist. None: Home Assistant itself, such as an
+    automation, or a voice device that nobody is signed in to."""
+    if context.user_id is None:
+        return None
+    if (user := await hass.auth.async_get_user(context.user_id)) is None:
+        raise UnknownUser(context=context)
+    return user
+
+
+def check_shared(settings: dict[str, Any], user: User | None) -> None:
+    """A read-only user doesn't change what the household shares."""
+    if is_read_only(settings, user):
+        raise SwizzleError("read_only")
 
 
 def for_panel(settings: dict[str, Any], user: User | None) -> dict[str, Any]:
@@ -88,6 +106,11 @@ def shared(func: Callable) -> Callable:
                 func(hass, connection, msg)
 
     return _mark(handler, SHARED)
+
+
+def marked_shared(func: Callable) -> Callable:
+    """The same for an action: services.py asks before it runs one."""
+    return _mark(func, SHARED)
 
 
 def own(func: Callable) -> Callable:

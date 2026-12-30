@@ -21,11 +21,12 @@ _ENGLISH: dict[str, dict[str, str]] = json.loads(
 
 
 class SwizzleError(Exception):
-    """A change Swizzle refuses, by the key of its text."""
+    """A change Swizzle refuses, by the key of its text and what its {placeholders} are."""
 
-    def __init__(self, key: str) -> None:
-        super().__init__(_ENGLISH[key]["message"])
+    def __init__(self, key: str, **placeholders: str) -> None:
+        super().__init__(_ENGLISH[key]["message"].format(**placeholders))
         self.key = key
+        self.placeholders = placeholders
 
 
 def error_body(key: str) -> dict[str, str]:
@@ -33,13 +34,13 @@ def error_body(key: str) -> dict[str, str]:
     return {"message": _ENGLISH[key]["message"], "translation_key": key}
 
 
-def send_error(connection: Any, msg_id: int, code: str, key: str) -> None:
+def send_error(connection: Any, msg_id: int, code: str, key: str, **placeholders: str) -> None:
     """A websocket error the panel translates: English message, plus its key."""
     connection.send_error(
         msg_id,
         code,
-        _ENGLISH[key]["message"],
+        _ENGLISH[key]["message"].format(**placeholders),
         translation_key=key,
         translation_domain=DOMAIN,
-        translation_placeholders={},
+        translation_placeholders=placeholders,
     )

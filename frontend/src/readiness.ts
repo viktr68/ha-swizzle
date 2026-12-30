@@ -22,6 +22,8 @@ export interface OnOffer {
   name: string;
   about: string;
   glass: string | null;
+  /** It stands at another bar. */
+  fetch: boolean;
 }
 export const GROUPS = ["beer", "wine", "soft", "other"] as const;
 
@@ -127,6 +129,7 @@ export class Readiness {
         id: one.item_id,
         name: item ? itemName(item, this.catalog) : t("served.tapWater"),
         about: [what, item?.producer, where].filter(Boolean).join(" · "),
+        fetch: one.state === "fetch",
         glass: item ? (item.glass ?? this.catalog.glass(item.ingredient_id)) : this.catalog.glass("still_water"),
       };
       return { one, offer };

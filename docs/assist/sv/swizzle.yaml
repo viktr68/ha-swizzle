@@ -1,0 +1,53 @@
+# Swizzles meningar för Home Assistants inbyggda röstassistent (svenska).
+#
+# Kopiera filen till <config>/custom_sentences/sv/swizzle.yaml och starta om
+# Home Assistant. AI-assistenter behöver den inte: de får Swizzles intents som verktyg.
+#
+# Swizzle svarar från sina egna data; inget här skickas någonstans.
+# Lägg gärna till egna sätt att fråga; behåll platsnamnen (ingredient, drink,
+# thing, bar). En bar kan också sägas sist: "... i källarbaren".
+language: "sv"
+intents:
+  SwizzleWhatCanIMake:
+    data:
+      - sentences:
+          - "(vad|vilka) [för] drinkar kan (jag|vi|man) (göra|blanda) [nu|just nu|ikväll|i kväll]"
+          - "vilken drink kan (jag|vi|man) (göra|blanda) [nu|just nu|ikväll|i kväll]"
+          - "vad kan (jag|vi) (dricka|blanda) [nu|just nu|ikväll|i kväll]"
+          - "vad kan (jag|vi|man) göra i baren [nu|just nu|ikväll|i kväll]"
+          - "vad kan (jag|vi|man) göra för drinkar [nu|just nu|ikväll|i kväll]"
+          - "(vad|vilka) [för] drinkar kan (jag|vi|man) (göra|blanda) i {swizzle_bar:bar}"
+          - "(vad|vilka drinkar|vad för drinkar) kan (jag|vi|man) (göra|blanda) med {swizzle_thing:ingredient}"
+  SwizzleHowToMake:
+    data:
+      - sentences:
+          - "hur (gör|blandar) (jag|man|vi) [en|ett] {swizzle_drink:drink}"
+          - "(vad är|ge mig|läs [upp]) receptet (på|till|för) [en|ett] {swizzle_drink:drink}"
+          - "vad är det i [en|ett] {swizzle_drink:drink}"
+          - "vad ska [det] vara i [en|ett] {swizzle_drink:drink}"
+  SwizzleDoWeHave:
+    data:
+      - sentences:
+          - "har (jag|vi) [någon|något|några|lite] {swizzle_thing:thing}"
+          - "finns det [någon|något|några|lite] {swizzle_thing:thing} [kvar] (i baren|hemma)"
+          - "(vilken|vilket|vilka|vad för) {swizzle_thing:thing} har (jag|vi)"
+  SwizzleOutOf:
+    data:
+      - sentences:
+          - "(vi|jag) har slut på {swizzle_thing:thing}"
+          - "{swizzle_thing:thing} (är|har tagit) slut"
+          - "det är slut på {swizzle_thing:thing}"
+          - "markera {swizzle_thing:thing} som slut"
+  SwizzleMade:
+    data:
+      - sentences:
+          - "(jag|vi) (gjorde|blandade) [precis|just] (en|ett) {swizzle_drink:drink}"
+          - "(jag|vi) har [precis|just] (gjort|blandat) (en|ett) {swizzle_drink:drink}"
+          - "logga (en|ett) {swizzle_drink:drink}"
+lists:
+  swizzle_bar:
+    wildcard: true
+  swizzle_drink:
+    wildcard: true
+  swizzle_thing:
+    wildcard: true

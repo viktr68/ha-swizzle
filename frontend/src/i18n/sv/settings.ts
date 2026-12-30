@@ -37,6 +37,13 @@ export default {
   glass_spirit: "Sprit och likör",
   glass_beer: "Öl och cider",
   glass_soft: "Läsk, juice och vatten",
+  shopping: "Inköpslista",
+  shoppingHint: "Swizzle har ingen egen lista. Välj en att göra-lista i Home Assistant, så kan det som tar slut läggas till där.",
+  list: "Att göra-lista",
+  listNone: "Home Assistant har ingen att göra-lista som det går att lägga till på. Integrationen Lokal att-göra-aktivitet ger dig en.",
+  listGone: "Listan finns inte längre i Home Assistant. Välj en annan.",
+  listSilent: "Listan svarar inte. Kontrollera den i Home Assistant.",
+  listLow: "Erbjud det även för det som börjar ta slut",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

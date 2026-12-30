@@ -102,6 +102,8 @@ class SwizzleData:
             "units": "oz" if us else "ml",
             "weights": "oz" if us else "g",
             "scale": None,
+            "shopping_list": None,  # a to-do list in Home Assistant, by entity id (SPEC §8a)
+            "shopping_low": False,  # whether what runs low is offered for it too, not only what is out
             **chosen,
             "glass_ml": {**pours.GLASS_ML, **chosen.get("glass_ml", {})},
         }

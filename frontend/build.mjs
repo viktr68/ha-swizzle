@@ -1,6 +1,6 @@
-// Builds what Home Assistant serves: the panel with English inside, and languages/panel-<code>.js for
-// every other language, fetched only by users of that language.
-// `--watch` rebuilds the panel as its source changes; restart it after changing a language file.
+// Builds what Home Assistant serves: the panel and the dashboard cards, each with English inside, and
+// languages/panel-<code>.js for every other language, which both fetch, only for users of that language.
+// `--watch` rebuilds them as their source changes; restart it after changing a language file.
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -34,12 +34,12 @@ await Promise.all(
 // A language that was removed leaves no file behind.
 for (const file of readdirSync(`${outdir}languages`)) if (!(file.replace(/\.js$/, "") in hashes)) rmSync(`${outdir}languages/${file}`);
 
-const panel = {
+const bundles = {
   ...options,
-  entryPoints: [`${here}src/swizzle-panel.ts`],
+  entryPoints: [`${here}src/swizzle-panel.ts`, `${here}src/swizzle-card.ts`],
   outdir,
   // In a fixed order, so the same source always builds the same bundle.
   define: { __LANGUAGE_FILES__: JSON.stringify(Object.fromEntries(Object.entries(hashes).sort())) },
 };
-if (watch) await (await context(panel)).watch();
-else await build(panel);
+if (watch) await (await context(bundles)).watch();
+else await build(bundles);

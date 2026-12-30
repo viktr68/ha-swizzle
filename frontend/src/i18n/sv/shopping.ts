@@ -14,6 +14,9 @@ export default {
   opens: { one: "Ger {count} recept till", other: "Ger {count} recept till" },
   away: "Det finns i {bar}, som är undanställd",
   all: "Visa alla {count}",
+  add: "Lägg till på inköpslistan",
+  listed: "{name} står på inköpslistan",
+  listedAlready: "{name} stod redan på inköpslistan",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

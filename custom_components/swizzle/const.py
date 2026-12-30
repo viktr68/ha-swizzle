@@ -40,6 +40,8 @@ PANEL_ICON: Final = "mdi:glass-cocktail"
 PANEL_COMPONENT: Final = "swizzle-panel"
 PANEL_STATIC_URL: Final = "/swizzle_static"
 PANEL_FILENAME: Final = "swizzle-panel.js"
+# The dashboard cards (SPEC §7a), which Home Assistant loads on every page.
+CARD_FILENAME: Final = "swizzle-card.js"
 
 # Sent after every change, so every open panel follows along.
 SIGNAL_CHANGED: Final = f"{DOMAIN}_changed"

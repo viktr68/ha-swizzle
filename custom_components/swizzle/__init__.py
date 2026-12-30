@@ -16,8 +16,9 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
 
-from . import photos, websocket_api
+from . import photos, services, spoken, websocket_api
 from .const import (
+    CARD_FILENAME,
     DOMAIN,
     PANEL_COMPONENT,
     PANEL_FILENAME,
@@ -50,6 +51,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register things that live for the whole HA run (no way to remove them)."""
     websocket_api.async_register(hass)
     photos.async_register(hass)
+    await spoken.async_load(hass)
+    services.async_register(hass)
     await hass.http.async_register_static_paths(
         [StaticPathConfig(PANEL_STATIC_URL, str(FRONTEND_DIR), cache_headers=False)]
     )
@@ -79,11 +82,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> b
         webcomponent_name=PANEL_COMPONENT,
         sidebar_title=PANEL_TITLE,
         sidebar_icon=PANEL_ICON,
-        # ?v= is a hash of the file, so browsers fetch it again whenever it changes.
-        module_url=f"{PANEL_STATIC_URL}/{PANEL_FILENAME}?v={await _file_hash(hass, PANEL_FILENAME)}",
+        module_url=await _url(hass, PANEL_FILENAME),
         require_admin=False,
         config={},
     )
+    # The dashboard cards, without anyone having to add a resource.
+    cards = await _url(hass, CARD_FILENAME)
+    frontend.add_extra_js_url(hass, cards)
+    entry.async_on_unload(lambda: frontend.remove_extra_js_url(hass, cards))
     return True
 
 
@@ -96,10 +102,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> 
     return True
 
 
-async def _file_hash(hass: HomeAssistant, filename: str) -> str:
-    """Short content hash of a bundle, so browsers fetch it again whenever it changes."""
+async def _url(hass: HomeAssistant, filename: str) -> str:
+    """A bundle's address. It ends in a hash of the file, so browsers fetch it again whenever it changes."""
 
     def read() -> str:
         return hashlib.sha256((FRONTEND_DIR / filename).read_bytes()).hexdigest()[:12]
 
-    return await hass.async_add_executor_job(read)
+    return f"{PANEL_STATIC_URL}/{filename}?v={await hass.async_add_executor_job(read)}"

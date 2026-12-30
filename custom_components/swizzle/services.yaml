@@ -1,0 +1,82 @@
+what_can_i_make:
+  fields:
+    language: &language
+      example: sv
+      selector:
+        text:
+
+get_recipe:
+  fields:
+    drink:
+      required: true
+      example: Negroni
+      selector:
+        text:
+    version: &text
+      selector:
+        text:
+    language: *language
+
+log_pour:
+  fields:
+    drink:
+      example: Negroni
+      selector:
+        text:
+    version: *text
+    item: *text
+    bar: *text
+    servings:
+      selector:
+        number:
+          min: 1
+          max: 100
+          mode: box
+    serving:
+      selector:
+        select:
+          translation_key: serving
+          options:
+            - glass
+            - bottle
+    for: *text
+    notes:
+      selector:
+        text:
+          multiline: true
+    rating:
+      selector:
+        number:
+          min: 0.5
+          max: 5
+          step: 0.5
+    made_on:
+      selector:
+        datetime:
+
+set_item_status:
+  fields:
+    item:
+      required: true
+      example: Limes
+      selector:
+        text:
+    status:
+      required: true
+      selector:
+        select:
+          translation_key: status
+          options:
+            - have
+            - low
+            - out
+    bar: *text
+
+add_to_shopping_list:
+  fields:
+    items:
+      required: true
+      example: '["Limes", "Campari"]'
+      selector:
+        text:
+          multiple: true

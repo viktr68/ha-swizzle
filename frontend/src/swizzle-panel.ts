@@ -4,7 +4,7 @@ import "./i18n/panel.ts";
 import { LitElement, html, css, nothing } from "lit";
 import "./add-view";
 import { api, type Builtin, type Hass, type SwizzleData } from "./api";
-import type { App } from "./app";
+import type { App, NextStep } from "./app";
 import "./bar-view";
 import { define } from "./define";
 import { errorText, language, setLanguage, t } from "./i18n/index.ts";
@@ -34,6 +34,13 @@ interface PanelRoute {
 /** How long a line at the bottom of the screen stays. */
 const TOAST_MS = 6000;
 
+interface Toast {
+  text: string;
+  undo?: () => void;
+  next?: NextStep;
+  error?: boolean;
+}
+
 class SwizzlePanel extends LitElement {
   static properties = {
     hass: { attribute: false },
@@ -48,7 +55,7 @@ class SwizzlePanel extends LitElement {
   route?: PanelRoute;
   _data?: SwizzleData;
   _error = "";
-  _toast?: { text: string; undo?: () => void; error?: boolean };
+  _toast?: Toast;
 
   private _builtin?: Builtin;
   private _app?: App;
@@ -146,7 +153,7 @@ class SwizzlePanel extends LitElement {
     }
   };
 
-  private toast(toast: { text: string; undo?: () => void; error?: boolean }) {
+  private toast(toast: Toast) {
     clearTimeout(this._timer);
     this._toast = toast;
     this._timer = setTimeout(() => (this._toast = undefined), TOAST_MS);
@@ -173,7 +180,7 @@ class SwizzlePanel extends LitElement {
       log: new Log(this._data!, catalog, book),
       canEdit: !this._data!.access.read_only,
       run: this.run,
-      say: (text, undo) => this.toast({ text, undo }),
+      say: (text, undo, next) => this.toast({ text, undo, next }),
     });
   }
 
@@ -214,6 +221,7 @@ class SwizzlePanel extends LitElement {
         ${this._toast
           ? html`<div class="toast ${this._toast.error ? "bad" : ""}">
               <span>${this._toast.text}</span>
+              ${this._toast.next ? html`<button @click=${this.next}>${this._toast.next.text}</button>` : nothing}
               ${this._toast.undo ? html`<button @click=${this.undo}>${t("common.undo")}</button>` : nothing}
             </div>`
           : nothing}
@@ -225,6 +233,12 @@ class SwizzlePanel extends LitElement {
     const undo = this._toast?.undo;
     this._toast = undefined;
     undo?.();
+  }
+
+  private next() {
+    const next = this._toast?.next;
+    this._toast = undefined;
+    next?.run();
   }
 
   private renderTab(tab: Tab, [page, id]: string[]) {
@@ -345,6 +359,9 @@ class SwizzlePanel extends LitElement {
         pointer-events: auto;
       }
       .toast span {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
         padding: 6px 8px 6px 0;
       }
       .toast.bad {
