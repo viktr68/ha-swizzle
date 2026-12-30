@@ -31,8 +31,9 @@ JSON_NAME = "swizzle.json"
 PHOTO_NAME = "photos/{}.jpg"
 CHUNK = 256 * 1024
 
-# What isn't in a backup: the photos have files of their own, and a new part of the settings only
-# comes along once filed.py knows it. So the guest page never does (SPEC §7b).
+# What isn't in a backup: the photos have files of their own, the guest page is never told of, and a new
+# part of the settings only comes along once filed.py knows it. So whether guests may come in from
+# outside never does (SPEC §7b).
 _SETTINGS = frozenset(str(key) for key in filed.SETTINGS.schema)
 
 
@@ -59,7 +60,7 @@ def people_in(data: Data) -> set[str]:
 
 def backup(data: Data, users: dict[str, str], app_version: str, now: datetime) -> Record:
     """Everything, as it is kept."""
-    kept = {name: records for name, records in data.items() if name != "photos"}
+    kept = {name: records for name, records in data.items() if name not in ("photos", "guest_page")}
     kept["settings"] = {key: value for key, value in data["settings"].items() if key in _SETTINGS}
     names = {one: users[one] for one in sorted(people_in(data)) if users.get(one)}
     return {**_head(filed.BACKUP, app_version, now), "people": names, "data": kept}
@@ -139,7 +140,7 @@ def recipe(
     found = {
         **_head(filed.RECIPE, app_version, now),
         "drink": {
-            **{key: drink[key] for key in ("id", *catalog.DRINK_DEFAULTS) if key != "photo_ids"},
+            **{key: drink[key] for key in ("id", *catalog.DRINK_DEFAULTS) if key not in recipes.OF_THE_HOME},
             "name": names.drink(drink["id"]),
             "riff_of": drink["riff_of"] if drink["riff_of"] in catalog.DRINKS else None,
         },

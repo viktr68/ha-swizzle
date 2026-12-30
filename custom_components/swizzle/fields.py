@@ -8,7 +8,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from . import bars, catalog, pours, recipes
+from . import bars, catalog, menus, pours, recipes
 
 
 def text(longest: int) -> Callable[[Any], str | None]:
@@ -103,6 +103,7 @@ ITEM_FIELDS = {
     vol.Optional("glass"): vol.In([None, *catalog.GLASS_IDS, recipes.OTHER]),
     vol.Optional("glass_text"): NAME,
     vol.Optional("notes"): text(2000),
+    vol.Optional("off_menu"): bool,
 }
 
 
@@ -170,6 +171,21 @@ POUR_FIELDS = {
             vol.Optional("garnish"): vol.All([LINE], vol.Length(max=20)),
         },
     ),
+}
+
+MENU_FIELDS = {
+    vol.Optional("name"): NAME,
+    vol.Optional("entries"): vol.All([{vol.Optional(key): vol.Any(None, ID) for key in menus.KEYS}], vol.Length(max=menus.MOST)),
+    vol.Optional("only_makeable"): bool,
+    vol.Optional("notes"): text(5000),
+}
+EVENING_FIELDS = {
+    vol.Optional("name"): NAME,
+    vol.Optional("bar_id"): ID,
+    vol.Optional("menu_id"): vol.Any(None, ID),
+    vol.Optional("started_at"): vol.All(moment, vol.NotIn([None])),
+    vol.Optional("ended_at"): moment,
+    vol.Optional("notes"): text(5000),
 }
 
 KEEPS = whole(0, 3650)  # days; 0: it just keeps

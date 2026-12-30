@@ -104,7 +104,7 @@ async def test_migrates_an_older_store(
         "minor_version": 1,
         "key": STORAGE_KEY,
         "data": {
-            "items": {"i1": {k: v for k, v in RYE.items() if k not in ("glass", "glass_text", "not_first", *NEW_IN_6)}},
+            "items": {"i1": {k: v for k, v in RYE.items() if k not in ("glass", "glass_text", "not_first", "off_menu", *NEW_IN_6)}},
             "ingredients": {"g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin"}},
         },
     }
@@ -145,7 +145,7 @@ async def test_a_drink_from_before_occasions_gets_none(
         "data": {**empty_data(), "drinks": {"d1": old, "d2": marked}},
     }
     store = (await _setup(hass)).runtime_data.store
-    new = {"photo_ids": []}  # comes with version 6
+    new = {"photo_ids": [], "off_menu": False}  # come with versions 6 and 8
     assert store.data["drinks"] == {"d1": {**old, "occasions": [], **new}, "d2": {**marked, **new}}
     assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION
 
@@ -155,7 +155,7 @@ async def test_a_store_with_occasions_but_no_log_gets_the_rest(
 ) -> None:
     """Version 5 had the occasions and not yet the log, amounts and photos."""
     old = {"id": "d1", "name": "Mine", "aliases": [], "families": [], "occasions": ["welcome"], "riff_of": None}
-    item = {key: value for key, value in RYE.items() if key not in (*NEW_IN_6, "not_first")}
+    item = {key: value for key, value in RYE.items() if key not in (*NEW_IN_6, "not_first", "off_menu")}
     data = {key: value for key, value in empty_data().items() if key not in ("pours", "photos", "bottles", "favourites")}
     hass_storage[STORAGE_KEY] = {
         "version": 1,
@@ -166,8 +166,8 @@ async def test_a_store_with_occasions_but_no_log_gets_the_rest(
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
-    assert new["drinks"]["d1"] == {**old, "photo_ids": []}
-    assert new["items"]["i1"] == {**item, **dict.fromkeys(NEW_IN_6), "photo_ids": [], "not_first": False}
+    assert new["drinks"]["d1"] == {**old, "photo_ids": [], "off_menu": False}
+    assert new["items"]["i1"] == {**item, **dict.fromkeys(NEW_IN_6), "photo_ids": [], "not_first": False, "off_menu": False}
     assert (new["pours"], new["photos"], new["bottles"], new["favourites"]) == ({}, {}, {}, {})
 
 
@@ -250,20 +250,51 @@ async def test_nothing_is_lost_from_a_store_of_phase_5(
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
-    added = {"items": {"not_first": False}, "ingredients": NEW_IN_7, "versions": {"photo_ids": []}}
+    added = {
+        **{"items": {"not_first": False, "off_menu": False}, "drinks": {"off_menu": False}, "pours": {"evening_id": None}},
+        **{"ingredients": NEW_IN_7, "versions": {"photo_ids": []}},
+    }
     # The photos stay on what they were of: nothing goes over to a version.
-    assert set(new) == {*old, "version_overrides"} and new["version_overrides"] == {}
+    assert set(new) == {*old, "version_overrides", "evenings", "guest_page"} and new["version_overrides"] == {}
     for name, records in old.items():
         assert list(new[name]) == list(records), name
         if name in added:
             assert new[name] == {one: {**record, **added[name]} for one, record in records.items()}
         else:
             assert new[name] == records, name
-    assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION == 7
+    assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION
     assert hass_storage[STORAGE_KEY]["data"] == new
     # A pepper vodka goes on counting as vodka until somebody turns the switch on.
     states = {one["how"] for at in entry.runtime_data.store.matches["bars"].values() for v in at["versions"].values() for one in v["lines"] if one}
     assert "swap" not in states
+
+
+async def test_nothing_is_lost_from_a_store_of_phase_6(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """A home written by the Phase 6 code itself: photos of versions, swaps, days, a flavoured ingredient,
+    something dismissed from Use these first, and a log."""
+    text = (Path(__file__).parent / "fixtures" / "store_phase_6.json").read_text(encoding="utf-8")
+    old = json.loads(text)["data"]
+    assert json.loads(text)["minor_version"] == 7
+    assert {name: len(records) for name, records in old.items()} == {
+        "bars": 3, "ingredients": 3, "ingredient_overrides": 4, "items": 12, "drinks": 1, "drink_overrides": 2,
+        "versions": 4, "version_overrides": 1, "pours": 6, "menus": 0, "wants": 3, "photos": 4, "bottles": 1,
+        "favourites": 2, "settings": 7,
+    }
+    hass_storage[STORAGE_KEY] = json.loads(text)
+    entry = await _setup(hass)
+    assert entry.state is ConfigEntryState.LOADED
+    new = entry.runtime_data.store.data
+    added = {"items": {"off_menu": False}, "drinks": {"off_menu": False}, "pours": {"evening_id": None}}
+    assert set(new) == {*old, "evenings", "guest_page"}
+    assert (new["menus"], new["evenings"], new["guest_page"]) == ({}, {}, None)
+    for name, records in old.items():
+        assert list(new[name]) == list(records), name
+        extra = added.get(name)
+        assert new[name] == ({one: {**record, **extra} for one, record in records.items()} if extra else records), name
+    assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION == 8
+    assert hass_storage[STORAGE_KEY]["data"] == new
 
 
 async def test_a_new_day_is_told_without_a_change(hass: HomeAssistant, hass_storage: dict[str, Any], freezer) -> None:

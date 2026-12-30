@@ -12,8 +12,8 @@ STORAGE_KEY: Final = "swizzle.data"
 STORAGE_VERSION: Final = 1
 # 2: bars; 3: glasses, and what is changed on built-ins; 4: wants; 5: a drink's occasions;
 # 6: the log, amounts and photos; 7: how long things keep, swaps, flavoured ingredients, and photos of a
-# version
-STORAGE_MINOR_VERSION: Final = 7
+# version; 8: menus, evenings, the guest page, and what is kept off the guest menu
+STORAGE_MINOR_VERSION: Final = 8
 
 # Record collections kept in the store (SPEC §4). Each is a dict keyed by UUID.
 # Only what the user wrote: built-in ingredients and recipes ship as files (SPEC §3).
@@ -28,6 +28,7 @@ COLLECTIONS: Final = (
     "version_overrides",  # the photos of a built-in one, by its id
     "pours",
     "menus",
+    "evenings",
     "wants",  # the Want to make list
     "photos",
     "bottles",  # what a bottle of a brand and size weighs, for the next one

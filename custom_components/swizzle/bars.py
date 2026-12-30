@@ -44,13 +44,14 @@ ITEM_DEFAULTS: Record = {
     "glass_text": None,
     "notes": None,
     "photo_ids": [],
+    "off_menu": False,  # kept off everything guests look at (SPEC §7b)
 }
 # What makes two items the same thing at two bars (SPEC §4, Item: moving).
 SAME_THING = ("ingredient_id", "label", "producer", "vintage")
 # What part of an item takes along to a bar that doesn't have it yet.
 IDENTITY = (
     *(*SAME_THING, "abv", "serve", "glass", "glass_text", "bought_on", "best_before"),
-    *("size_ml", "empty_g", "full_g"),
+    *("size_ml", "empty_g", "full_g", "off_menu"),
 )
 # What was in the bottle that is in use, and when that was known.
 CONTENTS = ("status", "count", "remaining_ml", "amount_at", "bought_on", "opened_on", "best_before", "not_first")
@@ -123,10 +124,10 @@ def delete_bar(data: Data, bar_id: str) -> None:
         raise SwizzleError("last_bar")
     if any(item["bar_id"] == bar_id for item in data["items"].values()):
         raise SwizzleError("bar_has_items")
-    for pour in data["pours"].values():
-        if pour["bar_id"] == bar_id:
-            pour["bar_id"] = None
-            pour["gone"] = {**(pour["gone"] or {}), "bar": bar["name"]}
+    for one in (*data["pours"].values(), *data["evenings"].values()):
+        if one["bar_id"] == bar_id:
+            one["bar_id"] = None
+            one["gone"] = {**(one["gone"] or {}), "bar": bar["name"]}
     del data["bars"][bar_id]
 
 
@@ -445,12 +446,27 @@ def delete_item(data: Data, item_id: str) -> None:
     _replace_item(data, item_id, None)
 
 
+def on_menus(data: Data, key: str, old: str, new: str | None) -> None:
+    """Put another version or item in the place of one that goes, on every menu that has it. Without
+    another, or with one that is there already, it is simply taken off."""
+    for menu in data["menus"].values():
+        if not any(one[key] == old for one in menu["entries"]):
+            continue
+        there = any(one[key] == new for one in menu["entries"])
+        menu["entries"] = [
+            {**one, key: new} if one[key] == old else one
+            for one in menu["entries"]
+            if one[key] != old or (new is not None and not there)
+        ]
+
+
 def _replace_item(data: Data, item_id: str, by: str | None) -> None:
     """Take an item away. Recipes that ask for that very bottle ask for `by`, or for any. The log
     speaks of `by`, or remembers what it was."""
     for line in (*recipe_lines(data), *_poured_lines(data)):
         if line.get("item_id") == item_id:
             line["item_id"] = by
+    on_menus(data, "item_id", item_id, by)
     gone = data["items"].pop(item_id)
     for pour in data["pours"].values():
         if pour["item_id"] == item_id:
@@ -532,6 +548,7 @@ def move_item(
         _arrive(there, item)
         if not there["notes"]:
             there["notes"] = item["notes"]
+        there["off_menu"] = there["off_menu"] or item["off_menu"]
         _replace_item(data, item_id, there["id"])
         return there
 

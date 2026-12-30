@@ -190,6 +190,15 @@
     },
     "import_gone": {
       "message": "It was too long ago that this file was chosen. Choose it again"
+    },
+    "evening_on": {
+      "message": "An evening is already on at this bar. End that one first"
+    },
+    "evening_overlaps": {
+      "message": "Another evening was on at this bar then"
+    },
+    "evening_backwards": {
+      "message": "An evening can't end before it starts"
     }
   },
   "entity": {

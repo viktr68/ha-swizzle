@@ -19,13 +19,14 @@ from homeassistant.components.http.auth import async_sign_path
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from custom_components.swizzle import bars, catalog, filed, incoming, outgoing, photos, recipes, wants
+from custom_components.swizzle import bars, catalog, evenings, filed, incoming, menus, outgoing, photos, pours, recipes, wants
 from custom_components.swizzle.const import COLLECTIONS, STORAGE_MINOR_VERSION
 from custom_components.swizzle.messages import SwizzleError
 from custom_components.swizzle.storage import empty_data, upgrade
 
 NOW = datetime(2026, 12, 30, 12, tzinfo=UTC)
 OLD = json.loads((Path(__file__).parent / "fixtures" / "store_phase_5.json").read_text(encoding="utf-8"))
+GUESTS = {"code": "secret", "options": {}, "remote": True}
 
 
 @pytest.fixture(autouse=True)
@@ -85,7 +86,7 @@ def test_a_backup_put_into_an_empty_swizzle_is_the_same_home(full) -> None:
 
 def test_every_collection_is_in_a_backup() -> None:
     """A new part of the store has to be told of here too, or it would be left behind."""
-    assert set(filed.RECORDS) == set(COLLECTIONS) - {"photos", "menus"}
+    assert set(filed.RECORDS) == set(COLLECTIONS) - {"photos"}
 
 
 def test_the_same_backup_twice_changes_nothing(full) -> None:
@@ -236,8 +237,64 @@ def test_what_is_not_known_is_not_taken_in(full) -> None:
 
 
 def test_the_guest_page_is_never_in_a_backup(full) -> None:
-    full["settings"]["guest_page"] = {"code": "secret", "live": True}
-    assert "secret" not in json.dumps(_backup(full))
+    full["guest_page"] = GUESTS
+    full["settings"]["guest_remote"] = True
+    text = json.dumps(_backup(full))
+    assert not [one for one in ("secret", "guest_page", "guest_remote") if one in text]
+
+
+def test_putting_a_backup_back_ends_the_guest_page(full) -> None:
+    """And one that somebody wrote into the file starts none."""
+    doc = _backup(full)
+    doc["data"] |= {"guest_page": GUESTS}
+    doc["data"]["settings"]["guest_remote"] = True
+    full["guest_page"], full["settings"]["guest_remote"] = GUESTS, True
+    for home in (full, _fresh()):
+        for theirs in (False, True):
+            new, _, _ = _merge(home, doc, theirs=theirs)
+            assert new["guest_page"] is None and "guest_remote" not in new["settings"]
+
+
+def test_menus_and_evenings_go_along(full) -> None:
+    bar = next(iter(full["bars"]))
+    beer = next(one for one in full["items"].values() if one["serve"])
+    entries = [{"version_id": "negroni.classic"}, {"item_id": beer["id"]}, {"ingredient_id": "water"}]
+    menu = menus.save(full, {"name": "Summer", "entries": entries, "only_makeable": True}, None, "user-1")
+    values = {"bar_id": bar, "menu_id": menu["id"], "started_at": (NOW - timedelta(hours=3)).isoformat()}
+    evening = evenings.save(full, {**values, "ended_at": NOW.isoformat()}, None, "user-1", NOW)
+    pour = pours.log(full, {"bar_id": bar, "version_id": "negroni.classic", "made_on": (NOW - timedelta(hours=1)).isoformat()}, "user-1", NOW)
+    assert pour["evening_id"] == evening["id"]
+    menus.set_off_menu(full, "daiquiri", True)
+    doc = _backup(full)
+    new, report, _ = _merge(_fresh(), doc)
+    assert [new[name] for name in ("menus", "evenings", "pours", "drink_overrides")] == [
+        full[name] for name in ("menus", "evenings", "pours", "drink_overrides")
+    ]
+    assert report["new"]["menus"] == {"count": 1, "names": ["Summer"]}
+    assert report["new"]["evenings"] == {"count": 1, "names": ["2026-12-30"]}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda d, m, e: m["entries"].append({"version_id": "nope"}),
+        lambda d, m, e: m["entries"].append({"item_id": "nope"}),
+        lambda d, m, e: m["entries"].append({"ingredient_id": "gin"}),
+        lambda d, m, e: m["entries"].append({}),
+        lambda d, m, e: m["entries"].append({"version_id": "negroni.classic", "ingredient_id": "water"}),
+        lambda d, m, e: e.update(menu_id="nope"),
+        lambda d, m, e: e.update(bar_id="nope"),
+        lambda d, m, e: e.update(ended_at=e["started_at"]),
+        lambda d, m, e: next(iter(d["pours"].values())).update(evening_id="nope"),
+    ],
+)
+def test_a_wrong_menu_or_evening_is_refused(full, change) -> None:
+    menu = menus.save(full, {"name": "Summer"}, None, "user-1")
+    evenings.save(full, {"bar_id": next(iter(full["bars"])), "menu_id": menu["id"]}, None, "user-1", NOW)
+    data = _backup(full)["data"]
+    change(data, *(next(iter(data[name].values())) for name in ("menus", "evenings")))
+    doc = {**_backup(full), "data": data}
+    assert _refused(lambda: filed.backup(doc)) == "import_damaged"
 
 
 @pytest.mark.parametrize("text", [b"", b"{", b"[]", b"null", b"\xff\xfe", b'{"format": NaN}', b"[" * 100_000])

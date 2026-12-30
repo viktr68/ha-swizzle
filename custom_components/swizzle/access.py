@@ -30,6 +30,8 @@ READS = "reads"
 ADMIN = "admin"
 KINDS = (SHARED, OWN, READS, ADMIN)
 SETTING = "read_only_users"
+# Whether the guest page may be reached from outside (SPEC §7b). Only an admin changes it.
+GUEST_REMOTE = "guest_remote"
 CODE = "unauthorized"
 
 

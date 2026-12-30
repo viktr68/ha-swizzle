@@ -190,6 +190,15 @@
     },
     "import_gone": {
       "message": "Det var för länge sedan filen valdes. Välj den igen"
+    },
+    "evening_on": {
+      "message": "En kväll pågår redan i den här baren. Avsluta den först"
+    },
+    "evening_overlaps": {
+      "message": "En annan kväll pågick i den här baren då"
+    },
+    "evening_backwards": {
+      "message": "En kväll kan inte sluta innan den börjar"
     }
   },
   "entity": {

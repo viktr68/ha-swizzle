@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from math import ceil
 
-from . import amounts, bars, matching, recipes, records
+from . import amounts, bars, evenings, matching, recipes, records
 from .messages import SwizzleError
 from .records import Data, Record
 
@@ -32,6 +32,7 @@ POUR_DEFAULTS: Record = {
     "changes": None,  # the lines and garnish as made, when not as the recipe says
     "items_used": [],
     "photo_ids": [],
+    "evening_id": None,  # the one that was on (SPEC §7c)
     "want_id": None,  # what it ticked off on the Want to make list
     "gone": None,  # what it was, when that is deleted
 }
@@ -173,6 +174,7 @@ def log(data: Data, values: Record, user_id: str | None, now: datetime) -> Recor
     if made["item_id"] is not None:
         records.get(data["items"], made["item_id"])
     _check(data, made, now)
+    made["evening_id"] = evenings.at(data, made["bar_id"], made["made_on"])
     pour = records.new(made, user_id)
     _take(data, pour, [], now)
     data["pours"][pour["id"]] = pour
@@ -194,6 +196,8 @@ def save(data: Data, pour_id: str, values: Record, now: datetime) -> Record:
     _check(data, corrected, now)
     again = any(corrected[key] != pour[key] for key in MEASURES)
     records.changed(pour, {key: corrected[key] for key in (*MEASURES, *TOLD)})
+    if pour["bar_id"] is not None:
+        pour["evening_id"] = evenings.at(data, pour["bar_id"], pour["made_on"])
     # Where the bar or the bottle is gone, nobody can say what it would have taken there.
     if again and (pour["bar_id"] if not is_served(pour) else pour["item_id"]) is not None:
         _take(data, pour, _give_back(data, pour), now)

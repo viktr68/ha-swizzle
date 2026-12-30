@@ -31,6 +31,11 @@ GROUPS = ("beer", "wine", "soft", "other")
 _GROUP_OF_KIND = {"beer_cider": "beer", "wine": "wine", "fortified_wine": "wine", "juice": "soft", "mixer": "soft"}
 
 
+def group_of(kind: str) -> str:
+    """The group in which something of this kind is served as it is."""
+    return _GROUP_OF_KIND.get(kind, "other")
+
+
 def on_hand(item: Record) -> bool:
     """Whether an item counts. A spare does, also when the open bottle is out: it only needs opening.
 
@@ -392,6 +397,63 @@ def poured_from(
     return found
 
 
+def plan(data: Data, wanted: Iterable[tuple[str, int]], bar_id: str, today: date | None = None) -> list[Record]:
+    """What so many of some versions take together at a bar, and whether it is there (SPEC §7, For guests).
+
+    `wanted` are versions and how many drinks of each. The lines of all of them are met as those of one
+    recipe are, so two drinks that want the same bottle share what is left in it. Each ingredient is
+    told once for each way it is met: how much of it in ml, how many of what isn't measured, by unit,
+    and how it is met, as `_shown` says it; None when it is there.
+    """
+    stock = Stock(data, bar_id, today)
+    lines: list[Record] = []
+    needs: list[float | None] = []
+    pours: list[tuple[float | None, str, float]] = []
+    iced = False
+    for version_id, servings in wanted:
+        version = catalog.VERSIONS.get(version_id) or data["versions"][version_id]
+        times = servings / version["serves"]
+        iced = iced or uses_ice(version)
+        for line in (*version["lines"], *version["garnish"]):
+            lines.append(line)
+            needs.append(None if (need := amounts.needed(line)) is None else need * times)
+            pours.append((amounts.poured(line, times), line["unit"], (line["amount"] or 1) * times))
+    if iced:
+        lines.append({**catalog.LINE_DEFAULTS, "ingredient_id": ICE, "unit": None})
+        needs.append(None)
+        pours.append((None, "", 0))
+    ways, _ = _ways(stock, lines, bar_id, needs)
+    told: dict[Any, Record] = {}
+    for line, way, (ml, unit, count) in zip(lines, ways, pours, strict=True):
+        shown = _shown(line, way, stock, bar_id)
+        how = None if shown is None or shown["how"] == "there" else shown
+        # A bottle that is named is another thing than any bottle of it.
+        met = (how["how"], how.get("item_id"), how.get("use"), how.get("made")) if how else None
+        key = (line["ingredient_id"], line["item_id"], met)
+        one = told.setdefault(
+            key,
+            {"ingredient_id": line["ingredient_id"], "item_id": line["item_id"], "ml": None, "units": {}, "optional": True, "state": how},
+        )
+        one["optional"] = one["optional"] and line["optional"]
+        if ml is not None:
+            one["ml"] = (one["ml"] or 0) + ml
+        elif unit:
+            one["units"][unit] = one["units"].get(unit, 0) + count
+    for one in told.values():
+        one["ml"] = None if one["ml"] is None else round(one["ml"], 2)
+        one["units"] = {unit: round(count, 2) for unit, count in one["units"].items()}
+    return list(told.values())
+
+
+def can_serve(data: Data, matches: Record, item_id: str) -> bool:
+    """Whether something served as it is can be had: this one, or the same thing at another bar in use."""
+    what = bars.thing(data["items"][item_id])
+    return any(
+        on_hand(one) and one["bar_id"] in (None, *matches["bars"]) and bars.thing(one) == what
+        for one in data["items"].values()
+    )
+
+
 def rank(found: Record) -> tuple[int, int]:
     """Sorts the most ready first."""
     return STATES.index(found["state"]), len(found["buy"])
@@ -411,7 +473,7 @@ def _served(stock: Stock, bar_id: str) -> list[Record]:
     def entry(item: Record, state: str) -> Record:
         kind = bars.ingredient(stock.data, item["ingredient_id"])["kind"]
         return {
-            "group": _GROUP_OF_KIND.get(kind, "other"),
+            "group": group_of(kind),
             "item_id": item["id"],
             "state": state,
             "bar_id": item["bar_id"] if state == FETCH else None,

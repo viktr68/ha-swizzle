@@ -32,7 +32,7 @@ EDGE = 2048
 THUMB_EDGE = 480
 QUALITY = 85
 UNUSED_FOR = timedelta(days=1)  # how long an upload waits to be put somewhere
-MOST = 20  # on one drink, version, item or pour
+MOST = 20  # on one drink, version, item, pour or evening
 
 
 def directory(hass: HomeAssistant) -> Path:
@@ -86,7 +86,7 @@ def remove_files(folder: Path, gone: list[Record]) -> None:
 
 
 def _holder(data: Data, of: str, record_id: str) -> Record:
-    """What has the photos of a drink, a version, an item or a pour. Of something built in, that is
+    """What has the photos of a drink, a version, an item, a pour or an evening. Of something built in, that is
     what the user changed on it."""
     if record_id in {"drink": catalog.DRINKS, "version": catalog.VERSIONS}.get(of, {}):
         return data[f"{of}_overrides"].get(record_id, {})
@@ -94,7 +94,8 @@ def _holder(data: Data, of: str, record_id: str) -> Record:
 
 
 def put(data: Data, of: str, record_id: str, photo_ids: list[str], user_id: str) -> Record:
-    """Which photos a drink, a version, an item or a pour has, in their order. A new one is the caller's own."""
+    """Which photos a drink, a version, an item, a pour or an evening has, in
+    their order. A new one is the caller's own."""
     holder = _holder(data, of, record_id)
     had = holder.get("photo_ids") or []
     if len(photo_ids) > MOST:
@@ -116,7 +117,7 @@ def sweep(data: Data, now: datetime) -> list[Record]:
     """Take out the photos nothing refers to: at once when they were somewhere, else after a day."""
     used = {
         photo_id
-        for name in ("drinks", "drink_overrides", "versions", "version_overrides", "items", "pours")
+        for name in ("drinks", "drink_overrides", "versions", "version_overrides", "items", "pours", "evenings")
         for record in data[name].values()
         for photo_id in record.get("photo_ids") or ()
     }
