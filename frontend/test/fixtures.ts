@@ -40,6 +40,8 @@ export const dataWith = (own: Partial<SwizzleData>): SwizzleData => ({
   wants: [],
   people: {},
   pours: [],
+  menus: [],
+  evenings: [],
   favourites: [],
   weighing: {},
   fresh: {},

@@ -124,6 +124,12 @@ class ItemView extends LitElement {
                 <span>${t("item.serve")}<span class="hint">${t("item.serveHint")}</span></span>
               </label>`
             : nothing}
+          ${show.serve || item.serve || item.off_menu
+            ? html`<label class="check">
+                <input type="checkbox" name="off_menu" .defaultChecked=${item.off_menu} />
+                <span>${t("menus.offMenu")}<span class="hint">${t("menus.offMenuHint")}</span></span>
+              </label>`
+            : nothing}
           ${catalog.glass(this._ingredient) || item.glass ? this.glassField(item) : nothing}
           <label>${t("item.notes")}<textarea name="notes" rows="3" maxlength="2000" .defaultValue=${item.notes ?? ""}></textarea></label>
         </fieldset>
@@ -223,6 +229,7 @@ class ItemView extends LitElement {
     if (form.has("spares")) put("spares", Number(form.get("spares")));
     put("ingredient_id", this._ingredient);
     if ((ev.target as HTMLFormElement).elements.namedItem("serve")) put("serve", form.has("serve"));
+    if ((ev.target as HTMLFormElement).elements.namedItem("off_menu")) put("off_menu", form.has("off_menu"));
     put("status", this._status);
     const { hass, run, say } = this.app;
     const every = form.has("every");

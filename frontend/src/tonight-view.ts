@@ -7,7 +7,10 @@ import "./buy-next";
 import { define } from "./define";
 import { rememberBar, rememberClosed, rememberedBar, rememberedClosed } from "./device.ts";
 import { drinkRow, filterFields, listStyles, NO_FILTERS, stateStyles, type Filters } from "./drink-parts";
+import { eveningRow } from "./evening-parts";
+import { openGuestPage } from "./guest-view";
 import { t } from "./i18n/index.ts";
+import { eveningsOf, isOn } from "./menus";
 import { ALL } from "./model";
 import { follow, toPath } from "./nav";
 import { picture } from "./photo";
@@ -72,6 +75,7 @@ class TonightView extends LitElement {
     const want = toPath("drinks", "want");
     // The filters are about drinks; without alcohol, a soda fits too.
     const served = ready.served(choice).filter(({ group }) => !filtered || (group === "soft" && this._filters.family === "non_alcoholic" && !this._filters.spirit && !this._filters.favourite && !this._filters.unmade && this._filters.strong !== "strong"));
+    const evenings = eveningsOf(data).filter((one) => isOn(one) && (choice === ALL || one.bar_id === choice));
     const empty = !data.items.some((item) => !data.bars.find((bar) => bar.id === item.bar_id)?.away);
     return html`
       ${ready.used.length > 1
@@ -80,6 +84,7 @@ class TonightView extends LitElement {
             <button aria-pressed=${choice === ALL} @click=${() => this.pick(ALL)}>${t("tonight.all")}</button>
           </div>`
         : nothing}
+      ${evenings.length ? html`<div class="card list">${evenings.map((one) => eveningRow(this.app, one))}</div>` : nothing}
       ${first.length
         ? html`<h2>${t("fresh.title")}</h2>
             <div class="card list first">${first.map((one) => firstRow(this.app, one, choice, this.app.canEdit ? (item) => void dismissFirst(this.app, item) : undefined))}</div>`
@@ -93,6 +98,7 @@ class TonightView extends LitElement {
       <div class="tools">
         ${makeable.length ? html`<button @click=${() => this.surprise(makeable)}><ha-icon icon="mdi:dice-multiple"></ha-icon>${t("tonight.surprise")}</button>` : nothing}
         <a class="button" href=${want} @click=${(ev: MouseEvent) => follow(ev, want)}><ha-icon icon="mdi:bookmark-outline"></ha-icon>${t("want.title")}${wanted ? ` (${wanted})` : ""}</a>
+        ${this.app.canEdit && !empty ? html`<button @click=${() => openGuestPage()}><ha-icon icon="mdi:qrcode"></ha-icon>${t("guestHost.title")}</button>` : nothing}
       </div>
       <div role="status">
         ${surprise

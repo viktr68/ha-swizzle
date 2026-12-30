@@ -31,6 +31,8 @@ export interface Drink {
   riff_of: string | null;
   builtin: boolean;
   hidden: boolean;
+  /** Left out of everything guests look at (SPEC §7b). */
+  off_menu: boolean;
   photo_ids: string[];
   /** The house version first, then the built-in ones, then the household's, oldest first. */
   versions: Version[];
@@ -83,6 +85,7 @@ export class Cookbook {
         riff_of: raw.riff_of,
         builtin: raw.name == null,
         hidden: override?.hidden ?? false,
+        off_menu: (raw.name == null ? override?.off_menu : raw.off_menu) ?? false,
         photo_ids: (raw.name == null ? override?.photo_ids : raw.photo_ids) ?? [],
         versions: [house, ...own.filter((version) => version !== house)],
         house,

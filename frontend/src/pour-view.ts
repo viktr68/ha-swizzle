@@ -10,6 +10,8 @@ import "./delete-button";
 import { drawGlass } from "./glass-view";
 import { language, t } from "./i18n/index.ts";
 import { dayOf, fromField, toField } from "./log";
+import { eveningPath } from "./evening-parts";
+import { eveningName } from "./menus";
 import { itemName } from "./model";
 import { follow, leavePage, toPath } from "./nav";
 import "./photos";
@@ -38,6 +40,8 @@ class PourView extends LitElement {
     const others = Object.entries(pour.ratings).filter(([who]) => who !== me);
     const at = new Date(pour.made_on).toLocaleTimeString(language(), { hour: "2-digit", minute: "2-digit" });
     const facts = [`${showDate(dayOf(pour.made_on))} ${at}`, data.bars.length > 1 ? log.barName(pour) : "", log.howMany(pour), pour.made_by ? t("drinks.by", { name: log.person(pour.made_by) }) : ""];
+    const evening = data.evenings.find((one) => one.id === pour.evening_id);
+    const there = evening ? eveningPath(evening.id) : "";
     return html`
       <div class="card">
         <div class="top">
@@ -45,6 +49,7 @@ class PourView extends LitElement {
             <h2>${to ? html`<a href=${to} @click=${(ev: MouseEvent) => follow(ev, to)}>${log.name(pour)}</a>` : log.name(pour)}</h2>
             <p class="muted">${[log.versionName(pour), thing?.label ? this.app.catalog.name(thing.ingredient_id) : "", thing?.producer].filter(Boolean).join(" · ")}</p>
             <p class="muted">${facts.filter(Boolean).join(" · ")}</p>
+            ${evening ? html`<p class="muted">${t("evening.partOf")} <a href=${there} @click=${(ev: MouseEvent) => follow(ev, there)}>${eveningName(evening)}</a></p>` : nothing}
           </div>
           ${drawGlass(log.glass(pour), 90)}
         </div>
@@ -208,6 +213,9 @@ class PourView extends LitElement {
       }
       p {
         margin: 0 0 4px;
+      }
+      p a {
+        color: var(--primary-color);
       }
       .other {
         display: flex;

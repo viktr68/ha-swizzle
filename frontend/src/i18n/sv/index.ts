@@ -7,12 +7,13 @@ import common, { same as commonSame } from "./common.ts";
 import diff, { same as diffSame } from "./diff.ts";
 import drinks, { same as drinksSame } from "./drinks.ts";
 import edit, { same as editSame } from "./edit.ts";
-import empty, { same as emptySame } from "./empty.ts";
+import evening, { same as eveningSame } from "./evening.ts";
 import family, { same as familySame } from "./family.ts";
 import files, { same as filesSame } from "./files.ts";
 import fresh, { same as freshSame } from "./fresh.ts";
 import glassGroup, { same as glassGroupSame } from "./glassGroup.ts";
 import guest, { same as guestSame } from "./guest.ts";
+import guestHost, { same as guestHostSame } from "./guestHost.ts";
 import guestMenu, { same as guestMenuSame } from "./guestMenu.ts";
 import how, { same as howSame } from "./how.ts";
 import ice, { same as iceSame } from "./ice.ts";
@@ -21,6 +22,7 @@ import kind, { same as kindSame } from "./kind.ts";
 import log, { same as logSame } from "./log.ts";
 import made, { same as madeSame } from "./made.ts";
 import make, { same as makeSame } from "./make.ts";
+import menus, { same as menusSame } from "./menus.ts";
 import method, { same as methodSame } from "./method.ts";
 import nav, { same as navSame } from "./nav.ts";
 import occasion, { same as occasionSame } from "./occasion.ts";
@@ -37,7 +39,7 @@ import unitName, { same as unitNameSame } from "./unitName.ts";
 import unitOf, { same as unitOfSame } from "./unitOf.ts";
 import want, { same as wantSame } from "./want.ts";
 
-export const sv = { access, add, amount, bar, card, common, diff, drinks, edit, empty, family, files, fresh, glassGroup, guest, guestMenu, how, ice, item, kind, log, made, make, method, nav, occasion, photos, ready, recipe, served, settings, shopping, swap, tonight, unit, unitName, unitOf, want };
+export const sv = { access, add, amount, bar, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, item, kind, log, made, make, menus, method, nav, occasion, photos, ready, recipe, served, settings, shopping, swap, tonight, unit, unitName, unitOf, want };
 
 export const same: Record<string, string[]> = {
   access: accessSame,
@@ -49,12 +51,13 @@ export const same: Record<string, string[]> = {
   diff: diffSame,
   drinks: drinksSame,
   edit: editSame,
-  empty: emptySame,
+  evening: eveningSame,
   family: familySame,
   files: filesSame,
   fresh: freshSame,
   glassGroup: glassGroupSame,
   guest: guestSame,
+  guestHost: guestHostSame,
   guestMenu: guestMenuSame,
   how: howSame,
   ice: iceSame,
@@ -63,6 +66,7 @@ export const same: Record<string, string[]> = {
   log: logSame,
   made: madeSame,
   make: makeSame,
+  menus: menusSame,
   method: methodSame,
   nav: navSame,
   occasion: occasionSame,

@@ -1,6 +1,7 @@
 // A drink's page (SPEC §7): its versions, the recipe, and what makes one version differ from another.
 
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
+import { live } from "lit/directives/live.js";
 import { api } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
@@ -160,7 +161,12 @@ class DrinkView extends LitElement {
       <swizzle-share-card .app=${this.app} .drink=${drink} .version=${version}></swizzle-share-card>
 
       ${canEdit
-        ? html`<div class="card actions">
+        ? html`<div class="card">
+            <label class="check">
+              <input type="checkbox" .checked=${live(drink.off_menu)} @change=${(ev: Event) => this.offMenu(drink, (ev.target as HTMLInputElement).checked)} />
+              <span>${t("menus.offMenu")}<span class="hint">${t("menus.offMenuHint")}</span></span>
+            </label>
+            <div class="actions">
             ${version.builtin ? nothing : this.go("version", version.id, t("drinks.editVersion"))}
             ${version.builtin || drink.versions.length === 1
               ? nothing
@@ -171,6 +177,7 @@ class DrinkView extends LitElement {
                 : html`<button @click=${() => this.hide(drink, true)}>${t("drinks.hide")}</button>`
               : html`${this.go("edit", drink.id, t("drinks.editDrink"))}
                   <swizzle-delete-button text=${t("drinks.deleteDrink")} @confirmed=${() => this.deleteDrink(drink)}></swizzle-delete-button>`}
+            </div>
           </div>`
         : nothing}
     `;
@@ -247,6 +254,11 @@ class DrinkView extends LitElement {
   private async setHouse(version: Version) {
     const { hass, run, say } = this.app;
     if ((await run(api.setHouse(hass, version.id))) !== undefined) say(t("drinks.houseSet", { name: version.name }));
+  }
+
+  private async offMenu(drink: Drink, off: boolean) {
+    const { hass, run, say } = this.app;
+    if ((await run(api.setOffMenu(hass, drink.id, off))) !== undefined) say(t(off ? "menus.isOff" : "menus.isOnAgain", { name: drink.name }));
   }
 
   private async hide(drink: Drink, hidden: boolean) {
