@@ -57,7 +57,7 @@ Same shape as Vitola, in its own repository.
 
 | Layer | What | Notes |
 |---|---|---|
-| User data | `helpers.storage.Store` JSON at `.storage/swizzle.data`, schema-versioned with migrations | Bars, items, the user's drinks and versions, pours, menus, the Want to make list, evenings, blind tests, settings. |
+| User data | `helpers.storage.Store` JSON at `.storage/swizzle.data`, schema-versioned with migrations | Bars, items, the user's drinks and versions, pours, menus, the Want to make list, evenings, blind tests, settings, and the guest page while it is on. |
 | Built-in data | JSON files shipped inside the integration: ingredients and recipes | **Read-only and separate from user data**, so a release can add or correct recipes without touching anything the user wrote. Built-in records have fixed ids. The names of built-in drinks, versions, sources and glasses are translated like the ingredients' names. |
 | Photos | `/config/swizzle/photos/<uuid>.jpg` + thumbnails, served by an auth-required view with signed paths | Never under `www/`. JPEG, PNG or WebP of at most 15 MB goes in; it is checked by its content, made at most 2048 px (480 px for the thumbnail), re-encoded as JPEG, and EXIF is removed. A photo belongs to one drink, version, item or pour, at most 20 on each. Those of a built-in drink or version are kept in user data, as an override. It is deleted when nothing refers to it any more; an upload that was never put anywhere, after a day. One exception to the login: the guest page serves the photos of what is on its menu through its own view, while its link lives (§7b). |
 | API for the panel | Websocket commands `swizzle/*` | Any HA user; an admin can make chosen users read-only (§10). |
@@ -77,7 +77,7 @@ IDs are UUIDs (built-ins have fixed ones). Every user record has `created_at`, `
 
 ### Ingredient (the kind of thing, not a bottle)
 
-`name`, `aliases` (built in: well-known names on the bottle, such as Angostura or Cointreau; searching for one finds the ingredient, and adding by it puts it on the item's label), `parent_id`, `kind`, `abv` (typical, optional), `density` (grams per ml, for weighing, §6a), `from` and `made` (what it can be made from, and how; see §5. Built in; the user's own ingredients have no screen for it yet), `substitutes` (ingredient ids: what the user lets stand in for it, §5; none are built in), `fresh_days` (how long it keeps once opened or bought, optional; 0 says that it keeps, §6b), `fresh_from` (whether the days count from when it was opened or bought; built in, else from the kind, §6b), `tastes` (sour, sweet, bitter, herbal, fruity, spicy, smoky, creamy, each 0 to 3; built in and editable, used by §7c), `glass` (what it is served in when served as it is, §4b), `serve` (whether an item of it starts out served as it is, §4a; optional, built in and editable, and passed down the tree), `staple` (assumed on hand unless marked out: water, ice, sugar, salt), `fizzy` and `foams` (built in: whether it is kept out of the shaker, and whether it wants a first shake without ice; both used to write the steps of a recipe), `flavoured` (counts only for a line that asks for it, §5; built in, and a switch on the user's own ingredients that are a kind of something), `builtin`, `hidden`.
+`name`, `aliases` (built in: well-known names on the bottle, such as Angostura or Cointreau; searching for one finds the ingredient, and adding by it puts it on the item's label), `parent_id`, `kind`, `abv` (typical, optional), `density` (grams per ml, for weighing, §6a), `from` and `made` (what it can be made from, and how; see §5. Built in; the user's own ingredients have no screen for it yet), `substitutes` (ingredient ids: what the user lets stand in for it, §5; none are built in), `fresh_days` (how long it keeps once opened or bought, optional; 0 says that it keeps, §6b), `fresh_from` (whether the days count from when it was opened or bought; built in, else from the kind, §6b), `tastes` (sour, sweet, bitter, herbal, fruity, spicy, smoky, creamy, each 0 to 3; built in and passed down the tree, used by §7c; no screen to change them yet), `glass` (what it is served in when served as it is, §4b), `serve` (whether an item of it starts out served as it is, §4a; optional, built in and editable, and passed down the tree), `staple` (assumed on hand unless marked out: water, ice, sugar, salt), `fizzy` and `foams` (built in: whether it is kept out of the shaker, and whether it wants a first shake without ice; both used to write the steps of a recipe), `flavoured` (counts only for a line that asks for it, §5; built in, and a switch on the user's own ingredients that are a kind of something), `builtin`, `hidden`.
 
 An ingredient that a recipe, an item or another ingredient uses can't be deleted.
 
@@ -155,11 +155,20 @@ Settled while building it (Phase 4):
 - **What is deleted stays readable in the log.** When a drink, version, item or bar goes, its pours keep its name.
 - **Saved as a new version,** the pour is then a pour of that version, without changes.
 - **Logging a drink on the Want to make list ticks it off.** Deleting its only pour puts it back on the list.
-- `made_on` can't be in the future. `evening_id` comes with evenings (Phase 7).
+- `made_on` can't be in the future.
+- **`evening_id`** is the evening that was on at the pour's bar when it was made (§7c). Swizzle sets it, also when the time or the bar is corrected.
 
 ### Menu
 
 `name`, `entries` (ordered; each a version, or an item served as it is), `only_makeable`, `notes`. For the tablet at the bar and for planning an evening (§7).
+
+Settled while building it (Phase 7):
+
+- **An entry** has one of three ids: `version_id`, `item_id`, or `ingredient_id`, which is only ever tap water (§4a). The same thing is on a menu once. An empty menu is allowed; one without a name isn't.
+- **The order** is the user's own. Wherever a menu is shown, the drinks come first in that order, and then what is served as it is, in the groups of Tonight (§7), each in that order.
+- **`only_makeable`**: the menu shows guests only what can be made now, on the card (§7a), in print (§7c) and as the first choice for the guest page (§7b). Its own page in the panel always shows everything, with the state of each.
+- **What is deleted** leaves the menu. When a version goes and its drink stays, the drink's house version takes its place, unless that is there already. An item that is merged into another by moving is that other one.
+- `notes` are for the household and are shown in the panel only.
 
 ### 4a. Beer, wine and other things served as they are
 
@@ -374,9 +383,10 @@ Built in Phase 6. Nothing here stops anybody from using anything (Q8).
 - **Bar** — one bar's items by kind or by location, the quick status rows of §6, what is low, out or past its best. With several bars: a picker, a view of everything at once with each item's bar, and moving an item, or one bottle of it, to another bar or sharing it. A bar that is put away is listed last, marked as such.
 - **Shopping** — for all bars together: what is out, at which bar, and whether another bar has it, with a button for having bought it, plus "buy next" (§5): what would open up the most. Once a list is picked (§8a), each row of both can be added to it.
 - **Log** — pours, newest first; filter by drink, by what was served as it is, person, rating (the average of a pour's ratings, or not rated by the viewer). A pour has a page of its own for stars, photos, notes and corrections, and logging a drink opens it. What is served as it is can also be logged from its row in Tonight, a bottle or can of beer and a glass of anything else, without leaving the list.
-- **Want to make**, **Evenings** and **Stats** — §7c.
-- **Menus** — build a menu; print it (§7c); see what it needs that the bar picked lacks; scale it for a number of guests (a later phase).
-- **Settings** — units, the shopping list entity and whether running low is offered to it too, the scale (§6a), bars, locations, the household's own ingredients and the swaps it allows (§5), read-only users (§10), export and import (§11a).
+- **Want to make** and **Stats** — §7c.
+- **Menus** — build a menu; print it (§7c); see what it needs that the bar picked lacks; scale it for a number of guests. The same screen has the evenings (§7c).
+  **For guests:** a number of guests gives one of each drink for everybody, and the number of each can be changed. Swizzle then adds up what all of it takes, with drinks that share a bottle sharing what is left in it, and says for each ingredient how much is needed, and whether it is there, there but too little, at another bar, or has to be bought. What has to be bought can go on the shopping list (§8a). Whether there is enough can only be said of what is kept track of (§6). A version for a bowl or a jug (`serves`) counts as that many. The numbers aren't kept.
+- **Settings** — the guest page (§7b), units, the shopping list entity and whether running low is offered to it too, the scale (§6a), bars, locations, the household's own ingredients and the swaps it allows (§5), read-only users (§10), export and import (§11a).
 
 Non-alcoholic drinks are first-class: their own filter and family, not an afterthought. Each version shows an estimated strength ("about 24 %"), worked out from the ingredients and the method's usual dilution, and labelled as an estimate.
 
@@ -386,13 +396,14 @@ Non-alcoholic drinks are first-class: their own filter and family, not an aftert
 - **Bar status** — past its best, low and out; each can be left out in the card's settings.
 - **Use these first** (§7c) — what is close to its best-before day, and what to make with it.
 - **A drink** — one recipe, e.g. the house drink of the week. The house version unless another is picked.
-- **A menu** — one saved menu, with what is makeable marked. Phase 7.
+- **A menu** — one saved menu, with what is makeable marked. It has the menu's order and `only_makeable`; what can't be made now is dimmed and says so, without saying what is missing, since guests see it. A menu that was deleted asks for another.
 
 With several bars, each card's settings say which bar it is for, so the tablet at each bar shows its own. If that bar is put away, the card says so; if it was deleted, it asks for another. Without a bar, a card is for every bar in use and says where each thing is.
 
 - **Ready at once:** Home Assistant loads the cards itself while Swizzle is set up. No resource to add by hand.
 - **They only show.** A tap opens the drink or the item in the panel, where §10 decides what the user can change. So a read-only user sees the same cards.
 - Tonight takes only what is ready without fetching anything, with or without a swap, which it names. A long list can be cut ("and 9 more", which opens Tonight), but never to leave out a single row. What is past its best isn't mentioned here, since the card is also the guests' menu; it is on the drink's card and in the panel.
+- What is marked "Not on the guest menu" (§7b) is left out of Tonight's card and the menu card.
 - All the cards on a page share one load of the data and follow changes together. One that finds no Swizzle says so.
 
 ### 7b. The guest page
@@ -426,11 +437,21 @@ Tonight's drinks on a TV or tablet, and on the guests' own phones: scan a code, 
 
 - **Starting it.** Tonight → "Guest page" (and Settings). Pick a saved menu, or "whatever can be made", at which bar when there are several, and how long. The panel then shows the QR code, the link, "Open the large view", when it ends, and End.
 - **The menu.** One entry per drink: name, the picture that stands for the drink (§4, Version), or the drawing of its glass (§4b) when there is none, ingredients, glass, estimated strength, and whether it is non-alcoholic. Beer, wine and whatever else is served as it is (§4a) have groups of their own: name, producer, style, vintage, strength, glass, and the item's photo or the glass. Soft drinks and water are a group too: the name, and that it is without alcohol. The host can leave these groups out. It follows the bar: a drink that can no longer be made is marked or drops off, as the host chose when starting.
-- **Not on the menu.** A drink, or an item served as it is, can be marked "Not on the guest menu": the good bottle being saved.
+- **Not on the menu.** A drink, or an item served as it is, can be marked "Not on the guest menu": the good bottle being saved. It is then left out of everything guests look at, also when a saved menu has it: the guest page, the cards Tonight and A menu (§7a), and a printed menu (§7c). In the panel it is where it always was.
 - **The picker: "Help me choose".** Three questions, each skippable: with or without alcohol, how strong, and what kind (from the families of §4: sour, fizzy, stirred and strong…, a welcome drink (§4's occasions), or a beer, a wine or a soft drink). The answer is up to three drinks from the menu with one line of why. "Surprise me" picks one. It is worked out on the phone from the menu's data, and nothing is sent back.
 - **What guests never see.** The inventory (amounts, what is out or at which bar, and any label but those of what is served as it is and on the menu), the log and its photos, ratings, notes, who made a version, people, settings, or anything else in Home Assistant.
 - **Behind a login:** the Tonight and menu cards of §7a.
 - **Stored:** `off_menu` on a drink or an item, and one `guest_page` record (the code, when it started, who started it, when it ends, and Swizzle's `options` below), emptied when it ends. The code is never in an entity, an event, a log or an export.
+
+Settled while building it (Phase 7):
+
+- **`options`** are `bar_id` (always one bar), `menu_id` (none: whatever can be made), `leave_out` (any of `beer`, `wine`, `soft`, `other` and `water`) and `drop` (what can no longer be made drops off instead of being marked).
+- **Whatever can be made** is what Tonight has as ready or ready with a swap at that bar, and what is served as it is there. It is a list of what there is, so what runs out always drops off; marking it is for a saved menu, where the guest saw it before. A saved menu also takes what has to be fetched from another bar as something that can be made: the host put it there, and guests aren't told.
+- **Ingredients** are those of the version that would be made, by name and without amounts. With a swap (§5) the name is of what stands in, since that is what ends up in the glass. A named bottle in a recipe is told as its ingredient. The garnish and notes aren't told, nor is the version's name, which can be a person's.
+- **Strength** is the estimate in whole percent for a drink, and what the label says for the rest.
+- **In the guest's language:** the built-in names are sent in the language the phone asks for. What the household named itself is as they wrote it.
+- **A household setting, `guest_remote`,** says whether the page may be reached from outside. Only an admin changes it. It is never in an export, and putting back a backup (§11a) ends a page that is on and turns this off.
+- **When its menu or its bar is deleted,** or the bar is put away, the page stays on and is empty until the host ends it or starts another.
 
 #### Later steps, each its own switch
 
@@ -440,7 +461,7 @@ Tonight's drinks on a TV or tablet, and on the guests' own phones: scan a code, 
 - **Tonight's drinks in Vitola's picker.** With the pages linked, Vitola can offer the drinks, beers, wines and soft drinks on Swizzle's live menu when it asks what the guest is drinking. Swizzle gives plain facts only: name, families or style, main ingredient, estimated strength, and whether it is non-alcoholic. Vitola turns them into its own kinds.
 
 **Order of building.** Vitola is expected to build the guest page first (Swizzle's is Phase 7), and Swizzle copies it, including the QR encoder and its tests. How the code is split, the same in both specs:
-- **The shared part** owns the code in the link, start, end and running out, the TV's short code, the limits, the headers, the page's frame, the QR code and the asking again. Its `guest_page` record holds its own fields and one `options` object that only the product reads (Swizzle's: `bar_id`, `menu_id`, and whether a drink that runs out is marked or drops off).
+- **The shared part** owns the code in the link, start, end and running out, the TV's short code, the limits, the headers, the page's frame, the QR code and the asking again. Its `guest_page` record holds its own fields and one `options` object that only the product reads (Swizzle's: `bar_id`, `menu_id`, which groups are left out, and whether a drink that runs out is marked or drops off).
 - **The product supplies** two things on the server: what a guest sees (`view(options, language)` → a title and the entries, each `{id, name, photo_id, …the product's fields}`, built only from the fixed list, and the thing the test checks), and a picture (`photo(options, photo_id)` → a file, or nothing when it isn't in the view). And two on the page: how one entry is drawn, and the picker's questions and how it chooses.
 - **The shared part assumes nothing about an entry** beyond its id, name and picture. An entry may carry "unavailable", for a drink that has just run out.
 
@@ -454,13 +475,26 @@ Settled while building it (Phase 6): it lists what is *close to* past its best (
 
 **More like this.** On a drink's page, up to five other drinks most like it, those that are ready first, each with a line of why ("same base, also bitter and stirred"). How alike two drinks are comes from their base spirit, families, shared ingredients (nearness in the tree counts) and tastes. A drink's tastes are its ingredients' `tastes`, weighed by amount. "Something like…" is also a filter in Tonight, and beers and wines are matched with each other the same way.
 
+Settled while building it (Phase 7): each of the four counts from 0 to 1 and they are weighed 3 for the base, 3 for the families, 2 for the ingredients and 2 for the tastes; one that nothing is known about is left out of the sum. The base is the ingredient that gives the most of the alcohol, as in §8c, and nearness is how much of the way down the tree two ingredients share. Below half alike, a drink isn't shown. A drink's own riffs, and what it is a riff of, have a place of their own on the page and aren't repeated. `tastes` are built in on the ingredients where they start in the tree and go down it, so the household's own ingredients have those of what they are under. What is served as it is is matched with what is on hand and in the same group, by style, tastes and strength, on the item's page.
+
 **Want to make.** One list for the household: drinks to try, and beers and wines to try, which can be just a name. Fields: `drink_id` or `text`, `note`, `done_on`; who added it is the record's `created_by`. A drink is on it once: adding it again when it is done puts it back. Deleting a drink takes it off. Read-only users see the list and can't change it (§10). "Buy next" puts purchases that make one of them ready first (§5), and Swizzle says when one becomes ready: a mark in Tonight and the event `swizzle_want_ready`. The event is sent once, when a drink on the list goes from ready at no bar to ready at one: not for one that was ready already when it was added or when Home Assistant started, and not for one that needs a fetch. It waits for ten quiet seconds, so a tap that is undone sends nothing. Until logging exists (Phase 4) it is ticked off by hand; then logging it does so.
 
 **An evening with guests.** A record of one evening: `name`, `bar_id`, `menu_id`, `started_at`, `ended_at`, `notes`, `photo_ids`. While one is on, pours at that bar join it by themselves. Its page shows the menu, what was made and for whom (the pour's own "for"), ratings and photos. Starting one offers to start the guest page (§7b), and what a guest asks for there joins the evening once the host confirms it, still without keeping the guest's name. It never adds up drinks per person.
 
+Settled while building it (Phase 7):
+
+- **One at a time at a bar.** Two bars can each have one. An evening's times can be corrected, and one that has been can be put in afterwards; two at the same bar can't overlap, and none is in the future.
+- **Which pours are in it** follows from the bar and the time alone: those made there from its start to its end. So a drink that was forgotten and is logged the next day joins it too, and changing the times or the bar changes what is in it. Deleting an evening leaves its pours in the log.
+- **One that nobody ends** ends by itself 24 hours after it started.
+- **What is deleted** stays readable: the evening keeps the name of its menu and its bar.
+- It is on the Menus screen, and while it is on also at the top of Tonight. Its name can be left out: then it is its date.
+- Read-only users see evenings, and the pours they log join them. They don't start, change or end one, or add photos to it.
+
 **Stats and your taste.** For a period (12 months, this year, all time): drinks made, by family and base spirit; the most made; the best rated; new drinks tried; which version won. *Your taste* comes from your own ratings: how sour, sweet, bitter, smoky and so on the drinks you rate high are, next to those you don't. Shown once there are at least ten rated pours, and each figure says how many pours it is from. No drinks per person, per day or per week, no units and no money.
 
 **Printed menu and recipe card.** A menu printed from the browser, or saved as an image, in a style or two: names, ingredients, glass, strength if wanted. A recipe card is one version as an image, to send to a friend. Drawn on the user's device; nothing is uploaded. Ratings, notes and names of people are left out unless ticked, each time.
+
+Settled while building it (Phase 7): two styles for a menu, *Classic* (centred, with serifs) and *Plain*. The title can be changed for the print, and ingredients, glass, strength and the drawing of the glass can each be on or off. The image is a page of A4 shape, longer when the menu is. The Home Assistant app on a phone can't print, so there the image is what is offered. A recipe card is light or dark, with the drink's picture or the drawing of its glass, and the amounts in the user's unit and for the servings picked. What can be ticked on it is the notes, where the recipe is from (which can be a person) and the rating; the version's name is there unless it is unticked, since it can be a person's too.
 
 **QR and NFC labels.** A label for an item, a location or a bar. **Scanning only opens a page; it never changes anything.** An item's page has have / low / out as its first buttons, so marking a bottle is a scan and a tap; a bar's label opens Tonight for that bar. Labels hold an address and nothing secret, and need the usual Home Assistant login. NFC uses Home Assistant's own tags. Same encoder, sizes and link choices as Vitola's (its spec, §9f).
 
@@ -499,7 +533,7 @@ Off until the user picks a to-do list entity in Settings. After that, "add to th
 
 With several bars, a bar can be named ("what can I make at the cellar bar?"). Without one, answers cover every bar and say which; a change that could mean more than one bar's item asks which.
 
-Sentences ship in every language the panel does.
+Sentences and answers ship in English and Swedish, the languages Vitola has them in (§12, Q9).
 
 - **How they ship** (read in Home Assistant's developer documentation, 2026-12-30). The intents and their answers are in the integration. The sentences can't be: Home Assistant reads them from its own set and from the user's `custom_sentences` folder only. So they are files in `docs/assist/<language>/swizzle.yaml` that the user copies there. An AI agent needs no file: with Assist allowed for it, it gets the same five intents as tools.
 - **"Asks which"** is an answer that names the choices and asks to hear it again with the bar said. Nothing is changed.
@@ -598,7 +632,7 @@ Built in Phase 6. Two kinds of file, both JSON with `format` (`swizzle`), `kind`
 | The file | `swizzle-backup-<date>.zip`, with `swizzle.json` and a `photos` folder; or the JSON alone, without photos | `<drink>.swizzle.json` |
 | Photos | In the zip, unless left out. Never in the JSON | Never: a photo can show people and homes |
 | People | User ids, and the names that go with them, so another Home Assistant can tell whose pours they were | No ids and no names |
-| Left out | The guest page: its code, that it is live and whether it may be reached from outside. Uploads that were never put anywhere | The bottle a line names (it is in one home's bar), who made it and when, the house version, favourites, pours |
+| Left out | The guest page: its code, that it is live and whether it may be reached from outside. Were they in a file all the same, they are not read. Uploads that were never put anywhere | The bottle a line names (it is in one home's bar), who made it and when, the house version, favourites, pours |
 | Only when ticked, each time | | **Notes** (the version's and the lines'), **where it is from** (the version's `source`, which can be a person), **the rating** (the average and from how many, never whose) |
 
 **Importing** never deletes anything, and nothing is written before the user has seen what it will do.
@@ -607,6 +641,7 @@ Built in Phase 6. Two kinds of file, both JSON with `format` (`swizzle`), `kind`
 - **What is new is added.** What is here already stays. What differs **stays as it is here**, unless the user ticks "take the file's". Things are the same thing when they have the same id.
 - **Into a new, empty Swizzle** the backup is put back whole: the one bar that every home starts with gives way when nothing was ever put in it.
 - **Settings** (units, places, glasses, the shopping list and the scale) are in a backup as they are in use, also those nobody has chosen, since those follow Home Assistant and could be something else where the file ends up. They are taken into an empty Swizzle or with "take the file's". New places are always added, since items stand in them.
+- **A guest page that is on ends** when a backup is put back, and it can't be reached from outside until an admin allows that again (§7b). A recipe changes neither.
 - **Read-only users** can be added by a backup, never let loose by one: those in the file who are users here stay or become read-only.
 - **People.** When the file has users that this Home Assistant doesn't, the panel names them, and the admin can say who each one is here. Their pours, ratings and favourites then belong to that user. Left alone, they stay under the old id, as those of a user who was deleted do. Where both have rated the same pour, the rating that is here stays.
 - **The Want to make list** has a drink once: one that is on it here already isn't added again.
@@ -631,7 +666,7 @@ None are open. On 2026-12-29 the maintainer chose the name (Q1) and accepted Q2 
 6. **Guest menu.** Changed 2026-12-30: **a dashboard card behind the tablet's HA login, and a read-only guest page that a user starts and that ends** (§7b), with ordering later. The first decision, on 2026-12-29, was the card alone, with no page outside the login; showing the menu on a TV and on guests' own phones is worth a page that shows nothing else.
 7. **Glassware and tools.** **Not tracked in v1**; a version names its glass and that is all. (Since Q15 the glass has a drawing and a stand-in; which ones are owned is still not tracked.) (Tracked later, they could nudge suggestions but should never block a drink.)
 8. **Freshness.** **Warn, never block** (§5), with editable defaults.
-9. **Languages.** **English and Swedish at the first release; every language Vitola has by 1.0** (firmed up 2026-12-30: the rest were "once the wording has settled", with no promise of when). That is English (US and UK), Swedish, Spanish (Spain and Latin America), German, French, Dutch and Italian, covering all of it: the panel, the cards, the guest page, error texts, Assist sentences (§8b), and the built-in ingredient and drink names (§11). The set follows Vitola's: a language added there is added here.
+9. **Languages.** **English and Swedish at the first release; every language Vitola has by 1.0** (firmed up 2026-12-30: the rest were "once the wording has settled", with no promise of when). That is English (US and UK), Swedish, Spanish (Spain and Latin America), German, French, Dutch and Italian, covering all of it: the panel, the cards, the guest page, error texts, and the built-in ingredient and drink names (§11). Assist sentences and answers (§8b) are in the languages Vitola has them in, which are English and Swedish (changed in Phase 7: they were to be in every language the panel has). The set follows Vitola's: a language added there is added here. Where a language differs from another one only here and there (British English from American, Latin American Spanish from Spain's), only what differs is written down. Which languages somebody who speaks them has read is in the readme.
 10. **Minimum HA version.** **Vitola's, as it stands at the first release.**
 11. **More than one bar.** Decided 2026-12-30: **a home can have several bars, each with its own inventory, plus items shared by all** (§4), against one bar with locations, which couldn't say what can be made where you are standing. A bar has a name and an icon but no type, and can be put away for a season.
 12. **Weighing bottles.** Decided 2026-12-30: **optional, along with setting the level by eye and reading a scale in Home Assistant** (§6a), against typed amounts only. Have / low / out stays the default (Q2).
