@@ -10,7 +10,7 @@ export default {
   sizeEach: "Storlek på var och en, {unit}",
   unknown: "Inte angivet än",
   of: "Ungefär {left} av {size}",
-  byEye: "På ett ungefär",
+  byEye: "Med ögonmått",
   typed: "Eller skriv det, {unit}",
   stop: "Sluta hålla reda på det",
   now: "Som den är nu",

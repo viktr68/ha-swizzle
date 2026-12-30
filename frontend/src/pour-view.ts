@@ -181,7 +181,7 @@ class PourView extends LitElement {
     const { hass, log, run, say } = this.app;
     const name = log.name(pour);
     if ((await run(api.deletePour(hass, pour.id))) === undefined) return;
-    say(t("item.deleted", { name }));
+    say(t("log.deleted", { name }));
     leavePage("log");
   }
 

@@ -66,7 +66,9 @@ export function pourRow(app: App, pour: Pour, { dated = false, named = true } = 
     pour.changes ? t("log.changed") : "",
   ].filter(Boolean);
   return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
-    <span class="pic">${pour.photo_ids.length ? html`<swizzle-photo .hass=${app.hass} .photoId=${pour.photo_ids[0]}></swizzle-photo>` : named ? drawGlass(log.glass(pour), 56) : nothing}</span>
+    ${named || pour.photo_ids.length
+      ? html`<span class="pic">${pour.photo_ids.length ? html`<swizzle-photo .hass=${app.hass} .photoId=${pour.photo_ids[0]}></swizzle-photo>` : drawGlass(log.glass(pour), 56)}</span>`
+      : nothing}
     <span class="what">
       ${named ? html`<span>${log.name(pour)}</span>` : nothing}
       ${about.length ? html`<span class="muted">${about.join(" · ")}</span>` : nothing}
@@ -95,6 +97,10 @@ export const pourStyles = css`
   .row swizzle-photo {
     width: 48px;
     height: 56px;
+  }
+  .row .pic {
+    min-width: 48px;
+    text-align: center;
   }
   .row .notes {
     display: -webkit-box;
