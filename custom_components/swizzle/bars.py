@@ -110,15 +110,24 @@ def _only_one_in_use(data: Data, bar: Record) -> bool:
 
 
 def put_away(data: Data, bar_id: str, away: bool) -> Record:
-    """Put a bar away for a while, or bring it back. One bar always stays in use."""
+    """Put a bar away for a while, or bring it back. One bar always stays in use. Its guest page ends,
+    since nothing is served there now."""
     bar = records.get(data["bars"], bar_id)
     if away and _only_one_in_use(data, bar):
         raise SwizzleError("last_bar")
+    if away:
+        data["guest_pages"].pop(bar_id, None)
     return records.changed(bar, {"away": away})
 
 
+def first_in_use(data: Data) -> str:
+    """There always is one."""
+    return next(bar["id"] for bar in data["bars"].values() if not bar["away"])
+
+
 def delete_bar(data: Data, bar_id: str) -> None:
-    """Delete an empty bar. One bar always stays in use."""
+    """Delete an empty bar. One bar always stays in use. What was made there remembers its name; a menu
+    for it is then for any bar, and its guest page ends."""
     bar = records.get(data["bars"], bar_id)
     if _only_one_in_use(data, bar):
         raise SwizzleError("last_bar")
@@ -128,6 +137,10 @@ def delete_bar(data: Data, bar_id: str) -> None:
         if one["bar_id"] == bar_id:
             one["bar_id"] = None
             one["gone"] = {**(one["gone"] or {}), "bar": bar["name"]}
+    for one in (*data["menus"].values(), *data["blind_tests"].values()):
+        if one["bar_id"] == bar_id:
+            one["bar_id"] = None
+    data["guest_pages"].pop(bar_id, None)
     del data["bars"][bar_id]
 
 

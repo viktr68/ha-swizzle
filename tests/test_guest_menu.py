@@ -14,8 +14,10 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from custom_components.swizzle import bars, evenings, guest, menus, outgoing, photos, pours, recipes, wants
+from custom_components.swizzle import bars, evenings, menus, outgoing, photos, pours, recipes, wants
 from custom_components.swizzle.const import DOMAIN
+
+from .pages import OnePage
 
 BASE = f"/api/{DOMAIN}/guest"
 
@@ -103,8 +105,8 @@ def house(hass: HomeAssistant, loaded_entry, tmp_path, monkeypatch) -> dict[str,
 
 
 @pytest.fixture
-def page(hass: HomeAssistant, house) -> guest.GuestPage:
-    return hass.data[guest.KEY]
+def page(hass: HomeAssistant, house) -> OnePage:
+    return OnePage(hass, house["home"])
 
 
 @pytest.fixture
@@ -242,14 +244,10 @@ async def test_not_on_the_guest_menu(house, page, visitor) -> None:
         assert (await visitor.get(f"{BASE}/{code}/photo/{photo_id}")).status == 404
 
 
-async def test_a_deleted_menu_or_bar_leaves_an_empty_page(house, page, visitor) -> None:
+async def test_a_deleted_menu_leaves_an_empty_page(house, page, visitor) -> None:
     data = house["store"].data
     await page.start({"menu_id": house["menu"]})
     menus.delete(data, house["menu"])
-    assert (await _data(page, visitor))["entries"] == []
-    await page.start({})
-    data["bars"][house["home"]]["away"] = True
-    house["store"].async_changed()
     assert (await _data(page, visitor))["entries"] == []
     assert page.running()
 
@@ -350,7 +348,7 @@ async def test_no_file_holds_the_page_or_its_setting(house, page) -> None:
     data["settings"]["guest_remote"] = True
     await page.start({})
     made = outgoing.backup(data, {}, "1", dt_util.utcnow())
-    assert "guest_page" not in made["data"] and "guest_remote" not in made["data"]["settings"]
+    assert "guest_pages" not in made["data"] and "guest_remote" not in made["data"]["settings"]
     assert page.running()["code"] not in json.dumps(made, default=str)
 
 

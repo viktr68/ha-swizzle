@@ -176,6 +176,7 @@ POUR_FIELDS = {
 MENU_FIELDS = {
     vol.Optional("name"): NAME,
     vol.Optional("entries"): vol.All([{vol.Optional(key): vol.Any(None, ID) for key in menus.KEYS}], vol.Length(max=menus.MOST)),
+    vol.Optional("bar_id"): vol.Any(None, ID),
     vol.Optional("only_makeable"): bool,
     vol.Optional("notes"): text(5000),
 }
@@ -190,6 +191,7 @@ EVENING_FIELDS = {
 
 BLIND_FIELDS = {
     vol.Optional("name"): NAME,
+    vol.Optional("bar_id"): ID,
     vol.Required("numbers"): vol.All(
         [{vol.Optional("version_id"): vol.Any(None, ID), vol.Optional("item_id"): vol.Any(None, ID)}],
         vol.Length(max=max(blinds.MOST.values())),

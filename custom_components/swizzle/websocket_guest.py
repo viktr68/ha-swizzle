@@ -14,7 +14,7 @@ from homeassistant.core import HomeAssistant, callback
 
 from . import access
 from .const import DOMAIN
-from .guest import DEFAULT_HOURS, KEY, GuestError, GuestPage
+from .guest import DEFAULT_HOURS, KEY, GuestError, GuestPages
 
 
 @callback
@@ -23,8 +23,8 @@ def async_register(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, handler)
 
 
-def _with_guest(func: Callable[[Any, dict[str, Any], GuestPage], Awaitable[Any]]) -> Callable:
-    """Find the guest page, send what the handler returns, and turn GuestError into a refusal."""
+def _with_guest(func: Callable[[Any, dict[str, Any], GuestPages], Awaitable[Any]]) -> Callable:
+    """Find the guest pages, send what the handler returns, and turn GuestError into a refusal."""
 
     @wraps(func)
     async def handler(hass: HomeAssistant, connection: Any, msg: dict[str, Any]) -> None:
@@ -45,9 +45,9 @@ def _with_guest(func: Callable[[Any, dict[str, Any], GuestPage], Awaitable[Any]]
 @websocket_api.async_response
 @access.reads
 @_with_guest
-async def ws_status(connection, msg, guest: GuestPage) -> dict[str, Any]:
-    """Whether a page is running, what was chosen for it and when it ends."""
-    return guest.status()
+async def ws_status(connection, msg, guest: GuestPages) -> dict[str, Any]:
+    """Which pages are running, what was chosen for each and when it ends."""
+    return guest.overview()
 
 
 @websocket_api.websocket_command(
@@ -61,27 +61,31 @@ async def ws_status(connection, msg, guest: GuestPage) -> dict[str, Any]:
 @websocket_api.async_response
 @access.shared
 @_with_guest
-async def ws_start(connection, msg, guest: GuestPage) -> dict[str, Any]:
+async def ws_start(connection, msg, guest: GuestPages) -> dict[str, Any]:
+    """Start one. Its options say where; the one that runs there gives way."""
     await guest.start(msg["options"], hours=msg["hours"], remote=msg["remote"], user_id=connection.user.id)
-    return guest.status()
+    return guest.overview()
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/guest_page/end"})
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/guest_page/end", vol.Required("place"): str})
 @websocket_api.async_response
 @access.shared
 @_with_guest
-async def ws_end(connection, msg, guest: GuestPage) -> dict[str, Any]:
-    await guest.end()
-    return guest.status()
+async def ws_end(connection, msg, guest: GuestPages) -> dict[str, Any]:
+    """End the one at a place."""
+    await guest.end(msg["place"])
+    return guest.overview()
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/guest_page/let_in", vol.Required("short"): str})
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/guest_page/let_in", vol.Required("place"): str, vol.Required("short"): str}
+)
 @websocket_api.async_response
 @access.shared
 @_with_guest
-async def ws_let_in(connection, msg, guest: GuestPage) -> None:
-    """Give the TV that shows this short code the page."""
-    guest.let_in(msg["short"])
+async def ws_let_in(connection, msg, guest: GuestPages) -> None:
+    """Give the TV that shows this short code the page of a place."""
+    guest.let_in(msg["short"], msg["place"])
 
 
 @websocket_api.websocket_command(
@@ -94,6 +98,6 @@ async def ws_let_in(connection, msg, guest: GuestPage) -> None:
 @websocket_api.async_response
 @access.reads
 @_with_guest
-async def ws_preview(connection, msg, guest: GuestPage) -> dict[str, Any]:
+async def ws_preview(connection, msg, guest: GuestPages) -> dict[str, Any]:
     """What guests would see, for a dashboard card behind the login. No link, and nothing need run."""
     return guest.product.view(guest.product.options(msg["options"]), msg.get("language"))

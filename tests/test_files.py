@@ -26,7 +26,7 @@ from custom_components.swizzle.storage import empty_data, upgrade
 
 NOW = datetime(2026, 12, 30, 12, tzinfo=UTC)
 OLD = json.loads((Path(__file__).parent / "fixtures" / "store_phase_5.json").read_text(encoding="utf-8"))
-GUESTS = {"code": "secret", "options": {}, "remote": True}
+GUESTS = {"a-bar": {"code": "secret", "options": {}, "remote": True}}
 
 
 @pytest.fixture(autouse=True)
@@ -237,22 +237,22 @@ def test_what_is_not_known_is_not_taken_in(full) -> None:
 
 
 def test_the_guest_page_is_never_in_a_backup(full) -> None:
-    full["guest_page"] = GUESTS
+    full["guest_pages"] = GUESTS
     full["settings"]["guest_remote"] = True
     text = json.dumps(_backup(full))
-    assert not [one for one in ("secret", "guest_page", "guest_remote") if one in text]
+    assert not [one for one in ("secret", "guest_pages", "guest_remote") if one in text]
 
 
-def test_putting_a_backup_back_ends_the_guest_page(full) -> None:
+def test_putting_a_backup_back_ends_every_guest_page(full) -> None:
     """And one that somebody wrote into the file starts none."""
     doc = _backup(full)
-    doc["data"] |= {"guest_page": GUESTS}
+    doc["data"] |= {"guest_pages": GUESTS}
     doc["data"]["settings"]["guest_remote"] = True
-    full["guest_page"], full["settings"]["guest_remote"] = GUESTS, True
+    full["guest_pages"], full["settings"]["guest_remote"] = GUESTS, True
     for home in (full, _fresh()):
         for theirs in (False, True):
             new, _, _ = _merge(home, doc, theirs=theirs)
-            assert new["guest_page"] is None and "guest_remote" not in new["settings"]
+            assert new["guest_pages"] == {} and "guest_remote" not in new["settings"]
 
 
 def test_links_to_tags_stay_with_the_home(full) -> None:
@@ -271,7 +271,7 @@ def test_menus_and_evenings_go_along(full) -> None:
     bar = next(iter(full["bars"]))
     beer = next(one for one in full["items"].values() if one["serve"])
     entries = [{"version_id": "negroni.classic"}, {"item_id": beer["id"]}, {"ingredient_id": "water"}]
-    menu = menus.save(full, {"name": "Summer", "entries": entries, "only_makeable": True}, None, "user-1")
+    menu = menus.save(full, {"name": "Summer", "entries": entries, "bar_id": bar, "only_makeable": True}, None, "user-1")
     values = {"bar_id": bar, "menu_id": menu["id"], "started_at": (NOW - timedelta(hours=3)).isoformat()}
     evening = evenings.save(full, {**values, "ended_at": NOW.isoformat()}, None, "user-1", NOW)
     pour = pours.log(full, {"bar_id": bar, "version_id": "negroni.classic", "made_on": (NOW - timedelta(hours=1)).isoformat()}, "user-1", NOW)
@@ -294,6 +294,8 @@ def test_menus_and_evenings_go_along(full) -> None:
         lambda d, m, e: m["entries"].append({"ingredient_id": "gin"}),
         lambda d, m, e: m["entries"].append({}),
         lambda d, m, e: m["entries"].append({"version_id": "negroni.classic", "ingredient_id": "water"}),
+        lambda d, m, e: m.update(bar_id="nope"),
+        lambda d, m, e: m.update(bar_id=5),
         lambda d, m, e: e.update(menu_id="nope"),
         lambda d, m, e: e.update(bar_id="nope"),
         lambda d, m, e: e.update(ended_at=e["started_at"]),
@@ -342,6 +344,7 @@ def test_a_blind_test_goes_along_with_whose_scores_they_are(full) -> None:
         lambda t: t["guests"][0].update(scores=[1, 2, 3]),
         lambda t: t["guests"][0].update(id="../x"),
         lambda t: t.update(revealed_at="yesterday"),
+        lambda t: t.update(bar_id="nope"),
     ],
 )
 def test_a_wrong_blind_test_is_refused(full, change) -> None:
@@ -634,7 +637,7 @@ async def test_putting_a_backup_back_empties_what_guests_asked_for(hass_client, 
     """It ends the guest page, and the queue with the names in it goes with that (SPEC §7b)."""
     client = await hass_client()
     whole = await (await client.get(f"{outgoing.URL}/backup?photos=0")).read()
-    store.orders.add("v" * 22, "negroni.classic", "version_id", next(iter(store.data["bars"])), "Kim")
+    store.orders.add(next(iter(store.data["bars"])), "v" * 22, "negroni.classic", "version_id", "Kim")
     look = await (await client.post(incoming.URL, data=whole)).json()
     assert store.orders.waiting()
     await _ok(admin("import/apply", token=look["token"]))

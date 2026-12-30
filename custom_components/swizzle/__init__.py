@@ -70,8 +70,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> b
     await store.async_load()
     entry.runtime_data = SwizzleRuntime(store=store)
     entry.async_on_unload(WantReady(hass, store).async_start())
-    # The guest page, if one is still on after a restart (SPEC §7b).
-    entry.async_on_unload(await guest.GuestPage(hass, guest_menu.DrinkMenu(store)).async_start())
+    # The guest pages, those that are still on after a restart (SPEC §7b).
+    entry.async_on_unload(await guest.GuestPages(hass, guest_menu.DrinkMenu(store)).async_start())
     entry.async_on_unload(tags.async_listen(hass, store))
     if evenings.close(store.data, dt_util.utcnow()):
         store.async_changed()

@@ -25,6 +25,8 @@ from homeassistant.util import dt as dt_util
 from custom_components.swizzle import guest, outgoing
 from custom_components.swizzle.const import DOMAIN, SIGNAL_CHANGED, STORAGE_KEY
 
+from .pages import OnePage
+
 BASE = f"/api/{DOMAIN}"
 WRONG = "A" * 22  # as long as a real code
 
@@ -38,8 +40,8 @@ async def _call(client, command: str, **msg) -> dict[str, Any]:
 
 
 @pytest.fixture
-def page(hass: HomeAssistant, loaded_entry) -> guest.GuestPage:
-    return hass.data[guest.KEY]
+def page(hass: HomeAssistant, loaded_entry) -> OnePage:
+    return OnePage(hass)
 
 
 @pytest.fixture
@@ -56,7 +58,7 @@ async def member(hass: HomeAssistant, hass_ws_client, page):
     return user, await hass_ws_client(hass, hass.auth.async_create_access_token(refresh))
 
 
-def _code(page: guest.GuestPage) -> str:
+def _code(page: OnePage) -> str:
     return page.running()["code"]
 
 
@@ -153,13 +155,13 @@ async def test_it_ends_after_the_chosen_time(hass: HomeAssistant, page, visitor,
     assert (await _answer(visitor, path))[0] == 404
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
-    assert page.product.load() is None
+    assert page.product.load() == {}
 
 
 async def test_twelve_hours_unless_changed_and_no_other_lengths(hass, hass_ws_client, page, freezer) -> None:
     client = await hass_ws_client()
     reply = await _call(client, "guest_page/start")
-    started, ends = (dt_util.parse_datetime(reply["result"][k]) for k in ("started_at", "ends_at"))
+    started, ends = (dt_util.parse_datetime(reply["result"]["pages"][0][k]) for k in ("started_at", "ends_at"))
     assert ends - started == timedelta(hours=12)
     for hours in (0, 1, 25, 10000):
         reply = await _call(client, "guest_page/start", hours=hours)
@@ -172,18 +174,18 @@ async def test_a_restart_neither_ends_it_early_nor_keeps_it_alive(
     await page.start({}, hours=3)
     code = _code(page)
     # On disk at once: a power cut a moment later loses neither the start nor the end.
-    assert hass_storage[STORAGE_KEY]["data"]["guest_page"]["code"] == code
+    assert hass_storage[STORAGE_KEY]["data"]["guest_pages"][page.place]["code"] == code
 
     freezer.tick(timedelta(hours=2, minutes=59))
     assert await hass.config_entries.async_reload(loaded_entry.entry_id)
-    assert hass.data[guest.KEY] is not page
+    assert hass.data[guest.KEY] is not page.pages
     assert (await _answer(visitor, f"{BASE}/guest/{code}/data"))[0] == 200
     # The new run's own timer ends it, at the minute it was to end.
     freezer.tick(timedelta(minutes=1))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert (await _answer(visitor, f"{BASE}/guest/{code}/data"))[0] == 404
-    assert hass_storage[STORAGE_KEY]["data"]["guest_page"] is None
+    assert hass_storage[STORAGE_KEY]["data"]["guest_pages"] == {}
 
 
 async def test_one_that_ran_out_while_home_assistant_was_off_is_gone(
@@ -195,13 +197,13 @@ async def test_one_that_ran_out_while_home_assistant_was_off_is_gone(
     freezer.tick(timedelta(hours=5))
     assert await hass.config_entries.async_setup(loaded_entry.entry_id)
     assert (await _answer(visitor, f"{BASE}/guest/{code}"))[0] == 404
-    assert hass_storage[STORAGE_KEY]["data"]["guest_page"] is None
+    assert hass_storage[STORAGE_KEY]["data"]["guest_pages"] == {}
 
 
 async def test_end_is_on_disk_at_once(hass_storage, page) -> None:
     await page.start({})
     await page.end()
-    assert hass_storage[STORAGE_KEY]["data"]["guest_page"] is None
+    assert hass_storage[STORAGE_KEY]["data"]["guest_pages"] == {}
 
 
 @pytest.mark.parametrize(
@@ -210,7 +212,7 @@ async def test_end_is_on_disk_at_once(hass_storage, page) -> None:
 )
 async def test_a_damaged_record_is_not_a_running_page(page, visitor, change) -> None:
     await page.start({})
-    page.product.load().update(change)
+    page.product.load()[page.place].update(change)
     assert page.running() is None
     assert (await _answer(visitor, f"{BASE}/tv"))[0] == 404
 
@@ -221,23 +223,23 @@ async def test_a_damaged_record_is_not_a_running_page(page, visitor, change) -> 
 async def test_a_read_only_user_cant_start_end_or_let_a_tv_in(hass, loaded_entry, page, member) -> None:
     user, client = member
     loaded_entry.runtime_data.store.data["settings"]["read_only_users"] = [user.id]
-    for command, fields in (("start", {}), ("end", {}), ("let_in", {"short": "123456"})):
+    for command, fields in (("start", {}), ("end", {"place": page.place}), ("let_in", {"place": page.place, "short": "123456"})):
         reply = await _call(client, f"guest_page/{command}", **fields)
         assert reply["error"]["code"] == "unauthorized", command
         assert reply["error"]["translation_key"] == "read_only", command
     assert page.running() is None
     await page.start({})
-    assert not (await _call(client, "guest_page/end"))["success"]
+    assert not (await _call(client, "guest_page/end", place=page.place))["success"]
     assert page.running() is not None
-    assert (await _call(client, "guest_page/status"))["result"]["running"]
+    assert (await _call(client, "guest_page/status"))["result"]["pages"]
 
 
 async def test_a_member_who_may_edit_starts_and_ends_it(page, member) -> None:
     user, client = member
-    assert (await _call(client, "guest_page/start", hours=6))["result"]["running"]
+    assert (await _call(client, "guest_page/start", hours=6))["result"]["pages"]
     assert page.running()["started_by"] == user.id
-    assert not (await _call(client, "guest_page/end"))["result"]["running"]
-    assert page.product.load() is None
+    assert not (await _call(client, "guest_page/end", place=page.place))["result"]["pages"]
+    assert page.product.load() == {}
 
 
 async def test_only_an_admin_allows_the_remote_address(hass, hass_ws_client, page, member) -> None:
@@ -254,9 +256,9 @@ async def test_only_an_admin_allows_the_remote_address(hass, hass_ws_client, pag
     admin = await hass_ws_client()
     assert (await _call(admin, "settings/save", guest_remote=True))["success"]
     # From then on anyone who may start a page may choose it; it is still not the default.
-    assert not (await _call(client, "guest_page/start"))["result"]["remote"]
+    assert not (await _call(client, "guest_page/start"))["result"]["pages"][0]["remote"]
     assert page.links()["link"].startswith("http://home.local:8123/api/")
-    assert (await _call(client, "guest_page/start", remote=True))["result"]["remote"]
+    assert (await _call(client, "guest_page/start", remote=True))["result"]["pages"][0]["remote"]
     assert page.links()["link"].startswith("https://home.example.com/api/")
     assert page.links()["tv"] == f"https://home.example.com{BASE}/tv"
 
@@ -324,19 +326,19 @@ async def test_the_code_is_in_no_state_event_log_or_export(
 
     replies = [await _call(client, "guest_page/start")]
     code = _code(page)
-    links = await (await (await hass_client()).get(f"{BASE}/guest_link")).json()
+    links = await (await (await hass_client()).get(f"{BASE}/guest_link?place={page.place}")).json()
     assert links["link"].endswith(f"/guest/{code}") and links["large"].endswith(f"{code}?view=large")
     for tail in ("", "/data", "/photo/abc"):
         await _answer(visitor, f"{BASE}/guest/{code}{tail}")
     # Home Assistant refuses this one itself, and warns with the address in it.
     assert (await _answer(visitor, f"{BASE}/guest/{code}/photo/..%2F..%2Fsecrets.yaml"))[0] == 400
     screen = await (await visitor.post(f"{BASE}/tv/code")).json()
-    replies += [await _call(client, "guest_page/let_in", short=screen["short"])]
+    replies += [await _call(client, "guest_page/let_in", place=page.place, short=screen["short"])]
     assert code in (await (await visitor.get(f"{BASE}/tv/code/{screen['secret']}")).json())["address"]
     replies += [await _call(client, c) for c in ("guest_page/status", "data", "builtin", "guest_page/view")]
     snapshot = outgoing.backup(store.data, {}, "1", dt_util.utcnow())
     states = [s.as_dict() for s in hass.states.async_all()]
-    replies += [await _call(client, "guest_page/end")]
+    replies += [await _call(client, "guest_page/end", place=page.place)]
     await hass.async_block_till_done()
 
     assert all(r["success"] for r in replies)
@@ -353,16 +355,16 @@ async def test_the_code_is_in_no_state_event_log_or_export(
     }.items():
         assert code not in (seen if isinstance(seen, str) else json.dumps(seen, default=str)), what
     assert screen["secret"] not in caplog.text
-    assert "guest_page" not in snapshot["data"]
+    assert "guest_pages" not in snapshot["data"]
 
 
 async def test_the_link_needs_a_login(hass_client, page, visitor) -> None:
     await page.start({})
-    assert (await visitor.get(f"{BASE}/guest_link")).status == 401
+    assert (await visitor.get(f"{BASE}/guest_link?place={page.place}")).status == 401
     signed_in = await hass_client()
-    assert (await signed_in.get(f"{BASE}/guest_link")).status == 200
+    assert (await signed_in.get(f"{BASE}/guest_link?place={page.place}")).status == 200
     await page.end()
-    assert (await signed_in.get(f"{BASE}/guest_link")).status == 404
+    assert (await signed_in.get(f"{BASE}/guest_link?place={page.place}")).status == 404
 
 
 # ----- a TV's short code ----------------------------------------------------------------------
@@ -388,9 +390,9 @@ async def test_a_tv_gets_the_page_when_the_host_types_its_code(hass_ws_client, p
 
     host = await hass_ws_client()
     typed = f"{screen['short'][:3]} {screen['short'][3:]}"
-    assert (await _call(host, "guest_page/let_in", short=typed))["success"]
+    assert (await _call(host, "guest_page/let_in", place=page.place, short=typed))["success"]
     # It works once, for the host and for the TV.
-    reply = await _call(host, "guest_page/let_in", short=typed)
+    reply = await _call(host, "guest_page/let_in", place=page.place, short=typed)
     assert reply["error"]["translation_key"] == "guest_no_screen"
     answer = await (await visitor.get(ask)).json()
     assert answer == {"waiting": False, "address": f"{BASE}/guest/{_code(page)}?view=large"}
@@ -435,8 +437,8 @@ async def test_one_device_cant_fill_the_waiting_list(page) -> None:
     await page.start({})
     screens = [page.new_screen("192.168.1.9") for _ in range(guest.TVS_WAITING + 5)]
     # Its oldest codes go; the TV in the next room still gets one.
-    assert page.ask(screens[0]["secret"]) is None
-    assert page.ask(screens[-1]["secret"]) == {"waiting": True}
+    assert page.ask(screens[0]["secret"], None) is None
+    assert page.ask(screens[-1]["secret"], None) == {"waiting": True}
     assert page.new_screen("192.168.1.10") is not None
     for n in range(guest.TVS_WAITING):
         page.new_screen(f"10.0.0.{n}")
@@ -563,7 +565,7 @@ def linked(page) -> dict[str, bool]:
 
 
 async def test_the_link_to_the_other_page_is_off_until_the_host_turns_it_on(page, visitor, other, linked) -> None:
-    assert page.status()["other"] is True
+    assert page.overview()["other"] is True
     await page.start({})
     assert await _link(page, visitor) is None
     await page.start(linked)
@@ -574,7 +576,7 @@ async def test_the_link_goes_when_either_page_ends(page, visitor, other, linked)
     await page.start(linked)
     other.running = False
     assert await _link(page, visitor) is None
-    assert page.status()["other"] is False
+    assert page.overview()["other"] is False
     other.running, other.link = True, other.link.replace("A", "B")  # it started another
     assert await _link(page, visitor) == other.link
     del page.hass.data[f"{page.product.other}_guest_page"]  # it was taken away

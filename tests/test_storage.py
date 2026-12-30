@@ -255,7 +255,7 @@ async def test_nothing_is_lost_from_a_store_of_phase_5(
         **{"ingredients": NEW_IN_7, "versions": {"photo_ids": []}},
     }
     # The photos stay on what they were of: nothing goes over to a version.
-    assert set(new) == {*old, "version_overrides", "evenings", "guest_page", "blind_tests", "tag_links"} and new["version_overrides"] == {}
+    assert set(new) == {*old, "version_overrides", "evenings", "guest_pages", "blind_tests", "tag_links"} and new["version_overrides"] == {}
     for name, records in old.items():
         assert list(new[name]) == list(records), name
         if name in added:
@@ -287,8 +287,8 @@ async def test_nothing_is_lost_from_a_store_of_phase_6(
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
     added = {"items": {"off_menu": False}, "drinks": {"off_menu": False}, "pours": {"evening_id": None}}
-    assert set(new) == {*old, "evenings", "guest_page", "blind_tests", "tag_links"}
-    assert (new["menus"], new["evenings"], new["guest_page"], new["blind_tests"]) == ({}, {}, None, {})
+    assert set(new) == {*old, "evenings", "guest_pages", "blind_tests", "tag_links"}
+    assert (new["menus"], new["evenings"], new["guest_pages"], new["blind_tests"]) == ({}, {}, {}, {})
     for name, records in old.items():
         assert list(new[name]) == list(records), name
         extra = added.get(name)
@@ -311,13 +311,14 @@ async def test_nothing_is_lost_from_a_store_of_phase_7(hass: HomeAssistant, hass
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
-    assert set(new) == {*old, "blind_tests", "tag_links"} and new["blind_tests"] == new["tag_links"] == {}
+    was = old.pop("guest_page")
+    assert set(new) == {*old, "guest_pages", "blind_tests", "tag_links"} and new["blind_tests"] == new["tag_links"] == {}
     for name, records in old.items():
-        if name != "guest_page":
-            assert new[name] == records, name
-    options = {**old["guest_page"]["options"], "orders": False, "blind": False, "vitola": False}
-    assert new["guest_page"] == {**old["guest_page"], "options": options}
-    assert hass.data[guest.KEY].running()
+        # The menus belong to no bar until somebody says which.
+        assert new[name] == ({one: {**menu, "bar_id": None} for one, menu in records.items()} if name == "menus" else records), name
+    options = {**was["options"], "orders": False, "blind": False, "vitola": False}
+    assert new["guest_pages"] == {was["options"]["bar_id"]: {**was, "options": options}}
+    assert hass.data[guest.KEY].links_at(was["options"]["bar_id"])["link"].endswith(f"/guest/{was['code']}")
     assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION
     assert hass_storage[STORAGE_KEY]["data"] == new
 
@@ -325,14 +326,77 @@ async def test_nothing_is_lost_from_a_store_of_phase_7(hass: HomeAssistant, hass
 async def test_a_store_of_phase_8_gets_links_to_tags(hass: HomeAssistant, hass_storage: dict[str, Any]) -> None:
     """Version 9 had everything but them. Nothing else in it changes."""
     text = (Path(__file__).parent / "fixtures" / "store_phase_7.json").read_text(encoding="utf-8")
-    old = {**upgrade(json.loads(text)["data"], 8), "guest_page": None}
+    old = {**upgrade(json.loads(text)["data"], 8), "guest_pages": {}}
     del old["tag_links"]
-    hass_storage[STORAGE_KEY] = {"version": 1, "minor_version": 9, "key": STORAGE_KEY, "data": json.loads(json.dumps(old))}
+    of_9 = {**{name: records for name, records in old.items() if name != "guest_pages"}, "guest_page": None}
+    hass_storage[STORAGE_KEY] = {"version": 1, "minor_version": 9, "key": STORAGE_KEY, "data": json.loads(json.dumps(of_9))}
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
     assert entry.runtime_data.store.data == {**old, "tag_links": {}}
-    assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION == 10
+    assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION == 11
     assert hass_storage[STORAGE_KEY]["data"] == {**old, "tag_links": {}}
+
+
+def _phase_9() -> dict[str, Any]:
+    """Written by the code of version 10 itself, with one guest page that is on, two menus, and three blind
+    tests: one long over, one revealed while the page was on, and one that isn't over."""
+    whole = json.loads((Path(__file__).parent / "fixtures" / "store_phase_9.json").read_text(encoding="utf-8"))
+    assert whole["minor_version"] == 10 and whole["data"]["guest_page"] and len(whole["data"]["menus"]) == 2
+    return whole
+
+
+async def test_a_guest_page_that_is_on_goes_on_at_its_bar(
+    hass: HomeAssistant, hass_storage: dict[str, Any], hass_client_no_auth, freezer
+) -> None:
+    """The link that was scanned or printed before the update still opens it, and nothing else is lost."""
+    freezer.move_to("2026-12-30T12:30:00+00:00")
+    hass_storage[STORAGE_KEY] = _phase_9()
+    old = _phase_9()["data"]
+    page, tests = old.pop("guest_page"), old.pop("blind_tests")
+    bar_id = page["options"]["bar_id"]
+    entry = await _setup(hass)
+    assert entry.state is ConfigEntryState.LOADED
+    new = entry.runtime_data.store.data
+    assert set(new) == {*old, "guest_pages", "blind_tests"}
+    for name, records in old.items():
+        assert new[name] == ({one: {**menu, "bar_id": None} for one, menu in records.items()} if name == "menus" else records), name
+    assert new["guest_pages"] == {bar_id: page}
+    # The page goes on showing what it showed: the test that was revealed on it, or the one to come.
+    bars = {"Long ago": None, "On the page": bar_id, "Not over": bar_id}
+    assert new["blind_tests"] == {one: {**test, "bar_id": bars[test["name"]]} for one, test in tests.items()}
+    client = await hass_client_no_auth()
+    response = await client.get(f"/api/{DOMAIN}/guest/{page['code']}/data")
+    assert response.status == 200
+    seen = await response.json()
+    assert seen["title"] == old["menus"][page["options"]["menu_id"]]["name"] and seen["ordering"]
+    assert seen["blind"]["name"] == "Not over"
+    assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION
+    assert hass_storage[STORAGE_KEY]["data"] == new
+    # And it ends when it would have.
+    freezer.move_to("2026-12-30T23:00:01+00:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert (await client.get(f"/api/{DOMAIN}/guest/{page['code']}/data")).status == 404
+    assert new["guest_pages"] == {}
+
+
+def test_a_page_at_a_bar_that_is_not_in_use_ends_with_the_update() -> None:
+    """It was empty already, and now a page can't be on there. Nor is one kept that can't be read."""
+    away = next(one for one, bar in _phase_9()["data"]["bars"].items() if bar["away"])
+    first = next(one for one, bar in _phase_9()["data"]["bars"].items() if not bar["away"])
+    for change in (
+        lambda page: page["options"].update(bar_id=away),
+        lambda page: page["options"].update(bar_id="gone"),
+        lambda page: page.update(options=None),
+    ):
+        data = _phase_9()["data"]
+        change(data["guest_page"])
+        new = upgrade(data, 10)
+        assert new["guest_pages"] == {} and "guest_page" not in new
+        # A test that isn't over needs a bar to be on a page at all: the first.
+        assert [one["bar_id"] for one in new["blind_tests"].values()] == [None, None, first]
+    data = {**_phase_9()["data"], "guest_page": None}
+    assert upgrade(data, 10)["guest_pages"] == {}
 
 
 async def test_a_new_day_is_told_without_a_change(hass: HomeAssistant, hass_storage: dict[str, Any], freezer) -> None:

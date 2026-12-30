@@ -1,5 +1,5 @@
-"""What Swizzle's guest page shows: the drinks, and what is served as it is (SPEC §7b). The page itself is
-`guest.py`.
+"""What Swizzle's guest pages show: the drinks, and what is served as it is (SPEC §7b). The pages themselves
+are `guest.py`. Each is at a bar, and everything here is about the bar in its `options`.
 
 Guests get the fields listed here and nothing else. A new field on a drink or an item never reaches them
 by itself, and tests/test_guest_menu.py fails when an answer holds one that isn't on its list.
@@ -23,7 +23,7 @@ from .naming import Names
 from .records import Record
 from .storage import SwizzleData
 
-STORED = "guest_page"
+STORED = "guest_pages"
 
 OPTIONS = vol.Schema(
     {
@@ -70,11 +70,17 @@ class DrinkMenu:
     def remote_allowed(self) -> bool:
         return bool(self.store.data["settings"].get(access.GUEST_REMOTE))
 
-    def load(self) -> dict[str, Any] | None:
-        return self.store.data.get(STORED)
+    def place(self, options: dict[str, Any]) -> str:
+        return options["bar_id"]
 
-    async def save(self, record: dict[str, Any] | None) -> None:
-        self.store.data[STORED] = record
+    def load(self) -> dict[str, dict[str, Any]]:
+        return self.store.data[STORED]
+
+    async def save(self, place: str, record: dict[str, Any] | None) -> None:
+        if record is None:
+            self.store.data[STORED].pop(place, None)
+        else:
+            self.store.data[STORED][place] = record
         self.store.async_changed()
         await self.store.async_flush()
 
@@ -85,7 +91,7 @@ class DrinkMenu:
             raise GuestError("guest_options") from err
         data = self.store.data
         if options["bar_id"] is None:
-            options["bar_id"] = next(bar["id"] for bar in data["bars"].values() if not bar["away"])
+            options["bar_id"] = bars.first_in_use(data)
         if (bar := data["bars"].get(options["bar_id"])) is None:
             raise GuestError("not_found")
         if bar["away"]:
@@ -102,8 +108,8 @@ class DrinkMenu:
     def takes(self, options: dict[str, Any]) -> bool:
         return bool(options["orders"] or options["blind"])
 
-    def over(self) -> None:
-        if self.store.orders.clear():
+    def over(self, place: str) -> None:
+        if self.store.orders.clear(place):
             self.store.async_orders_changed()
 
     def receive(self, options: dict[str, Any], visitor: str, sent: dict[str, Any]) -> dict[str, Any]:
@@ -111,13 +117,13 @@ class DrinkMenu:
         if options["orders"] and "order" in sent:
             self._order(options, visitor, _checked(ORDER, sent))
         elif options["orders"] and "take_back" in sent:
-            self.store.orders.take_back(visitor, _checked(TAKE_BACK, sent)["take_back"])
+            self.store.orders.take_back(options["bar_id"], visitor, _checked(TAKE_BACK, sent)["take_back"])
         elif options["blind"] and "blind" in sent:
             return {"blind": self._scored(options, visitor, _checked(SCORES, sent), names)}
         else:
             raise ValueError("nothing that is taken")
         self.store.async_orders_changed()
-        return {"orders": self._asked_for(visitor)}
+        return {"orders": self._asked_for(options, visitor)}
 
     def _order(self, options: dict[str, Any], visitor: str, sent: dict[str, Any]) -> None:
         # What guests see now, by the same rules, so nothing else can be asked for.
@@ -125,18 +131,19 @@ class DrinkMenu:
         name = orders.clean_name(sent.get("name"))
         if (key := there.get(sent["order"])) is None:
             raise GuestError("order_out")
-        self.store.orders.add(visitor, sent["order"], key, options["bar_id"], name)
+        self.store.orders.add(options["bar_id"], visitor, sent["order"], key, name)
 
-    def _asked_for(self, visitor: str) -> list[dict[str, Any]]:
-        """What one phone asked for, by the id of its entry, and how it went."""
-        return [{"id": one.id, "entry_id": one.entry_id, "state": one.state} for one in self.store.orders.of(visitor)]
+    def _asked_for(self, options: dict[str, Any], visitor: str) -> list[dict[str, Any]]:
+        """What one phone asked for on this page, by the id of its entry, and how it went."""
+        asked = self.store.orders.of(options["bar_id"], visitor)
+        return [{"id": one.id, "entry_id": one.entry_id, "state": one.state} for one in asked]
 
     def _blind_test(self, options: dict[str, Any]) -> Record | None:
         if not options["blind"]:
             return None
-        now, page = dt_util.utcnow(), self.load()
+        now, page = dt_util.utcnow(), self.load().get(options["bar_id"])
         since = dt_util.parse_datetime(page["started_at"]) if page else None
-        return blinds.on_the_page(self.store.data, since or now, now)
+        return blinds.on_the_page(self.store.data, options["bar_id"], since or now, now)
 
     def _scored(self, options: dict[str, Any], visitor: str, sent: dict[str, Any], names: Names) -> dict[str, Any]:
         test = self._blind_test(options)
@@ -177,7 +184,7 @@ class DrinkMenu:
             "title": menu["name"] if menu else names.table["guest_title"],
             "entries": self._entries(options, names),
             "ordering": options["orders"],
-            "orders": self._asked_for(visitor) if options["orders"] and visitor else [],
+            "orders": self._asked_for(options, visitor) if options["orders"] and visitor else [],
             "blind": blinds.for_guests(test, names, visitor) if test else None,
         }
 

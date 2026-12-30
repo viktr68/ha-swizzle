@@ -32,7 +32,7 @@ def empty_data() -> dict[str, Any]:
     data["favourites"] = {}  # by user: the ids of their drinks
     data["settings"] = {}
     data["tag_links"] = {}  # by the id of one of Home Assistant's tags: what it is on (tags.py)
-    data["guest_page"] = None  # the one that is on (guest.py); never sent, told or exported (SPEC §7b)
+    data["guest_pages"] = {}  # by bar: those that are on (guest.py); never sent, told or exported (SPEC §7b)
     return data
 
 
@@ -75,10 +75,30 @@ def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
                 record.setdefault("off_menu", False)
         for pour in data["pours"].values():
             pour.setdefault("evening_id", None)
-    if old_minor_version < 9 and isinstance(page := data["guest_page"], dict) and isinstance(page.get("options"), dict):
-        # A page that is on while Swizzle is updated goes on as it was.
-        page["options"] = {"orders": False, "blind": False, "vitola": False, **page["options"]}
+    if old_minor_version < 11:
+        _to_a_page_for_each_bar(data)
     return data
+
+
+def _to_a_page_for_each_bar(data: dict[str, Any]) -> None:
+    """Until minor version 10 there was one guest page, and neither a menu nor a blind test had a bar."""
+    data["guest_pages"] = {}
+    used = [bar_id for bar_id, bar in data["bars"].items() if not bar.get("away")]
+    page = data.pop("guest_page", None)
+    options = page.get("options") if isinstance(page, dict) else None
+    # One that is on while Swizzle is updated goes on as it was, with the same link.
+    if isinstance(options, dict) and options.get("bar_id") in used:
+        page["options"] = {"orders": False, "blind": False, "vitola": False, **options}
+        data["guest_pages"][options["bar_id"]] = page
+    else:
+        page = None
+    for menu in data["menus"].values():
+        menu.setdefault("bar_id", None)
+    # So does a blind test that is on that page, or could still come up on one.
+    held_at = page["options"]["bar_id"] if page else next(iter(used), None)
+    for test in data["blind_tests"].values():
+        over = test.get("revealed_at")
+        test.setdefault("bar_id", held_at if not over or (page and over >= str(page.get("started_at"))) else None)
 
 
 class SwizzleStore(Store[dict[str, Any]]):
@@ -166,6 +186,9 @@ class SwizzleData:
             self._matches = None
         if self.data["tag_links"]:
             tidy(self.data)
+        # What was asked for goes with its page, however that ended.
+        if self.orders.keep(self.data["guest_pages"]):
+            self.async_orders_changed()
         if self.data["photos"]:
             self.async_sweep_photos()
         self._store.async_delay_save(lambda: self.data, SAVE_DELAY)

@@ -166,9 +166,9 @@ def merge(
     if empty := is_empty(data):
         new["bars"] = {}
         new["settings"] = {key: value for key, value in data["settings"].items() if key == access.SETTING}
-    # A guest page that is on showed the home as it was, and an admin has to let guests in from outside
+    # The guest pages that are on showed the home as it was, and an admin has to let guests in from outside
     # again (SPEC §7b).
-    new["guest_page"] = None
+    new["guest_pages"] = {}
     new["settings"].pop(access.GUEST_REMOTE, None)
     _as_people_here(given, people or {})
     places = _places(new, given)
@@ -581,9 +581,6 @@ def _write(store: SwizzleData, new: Data, unpacked: dict[str, Record], user_id: 
         new["photos"][photo_id] = {**records.new({**photo, "placed": True}, user_id), "id": photo_id}
     for name in empty_data():
         store.data[name] = new[name]
-    # The guest page ended with it (SPEC §7b), and what was asked for there with that.
-    if new["guest_page"] is None:
-        store.orders.clear()
     store.async_changed()
 
 

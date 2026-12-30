@@ -20,6 +20,8 @@ from custom_components.swizzle import bars, blinds, filed, guest, orders, outgoi
 from custom_components.swizzle.const import DOMAIN
 from custom_components.swizzle.messages import SwizzleError
 
+from .pages import OnePage
+
 BASE = f"/api/{DOMAIN}"
 CLASSIC = "negroni.classic"
 U = "u1"
@@ -123,6 +125,21 @@ async def test_what_isnt_there_or_is_too_much(host, ids, store) -> None:
     assert (await host[1]("blind/start", numbers=[{"version_id": one} for one in more[:4]]))["count"] == 4
 
 
+async def test_it_is_held_at_a_bar(host, ids, store) -> None:
+    """Which is the one whose guest page has it (SPEC §7b). The first in use, unless another is said."""
+    data, numbers = store.data, [{"item_id": ids["beer"]}, {"item_id": ids["other"]}]
+    cart, cellar = (bars.save_bar(data, {"name": name}, None, U)["id"] for name in ("Cart", "Cellar"))
+    bars.put_away(data, cellar, True)
+    assert (await host[1]("blind/start", numbers=numbers))["bar_id"] == ids["home"]
+    test = await host[1]("blind/start", numbers=numbers, bar_id=cart)
+    assert test["bar_id"] == cart
+    assert await host[1]("blind/start", numbers=numbers, bar_id=cellar) == "bar_away"
+    assert await host[1]("blind/start", numbers=numbers, bar_id="nope") == "not_found"
+    # It outlives its bar, and is then on no page.
+    assert await host[1]("bar/delete", bar_id=cart) is None
+    assert (await _told(host[1], test["id"]))["bar_id"] is None
+
+
 async def test_it_logs_nothing_and_takes_nothing(host, ids, store) -> None:
     before = json.dumps({key: store.data[key] for key in ("items", "pours")})
     test = await host[1]("blind/start", numbers=[{"item_id": ids["beer"]}, {"item_id": ids["other"]}])
@@ -133,13 +150,13 @@ async def test_it_logs_nothing_and_takes_nothing(host, ids, store) -> None:
 # ----- until the reveal ---------------------------------------------------------------------------
 
 
-async def test_what_anyone_else_is_told(host, admin, looker, test_id) -> None:
+async def test_what_anyone_else_is_told(host, admin, looker, ids, test_id) -> None:
     """The whole of it, field by field: a new one is a decision, made in SPEC §7c first."""
     for send in (admin, looker[1]):
         told = await _told(send, test_id)
         assert told.pop("created_at")
         assert told == {
-            "id": test_id, "name": "Which is best?", "created_by": host[0], "revealed_at": None, "count": 3, "scored": 0,
+            "id": test_id, "name": "Which is best?", "bar_id": ids["home"], "created_by": host[0], "revealed_at": None, "count": 3, "scored": 0,
             "yours": None, "numbers": None, "scores": None, "guests": [],
         }  # fmt: skip
     mine = await _told(host[1], test_id)
@@ -158,7 +175,7 @@ async def test_the_server_tells_nobody_else(
     events = async_capture_events(hass, MATCH_ALL)
     before = await admin("data")
     states = [one.as_dict() for one in hass.states.async_all()]
-    page = hass.data[guest.KEY]
+    page = OnePage(hass)
     await page.start({"blind": True, "leave_out": ["beer"]})
     numbers = _versions(ids)[::2] if kind == "versions" else [{"item_id": ids["beer"]}, {"item_id": ids["other"]}]
     # The log of the one who set it up holds what they sent; it is everybody else's answers that count.
@@ -350,7 +367,7 @@ def test_an_own_ingredient_stays_while_a_test_speaks_of_it(store, ids) -> None:
 
 
 class Phone:
-    def __init__(self, client: Any, page: guest.GuestPage, name: str = "a") -> None:
+    def __init__(self, client: Any, page: OnePage, name: str = "a") -> None:
         self.client, self.page, self.headers = client, page, {guest.VISITOR_HEADER: name * 22}
 
     async def _call(self, method: str, tail: str, **more: Any) -> Any:
@@ -368,7 +385,7 @@ class Phone:
 
 @pytest.fixture
 async def phone(hass, hass_client_no_auth, ids) -> Phone:
-    page = hass.data[guest.KEY]
+    page = OnePage(hass)
     client = await hass_client_no_auth()
     await page.start({"blind": True})
     return Phone(client, page)

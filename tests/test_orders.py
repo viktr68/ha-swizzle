@@ -21,6 +21,8 @@ from homeassistant.util import dt as dt_util
 from custom_components.swizzle import bars, guest, menus, orders, outgoing
 from custom_components.swizzle.const import DOMAIN, EVENT_POUR_LOGGED, STORAGE_KEY
 
+from .pages import OnePage
+
 BASE = f"/api/{DOMAIN}"
 NEGRONI, DAIQUIRI = "negroni.classic", "daiquiri.classic"
 NAME = "Zebedee"
@@ -30,7 +32,7 @@ U = "u1"
 class Phone:
     """A guest's own phone, with the id it made up."""
 
-    def __init__(self, client: Any, page: guest.GuestPage, name: str = "a") -> None:
+    def __init__(self, client: Any, page: OnePage, name: str = "a") -> None:
         self.client, self.page = client, page
         self.headers = {guest.VISITOR_HEADER: name * 22}
 
@@ -79,8 +81,8 @@ def ids(store) -> dict[str, str]:
 
 
 @pytest.fixture
-def page(hass: HomeAssistant, ids) -> guest.GuestPage:
-    return hass.data[guest.KEY]
+def page(hass: HomeAssistant, ids) -> OnePage:
+    return OnePage(hass)
 
 
 @pytest.fixture
@@ -338,7 +340,7 @@ async def test_no_name_is_left_after_an_evening(
     await phone.order(NEGRONI, NAME)  # and one that nobody gets to
     assert NAME not in repr(store.orders.waiting())
     kept = [await call(one) for one in ("data", "guest_page/status", "guest_page/view")]
-    await call("guest_page/end")
+    await call("guest_page/end", place=ids["home"])
     await store.async_flush()
     await hass.async_block_till_done()
 

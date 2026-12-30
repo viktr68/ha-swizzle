@@ -31,7 +31,7 @@ JSON_NAME = "swizzle.json"
 PHOTO_NAME = "photos/{}.jpg"
 CHUNK = 256 * 1024
 
-# What isn't in a backup: the photos have files of their own, the guest page is never told of, what
+# What isn't in a backup: the photos have files of their own, the guest pages are never told of, what
 # Home Assistant's tags are on goes with those tags, and a new
 # part of the settings only comes along once filed.py knows it. So whether guests may come in from
 # outside never does (SPEC §7b).

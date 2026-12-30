@@ -11,7 +11,7 @@ from datetime import UTC, datetime, timedelta
 import hashlib
 from typing import Any
 
-from . import recipes, records
+from . import bars, recipes, records
 from .messages import SwizzleError
 from .naming import Names
 from .records import Data, Record
@@ -25,6 +25,7 @@ ON_THE_PAGE = timedelta(hours=24)
 
 BLIND_DEFAULTS: Record = {
     "name": None,
+    "bar_id": None,  # where it is held, which is whose guest page has it; none: that bar is gone
     "numbers": [],  # NUMBER_DEFAULTS each, #1 first
     "scores": {},  # by user: stars or none, for each number
     "guests": [],  # GUEST_DEFAULTS each
@@ -58,7 +59,10 @@ def start(data: Data, values: Record, user_id: str) -> Record:
             numbers.append({**NUMBER_DEFAULTS, "item_id": one})
     if len({one["drink_id"] for one in numbers}) != 1:
         raise SwizzleError("blind_numbers")
-    test = records.new({**BLIND_DEFAULTS, "name": values.get("name"), "numbers": numbers, "scores": {}, "guests": []}, user_id)
+    bar_id = values.get("bar_id") or bars.first_in_use(data)
+    if records.get(data["bars"], bar_id)["away"]:
+        raise SwizzleError("bar_away", bar=data["bars"][bar_id]["name"])
+    test = records.new({**BLIND_DEFAULTS, "name": values.get("name"), "bar_id": bar_id, "numbers": numbers, "scores": {}, "guests": []}, user_id)
     data["blind_tests"][test["id"]] = test
     return test
 
@@ -166,7 +170,7 @@ def for_user(test: Record, user_id: str) -> Record:
     written = [one for one in test["guests"] if not one["phone"]]
     guests = test["guests"] if over else written if mine else []
     return {
-        **{key: test[key] for key in ("id", "name", "created_by", "created_at", "revealed_at")},
+        **{key: test[key] for key in ("id", "name", "bar_id", "created_by", "created_at", "revealed_at")},
         "count": len(test["numbers"]),
         "scored": _scored(test),
         "yours": test["scores"].get(user_id),
@@ -176,10 +180,13 @@ def for_user(test: Record, user_id: str) -> Record:
     }
 
 
-def on_the_page(data: Data, since: datetime, now: datetime) -> Record | None:
-    """The test guests see while a page is on: the one set up last, unless it was over before that."""
+def on_the_page(data: Data, bar_id: str, since: datetime, now: datetime) -> Record | None:
+    """The test guests see while the page at a bar is on: the one set up there last, unless it was over
+    before that."""
 
     def shown(test: Record) -> bool:
+        if test["bar_id"] != bar_id:
+            return False
         if test["revealed_at"] is not None:
             return datetime.fromisoformat(test["revealed_at"]) >= since
         return now - datetime.fromisoformat(test["created_at"]) < ON_THE_PAGE

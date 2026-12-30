@@ -236,7 +236,13 @@ RECORDS: dict[str, vol.Schema] = {
     "pours": _record({**pours.POUR_DEFAULTS, "made_on": ...}, _POUR_CHECKS),
     "menus": _record(
         {**menus.MENU_DEFAULTS, "name": ...},
-        {"name": _named, "entries": vol.All([_ENTRY], vol.Length(max=1000)), "only_makeable": _flag, "notes": _words},
+        {
+            "name": _named,
+            "entries": vol.All([_ENTRY], vol.Length(max=1000)),
+            "bar_id": _or_none(ID),
+            "only_makeable": _flag,
+            "notes": _words,
+        },
     ),
     "evenings": _record(
         {**evenings.EVENING_DEFAULTS, "started_at": ...},
@@ -255,6 +261,7 @@ RECORDS: dict[str, vol.Schema] = {
         blinds.BLIND_DEFAULTS,
         {
             "name": _words,
+            "bar_id": _or_none(ID),
             "numbers": vol.All([_NUMBERED], vol.Length(min=blinds.LEAST, max=max(blinds.MOST.values()))),
             "scores": {ID: _SCORES},
             "guests": vol.All([_GUEST], vol.Length(max=blinds.MOST_WRITTEN + blinds.MOST_PHONES)),
@@ -287,7 +294,7 @@ SETTINGS = vol.Schema(
 )
 PEOPLE = vol.Schema({ID: _named})
 # What stays out of a file, and stays as it is when one is imported.
-OF_THIS_HOME = ("guest_page", "tag_links")
+OF_THIS_HOME = ("guest_pages", "tag_links")
 
 
 # --- Reading one -----------------------------------------------------------------
@@ -405,7 +412,8 @@ def _hangs_together(data: Data) -> None:
     _no_loops(own)
     if not data["bars"] or all(one["away"] for one in data["bars"].values()):
         raise SwizzleError("import_damaged")
-    _known((one["bar_id"] for one in (*items, *data["pours"].values(), *data["evenings"].values())), data["bars"])
+    at_a_bar = (*items, *(one for name in ("pours", "evenings", "menus", "blind_tests") for one in data[name].values()))
+    _known((one["bar_id"] for one in at_a_bar), data["bars"])
     _known((one["menu_id"] for one in data["evenings"].values()), data["menus"])
     _known((one["evening_id"] for one in data["pours"].values()), data["evenings"])
     _known((one["location"] for one in items), (place["id"] for place in data["settings"]["locations"]))

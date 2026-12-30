@@ -341,6 +341,28 @@ def test_the_bar_of_an_evening_can_go(data, home) -> None:
     assert evening["gone"] is None and pour["evening_id"] == evening["id"]
 
 
+def test_a_menu_can_belong_to_a_bar(data, home) -> None:
+    menu = _menu(data)
+    assert menu["bar_id"] is None  # any bar, unless somebody says which
+    assert menus.save(data, {"bar_id": home}, menu["id"], U)["bar_id"] == home
+    assert menus.save(data, {"name": "Winter"}, menu["id"], U)["bar_id"] == home
+    with _refused("not_found"):
+        menus.save(data, {"bar_id": "nope"}, menu["id"], U)
+    assert menus.save(data, {"bar_id": None}, menu["id"], U)["bar_id"] is None
+
+
+def test_a_menu_stays_when_its_bar_goes(data, home) -> None:
+    """Put away it still says which, for when the bar comes back. Deleted, it is for any bar."""
+    cart = bars.save_bar(data, {"name": "Cart"}, None, U)["id"]
+    menu, other = _menu(data), _menu(data)
+    menus.save(data, {"bar_id": cart}, menu["id"], U)
+    menus.save(data, {"bar_id": home}, other["id"], U)
+    bars.put_away(data, cart, True)
+    assert menu["bar_id"] == cart
+    bars.delete_bar(data, cart)
+    assert (menu["bar_id"], other["bar_id"]) == (None, home)
+
+
 # --- Through the panel's commands ---------------------------------------------------------------
 
 
@@ -354,8 +376,9 @@ async def test_menus_and_evenings_through_the_panel(hass, hass_ws_client, hass_a
         return reply["result"] if reply["success"] else reply["error"].get("translation_key") or reply["error"]["code"]
 
     bar = next(iter(store.data["bars"]))
-    menu = await send("menu/save", name=" Summer ", entries=[{"version_id": NEGRONI}, {"ingredient_id": "water"}])
-    assert (menu["name"], _ids(menu)) == ("Summer", [NEGRONI, "water"])
+    menu = await send("menu/save", name=" Summer ", bar_id=bar, entries=[{"version_id": NEGRONI}, {"ingredient_id": "water"}])
+    assert (menu["name"], menu["bar_id"], _ids(menu)) == ("Summer", bar, [NEGRONI, "water"])
+    assert await send("menu/save", name="A", bar_id="nope") == "not_found"
     assert await send("menu/save", name="A", entries=[{"version_id": 5}]) == "invalid_format"
     plan = await send("menu/plan", bar_id=bar, drinks=[{"version_id": NEGRONI, "servings": 8}])
     assert {one["ingredient_id"] for one in plan} >= {"gin", "campari", "sweet_vermouth", "ice"}
@@ -368,7 +391,7 @@ async def test_menus_and_evenings_through_the_panel(hass, hass_ws_client, hass_a
     assert (await send("drink/off_menu", drink_id="negroni", off=True))["off_menu"]
     data = await send("data")
     assert [one["id"] for one in data["menus"]] == [menu["id"]] and [one["id"] for one in data["evenings"]] == [evening["id"]]
-    assert "guest_page" not in data and "guest_remote" not in data["settings"]
+    assert "guest_pages" not in data and "guest_remote" not in data["settings"]
     assert data["people"] == {hass_admin_user.id: hass_admin_user.name}
     await send("menu/delete", menu_id=menu["id"])
     await send("evening/delete", evening_id=evening["id"])

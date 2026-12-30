@@ -21,6 +21,7 @@ MOST = 200
 MENU_DEFAULTS: Record = {
     "name": None,
     "entries": [],
+    "bar_id": None,  # the bar it is for, where things start with it; none: any bar
     "only_makeable": False,  # guests are shown only what can be made now
     "notes": None,
 }
@@ -49,6 +50,8 @@ def save(data: Data, values: Record, menu_id: str | None, user_id: str | None) -
     """Make a menu, or change one. Only the fields sent are changed."""
     if "name" in values and not values["name"] or menu_id is None and not values.get("name"):
         raise SwizzleError("name_missing")
+    if values.get("bar_id") is not None:
+        records.get(data["bars"], values["bar_id"])
     if "entries" in values:
         kept = [_checked(data, one) for one in values["entries"]]
         values = {**values, "entries": [one for n, one in enumerate(kept) if one not in kept[:n]]}

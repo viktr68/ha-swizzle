@@ -1,4 +1,5 @@
-"""What guests ask for on the guest page (SPEC §7b): a queue, for as long as that page is on.
+"""What guests ask for on a guest page (SPEC §7b): a queue, for as long as that page is on. Each bar has a
+page of its own, so what is asked for at one bar neither counts nor is told of at another.
 
 It is kept in memory and nowhere else, so that no name in it ever has to be cleaned out of a file. The
 names leave here in one way: over HTTP, to somebody who is signed in and may act on the order. Not over
@@ -7,6 +8,7 @@ the websocket, which Home Assistant can write to its log, nor in an event, an en
 
 from __future__ import annotations
 
+from collections.abc import Container
 from dataclasses import dataclass, field
 from datetime import datetime
 from http import HTTPStatus
@@ -35,7 +37,7 @@ DECLINED = "declined"
 WAITING_FOR_ONE = 3  # phone
 FROM_ONE = 20
 WAITING_IN_ALL = 40
-IN_ALL = 300  # while a page is on
+IN_ALL = 300  # while the page is on
 LONGEST_NAME = 30
 
 
@@ -57,10 +59,10 @@ def clean_name(value: Any) -> str | None:
 class Order:
     """One drink, or one thing served as it is, somebody would like."""
 
+    bar_id: str  # whose page it was asked for on
+    visitor: str
     entry_id: str  # as on the guest page: a version, an item, or tap water
     key: str  # "version_id" or "item_id"; for tap water "ingredient_id"
-    bar_id: str
-    visitor: str
     at: datetime
     name: str | None = field(default=None, repr=False)
     id: str = field(default_factory=lambda: uuid4().hex)
@@ -68,45 +70,55 @@ class Order:
 
 
 class Orders:
-    """The queue. Empty while no page that takes orders is on."""
+    """The queues of all the pages. Empty while no page that takes orders is on."""
 
     def __init__(self) -> None:
         self._all: dict[str, Order] = {}
 
     @callback
-    def clear(self) -> bool:
-        """Forget everything. True when anything was waiting."""
-        waiting = bool(self.waiting())
-        self._all.clear()
-        return waiting
-
-    def waiting(self) -> list[Order]:
-        """What is waiting, the oldest first."""
-        return [one for one in self._all.values() if one.state == WAITING]
-
-    def of(self, visitor: str) -> list[Order]:
-        """What one phone asked for, and how it went."""
-        return [one for one in self._all.values() if one.visitor == visitor]
+    def _forget(self, gone: list[Order]) -> bool:
+        for one in gone:
+            del self._all[one.id]
+        return any(one.state == WAITING for one in gone)
 
     @callback
-    def add(self, visitor: str, entry_id: str, key: str, bar_id: str, name: str | None) -> Order:
-        theirs = self.of(visitor)
+    def clear(self, bar_id: str) -> bool:
+        """The page at a bar ended: forget what was asked for there. True when anything was waiting."""
+        return self._forget(self._at(bar_id))
+
+    @callback
+    def keep(self, bar_ids: Container[str]) -> bool:
+        """Forget what was asked for at any other bar: there is no page there any more. True as above."""
+        return self._forget([one for one in self._all.values() if one.bar_id not in bar_ids])
+
+    def _at(self, bar_id: str) -> list[Order]:
+        return [one for one in self._all.values() if one.bar_id == bar_id]
+
+    def waiting(self) -> list[Order]:
+        """What is waiting at any bar, the oldest first."""
+        return [one for one in self._all.values() if one.state == WAITING]
+
+    def of(self, bar_id: str, visitor: str) -> list[Order]:
+        """What one phone asked for on a bar's page, and how it went."""
+        return [one for one in self._at(bar_id) if one.visitor == visitor]
+
+    @callback
+    def add(self, bar_id: str, visitor: str, entry_id: str, key: str, name: str | None) -> Order:
+        theirs, there = self.of(bar_id, visitor), self._at(bar_id)
         if len([one for one in theirs if one.state == WAITING]) >= WAITING_FOR_ONE:
             raise GuestError("order_wait")
         if len(theirs) >= FROM_ONE:
             raise GuestError("order_enough")
-        if len(self.waiting()) >= WAITING_IN_ALL or len(self._all) >= IN_ALL:
+        if len([one for one in there if one.state == WAITING]) >= WAITING_IN_ALL or len(there) >= IN_ALL:
             raise GuestError("order_full")
-        order = Order(entry_id, key, bar_id, visitor, dt_util.utcnow(), name)
+        order = Order(bar_id, visitor, entry_id, key, dt_util.utcnow(), name)
         self._all[order.id] = order
         return order
 
     @callback
-    def take_back(self, visitor: str, order_id: Any) -> None:
+    def take_back(self, bar_id: str, visitor: str, order_id: str) -> None:
         """The guest changed their mind. One that isn't waiting any more stays as it is."""
-        order = self._all.get(order_id) if isinstance(order_id, str) else None
-        if order is not None and order.visitor == visitor and order.state == WAITING:
-            del self._all[order_id]
+        self._forget([one for one in self.of(bar_id, visitor) if one.id == order_id and one.state == WAITING])
 
     def get(self, order_id: str) -> Order:
         """One that is waiting; somebody else may have been quicker."""
@@ -120,8 +132,8 @@ class Orders:
         order.state = state
         order.name = None
 
-    def told(self) -> list[dict[str, Any]]:
-        """The queue for the panel."""
+    def told(self, bar_ids: Container[str]) -> list[dict[str, Any]]:
+        """What is waiting at these bars, for the panel."""
         return [
             {
                 "id": one.id,
@@ -132,6 +144,7 @@ class Orders:
                 "at": one.at.isoformat(timespec="seconds"),
             }
             for one in self.waiting()
+            if one.bar_id in bar_ids
         ]
 
 
@@ -159,9 +172,8 @@ class OrdersView(HomeAssistantView):
         store = entries[0].runtime_data.store
         if access.is_read_only(store.data["settings"], request[KEY_HASS_USER]):
             return web.json_response(error_body("read_only"), status=HTTPStatus.FORBIDDEN)
-        page = hass.data.get(KEY)
-        on = page is not None and page.running() is not None
-        return self.json(store.orders.told() if on else [], headers={"Cache-Control": "no-store"})
+        pages = hass.data.get(KEY)
+        return self.json(store.orders.told(pages.live() if pages else ()), headers={"Cache-Control": "no-store"})
 
 
 @callback
