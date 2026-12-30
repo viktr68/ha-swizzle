@@ -100,7 +100,7 @@ test("strength and facts, as a guest reads them", () => {
   assert.equal(facts(thing("red", { group: "wine", style: "Red wine", vintage: 2019, abv: 13 })), "Red wine · 2019 · 13% · Coupe");
   assert.equal(facts(thing("cola", { group: "soft", alcohol: false, abv: null })), "Coupe");
   void setLanguageCode("sv");
-  assert.equal(strengthLine(MENU[4]), "6,4 %");
+  assert.equal(strengthLine(MENU[4]), "6,4\u00a0%");
 });
 
 test("the layout goes by the screen, or by what the link asks for", () => {

@@ -11,15 +11,10 @@ export const ENTRY_CSS = `
 .name { font-size: 1.2rem; line-height: 1.3; }
 .what { font-size: .95rem; margin-top: .1rem; }
 .facts { font-style: italic; font-size: .95rem; color: var(--soft); margin-top: .1rem; }
-.drawn { position: relative; min-height: 4.5rem; padding-left: 5.5rem; }
+.picture.none + .text { position: relative; min-height: 4.5rem; padding-left: 5.5rem; }
 .drawn svg { position: absolute; left: 0; top: 0; width: 4.5rem; height: 4.5rem; color: var(--soft); }
-.picture.none + .text .why, .picture.none + .text .out { padding-left: 5.5rem; }
-.why + .drawn svg { top: -1.2rem; }
-.large .drawn { min-height: 6rem; padding-left: 7rem; }
+.large .picture.none + .text { min-height: 6rem; padding-left: 7rem; }
 .large .drawn svg { width: 6rem; height: 6rem; }
-.large .picture.none + .text .why, .large .picture.none + .text .out { padding-left: 7rem; }
-.drawn + .out { margin-top: -1.2rem; }
-.large .drawn + .out { margin-top: -1.6rem; }
 `;
 
 const HIGH = BOX.height + 6;

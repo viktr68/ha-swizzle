@@ -138,7 +138,10 @@ export class Catalog {
 
   /** A name (of this ingredient) as it is written inside a sentence. The user's own stay as typed. */
   inline(id: string, name = this.name(id)): string {
-    return this.all.get(id)?.builtin && !keepsCapital(id) ? name.charAt(0).toLocaleLowerCase(language()) + name.slice(1) : name;
+    if (!this.all.get(id)?.builtin || keepsCapital(id)) return name;
+    // Dutch writes IJ as one letter.
+    const first = name.startsWith("IJ") ? 2 : 1;
+    return name.slice(0, first).toLocaleLowerCase(language()) + name.slice(first);
   }
 
   /** The ingredient and those above it, the closest first. */

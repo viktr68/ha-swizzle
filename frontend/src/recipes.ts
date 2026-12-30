@@ -193,7 +193,8 @@ export function lineText(line: Line, catalog: Catalog, to: Measure, times = 1): 
   if (["slice", "wedge", "twist", "leaf", "sprig"].includes(line.unit)) {
     return t(`unitOf.${line.unit}` as Key, { count: count(amount.amount), n: showNumber(amount.amount ?? 1, line.unit), name });
   }
-  return `${amountText(amount)} ${name}`;
+  if (line.unit === "piece") return `${amountText(amount)} ${name}`;
+  return t("unitOf.measure", { amount: amountText(amount), name });
 }
 
 export const listOf = (names: string[]): string => new Intl.ListFormat(language(), { type: "conjunction" }).format(names);

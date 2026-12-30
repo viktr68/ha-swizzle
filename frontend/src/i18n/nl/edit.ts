@@ -1,0 +1,45 @@
+import type en from "../en/edit.ts";
+import type { Translated } from "../types.ts";
+
+export default {
+  newDrink: "Nieuw drankje",
+  editDrink: "Wijzig {name}",
+  newVersion: "Nieuwe versie van {name}",
+  basedOn: "Begint met {name}. Wijzig wat je wilt; het origineel blijft zoals het is.",
+  name: "Naam",
+  aliases: "Andere namen, met komma's ertussen",
+  families: "Soort drankje",
+  occasions: "Geserveerd als",
+  riffOf: "Een variatie op",
+  versionName: "Naam van deze versie",
+  versionHint: "bijv. Minder zoet",
+  firstVersion: "Van het huis",
+  addLine: "Voeg een ingrediënt toe",
+  addGarnish: "Voeg garnering toe",
+  amount: "Hoeveelheid",
+  unit: "Eenheid",
+  badAmount: "Vul een getal in, zoals 22,5 of 3/4",
+  swap: "Vervang {name}",
+  more: "Meer over {name}",
+  remove: "Verwijder {name}",
+  up: "Omhoog",
+  how: "Wat je ermee doet",
+  optional: "Kan worden weggelaten",
+  note: "Opmerking, bijv. gekoeld",
+  bottle: "Welke fles",
+  anyBottle: "Maakt niet uit",
+  pick: "Welk ingrediënt?",
+  glassText: "Welk glas, in je eigen woorden",
+  source: "Waar het vandaan komt",
+  sourceHint: "Een boek, een bar, een persoon",
+  changes: "Wat je hebt gewijzigd",
+  save: "Bewaar de versie",
+  saveDrink: "Bewaar het drankje",
+  saved: "{name} bewaard",
+  readOnly: "Alleen wie de bar mag wijzigen, kan recepten wijzigen.",
+  howMade: "Hoe {name} is gemaakt",
+  howMadeHint: "Wijzig wat er deze keer anders was. Het recept blijft zoals het is.",
+} satisfies Translated<typeof en>;
+
+/** Keys whose Dutch is intentionally the same as the English. */
+export const same: string[] = [];

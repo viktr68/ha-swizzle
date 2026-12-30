@@ -2,7 +2,7 @@
 // user's own ingredients. It is said of the ingredient, so it holds for every bottle of it.
 
 import { html } from "lit";
-import { t } from "./i18n/index.ts";
+import { colon, t } from "./i18n/index.ts";
 import type { Catalog } from "./model";
 
 const daysText = (days: number | null): string => (days ? t("fresh.days", { count: days }) : t("fresh.itKeeps"));
@@ -23,7 +23,7 @@ export function keepsFields(catalog: Catalog, id: string) {
     if (!days.hidden) input.focus();
   };
   return html`<details class="keeps">
-    <summary>${t("fresh.keeps")}: ${daysText(now)}</summary>
+    <summary>${t("fresh.keeps")}${colon()} ${daysText(now)}</summary>
     <div class="pair">
       <label>${t("fresh.keepsFor", { name: catalog.name(id) })}
         <select name="keeps" @change=${pick}>

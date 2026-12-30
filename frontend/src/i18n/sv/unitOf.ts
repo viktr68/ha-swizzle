@@ -7,7 +7,8 @@ export default {
   twist: { one: "{n} bit {name}skal", other: "{n} bitar {name}skal" },
   leaf: { one: "{n} blad {name}", other: "{n} blad {name}" },
   sprig: { one: "{n} kvist {name}", other: "{n} kvistar {name}" },
+  measure: "{amount} {name}",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */
-export const same: string[] = [];
+export const same: string[] = ["measure"];

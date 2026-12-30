@@ -8,7 +8,7 @@ import { define } from "./define";
 import "./delete-button";
 import { rememberedBar } from "./device.ts";
 import { drinkRow, listStyles, pastLine, stateLine, stateStyles, wantMark } from "./drink-parts";
-import { t, type Key } from "./i18n/index.ts";
+import { colon, type Key, t } from "./i18n/index.ts";
 import { moreLike, type Alike } from "./like";
 import { follow, leavePage, toPath } from "./nav";
 import "./share-card";
@@ -84,7 +84,7 @@ class DrinkView extends LitElement {
         <p class="muted">${[...drink.families.map((one) => t(`family.${one}` as Key)), ...drink.occasions.map((one) => t(`occasion.${one}` as Key))].join(" · ")}</p>
         ${also.length ? html`<p class="muted">${t("drinks.alsoCalled", { names: also.join(", ") })}</p>` : nothing}
         ${riffOf ? html`<p class="muted">${t("drinks.riffOf")} ${this.link(riffOf)}</p>` : nothing}
-        ${riffs.length ? html`<p class="muted">${t("drinks.riffs")}: ${riffs.map((one, i) => html`${i ? ", " : ""}${this.link(one)}`)}</p>` : nothing}
+        ${riffs.length ? html`<p class="muted">${t("drinks.riffs")}${colon()} ${riffs.map((one, i) => html`${i ? ", " : ""}${this.link(one)}`)}</p>` : nothing}
         ${drink.versions.length > 1
           ? html`<div class="choices versions" role="group" aria-label=${t("drinks.which")}>
               ${drink.versions.map(

@@ -10,7 +10,7 @@ export default {
   steps: "Så gör du",
   notes: "Anteckningar",
   serves: "Räcker till",
-  strength: "ungefär {percent} %, uppskattat",
+  strength: "ungefär {percent} %, uppskattat",
   noAlcohol: "utan alkohol",
   optional: "kan uteslutas",
   standIn: "eller: {glass}",

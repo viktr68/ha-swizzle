@@ -20,8 +20,10 @@ export interface Wanted {
 export async function addToList(app: App, wanted: Wanted): Promise<void> {
   const done = await app.run(api.addToList(app.hass, wanted));
   if (!done) return;
-  const [name] = [...done.added, ...done.already];
-  if (name) app.say(t(done.added.length ? "shopping.listed" : "shopping.listedAlready", { name }));
+  const names = [...done.added, ...done.already];
+  const [name] = names;
+  if (names.length > 1) app.say(t("shopping.listedMany", { names: names.join(", ") }));
+  else if (name) app.say(t(done.added.length ? "shopping.listed" : "shopping.listedAlready", { name }));
 }
 
 /** The button beside Undo, once something is marked as out. With a spare to open there is nothing to buy yet. */

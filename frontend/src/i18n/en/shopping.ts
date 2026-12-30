@@ -15,5 +15,6 @@ export default {
   all: "Show all {count}",
   add: "Add to the shopping list",
   listed: "{name} is on the shopping list",
+  listedMany: "On the shopping list: {names}",
   listedAlready: "{name} was already on the shopping list",
 };

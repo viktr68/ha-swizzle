@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build, context } from "esbuild";
-import { CODES } from "./src/i18n/languages.ts";
+import { CODES, identifier } from "./src/i18n/languages.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const outdir = fileURLToPath(new URL("../custom_components/swizzle/frontend/", import.meta.url));
@@ -14,7 +14,7 @@ const options = { bundle: true, format: "esm", target: "es2022", minify: !watch,
 
 /** A language file's source: its default export is the texts (store.ts, `Texts`). */
 const source = (lang) => `
-  import { ${lang} as areas } from "./src/i18n/${lang}/index.ts";
+  import { ${identifier(lang)} as areas } from "./src/i18n/${lang}/index.ts";
   import { exceptions, ingredients, names } from "./src/i18n/backend/${lang}.ts";
   export default { areas, exceptions, ingredients, names };`;
 

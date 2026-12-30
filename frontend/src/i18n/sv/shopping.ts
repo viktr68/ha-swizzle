@@ -16,6 +16,7 @@ export default {
   all: "Visa alla {count}",
   add: "Lägg till på inköpslistan",
   listed: "{name} står på inköpslistan",
+  listedMany: "På inköpslistan: {names}",
   listedAlready: "{name} stod redan på inköpslistan",
 } satisfies Translated<typeof en>;
 

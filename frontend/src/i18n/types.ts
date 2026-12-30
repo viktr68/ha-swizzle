@@ -7,5 +7,5 @@ export type PluralText = { other: string } & Partial<Record<Intl.LDMLPluralRule,
 /** One area of the English file: keys to texts. */
 export type Area = Record<string, Text>;
 
-/** Another language's version of an English area: same keys (the test checks none is missing). */
+/** Another language's version of an English area: same keys (the test checks that none is missing, but in a partial one). */
 export type Translated<A extends Area> = { [K in keyof A]?: Text };

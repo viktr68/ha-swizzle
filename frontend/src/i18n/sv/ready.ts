@@ -14,8 +14,8 @@ export default {
   instead: "med {name} i stället",
   strength: "Stark eller lätt",
   anyStrength: "Starka och lätta",
-  strong: "Starka, från {percent} %",
-  light: "Lätta, under {percent} %",
+  strong: "Starka, från {percent} %",
+  light: "Lätta, under {percent} %",
   notEnough: "räcker inte: {left} kvar",
 } satisfies Translated<typeof en>;
 

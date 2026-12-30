@@ -1,0 +1,365 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Swizzle hinzufügen",
+        "description": "Swizzle fügt ein Seitenleisten-Panel für deine Hausbar, deine Rezepte und dein Logbuch hinzu. Alles Weitere wird dort eingerichtet."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Swizzle ist bereits eingerichtet."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Swizzle ist nicht geladen"
+    },
+    "read_only": {
+      "message": "Ein Administrator hat dich auf „Nur lesen“ gesetzt, daher lässt sich das hier nicht ändern"
+    },
+    "not_found": {
+      "message": "Das gibt es nicht mehr. Vielleicht hat es jemand entfernt"
+    },
+    "name_missing": {
+      "message": "Gib zuerst einen Namen ein"
+    },
+    "kind_missing": {
+      "message": "Wähle, welche Art von Zutat es ist"
+    },
+    "last_bar": {
+      "message": "Mindestens eine Bar muss in Gebrauch bleiben"
+    },
+    "bar_has_items": {
+      "message": "Räume zuerst um, was in dieser Bar ist, teile es oder lösche es"
+    },
+    "ingredient_in_use": {
+      "message": "Diese Zutat wird noch verwendet"
+    },
+    "under_itself": {
+      "message": "Eine Zutat kann nicht sich selbst untergeordnet sein"
+    },
+    "no_spares": {
+      "message": "Es ist nichts mehr in Reserve"
+    },
+    "same_bar": {
+      "message": "Es ist schon dort"
+    },
+    "bad_quantity": {
+      "message": "So viele sind nicht da"
+    },
+    "amount_missing": {
+      "message": "Gib an, wie viel von jeder Zutat"
+    },
+    "lines_missing": {
+      "message": "Ein Rezept braucht mindestens eine Zutat"
+    },
+    "glass_missing": {
+      "message": "Wähle ein Glas oder beschreib es in ein paar Worten"
+    },
+    "riff_of_itself": {
+      "message": "Ein Drink kann keine Abwandlung von sich selbst sein"
+    },
+    "last_version": {
+      "message": "Das ist die einzige Version des Drinks. Lösche stattdessen den Drink"
+    },
+    "want_missing": {
+      "message": "Wähle einen Drink oder schreib auf, was du probieren willst"
+    },
+    "not_yours": {
+      "message": "Du kannst nur ändern, was du selbst eingetragen hast"
+    },
+    "in_the_future": {
+      "message": "Das liegt in der Zukunft. Prüfe Datum und Uhrzeit"
+    },
+    "not_measured": {
+      "message": "Messen lässt sich nur, was man gießt: Spirituosen, Liköre, Wein, Bier, Sirup, Saft und Filler"
+    },
+    "counted": {
+      "message": "Das hier wird stückweise gezählt. Leere zuerst die Anzahl, wenn du mitverfolgen willst, wie viel noch in einem ist"
+    },
+    "size_missing": {
+      "message": "Gib zuerst an, wie groß die Flasche ist"
+    },
+    "more_than_full": {
+      "message": "Das ist mehr, als in die Flasche passt"
+    },
+    "empty_unknown": {
+      "message": "Swizzle weiß noch nicht, was die leere Flasche wiegt. Wieg eine, wenn sie neu oder wenn sie leer ist"
+    },
+    "weight_too_low": {
+      "message": "Das ist weniger, als die leere Flasche wiegt. Ist es die richtige Flasche, und steht die Waage auf null?"
+    },
+    "weight_too_high": {
+      "message": "Das ist mehr, als die volle Flasche wiegt. Stimmen Flasche und Größe?"
+    },
+    "looks_empty": {
+      "message": "So viel wiegt die leere Flasche. Ist sie leer?"
+    },
+    "weight_not_full": {
+      "message": "Eine volle Flasche dieser Größe wiegt mehr"
+    },
+    "weight_too_heavy": {
+      "message": "Keine Flasche dieser Größe ist so schwer. Prüfe Gewicht und Größe"
+    },
+    "weights_disagree": {
+      "message": "Volles und leeres Gewicht passen bei einer Flasche dieser Größe nicht zusammen. Prüfe beide"
+    },
+    "no_scale": {
+      "message": "Wähle zuerst in den Einstellungen eine Waage"
+    },
+    "scale_silent": {
+      "message": "Die Waage antwortet nicht. Sieh in Home Assistant nach"
+    },
+    "scale_nothing": {
+      "message": "Die Waage zeigt nichts. Stell die Flasche darauf und versuche es erneut"
+    },
+    "photo_unreadable": {
+      "message": "Dieses Foto kann Swizzle nicht lesen. Nimm ein JPEG, PNG oder WebP"
+    },
+    "photo_too_big": {
+      "message": "Das Foto ist zu groß"
+    },
+    "photos_enough": {
+      "message": "Hier ist kein Platz für weitere Fotos"
+    },
+    "no_list": {
+      "message": "Wähle zuerst in den Einstellungen eine Einkaufsliste"
+    },
+    "list_gone": {
+      "message": "Die in den Einstellungen gewählte Einkaufsliste gibt es in Home Assistant nicht mehr. Wähle eine andere"
+    },
+    "list_silent": {
+      "message": "Die Einkaufsliste antwortet nicht. Sieh in Home Assistant nach"
+    },
+    "list_locked": {
+      "message": "Zu der in den Einstellungen gewählten Liste lässt sich nichts hinzufügen. Wähle eine andere"
+    },
+    "list_failed": {
+      "message": "Home Assistant konnte nichts auf die Einkaufsliste setzen. Versuche es erneut"
+    },
+    "drink_unknown": {
+      "message": "Es gibt keinen Drink namens {name}"
+    },
+    "version_unknown": {
+      "message": "Gib an, welche Version von {drink}: {list}"
+    },
+    "item_unknown": {
+      "message": "Es gibt nichts namens {name}"
+    },
+    "bar_unknown": {
+      "message": "Es gibt keine Bar namens {name}"
+    },
+    "bar_away": {
+      "message": "{bar} ist weggeräumt"
+    },
+    "which_drink": {
+      "message": "{name} kann mehreres sein: {list}. Gib an, was du meinst"
+    },
+    "which_bar": {
+      "message": "Gib an, welche Bar: {list}"
+    },
+    "which_item": {
+      "message": "{name} kann mehreres sein: {list}. Gib an, was du meinst"
+    },
+    "several_alike": {
+      "message": "Dort gibt es mehreres namens {name}. Nimm die ID des richtigen Artikels"
+    },
+    "admins_only": {
+      "message": "Das kann nur ein Administrator"
+    },
+    "swap_itself": {
+      "message": "Eine Zutat kann sich nicht selbst ersetzen"
+    },
+    "import_not_ours": {
+      "message": "Das ist keine Datei von Swizzle"
+    },
+    "import_damaged": {
+      "message": "Diese Datei ist beschädigt oder wurde von Hand geändert, daher wurde nichts importiert"
+    },
+    "import_newer": {
+      "message": "Diese Datei stammt aus einer neueren Version von Swizzle. Aktualisiere Swizzle hier zuerst"
+    },
+    "import_too_big": {
+      "message": "Diese Datei ist zu groß"
+    },
+    "import_unknown_ingredient": {
+      "message": "Diese Datei verwendet eine Zutat, die diese Version von Swizzle nicht hat: {name}. Aktualisiere Swizzle und versuche es erneut"
+    },
+    "import_loop": {
+      "message": "Mit dieser Datei wäre eine Zutat sich selbst untergeordnet: {name}. Nichts wurde importiert"
+    },
+    "import_gone": {
+      "message": "Es ist zu lange her, dass diese Datei ausgewählt wurde. Wähle sie noch einmal aus"
+    },
+    "evening_on": {
+      "message": "An dieser Bar läuft schon ein Abend. Beende ihn zuerst"
+    },
+    "evening_overlaps": {
+      "message": "Zu dieser Zeit lief an dieser Bar ein anderer Abend"
+    },
+    "evening_backwards": {
+      "message": "Ein Abend kann nicht enden, bevor er beginnt"
+    },
+    "guest_hours": {
+      "message": "Eine Gästeseite läuft 3, 6, 12 oder 24 Stunden"
+    },
+    "guest_remote_off": {
+      "message": "Eine Gästeseite kann die externe URL erst nutzen, wenn ein Administrator es in den Einstellungen erlaubt hat"
+    },
+    "guest_no_remote": {
+      "message": "Home Assistant hat keine externe URL"
+    },
+    "guest_not_running": {
+      "message": "Es läuft keine Gästeseite"
+    },
+    "guest_no_screen": {
+      "message": "Kein Bildschirm zeigt diesen Code. Ein Code gilt 10 Minuten; gib den ein, der jetzt auf dem Bildschirm steht"
+    },
+    "guest_options": {
+      "message": "Wähle, für welche Bar die Gästeseite ist"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ready": {
+        "name": "Mögliche Drinks",
+        "unit_of_measurement": "Drinks"
+      },
+      "one_short": {
+        "name": "Drinks, denen eine Zutat fehlt",
+        "unit_of_measurement": "Drinks"
+      },
+      "low": {
+        "name": "Knapp",
+        "unit_of_measurement": "Artikel"
+      },
+      "out": {
+        "name": "Fehlt",
+        "unit_of_measurement": "Artikel"
+      },
+      "past_best": {
+        "name": "Nicht mehr frisch",
+        "unit_of_measurement": "Artikel"
+      }
+    }
+  },
+  "services": {
+    "what_can_i_make": {
+      "name": "Was kann ich mixen",
+      "description": "Listet die Drinks auf, die sich jetzt mixen lassen, was unvermischt serviert werden kann und welche Flaschen da sind. Ändert nichts.",
+      "fields": {
+        "language": {
+          "name": "Sprache",
+          "description": "Ein Sprachcode wie de oder en. Ohne Angabe: die Sprache von Home Assistant."
+        }
+      }
+    },
+    "get_recipe": {
+      "name": "Rezept abrufen",
+      "description": "Gibt das Rezept eines Drinks zurück: Mengen, Methode, Glas und Garnitur. Ändert nichts.",
+      "fields": {
+        "drink": {
+          "name": "Drink",
+          "description": "Name oder ID des Drinks."
+        },
+        "version": {
+          "name": "Version",
+          "description": "Name oder ID der Version. Ohne Angabe: die Hausversion."
+        },
+        "language": {
+          "name": "Sprache",
+          "description": "Ein Sprachcode wie de oder en. Ohne Angabe: die Sprache von Home Assistant."
+        }
+      }
+    },
+    "log_pour": {
+      "name": "Drink eintragen",
+      "description": "Trägt einen gemixten Drink ein oder etwas, das unvermischt serviert wurde. Gib entweder den Drink oder den Artikel an.",
+      "fields": {
+        "drink": {
+          "name": "Drink",
+          "description": "Name oder ID des gemixten Drinks."
+        },
+        "version": {
+          "name": "Version",
+          "description": "Name oder ID der Version. Ohne Angabe: die Hausversion."
+        },
+        "item": {
+          "name": "Artikel",
+          "description": "Name oder ID dessen, was unvermischt serviert wurde, zum Beispiel ein Bier."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Name oder ID der Bar. Nötig, wenn mehrere infrage kommen."
+        },
+        "servings": {
+          "name": "Anzahl",
+          "description": "Wie viele gemixt oder serviert wurden."
+        },
+        "serving": {
+          "name": "Glas oder Flasche",
+          "description": "Bei einem Artikel: ob es ein Glas davon war oder eine ganze Flasche oder Dose."
+        },
+        "for": {
+          "name": "Für",
+          "description": "Für wen es war."
+        },
+        "notes": {
+          "name": "Notizen",
+          "description": "Alles, was du dir merken willst."
+        },
+        "rating": {
+          "name": "Bewertung",
+          "description": "Ein halber bis fünf Sterne. Wird nur gespeichert, wenn ein angemeldeter Benutzer die Aktion ausführt, nicht aus einer Automation."
+        },
+        "made_on": {
+          "name": "Datum und Uhrzeit",
+          "description": "Wann gemixt wurde. Ohne Angabe: jetzt."
+        }
+      }
+    },
+    "set_item_status": {
+      "name": "Status eines Artikels setzen",
+      "description": "Markiert etwas in einer Bar als vorhanden, knapp oder fehlend.",
+      "fields": {
+        "item": {
+          "name": "Artikel",
+          "description": "Name oder ID des Artikels, zum Beispiel Limetten oder was auf dem Etikett steht."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Als was er markiert werden soll."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Name oder ID der Bar, oder shared für das, was sich alle Bars teilen. Nötig, wenn der Artikel in mehreren ist."
+        }
+      }
+    },
+    "add_to_shopping_list": {
+      "name": "Auf die Einkaufsliste",
+      "description": "Setzt Zutaten oder Flaschen auf die Einkaufsliste, die in den Einstellungen von Swizzle gewählt ist. Was schon darauf steht, kommt nicht noch einmal dazu.",
+      "fields": {
+        "items": {
+          "name": "Artikel",
+          "description": "Namen oder IDs von Zutaten oder Flaschen."
+        }
+      }
+    }
+  },
+  "selector": {
+    "serving": {
+      "options": {
+        "glass": "Ein Glas",
+        "bottle": "Eine Flasche oder Dose"
+      }
+    },
+    "status": {
+      "options": {
+        "have": "Da",
+        "low": "Knapp",
+        "out": "Fehlt"
+      }
+    }
+  }
+}

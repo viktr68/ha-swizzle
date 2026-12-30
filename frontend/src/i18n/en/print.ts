@@ -20,7 +20,7 @@ export default {
   inApp: "The Home Assistant app can't print. Save it as an image, or open Swizzle in a web browser.",
   card: "Recipe card",
   cardHint: "The recipe as an image, to send to a friend.",
-  look: "Colours",
+  look: "Colors",
   light: "Light",
   dark: "Dark",
   picture: "Picture",

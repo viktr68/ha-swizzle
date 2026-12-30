@@ -216,7 +216,7 @@
   {"id": "sour_mix", "kind": "mixer", "aliases": ["Sweet and sour mix"], "from": ["lemon_juice", "simple_syrup"], "made": "equal_parts", "tastes": {"sour": 2, "sweet": 2}},
   {"id": "coffee", "kind": "mixer", "density": 1, "glass": "coffee_mug", "tastes": {"bitter": 3}},
   {"id": "espresso", "kind": "mixer", "parent_id": "coffee"},
-  {"id": "milk_coffee", "kind": "mixer", "parent_id": "coffee", "aliases": ["Latte", "Cappuccino"], "tastes": {"bitter": 2, "creamy": 2}},
+  {"id": "milk_coffee", "kind": "mixer", "parent_id": "coffee", "aliases": ["Caffè latte", "Cappuccino"], "tastes": {"bitter": 2, "creamy": 2}},
   {"id": "tea", "kind": "mixer", "density": 1, "glass": "coffee_mug", "tastes": {"bitter": 1, "herbal": 1}},
   {"id": "black_tea", "kind": "mixer", "parent_id": "tea", "aliases": ["Earl Grey"], "tastes": {"bitter": 2, "herbal": 1}},
   {"id": "smoked_tea", "kind": "mixer", "parent_id": "black_tea", "aliases": ["Lapsang souchong"], "tastes": {"bitter": 2, "smoky": 3}},

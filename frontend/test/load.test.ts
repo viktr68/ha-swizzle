@@ -118,6 +118,6 @@ test("every language has its built file, whole, and the panel holds its hash", a
 test("the panel holds no language but English", () => {
   const panel = readFileSync(new URL("swizzle-panel.js", dist), "utf8");
   for (const [lang, { areas }] of Object.entries(TRANSLATED)) {
-    for (const text of Object.values(areas.access)) assert.ok(!panel.includes(text as string), `the panel has ${lang}: ${text}`);
+    for (const text of Object.values(areas.access ?? {})) assert.ok(!panel.includes(text as string), `the panel has ${lang}: ${text}`);
   }
 });

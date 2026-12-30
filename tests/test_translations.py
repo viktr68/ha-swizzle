@@ -10,9 +10,20 @@ from typing import Any
 import pytest
 
 TRANSLATIONS = Path(__file__).parents[1] / "custom_components/swizzle/translations"
-LANGUAGES = sorted(path.stem for path in TRANSLATIONS.glob("*.json") if path.stem != "en")
+# UK English has nothing of its own here: Home Assistant shows it the English.
+LANGUAGES = ["de", "es", "fr", "it", "nl", "sv"]
+# Home Assistant languages that get a copy of one of Swizzle's: it loads translations/<its language>.json and
+# English, never the base language (frontend/scripts/backend-texts.mjs writes it).
+REGIONAL = {"es-419": "es"}
 # The same word in both languages.
-SAME = {"sv": {"Drink", "Version", "Bar", "Status"}}
+SAME = {
+    "de": {"Bar", "Drink", "Status", "Version"},
+    "es": {"Bar"},
+    "fr": {"Bar", "Version"},
+    "it": {"Bar", "Drink"},
+    "nl": {"Bar", "Item", "Items", "Status"},
+    "sv": {"Drink", "Version", "Bar", "Status"},
+}
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
 
@@ -31,7 +42,10 @@ def _load(lang: str) -> dict[str, str]:
 
 
 def test_languages() -> None:
-    assert LANGUAGES == ["sv"]
+    there = {path.stem for path in TRANSLATIONS.glob("*.json")}
+    assert there == {"en", *LANGUAGES, *REGIONAL}
+    for regional, base in REGIONAL.items():
+        assert (TRANSLATIONS / f"{regional}.json").read_bytes() == (TRANSLATIONS / f"{base}.json").read_bytes()
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
