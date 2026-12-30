@@ -103,6 +103,10 @@ export interface RawIngredient {
   made?: string;
   /** What it tastes of, each 0 to 3; else as what is above it (SPEC §7c). */
   tastes?: Partial<Record<string, number>>;
+  /** The picture it shares with others like it; else that of what is above it (SPEC §4c). */
+  picture?: string;
+  /** Only on the user's own. */
+  photo_ids?: string[];
 }
 
 /** One ingredient in a recipe, or one garnish. */
@@ -588,7 +592,7 @@ export type Look = BackupLook | RecipeLook;
 export type Imported = { done: { photos_missing?: number; drink_id?: string; version_id?: string } } | { again: Look };
 
 /** What can have photos. */
-export type PhotosOf = "drink" | "version" | "item" | "pour" | "evening";
+export type PhotosOf = "drink" | "version" | "item" | "ingredient" | "pour" | "evening";
 
 const ws =
   <R, A extends unknown[]>(command: string, message: (...args: A) => object) =>

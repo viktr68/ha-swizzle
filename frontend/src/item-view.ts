@@ -13,6 +13,7 @@ import { showGlass } from "./glass-view";
 import { beginText, reason } from "./freshness.ts";
 import { t } from "./i18n/index.ts";
 import { keepsFields, keepsFrom } from "./keeps";
+import { itemPic, picStyles } from "./ingredient-pic";
 import { ingredientOptions } from "./ingredient-select";
 import { glassOptions } from "./recipe-parts";
 import { showInLog } from "./log-view";
@@ -20,7 +21,7 @@ import { itemsLike } from "./like";
 import { dayOf } from "./log";
 import { ALL, fieldsFor, inUse, isMeasured, itemName, nowThere, stock } from "./model";
 import { makePath } from "./labels";
-import { follow, leavePage, toPath } from "./nav";
+import { follow, ingredientPath, leavePage, toPath } from "./nav";
 import { picture } from "./photo";
 import "./photos";
 import { beginItem, canPour, logServed, pastPours, pourStyles, usualServing } from "./pour-parts";
@@ -187,13 +188,19 @@ class ItemView extends LitElement {
 
   /** Have, low or out comes first, in one tap: this is the page a label on the bottle opens (SPEC §7c). */
   private now(item: Item) {
-    const { catalog, data } = this.app;
+    const { catalog, data, hass } = this.app;
+    const path = ingredientPath(item.ingredient_id);
     const bar = data.bars.length > 1 ? (data.bars.find((one) => one.id === item.bar_id)?.name ?? t("common.shared")) : "";
     const place = data.settings.locations.find((one) => one.id === item.location)?.name;
-    const about = [item.label ? catalog.name(item.ingredient_id) : "", bar, place].filter(Boolean).join(" · ");
+    const where = [bar, place].filter(Boolean).join(" · ");
     return html`<div class="card now">
-      <h2>${itemName(item, catalog)}</h2>
-      ${about ? html`<p class="muted">${about}</p>` : nothing}
+      <div class="is">
+        ${itemPic(hass, catalog, item, 56)}
+        <div>
+          <h2>${itemName(item, catalog)}</h2>
+          <p class="muted"><a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${item.label ? catalog.name(item.ingredient_id) : t("ingredients.about")}</a>${where ? ` · ${where}` : ""}</p>
+        </div>
+      </div>
       ${statusButtons(this.app, item)}
       ${spareOffer(this.app, item)}
     </div>`;
@@ -391,7 +398,19 @@ class ItemView extends LitElement {
     listStyles,
     pourStyles,
     statusStyles,
+    picStyles,
     css`
+      .is {
+        display: flex;
+        gap: 12px;
+      }
+      .is div {
+        flex: 1;
+        min-width: 0;
+      }
+      .is a {
+        color: var(--primary-color);
+      }
       .now h2 {
         margin-bottom: 4px;
       }

@@ -57,6 +57,12 @@ export interface Drink {
   classic: Version;
 }
 
+/** A version that can use an ingredient; `asks`: what its recipe says, when that is something else. */
+export interface Use {
+  version: Version;
+  asks?: string;
+}
+
 /** Every drink, the built-in ones and the household's, with their versions. */
 export class Cookbook {
   readonly drinks: Drink[];
@@ -140,6 +146,34 @@ export class Cookbook {
   spirits(drink: Pick<Drink, "versions">): Ingredient[] {
     const roots = drink.versions.flatMap((version) => version.lines.filter((line) => line.unit !== "rinse").map((line) => this.catalog.root(line.ingredient_id)));
     return [...new Set(roots)].filter((one) => one?.kind === "spirit") as Ingredient[];
+  }
+
+  /**
+   * The drinks an ingredient can go in (SPEC §7), garnish included, with the versions that take it, the house
+   * version first. Their recipe names it, or something it counts as, or a kind of it, or something that is made
+   * from it, or something the household lets it stand in for.
+   */
+  using(id: string): { drink: Drink; uses: Use[] }[] {
+    const { catalog } = this;
+    const counts = catalog.countsAs(id);
+    const ranks = new Map<string, number>();
+    const rank = (asked: string): number => {
+      const known = ranks.get(asked);
+      if (known !== undefined) return known;
+      const has = (ids: string[] | undefined) => !!ids?.some((one) => counts.has(one));
+      const one = catalog.get(asked);
+      const is = asked === id ? 0 : counts.has(asked) ? 1 : catalog.countsAs(asked).has(id) ? 2 : has(one?.from) ? 3 : has(one?.substitutes) ? 4 : Infinity;
+      ranks.set(asked, is);
+      return is;
+    };
+    const use = (version: Version): Use[] => {
+      const asked = [...version.lines, ...version.garnish].map((line) => line.ingredient_id).sort((a, b) => rank(a) - rank(b))[0];
+      return asked === undefined || rank(asked) === Infinity ? [] : [{ version, ...(asked !== id && { asks: asked }) }];
+    };
+    return this.drinks.flatMap((drink) => {
+      const uses = drink.hidden ? [] : drink.versions.flatMap(use);
+      return uses.length ? [{ drink, uses }] : [];
+    });
   }
 
   /** The drinks that fit some filters, and whether one version does on what is in it. */

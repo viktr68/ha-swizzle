@@ -6,6 +6,7 @@ import type { App } from "./app";
 import "./buy-next";
 import { define } from "./define";
 import { t } from "./i18n/index.ts";
+import { itemPic, picStyles } from "./ingredient-pic";
 import { itemName, stock } from "./model";
 import { follow, toPath } from "./nav";
 import { addToList, hasList } from "./shopping-list";
@@ -16,7 +17,7 @@ class ShoppingView extends LitElement {
   app!: App;
 
   render() {
-    const { data, catalog, ready } = this.app;
+    const { data, catalog, hass, ready } = this.app;
     const item = (id: string) => data.items.find((one) => one.id === id)!;
     const out = ready.matches.out
       .map((one) => ({ item: item(one.item_id), elsewhere: one.elsewhere }))
@@ -32,13 +33,16 @@ class ShoppingView extends LitElement {
               const about = [one.label ? catalog.name(one.ingredient_id) : "", several ? (bar(one.bar_id) ?? t("common.shared")) : ""].filter(Boolean);
               return html`<div class="row">
                 <a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
-                  <span>${itemName(one, catalog)}</span>
-                  ${about.length ? html`<span class="muted">${about.join(" · ")}</span>` : nothing}
-                  ${elsewhere.map(({ item_id, bar_id }) => {
-                    const there = item(item_id);
-                    const name = there.label ? itemName(there, catalog) : catalog.inline(there.ingredient_id);
-                    return html`<span class="muted">${bar_id ? t("shopping.has", { bar: bar(bar_id), name }) : t("shopping.sharedHas", { name })}</span>`;
-                  })}
+                  ${itemPic(hass, catalog, one, 40)}
+                  <span class="what">
+                    <span>${itemName(one, catalog)}</span>
+                    ${about.length ? html`<span class="muted">${about.join(" · ")}</span>` : nothing}
+                    ${elsewhere.map(({ item_id, bar_id }) => {
+                      const there = item(item_id);
+                      const name = there.label ? itemName(there, catalog) : catalog.inline(there.ingredient_id);
+                      return html`<span class="muted">${bar_id ? t("shopping.has", { bar: bar(bar_id), name }) : t("shopping.sharedHas", { name })}</span>`;
+                    })}
+                  </span>
                 </a>
                 ${hasList(this.app)
                   ? html`<button class="icon" title=${t("shopping.add")} aria-label=${`${t("shopping.add")}: ${itemName(one, catalog)}`} @click=${() => addToList(this.app, { item_ids: [one.id] })}><ha-icon icon="mdi:cart-plus"></ha-icon></button>`
@@ -63,6 +67,7 @@ class ShoppingView extends LitElement {
 
   static styles = [
     shared,
+    picStyles,
     css`
       h2 {
         margin: 20px 4px 8px;
@@ -84,7 +89,7 @@ class ShoppingView extends LitElement {
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 6px 12px 6px 16px;
+        padding: 6px 12px;
       }
       .row + .row {
         border-top: 1px solid var(--divider-color);
@@ -94,10 +99,16 @@ class ShoppingView extends LitElement {
         min-width: 0;
         min-height: 44px;
         display: flex;
-        flex-direction: column;
-        justify-content: center;
+        align-items: center;
+        gap: 10px;
         color: inherit;
         text-decoration: none;
+      }
+      .row .what {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
         overflow-wrap: anywhere;
       }
       .icon {

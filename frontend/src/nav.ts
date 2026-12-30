@@ -10,6 +10,9 @@ const PREFIX = "/swizzle";
 export const toPath = (tab: Tab, ...page: string[]): string =>
   [PREFIX, ...(tab === TABS[0] && !page.length ? [] : [tab]), ...page.map(encodeURIComponent)].join("/");
 
+/** An ingredient's own page. */
+export const ingredientPath = (id: string): string => toPath("bar", "ingredient", id);
+
 const parts = (path: string): string[] => path.split("/").filter(Boolean);
 
 /** The tab for the part of the address after /swizzle; the first for one it doesn't know. */

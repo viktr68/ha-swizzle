@@ -8,9 +8,7 @@ import "./access-card";
 import "./delete-button";
 import "./files-card";
 import "./guest-card";
-import { t, type Key } from "./i18n/index.ts";
-import { chosen, flavouredField, ingredientOptions, placed } from "./ingredient-select";
-import { keepsFields, keepsFrom } from "./keeps";
+import { t } from "./i18n/index.ts";
 import { inUse, type Ingredient } from "./model";
 import { follow, toPath } from "./nav";
 import { shared } from "./styles";
@@ -28,18 +26,16 @@ const SCALE_UNITS = ["g", "kg", "oz", "lb"];
 const CAN_ADD = 1;
 
 class SettingsView extends LitElement {
-  static properties = { app: { attribute: false }, _open: { state: true }, _icon: { state: true }, _own: { state: true }, _under: { state: true } };
+  static properties = { app: { attribute: false }, _open: { state: true }, _icon: { state: true } };
   app!: App;
   /** The bar whose form is open: its id, or "new". */
   _open = "";
   _icon = ICONS[0];
-  /** The ingredient whose form is open, and what it is put under there. */
-  _own = "";
-  _under = "";
 
   render() {
     const { data, catalog, canEdit } = this.app;
-    const own = catalog.own();
+    const own = toPath("bar", "ingredients", "own");
+    const count = catalog.own().length;
     const { locations } = data.settings;
     const labels = toPath("settings", "labels");
     return html`
@@ -80,8 +76,8 @@ class SettingsView extends LitElement {
       </section>
       <section class="card">
         <h2>${t("settings.own")}</h2>
-        <p class="muted">${t(own.length ? "settings.ownHint" : "settings.ownNone")}</p>
-        ${own.map((one) => (this._own === one.id ? this.ownForm(one) : this.own(one)))}
+        <p class="muted">${t("settings.ownHint")}</p>
+        <a class="button" href=${own} @click=${(ev: MouseEvent) => follow(ev, own)}><ha-icon icon="mdi:fruit-citrus"></ha-icon>${t("ingredients.title")}${count ? ` (${count})` : ""}</a>
       </section>
       ${this.swaps()}
       <section class="card">
@@ -93,48 +89,6 @@ class SettingsView extends LitElement {
       ${data.access.admin ? html`<swizzle-access-card .app=${this.app}></swizzle-access-card>` : nothing}
       ${canEdit ? html`<swizzle-files-card .app=${this.app}></swizzle-files-card>` : nothing}
     `;
-  }
-
-  private own(one: Ingredient) {
-    const { catalog, canEdit } = this.app;
-    const about = [catalog.above(one.id).join(" › ") || t(`kind.${one.kind}` as Key), one.flavoured ? t("settings.flavoured") : ""].filter(Boolean).join(" · ");
-    return html`<div class="bar">
-      <span class="name">${one.name}<span class="hint">${about}</span></span>
-      ${canEdit ? html`<button aria-label=${t("settings.editBar", { name: one.name })} class="icon" @click=${() => this.editOwn(one)}><ha-icon icon="mdi:pencil"></ha-icon></button>` : nothing}
-    </div>`;
-  }
-
-  private editOwn(one: Ingredient) {
-    this._own = one.id;
-    this._under = placed(one);
-  }
-
-  private ownForm(one: Ingredient) {
-    const { catalog, hass, run } = this.app;
-    return html`<form class="barform" @submit=${(ev: SubmitEvent) => this.saveOwn(ev, one)}>
-      <label>${t("add.ownName")}<input name="name" required maxlength="80" .value=${one.name} /></label>
-      <label>${t("add.ownUnder")}
-        <select name="under" required @change=${(ev: Event) => (this._under = (ev.target as HTMLSelectElement).value)}>${ingredientOptions(catalog, this._under, true)}</select>
-      </label>
-      ${flavouredField(catalog, this._under, one.flavoured)}
-      ${keepsFields(catalog, one.id)}
-      <div class="actions">
-        <button class="primary">${t("common.save")}</button>
-        <button type="button" @click=${() => (this._own = "")}>${t("common.cancel")}</button>
-        <swizzle-delete-button label=${`${t("common.delete")}: ${one.name}`} @confirmed=${() => run(api.deleteIngredient(hass, one.id))}></swizzle-delete-button>
-      </div>
-    </form>`;
-  }
-
-  private async saveOwn(ev: SubmitEvent, one: Ingredient) {
-    ev.preventDefault();
-    const form = new FormData(ev.target as HTMLFormElement);
-    const { catalog, hass, run } = this.app;
-    const keeps = keepsFrom(form, catalog, one.id);
-    const values = { name: String(form.get("name")).trim(), ...chosen(String(form.get("under"))), flavoured: form.has("flavoured") };
-    if (!(await run(api.saveIngredient(hass, values, one.id)))) return;
-    if (keeps !== undefined && (await run(api.setFresh(hass, one.id, keeps))) === undefined) return;
-    this._own = "";
   }
 
   /** What the household lets stand in for what (SPEC §5, rule 5). */
