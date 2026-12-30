@@ -6,7 +6,7 @@ export default {
   ready: "Ready now",
   readyNone: "Nothing can be made here right now.",
   fetch: "Ready if you fetch something",
-  short: "One short",
+  short: "Missing one ingredient",
   filter: "Filter",
   surprise: "Surprise me",
   how: "How about this one?",

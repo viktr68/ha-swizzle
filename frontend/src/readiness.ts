@@ -107,7 +107,7 @@ export class Readiness {
     return list && t("fresh.past", { reason: list });
   }
 
-  /** How ready it is, in a line: "Ready", "Fetch Campari from Cellar", "One short: lemons". A swap is always named. */
+  /** How ready it is, in a line: "Ready", "Fetch Campari from Cellar", "Missing: lemons". A swap is always named. */
   text({ match, bar, bars }: Found, choice: string): string {
     const several = choice === ALL && this.used.length > 1;
     if (match.state === "ready") return several ? t("ready.readyAt", { bars: listOf(bars.map((one) => one.name)) }) : t("ready.ready");

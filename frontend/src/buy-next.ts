@@ -1,4 +1,4 @@
-// What one purchase would open up, the best first (SPEC §5): in Tonight as "one short", and in Shopping.
+// What one purchase would open up, the best first (SPEC §5): in Tonight as "Missing one ingredient", and in Shopping.
 
 import { LitElement, css, html, nothing } from "lit";
 import type { App } from "./app";

@@ -7,7 +7,7 @@ export default {
   fetchAt: "At {bar}: fetch {list}",
   from: "{names} from {bar}",
   fetchFrom: "fetch from {bar}",
-  short: { one: "One short: {list}", other: "Short by {count}: {list}" },
+  short: { one: "Missing: {list}", other: "Missing {count}: {list}" },
   missing: "not at home",
   missingBuy: "not at home: buy {name}",
   haveIt: "Have it",

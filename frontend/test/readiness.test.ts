@@ -37,8 +37,8 @@ test("a version is said to be ready, to need a fetch, or to be short", () => {
   const text = (id: string) => one.text(one.version(id, "a"), "a");
   assert.equal(text("americano.classic"), "Ready");
   assert.equal(text(NEGRONI), "Fetch Campari from Cellar");
-  assert.equal(text("daiquiri.classic"), "One short: lemons · Fetch Campari from Cellar");
-  assert.equal(text("sidecar.classic"), "Short by 2: lemons and cola");
+  assert.equal(text("daiquiri.classic"), "Missing: lemons · Fetch Campari from Cellar");
+  assert.equal(text("sidecar.classic"), "Missing 2: lemons and cola");
   setLanguageCode("sv");
   assert.equal(text(NEGRONI), "Hämta Campari från Cellar");
 });
@@ -74,7 +74,7 @@ test("a swap is always named, also beside what is short or elsewhere", () => {
   const old = match({ state: "swap", swaps });
   const one = ready({ items: [item("c", "campari", "b"), item("b", "bourbon", "a", "Old Smith")], matches: matches({ a: { [NEGRONI]: old, "daiquiri.classic": match({ state: "short", buy: ["lemon"], swaps }) } }) }).ready;
   assert.equal(one.text(one.version(NEGRONI, "a"), "a"), "With a swap: bourbon for rye whiskey");
-  assert.equal(one.text(one.version("daiquiri.classic", "a"), "a"), "One short: lemons · With a swap: bourbon for rye whiskey");
+  assert.equal(one.text(one.version("daiquiri.classic", "a"), "a"), "Missing: lemons · With a swap: bourbon for rye whiskey");
   const both = ready({ matches: matches({ a: { [NEGRONI]: old }, b: { [NEGRONI]: old } }) }).ready;
   assert.equal(both.text(both.version(NEGRONI, ALL), ALL), "At Cabinet, with a swap: bourbon for rye whiskey");
   assert.equal(one.line({ how: "swap", use: "bourbon", item_id: "b", made: null, fetch: [] }, "rye_whiskey"), "swapped for bourbon (Old Smith)");
