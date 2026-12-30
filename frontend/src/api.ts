@@ -47,6 +47,10 @@ export interface ItemFields {
   best_before: string | null;
   location: string | null;
   serve: boolean;
+  /** Null: what its style is served in. */
+  glass: string | null;
+  /** The user's own words, when the glass is "other". */
+  glass_text: string | null;
   notes: string | null;
 }
 export interface Item extends ItemFields {
@@ -63,7 +67,83 @@ export interface RawIngredient {
   staple?: boolean;
   /** Well-known names on the bottle: searching for one finds the ingredient. */
   aliases?: string[];
+  /** What it is served in; else what is above it says (SPEC §4b). */
+  glass?: string | null;
+  /** Never shaken: it goes in last. */
+  fizzy?: boolean;
+  /** Shaken without ice first. */
+  foams?: boolean;
 }
+
+/** One ingredient in a recipe, or one garnish. */
+export interface Line {
+  ingredient_id: string;
+  /** As entered, in `unit`. Null for "top up" and "rinse". */
+  amount: number | null;
+  unit: string;
+  /** muddle, float or rim; null: goes in with the rest. */
+  how: string | null;
+  optional: boolean;
+  /** This very bottle. */
+  item_id: string | null;
+  note: string | null;
+}
+
+/** What a version holds that the user can change. */
+export interface VersionFields {
+  name: string;
+  source: string | null;
+  method: string;
+  glass: string;
+  glass_text: string | null;
+  ice: string;
+  serves: number;
+  lines: Line[];
+  garnish: Line[];
+  notes: string | null;
+}
+/** A built-in one's `name` and `source` are keys to the language files. */
+export interface RawVersion extends VersionFields {
+  id: string;
+  drink_id: string;
+  based_on: string | null;
+  created_at?: string;
+  created_by?: string | null;
+}
+
+export interface DrinkFields {
+  name: string;
+  aliases: string[];
+  families: string[];
+  riff_of: string | null;
+}
+export interface RawDrink extends Omit<DrinkFields, "name"> {
+  id: string;
+  /** Missing on a built-in one: that is in the language files. */
+  name?: string | null;
+  house_version_id?: string | null;
+}
+
+export interface Glass {
+  id: string;
+  group: "mixed" | "beer" | "wine";
+  stand_in: string;
+}
+/** What a recipe can say, in the order it is shown. */
+export interface Lists {
+  families: string[];
+  methods: string[];
+  ice: string[];
+  units: string[];
+  hows: string[];
+  glasses: Glass[];
+  /** The glass for a kind, when nothing in the tree says. */
+  kind_glass: Record<string, string>;
+}
+
+export const MEASURES = ["ml", "cl", "oz"] as const;
+/** What the household measures in (SPEC §9). */
+export type Measure = (typeof MEASURES)[number];
 
 export interface Place {
   id: string;
@@ -75,14 +155,24 @@ export interface SwizzleData {
   bars: Bar[];
   items: Item[];
   ingredients: RawIngredient[];
-  settings: { locations: Place[] };
+  drinks: RawDrink[];
+  versions: RawVersion[];
+  /** What the user changed on built-in ones. */
+  ingredient_overrides: { id: string; glass?: string }[];
+  drink_overrides: { id: string; house_version_id?: string; hidden?: boolean }[];
+  settings: { locations: Place[]; units: Measure };
   access: Access;
+  /** The names of those who made versions, by user id. */
+  people: Record<string, string>;
 }
 
-/** The built-in ingredients, which only change with a release. */
+/** What ships with Swizzle, which only changes with a release. */
 export interface Builtin {
   kinds: string[];
   ingredients: RawIngredient[];
+  drinks: RawDrink[];
+  versions: RawVersion[];
+  lists: Lists;
 }
 
 const ws =
@@ -104,5 +194,15 @@ export const api = {
   deleteItem: ws<null, [string]>("item/delete", (item_id) => ({ item_id })),
   saveIngredient: ws<RawIngredient, [Partial<RawIngredient>, string?]>("ingredient/save", (values, ingredient_id) => ({ ...values, ...(ingredient_id && { ingredient_id }) })),
   deleteIngredient: ws<null, [string]>("ingredient/delete", (ingredient_id) => ({ ingredient_id })),
+  setGlass: ws<unknown, [string, string | null]>("ingredient/glass", (ingredient_id, glass) => ({ ingredient_id, glass })),
+  addDrink: ws<RawDrink, [DrinkFields, VersionFields]>("drink/add", (values, version) => ({ ...values, version })),
+  saveDrink: ws<RawDrink, [string, DrinkFields]>("drink/save", (drink_id, values) => ({ ...values, drink_id })),
+  deleteDrink: ws<null, [string]>("drink/delete", (drink_id) => ({ drink_id })),
+  hideDrink: ws<unknown, [string, boolean]>("drink/hide", (drink_id, hidden) => ({ drink_id, hidden })),
+  setHouse: ws<unknown, [string]>("drink/house", (version_id) => ({ version_id })),
+  addVersion: ws<RawVersion, [string, string | null, VersionFields]>("version/add", (drink_id, based_on, values) => ({ ...values, drink_id, based_on })),
+  saveVersion: ws<RawVersion, [string, VersionFields]>("version/save", (version_id, values) => ({ ...values, version_id })),
+  deleteVersion: ws<null, [string]>("version/delete", (version_id) => ({ version_id })),
+  saveUnits: ws<null, [Measure]>("settings/save", (units) => ({ units })),
   savePlaces: ws<Place[], [Partial<Place>[]]>("locations/save", (locations) => ({ locations })),
 };

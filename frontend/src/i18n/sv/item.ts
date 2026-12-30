@@ -31,6 +31,9 @@ export default {
   nowShared: "{name} delas av alla barer",
   deleteHint: "Om det bara har tagit slut, markera det som slut i stället.",
   deleted: "{name} borttagen",
+  glass: "Glas",
+  glassAuto: "Som brukligt: {glass}",
+  glassEvery: "För allt av sorten {name}, inte bara den här",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

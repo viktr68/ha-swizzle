@@ -1,0 +1,191 @@
+// The Make screen (SPEC §7): one recipe in large type, to follow on a phone or a tablet propped on the
+// bar. How many times, and which measure, are for the moment: nothing here is saved.
+
+import { LitElement, html, css, nothing } from "lit";
+import { MEASURES, type Measure } from "./api";
+import type { App } from "./app";
+import { define } from "./define";
+import { t, type Key } from "./i18n/index.ts";
+import { follow, replacePage, toPath } from "./nav";
+import { glassBlock, lineRows } from "./recipe-parts";
+import { steps, strengthText } from "./recipes";
+import { recipeStyles, shared } from "./styles";
+
+const TIMES = [1, 2, 3, 4, 6, 8];
+
+class MakeView extends LitElement {
+  static properties = { app: { attribute: false }, versionId: { attribute: false }, _times: { state: true }, _measure: { state: true } };
+  app!: App;
+  versionId = "";
+  _times = 1;
+  _measure?: Measure;
+  private _awake?: { release(): Promise<void> };
+
+  render() {
+    const { book, data, canEdit } = this.app;
+    const version = book.version(this.versionId);
+    const drink = version && book.drink(version.drink_id);
+    if (!version || !drink) return html`<div class="card"><p class="muted">${t("drinks.gone")}</p></div>`;
+    const measure = this._measure ?? data.settings.units;
+    const tweak = toPath("drinks", "tweak", version.id);
+    return html`
+      <div class="card">
+        <div class="title">
+          <h2>${drink.name}</h2>
+          ${drink.versions.length > 1 ? html`<span class="about">${version.name}</span>` : nothing}
+        </div>
+        <div class="controls">
+          <div class="choices" role="group" aria-label=${t("make.times")}>
+            ${TIMES.map((times) => html`<button aria-pressed=${times === this._times} @click=${() => (this._times = times)}>×${times}</button>`)}
+          </div>
+          <div class="choices" role="group" aria-label=${t("recipe.measure")}>
+            ${MEASURES.map((unit) => html`<button aria-pressed=${unit === measure} @click=${() => (this._measure = unit)}>${unit}</button>`)}
+          </div>
+        </div>
+        ${this._times * version.serves > 1 ? html`<p class="total" role="status">${t("make.total", { count: this._times * version.serves })}</p>` : nothing}
+        <div class="top">
+          <ul class="lines">${lineRows(version.lines, book, measure, this._times)}</ul>
+          <div class="side">
+            ${glassBlock(version, book, 190)}
+            <span>${t(`ice.${version.ice}` as Key)}</span>
+          </div>
+        </div>
+        ${version.garnish.length
+          ? html`<h3>${t("recipe.garnish")}</h3>
+              <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, measure, this._times)}</ul>`
+          : nothing}
+      </div>
+      <div class="card">
+        <ol class="steps">${steps(version, book, measure, this._times).map((step) => html`<li>${step}</li>`)}</ol>
+        ${version.notes ? html`<p class="notes">${version.notes}</p>` : nothing}
+        <p class="muted">${strengthText(version, book)}</p>
+      </div>
+      ${canEdit ? html`<a class="button" href=${tweak} @click=${(ev: MouseEvent) => follow(ev, tweak, replacePage)}>${t("drinks.tweak")}</a>` : nothing}
+    `;
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    document.addEventListener("visibilitychange", this.stayAwake);
+    void this.stayAwake();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    document.removeEventListener("visibilitychange", this.stayAwake);
+    void this._awake?.release().catch(() => undefined);
+    this._awake = undefined;
+  }
+
+  /** Keeps the screen on while a recipe is followed, where the browser allows it (only over https). */
+  private stayAwake = async () => {
+    const lock = (navigator as { wakeLock?: { request(type: "screen"): Promise<{ release(): Promise<void> }> } }).wakeLock;
+    if (!lock || document.visibilityState !== "visible") return;
+    try {
+      const awake = await lock.request("screen");
+      if (this.isConnected) this._awake = awake;
+      else await awake.release();
+    } catch {
+      /* the screen goes dark as usual */
+    }
+  };
+
+  static styles = [
+    shared,
+    recipeStyles,
+    css`
+      .title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 12px;
+        margin-bottom: 8px;
+      }
+      h2 {
+        font-size: 30px;
+        margin: 0;
+      }
+      h3 {
+        margin-top: 16px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 24px;
+        margin-bottom: 12px;
+      }
+      .controls button {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 10px;
+        font-size: 16px;
+      }
+      .total {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+      .top {
+        display: flex;
+        gap: 12px;
+      }
+      .top .lines {
+        flex: 1;
+        min-width: 0;
+      }
+      .side {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+        font-size: 17px;
+      }
+      .lines li {
+        display: block;
+        padding: 8px 0;
+        font-size: 22px;
+        line-height: 1.25;
+      }
+      .lines .amount {
+        display: block;
+        font-size: 26px;
+        font-weight: 600;
+      }
+      .lines .about {
+        font-size: 16px;
+      }
+      .steps {
+        font-size: 22px;
+        line-height: 1.35;
+      }
+      .steps li {
+        padding: 6px 0;
+      }
+      .notes {
+        font-size: 18px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 420px) {
+        .glassblock {
+          max-width: 112px;
+        }
+        .glassblock svg {
+          width: 104px;
+          height: 170px;
+        }
+      }
+      @media (min-width: 700px) {
+        .lines li {
+          display: flex;
+          align-items: baseline;
+        }
+        .lines .amount {
+          flex: 0 0 140px;
+        }
+      }
+    `,
+  ];
+}
+define("swizzle-make-view", MakeView);

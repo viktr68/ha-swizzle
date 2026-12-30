@@ -1,0 +1,41 @@
+// Pieces of a recipe that more than one screen shows.
+
+import { html, nothing } from "lit";
+import type { Measure } from "./api";
+import { drawGlass } from "./glass-view";
+import { t, type Key } from "./i18n/index.ts";
+import { amountText, lineName, OTHER, type Cookbook, type Version } from "./recipes";
+import { shown } from "./units";
+import type { Line } from "./api";
+
+/** Every glass, under its headings, and "something else". */
+export function glassOptions(book: Cookbook, selected: string) {
+  return html`${(["mixed", "beer", "wine"] as const).map(
+      (group) => html`<optgroup label=${t(`glassGroup.${group}`)}>
+        ${book.lists.glasses.filter((glass) => glass.group === group).map((glass) => html`<option value=${glass.id} ?selected=${glass.id === selected}>${book.glassName(glass.id)}</option>`)}
+      </optgroup>`,
+    )}
+    <option value=${OTHER} ?selected=${selected === OTHER}>${t("recipe.other")}</option>`;
+}
+
+/** The ingredients as rows: how much, and of what. */
+export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times = 1) {
+  return lines.map((line) => {
+    const amount = shown(line, measure, times);
+    const about = [line.how ? t(`how.${line.how}` as Key) : "", book.bottle(line), line.note, line.optional ? t("recipe.optional") : ""].filter(Boolean);
+    return html`<li>
+      <span class="amount">${amountText(amount)}</span>
+      <span class="what">${lineName(line, book.catalog, amount.amount)}${about.length ? html` <span class="about">${about.join(" · ")}</span>` : nothing}</span>
+    </li>`;
+  });
+}
+
+/** The glass, drawn and named, with what to use when there is none at home. */
+export function glassBlock(version: Version, book: Cookbook, height: number) {
+  const standIn = book.standIn(version.glass);
+  return html`<div class="glassblock">
+    ${drawGlass(version.glass, height)}
+    <span>${book.glassName(version.glass, version.glass_text)}</span>
+    ${standIn ? html`<span class="about">${t("recipe.standIn", { glass: book.glassName(standIn) })}</span>` : nothing}
+  </div>`;
+}

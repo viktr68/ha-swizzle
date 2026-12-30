@@ -1,0 +1,314 @@
+// Drinks and versions made easy to show: names, search, how a version differs from another, how strong
+// it is, and how to make it, step by step (SPEC §4, §7). No drawing here.
+
+import type { Builtin, Glass, Line, Lists, Measure, RawVersion, SwizzleData } from "./api.ts";
+import { language, nameOf, t, type Key } from "./i18n/index.ts";
+import { byName, closest, finder, itemName, type Catalog, type Ingredient } from "./model.ts";
+import { hasAmount, isMeasure, roughMl, sameAmount, showNumber, shown, type Amount } from "./units.ts";
+
+export const OTHER = "other";
+
+/** A version with its name and source as shown. */
+export interface Version extends RawVersion {
+  builtin: boolean;
+  /** Who made it, when that is known. */
+  by?: string;
+}
+
+export interface Drink {
+  id: string;
+  name: string;
+  aliases: string[];
+  families: string[];
+  riff_of: string | null;
+  builtin: boolean;
+  hidden: boolean;
+  /** The house version first, then the built-in ones, then the household's, oldest first. */
+  versions: Version[];
+  house: Version;
+}
+
+/** Every drink, the built-in ones and the household's, with their versions. */
+export class Cookbook {
+  readonly drinks: Drink[];
+  readonly lists: Lists;
+  readonly catalog: Catalog;
+  private data: SwizzleData;
+  private byId = new Map<string, Drink>();
+  private versions = new Map<string, Version>();
+  private glasses: Map<string, Glass>;
+
+  constructor(builtin: Builtin, data: SwizzleData, catalog: Catalog) {
+    this.catalog = catalog;
+    this.lists = builtin.lists;
+    this.data = data;
+    this.glasses = new Map(builtin.lists.glasses.map((glass) => [glass.id, glass]));
+    const overrides = new Map(data.drink_overrides.map((one) => [one.id, one]));
+    const versions: Version[] = [
+      ...builtin.versions.map((raw) => ({ ...raw, name: nameOf("versions", raw.name), source: raw.source && nameOf("sources", raw.source), builtin: true })),
+      ...data.versions.map((raw) => ({ ...raw, builtin: false, by: data.people[raw.created_by ?? ""] })),
+    ];
+    const of = new Map<string, Version[]>();
+    for (const version of versions) {
+      this.versions.set(version.id, version);
+      of.set(version.drink_id, [...(of.get(version.drink_id) ?? []), version]);
+    }
+    for (const raw of [...builtin.drinks, ...data.drinks]) {
+      const own = of.get(raw.id);
+      if (!own) continue;
+      const override = overrides.get(raw.id);
+      const chosen = override?.house_version_id ?? raw.house_version_id;
+      const house = own.find((version) => version.id === chosen) ?? own[0];
+      this.byId.set(raw.id, {
+        id: raw.id,
+        name: raw.name ?? nameOf("drinks", raw.id),
+        aliases: raw.aliases,
+        families: raw.families,
+        riff_of: raw.riff_of,
+        builtin: raw.name == null,
+        hidden: override?.hidden ?? false,
+        versions: [house, ...own.filter((version) => version !== house)],
+        house,
+      });
+    }
+    this.drinks = [...this.byId.values()].sort(byName);
+  }
+
+  drink(id: string | null): Drink | undefined {
+    return id ? this.byId.get(id) : undefined;
+  }
+  version(id: string | null): Version | undefined {
+    return id ? this.versions.get(id) : undefined;
+  }
+  riffs(id: string): Drink[] {
+    return this.drinks.filter((drink) => drink.riff_of === id && !drink.hidden);
+  }
+
+  /** The spirits a drink is made on, in any of its versions, each as general as the tree goes. */
+  spirits(drink: Drink): Ingredient[] {
+    const roots = drink.versions.flatMap((version) => version.lines.filter((line) => line.unit !== "rinse").map((line) => this.catalog.root(line.ingredient_id)));
+    return [...new Set(roots)].filter((one) => one?.kind === "spirit") as Ingredient[];
+  }
+
+  /** Drinks for what was typed, by name, other name or ingredient, and for the filters. By name when nothing was typed. */
+  search(typed: string, { family = "", spirit = "" } = {}): Drink[] {
+    const fits = this.drinks.filter(
+      (drink) => !drink.hidden && (!family || drink.families.includes(family)) && (!spirit || this.spirits(drink).some((one) => one.id === spirit)),
+    );
+    if (!typed.trim()) return fits;
+    const find = finder(typed);
+    // By name first; by what is in it after that.
+    const rank = (drink: Drink): number | undefined => {
+      const named = closest(find, [drink.name, ...(drink.builtin ? [nameOf("drinks", drink.id, "en")] : []), ...drink.aliases]);
+      if (named !== undefined) return named;
+      const inside = drink.versions.flatMap((version) => version.lines.flatMap((line) => this.catalog.names(line.ingredient_id)));
+      return closest(find, inside) === undefined ? undefined : 10;
+    };
+    return fits
+      .map((drink) => ({ drink, rank: rank(drink) }))
+      .filter((one) => one.rank !== undefined)
+      .sort((a, b) => a.rank! - b.rank!)
+      .map(({ drink }) => drink);
+  }
+
+  /** A glass's name, or the user's own words for it. */
+  glassName(glass: string | null, text: string | null = null): string {
+    return glass === OTHER ? (text ?? "") : glass ? nameOf("glasses", glass) : "";
+  }
+  standIn(glass: string | null): string | undefined {
+    return this.glasses.get(glass ?? "")?.stand_in;
+  }
+
+  /** The bottle a line names, while it is there. */
+  bottle(line: Line): string {
+    const item = line.item_id ? this.data.items.find((one) => one.id === line.item_id) : undefined;
+    return item ? itemName(item, this.catalog) : "";
+  }
+}
+
+// --- Amounts in words ----------------------------------------------------
+
+/** For choosing "slice" or "slices": half a slice is still a slice. */
+const count = (amount: number | null) => (amount !== null && amount <= 1 ? 1 : (amount ?? 1));
+
+/** "22.5 ml", "2 dashes", "top up". */
+export function amountText({ amount, unit }: Amount): string {
+  return t(`unit.${unit}` as Key, { count: count(amount), n: amount === null ? "" : showNumber(amount, unit) });
+}
+
+/** The ingredient's name beside its amount: "1 wedge" of "Lime", but "3" "Coffee beans". */
+export function lineName(line: Line, catalog: Catalog, amount = line.amount): string {
+  const many = line.unit === "piece" ? count(amount) > 1 : !["slice", "wedge", "twist", "leaf", "sprig"].includes(line.unit);
+  return many ? catalog.name(line.ingredient_id) : catalog.one(line.ingredient_id);
+}
+
+/** The whole line inside a sentence: "2 dashes orange bitters", "1 lemon twist". */
+export function lineText(line: Line, catalog: Catalog, to: Measure, times = 1): string {
+  const amount = shown(line, to, times);
+  const name = catalog.inline(line.ingredient_id, lineName(line, catalog, amount.amount));
+  if (!hasAmount(line.unit)) return name;
+  if (["slice", "wedge", "twist", "leaf", "sprig"].includes(line.unit)) {
+    return t(`unitOf.${line.unit}` as Key, { count: count(amount.amount), n: showNumber(amount.amount ?? 1, line.unit), name });
+  }
+  return `${amountText(amount)} ${name}`;
+}
+
+const listOf = (names: string[]): string => new Intl.ListFormat(language(), { type: "conjunction" }).format(names);
+
+// --- The difference between two versions ---------------------------------
+
+/** The same place in two recipes: an ingredient in both, one swapped for another, or only on one side. */
+export interface Pair {
+  from?: Line;
+  to?: Line;
+}
+
+/** Puts two lists of lines side by side. What was swapped for something of its own sort shares a row. */
+export function align(from: Line[], to: Line[], catalog: Catalog): Pair[] {
+  const left = [...to];
+  const take = (fits: (line: Line) => boolean): Line | undefined => {
+    const at = left.findIndex(fits);
+    return at < 0 ? undefined : left.splice(at, 1)[0];
+  };
+  const pairs: Pair[] = from.map((line) => ({ from: line, to: take((other) => other.ingredient_id === line.ingredient_id) }));
+  const root = (line: Line) => catalog.root(line.ingredient_id)?.id;
+  const kind = (line: Line) => catalog.get(line.ingredient_id)?.kind;
+  for (const alike of [root, kind]) for (const pair of pairs) pair.to ??= take((other) => alike(other) === alike(pair.from!));
+  return [...pairs, ...left.map((line) => ({ to: line }))];
+}
+
+/** What changed from one version to another, a line of text for each (SPEC §4). */
+export function differences(from: Version, to: Version, book: Cookbook, measure: Measure): string[] {
+  const { catalog } = book;
+  const out: string[] = [];
+  const arrow = (a: string, b: string) => `${a} → ${b}`;
+  const about = (what: string, change: string) => t("diff.about", { what, change });
+
+  const lines = (a: Line[], b: Line[]): string[] =>
+    align(a, b, catalog).flatMap(({ from, to }) => {
+      if (!from) return [`+ ${lineText(to!, catalog, measure)}`];
+      if (!to) return [`− ${lineText(from, catalog, measure)}`];
+      const changes: string[] = [];
+      const name = lineName(to, catalog);
+      let [was, is] = [shown(from, measure), shown(to, measure)];
+      const same = sameAmount(from, to);
+      // Too small to see on the household's bar measure: then as each was written.
+      if (!same && amountText(was) === amountText(is)) [was, is] = [from, to];
+      if (from.ingredient_id !== to.ingredient_id) {
+        const old = lineName(from, catalog);
+        changes.push(same ? arrow(old, name) : arrow(`${old} ${amountText(was)}`, `${name} ${amountText(is)}`));
+      } else if (!same) {
+        const first = was.unit === is.unit && isMeasure(is.unit) ? showNumber(was.amount ?? 0, was.unit) : amountText(was);
+        changes.push(`${name} ${arrow(first, amountText(is))}`);
+      }
+      const how = (line: Line) => t(`how.${line.how ?? "none"}` as Key);
+      if (from.how !== to.how) changes.push(about(name, arrow(how(from), how(to))));
+      if (from.optional !== to.optional) changes.push(about(name, t(to.optional ? "diff.nowOptional" : "diff.notOptional")));
+      if (from.note !== to.note) changes.push(about(name, to.note ?? t("diff.noNote")));
+      if (book.bottle(from) !== book.bottle(to)) changes.push(about(name, book.bottle(to) || t("diff.anyBottle")));
+      return changes;
+    });
+
+  out.push(...lines(from.lines, to.lines));
+  out.push(...lines(from.garnish, to.garnish).map((change) => about(t("recipe.garnish"), change)));
+  if (from.method !== to.method) out.push(about(t("recipe.method"), arrow(t(`method.${from.method}` as Key), t(`method.${to.method}` as Key))));
+  const glass = (version: Version) => book.glassName(version.glass, version.glass_text);
+  if (glass(from) !== glass(to)) out.push(about(t("recipe.glass"), arrow(glass(from), glass(to))));
+  if (from.ice !== to.ice) out.push(about(t("recipe.ice"), arrow(t(`ice.${from.ice}` as Key), t(`ice.${to.ice}` as Key))));
+  if (from.serves !== to.serves) out.push(about(t("recipe.serves"), arrow(String(from.serves), String(to.serves))));
+  return out;
+}
+
+// --- How strong it is ----------------------------------------------------
+
+/** How much water the ice adds, as a part of what goes in: the usual figures, not a measurement. */
+const DILUTION: Record<string, number> = { shake: 0.25, stir: 0.2, throw: 0.2, blend: 0.4, swizzle: 0.35, build: 0.1, muddle: 0.1 };
+const ALCOHOLIC = ["spirit", "liqueur", "fortified_wine", "wine", "beer_cider"];
+
+/** The estimated strength in %, or undefined when an ingredient's own isn't known. */
+export function strength(version: Version, book: Cookbook): number | undefined {
+  const { catalog } = book;
+  let [volume, alcohol] = [0, 0];
+  for (const line of version.lines) {
+    const kind = catalog.get(line.ingredient_id)?.kind;
+    if (!kind || kind === "fresh" || kind === "pantry" || line.optional) continue;
+    const abv = catalog.abv(line.ingredient_id);
+    if (abv === null && ALCOHOLIC.includes(kind)) return undefined;
+    const ml = roughMl(line);
+    volume += ml;
+    alcohol += (ml * (abv ?? 0)) / 100;
+  }
+  if (!volume) return undefined;
+  const iced = version.ice !== "none" || ["shake", "stir", "throw", "blend"].includes(version.method);
+  // What is topped up afterwards isn't shaken or stirred with the ice.
+  const still = version.lines.filter((line) => !isTop(line, catalog)).reduce((sum, line) => sum + roughMl(line), 0);
+  return (100 * alcohol) / (volume + (iced ? still * DILUTION[version.method] : 0));
+}
+
+export function strengthText(version: Version, book: Cookbook): string {
+  const percent = strength(version, book);
+  if (percent === undefined) return "";
+  return percent < 0.5 ? t("recipe.noAlcohol") : t("recipe.strength", { percent: Math.round(percent) });
+}
+
+// --- How to make it ------------------------------------------------------
+
+/** What goes in last: "top up", and anything with bubbles. */
+const isTop = (line: Line, catalog: Catalog): boolean => !line.how && (line.unit === "top_up" || (line.unit !== "rinse" && catalog.is(line.ingredient_id, "fizzy")));
+
+/** The steps, worked out from the method, the glass, the ice and the lines, so no recipe needs translating (SPEC §4). */
+export function steps(version: Version, book: Cookbook, measure: Measure, times = 1): string[] {
+  const { catalog } = book;
+  const { method, ice, lines, garnish } = version;
+  const out: string[] = [];
+  const names = (some: Line[]) =>
+    listOf(
+      some.map((line) => {
+        const name = catalog.inline(line.ingredient_id, lineName({ ...line, unit: line.unit === "piece" ? "piece" : "ml" }, catalog, (line.amount ?? 1) * times));
+        return line.optional ? t("make.optional", { name }) : name;
+      }),
+    );
+  const say = (key: Key, some?: Line[]) => {
+    if (!some) out.push(t(key));
+    else if (some.length) out.push(t(key, { list: names(some) }));
+  };
+
+  const inGlass = !["shake", "stir", "throw", "blend"].includes(method);
+  const hot = version.glass === "heatproof" || version.glass === "coffee_mug";
+  const kind = (line: Line) => catalog.get(line.ingredient_id)?.kind;
+  let muddled = lines.filter((line) => line.how === "muddle" && method !== "blend");
+  // Muddling with nothing marked: the fruit and herbs, and the dry sugar with them.
+  if (method === "muddle" && !muddled.length) {
+    muddled = lines.filter((line) => !line.how && (kind(line) === "fresh" || catalog.root(line.ingredient_id)?.id === "sugar"));
+  }
+  const rinse = lines.filter((line) => line.unit === "rinse");
+  const float = lines.filter((line) => line.how === "float");
+  const rim = [...lines, ...garnish.map((line) => ({ ...line, optional: false }))].filter((line) => line.how === "rim");
+  const top = lines.filter((line) => isTop(line, catalog) && !muddled.includes(line));
+  const main = lines.filter((line) => ![...muddled, ...rinse, ...float, ...rim, ...top].includes(line));
+
+  if (hot) say("make.warm");
+  else if (ice === "none") say("make.chill");
+  say("make.rim", rim);
+  say("make.rinse", rinse);
+  say(inGlass ? "make.muddleGlass" : method === "stir" ? "make.muddleMixing" : "make.muddleShaker", muddled);
+
+  if (inGlass) {
+    say(muddled.length ? "make.add" : "make.pour", main);
+    if (method === "swizzle") say(ice === "crushed" || ice === "none" ? "make.swizzleCrushed" : "make.swizzle");
+    else if (ice !== "none") say(`make.fill_${ice}` as Key);
+    say("make.top", top);
+    if (method !== "swizzle" && main.length + muddled.length + top.length > 1 && main.length + muddled.length > 0) say("make.stirGently");
+  } else {
+    if (method === "shake" && main.some((line) => catalog.is(line.ingredient_id, "foams"))) {
+      say("make.dryShake", main);
+      say("make.shakeAgain");
+    } else say(`make.${method}` as Key, main);
+    say(method === "blend" ? "make.pourOut" : (`make.strain_${ice}` as Key));
+    say("make.top", top);
+  }
+  say("make.float", float);
+  const pieces = garnish.filter((line) => line.how !== "rim").map((line) => lineText(line, catalog, measure, times));
+  if (pieces.length) out.push(t("make.garnish", { list: listOf(pieces) }));
+  return out;
+}

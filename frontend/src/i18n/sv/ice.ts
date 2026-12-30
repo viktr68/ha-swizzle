@@ -1,0 +1,12 @@
+import type en from "../en/ice.ts";
+import type { Translated } from "../types.ts";
+
+export default {
+  none: "Ingen is",
+  cubes: "Isbitar",
+  one_large: "En stor isbit",
+  crushed: "Krossad is",
+} satisfies Translated<typeof en>;
+
+/** Keys whose Swedish is intentionally the same as the English. */
+export const same: string[] = [];

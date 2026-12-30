@@ -21,6 +21,8 @@ export default {
   ownHint: "De du själv har lagt till. En som används går inte att ta bort.",
   ownNone: "Inga än. Du kan lägga till en när du lägger till något i en bar.",
   readOnly: "Bara den som får ändra i baren kan ändra det här.",
+  units: "Mät i",
+  unitsHint: "Recepten visas i det här måttet. Det du skriver sparas som du skrev det.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

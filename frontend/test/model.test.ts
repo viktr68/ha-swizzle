@@ -1,25 +1,14 @@
 // Names, the ingredient tree, search and groups. Run: npm test.
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import type { Bar, Builtin, Item, SwizzleData } from "../src/api.ts";
-import * as backendEn from "../src/i18n/backend/en.ts";
-import * as backendSv from "../src/i18n/backend/sv.ts";
-import { en } from "../src/i18n/en/index.ts";
+import type { Bar, Item } from "../src/api.ts";
 import { setLanguageCode } from "../src/i18n/index.ts";
-import { register } from "../src/i18n/store.ts";
-import { sv } from "../src/i18n/sv/index.ts";
 import { ALL, Catalog, fieldsFor, groupItems, isPast, itemName, pickBar, sectionsFor } from "../src/model.ts";
+import { builtin, dataWith } from "./fixtures.ts";
 
-register("en", { areas: en, ...backendEn });
-register("sv", { areas: sv, ...backendSv });
 beforeEach(() => void setLanguageCode("en"));
 
-const KINDS = Object.keys(en.kind);
-const builtin: Builtin = {
-  kinds: KINDS,
-  ingredients: JSON.parse(readFileSync(new URL("../../custom_components/swizzle/data/ingredients.json", import.meta.url), "utf8")),
-};
+const KINDS = builtin.kinds;
 const catalog = () => new Catalog(builtin, [{ id: "own1", name: "Barrel-aged gin", kind: "spirit", parent_id: "gin" }]);
 const names = (list: { one: { name: string } }[]) => list.map(({ one }) => one.name);
 
@@ -27,11 +16,9 @@ const bar = (id: string, away = false): Bar => ({ id, name: id, icon: "mdi:home"
 let next = 0;
 const item = (values: Partial<Item>): Item => ({
   id: `i${next++}`, bar_id: "a", ingredient_id: "gin", label: null, producer: null, vintage: null, abv: null, status: "have", spares: 0, count: null,
-  bought_on: null, opened_on: null, best_before: null, location: null, serve: false, notes: null, ...values,
+  bought_on: null, opened_on: null, best_before: null, location: null, serve: false, glass: null, glass_text: null, notes: null, ...values,
 });
-const data = (bars: Bar[], items: Item[] = []): SwizzleData => ({
-  bars, items, ingredients: [], settings: { locations: [{ id: "shelf", name: "Shelf" }, { id: "fridge", name: "Fridge" }] }, access: { read_only: false, admin: true },
-});
+const data = (bars: Bar[], items: Item[] = []) => dataWith({ bars, items });
 
 test("every kind has a heading, and every built-in ingredient is in its kind's tree once", () => {
   const all = KINDS.flatMap((kind) => catalog().tree(kind));
@@ -128,4 +115,46 @@ test("best before has passed the day after, and never for what is out", () => {
 test("limes are counted and bottles have spares", () => {
   assert.deepEqual([fieldsFor("fresh").count, fieldsFor("fresh").spares, fieldsFor("fresh").abv], [true, false, false]);
   assert.deepEqual([fieldsFor("spirit").count, fieldsFor("spirit").spares, fieldsFor("wine").vintage], [false, true, true]);
+});
+
+test("the glass follows the style, up the tree, then the kind (SPEC §4b)", () => {
+  const own = [
+    { id: "smoked", name: "Smoked beer", kind: "beer_cider", parent_id: null },
+    { id: "hazy", name: "Hazy", kind: "beer_cider", parent_id: "ipa" },
+    { id: "ours", name: "Ours", kind: "beer_cider", parent_id: "stout", glass: "mug" },
+  ];
+  const c = new Catalog(builtin, own);
+  const table: Record<string, string[]> = {
+    pilsner: ["pilsner"],
+    lager: ["lager"],
+    mug: ["marzen", "dark_lager", "ours"],
+    pint: ["pale_ale", "bitter_ale", "porter", "stout", "brown_ale", "alcohol_free_beer", "cider", "pear_cider", "smoked"],
+    ipa: ["ipa", "hazy"],
+    wheat_beer: ["wheat_beer"],
+    stange: ["kolsch", "altbier"],
+    tulip: ["saison", "belgian_strong_ale", "sour_beer"],
+    goblet: ["dubbel", "tripel", "quadrupel"],
+    snifter: ["imperial_stout", "barley_wine", "cognac"],
+    large_red: ["cabernet_sauvignon", "merlot", "syrah", "rioja"],
+    wide_red: ["pinot_noir", "gamay", "nebbiolo"],
+    small_white: ["riesling", "sauvignon_blanc", "rose_wine"],
+    wide_white: ["chardonnay"],
+    flute: ["prosecco", "cava"],
+    sparkling_tulip: ["champagne", "cremant", "sparkling_wine"],
+    dessert_wine: ["dessert_wine"],
+    port: ["ruby_port", "port"],
+    sherry: ["fino_sherry"],
+    all_purpose: ["red_wine", "malbec", "white_wine", "pinot_grigio", "madeira", "sake"],
+    highball: ["cola", "tonic_water", "orange_juice"],
+  };
+  for (const [glass, ids] of Object.entries(table)) for (const id of ids) assert.equal(c.glass(id), glass, id);
+  assert.equal(c.glass("lime"), null);
+  // The household's own choice for a style reaches what is below it.
+  const changed = new Catalog(builtin, own, [{ id: "ipa", glass: "tulip" }]);
+  assert.deepEqual([changed.glass("ipa"), changed.glass("hazy"), changed.glass("pale_ale")], ["tulip", "tulip", "pint"]);
+});
+
+test("an ingredient without a strength of its own has that of the one above", () => {
+  const c = new Catalog(builtin, [{ id: "g", name: "G", kind: "spirit", parent_id: "gin" }, { id: "x", name: "X", kind: "spirit", parent_id: null }]);
+  assert.deepEqual([c.abv("g"), c.abv("x"), c.root("g")?.id], [40, null, "gin"]);
 });

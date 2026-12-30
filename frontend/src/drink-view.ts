@@ -1,0 +1,267 @@
+// A drink's page (SPEC §7): its versions, the recipe, and what makes one version differ from another.
+
+import { LitElement, html, css, nothing, type PropertyValues } from "lit";
+import { api } from "./api";
+import type { App } from "./app";
+import { define } from "./define";
+import "./delete-button";
+import { t, type Key } from "./i18n/index.ts";
+import { follow, leavePage, toPath } from "./nav";
+import { glassBlock, lineRows } from "./recipe-parts";
+import { align, amountText, differences, lineName, steps, strengthText, type Drink, type Version } from "./recipes";
+import { recipeStyles, shared } from "./styles";
+import { shown } from "./units";
+import type { Line } from "./api";
+
+/** The version last looked at for each drink, so it is still there after Make or an edit. */
+const open = new Map<string, string>();
+export const openVersion = (version: { id: string; drink_id: string }) => void open.set(version.drink_id, version.id);
+
+class DrinkView extends LitElement {
+  static properties = { app: { attribute: false }, drinkId: { attribute: false }, _version: { state: true }, _other: { state: true } };
+  app!: App;
+  drinkId = "";
+  _version = "";
+  /** The version shown beside it. */
+  _other = "";
+
+  protected willUpdate(changed: PropertyValues) {
+    if (!changed.has("drinkId")) return;
+    this._version = open.get(this.drinkId) ?? "";
+    this._other = "";
+  }
+
+  private pick(version: Version) {
+    this._version = version.id;
+    this._other = "";
+    openVersion(version);
+  }
+
+  render() {
+    const { book, canEdit, data } = this.app;
+    const drink = book.drink(this.drinkId);
+    if (!drink) return html`<div class="card"><p class="muted">${t("drinks.gone")}</p></div>`;
+    const version = drink.versions.find((one) => one.id === this._version) ?? drink.house;
+    const riffOf = book.drink(drink.riff_of);
+    const riffs = book.riffs(drink.id);
+    const units = data.settings.units;
+    const base = book.version(version.based_on);
+    const changes = base ? differences(base, version, book, units) : [];
+    const make = toPath("drinks", "make", version.id);
+    const facts = [t(`method.${version.method}` as Key), t(`ice.${version.ice}` as Key), strengthText(version, book), version.serves > 1 ? `${t("recipe.serves")} ${version.serves}` : ""];
+    return html`
+      ${drink.hidden
+        ? html`<div class="card note"><p>${t("drinks.hiddenNote")}</p>${canEdit ? html`<button class="primary" @click=${() => this.hide(drink, false)}>${t("drinks.show")}</button>` : nothing}</div>`
+        : nothing}
+      <div class="card">
+        <h2>${drink.name}</h2>
+        <p class="muted">${drink.families.map((one) => t(`family.${one}` as Key)).join(" · ")}</p>
+        ${drink.aliases.length ? html`<p class="muted">${t("drinks.alsoCalled", { names: drink.aliases.join(", ") })}</p>` : nothing}
+        ${riffOf ? html`<p class="muted">${t("drinks.riffOf")} ${this.link(riffOf)}</p>` : nothing}
+        ${riffs.length ? html`<p class="muted">${t("drinks.riffs")}: ${riffs.map((one, i) => html`${i ? ", " : ""}${this.link(one)}`)}</p>` : nothing}
+        ${drink.versions.length > 1
+          ? html`<div class="choices versions" role="group" aria-label=${t("drinks.which")}>
+              ${drink.versions.map(
+                (one) => html`<button aria-pressed=${one === version} @click=${() => this.pick(one)}>
+                  ${one === drink.house ? html`<ha-icon icon="mdi:home"></ha-icon>` : nothing}${one.name}
+                </button>`,
+              )}
+            </div>`
+          : nothing}
+      </div>
+
+      <div class="card">
+        <div class="top">
+          <div>
+            <h3>${version.name}${drink.versions.length > 1 && version === drink.house ? html` <span class="about">${t("drinks.house")}</span>` : nothing}</h3>
+            <p class="muted">${facts.filter(Boolean).join(" · ")}</p>
+            <ul class="lines">${lineRows(version.lines, book, units)}</ul>
+            ${version.garnish.length
+              ? html`<h4>${t("recipe.garnish")}</h4>
+                  <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, units)}</ul>`
+              : nothing}
+          </div>
+          ${glassBlock(version, book, 150)}
+        </div>
+        <div class="actions main">
+          <a class="button primary" href=${make} @click=${(ev: MouseEvent) => follow(ev, make)}><ha-icon icon="mdi:glass-cocktail"></ha-icon>${t("drinks.make")}</a>
+          ${canEdit ? this.go("tweak", version.id, t("drinks.tweak")) : nothing}
+          ${canEdit && version !== drink.house ? html`<button @click=${() => this.setHouse(version)}>${t("drinks.setHouse")}</button>` : nothing}
+        </div>
+      </div>
+
+      ${base
+        ? html`<div class="card">
+            <h3>${t("diff.from", { name: base.name })}</h3>
+            ${changes.length ? html`<ul class="changes">${changes.map((change) => html`<li>${change}</li>`)}</ul>` : html`<p class="muted">${t("diff.none")}</p>`}
+          </div>`
+        : nothing}
+
+      <div class="card">
+        <h3>${t("recipe.steps")}</h3>
+        <ol class="steps">${steps(version, book, units).map((step) => html`<li>${step}</li>`)}</ol>
+        ${version.notes ? html`<h4>${t("recipe.notes")}</h4><p class="notes">${version.notes}</p>` : nothing}
+        ${version.source || version.by
+          ? html`<p class="muted source">${[version.source, version.by ? t("drinks.by", { name: version.by }) : ""].filter(Boolean).join(" · ")}</p>`
+          : nothing}
+      </div>
+
+      ${drink.versions.length > 1 ? this.compare(drink, version) : nothing}
+
+      ${canEdit
+        ? html`<div class="card actions">
+            ${version.builtin ? nothing : this.go("version", version.id, t("drinks.editVersion"))}
+            ${version.builtin || drink.versions.length === 1
+              ? nothing
+              : html`<swizzle-delete-button text=${t("drinks.deleteVersion")} @confirmed=${() => this.deleteVersion(version)}></swizzle-delete-button>`}
+            ${drink.builtin
+              ? drink.hidden
+                ? nothing
+                : html`<button @click=${() => this.hide(drink, true)}>${t("drinks.hide")}</button>`
+              : html`${this.go("edit", drink.id, t("drinks.editDrink"))}
+                  <swizzle-delete-button text=${t("drinks.deleteDrink")} @confirmed=${() => this.deleteDrink(drink)}></swizzle-delete-button>`}
+          </div>`
+        : nothing}
+    `;
+  }
+
+  private link(drink: Drink) {
+    const path = toPath("drinks", "drink", drink.id);
+    return html`<a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${drink.name}</a>`;
+  }
+
+  private go(page: string, id: string, text: string) {
+    const path = toPath("drinks", page, id);
+    return html`<a class="button" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${text}</a>`;
+  }
+
+  /** Two versions side by side, the same ingredient on the same row (SPEC §4). */
+  private compare(drink: Drink, version: Version) {
+    const { book, catalog, data } = this.app;
+    const units = data.settings.units;
+    const other = drink.versions.find((one) => one.id === this._other);
+    const line = (one?: Line) => (one ? html`${amountText(shown(one, units))} <span class="what">${lineName(one, catalog)}</span>` : "–");
+    const rows = (a: Line[], b: Line[]) => align(a, b, catalog).map(({ from, to }) => [line(from), line(to), JSON.stringify(from) === JSON.stringify(to)] as const);
+    const fact = (of: (one: Version) => string) => [of(other!), of(version), of(other!) === of(version)] as const;
+    return html`<div class="card">
+      <label>${t("diff.compare")}
+        <select @change=${(ev: Event) => (this._other = (ev.target as HTMLSelectElement).value)}>
+          <option value="" ?selected=${!other}>${t("diff.nothing")}</option>
+          ${drink.versions.filter((one) => one !== version).map((one) => html`<option value=${one.id} ?selected=${one === other}>${one.name}</option>`)}
+        </select>
+      </label>
+      ${other
+        ? html`<table>
+            <thead><tr><th scope="col">${other.name}</th><th scope="col">${version.name}</th></tr></thead>
+            <tbody>
+              ${[
+                ...rows(other.lines, version.lines),
+                ...rows(other.garnish, version.garnish),
+                fact((one) => t(`method.${one.method}` as Key)),
+                fact((one) => book.glassName(one.glass, one.glass_text)),
+                fact((one) => t(`ice.${one.ice}` as Key)),
+                fact((one) => strengthText(one, book)),
+              ].map(([a, b, same]) => html`<tr class=${same ? "" : "differs"}><td>${a}</td><td>${b}</td></tr>`)}
+            </tbody>
+          </table>`
+        : nothing}
+    </div>`;
+  }
+
+  private async setHouse(version: Version) {
+    const { hass, run, say } = this.app;
+    if ((await run(api.setHouse(hass, version.id))) !== undefined) say(t("drinks.houseSet", { name: version.name }));
+  }
+
+  private async hide(drink: Drink, hidden: boolean) {
+    const { hass, run, say } = this.app;
+    if ((await run(api.hideDrink(hass, drink.id, hidden))) === undefined || !hidden) return;
+    say(t("drinks.isHidden", { name: drink.name }), () => run(api.hideDrink(hass, drink.id, false)));
+    leavePage("drinks");
+  }
+
+  private async deleteVersion(version: Version) {
+    const { hass, run, say } = this.app;
+    if ((await run(api.deleteVersion(hass, version.id))) === undefined) return;
+    this._version = "";
+    open.delete(this.drinkId);
+    say(t("drinks.versionDeleted", { name: version.name }));
+  }
+
+  private async deleteDrink(drink: Drink) {
+    const { hass, run, say } = this.app;
+    if ((await run(api.deleteDrink(hass, drink.id))) === undefined) return;
+    say(t("drinks.versionDeleted", { name: drink.name }));
+    leavePage("drinks");
+  }
+
+  static styles = [
+    shared,
+    recipeStyles,
+    css`
+      p {
+        margin: 0 0 4px;
+      }
+      .muted a {
+        color: var(--primary-color);
+      }
+      .versions {
+        margin-top: 12px;
+      }
+      ha-icon {
+        --mdc-icon-size: 18px;
+      }
+      .note p {
+        margin-bottom: 12px;
+      }
+      .top {
+        display: flex;
+        gap: 12px;
+      }
+      .top > :first-child {
+        flex: 1;
+        min-width: 0;
+      }
+      .main {
+        margin-top: 16px;
+      }
+      .changes {
+        margin: 0;
+        padding-inline-start: 20px;
+      }
+      .notes {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .source {
+        margin-top: 12px;
+      }
+      table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        font-size: 15px;
+      }
+      th,
+      td {
+        text-align: start;
+        vertical-align: top;
+        padding: 8px 8px 8px 6px;
+        border-top: 1px solid var(--divider-color);
+        overflow-wrap: anywhere;
+      }
+      th {
+        border-top: 0;
+        font-weight: 500;
+      }
+      td .what {
+        display: block;
+      }
+      .differs td {
+        background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+      }
+    `,
+  ];
+}
+define("swizzle-drink-view", DrinkView);
+

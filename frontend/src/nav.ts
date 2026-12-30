@@ -44,6 +44,11 @@ export function openPage(path: string): void {
   change(path, false);
 }
 
+/** Go to another page in place of this one, so back skips the one that is done with. */
+export function replacePage(path: string): void {
+  change(path, true);
+}
+
 /** Leave such a page: back when it was opened from the panel, else to its tab. */
 export function leavePage(tab: Tab): void {
   if ((history.state as { swizzle?: boolean } | null)?.swizzle) history.back();
@@ -52,3 +57,10 @@ export function leavePage(tab: Tab): void {
 
 /** For a link's click: true when the browser should handle it itself (a new tab or window). */
 export const isModified = (ev: MouseEvent): boolean => ev.ctrlKey || ev.metaKey || ev.shiftKey;
+
+/** A link's click on a page below a tab. */
+export function follow(ev: MouseEvent, path: string, go: (path: string) => void = openPage): void {
+  if (isModified(ev)) return;
+  ev.preventDefault();
+  go(path);
+}

@@ -30,4 +30,7 @@ export default {
   nowShared: "{name} is shared by all bars",
   deleteHint: "If it has only run out, mark it as out instead.",
   deleted: "{name} deleted",
+  glass: "Glass",
+  glassAuto: "As usual for it: {glass}",
+  glassEvery: "For all {name}, not only this one",
 };
