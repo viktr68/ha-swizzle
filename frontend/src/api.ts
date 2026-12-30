@@ -4,6 +4,8 @@ export interface Hass {
   locale?: { language?: string };
   language?: string;
   callWS<T>(msg: Record<string, unknown>): Promise<T>;
+  fetchWithAuth?(path: string, init?: RequestInit): Promise<Response>;
+  states?: Record<string, { state: string; attributes: Record<string, unknown> }>;
   connection?: {
     subscribeMessage(callback: () => void, msg: Record<string, unknown>): Promise<() => void>;
     addEventListener(type: "ready", callback: () => void): void;
@@ -15,6 +17,7 @@ export interface Hass {
 export interface Access {
   read_only: boolean;
   admin: boolean;
+  user_id: string | null;
 }
 
 export interface Bar {
@@ -42,6 +45,14 @@ export interface ItemFields {
   spares: number;
   /** Null: not counted. */
   count: number | null;
+  /** One bottle, and what is left in the open one: both in ml, both only for those who want it (SPEC §6a). */
+  size_ml: number | null;
+  remaining_ml: number | null;
+  /** Grams, as weighed. */
+  empty_g: number | null;
+  full_g: number | null;
+  /** Since when the amount or the count is right. */
+  amount_at: string | null;
   bought_on: string | null;
   opened_on: string | null;
   best_before: string | null;
@@ -55,6 +66,7 @@ export interface ItemFields {
 }
 export interface Item extends ItemFields {
   id: string;
+  photo_ids: string[];
 }
 
 /** An ingredient as the server keeps it. A built-in one has no name: that is in the language files. */
@@ -127,6 +139,7 @@ export interface RawDrink extends Omit<DrinkFields, "name"> {
   /** Missing on a built-in one: that is in the language files. */
   name?: string | null;
   house_version_id?: string | null;
+  photo_ids?: string[];
 }
 
 export interface Glass {
@@ -156,6 +169,64 @@ export interface Place {
   name: string;
 }
 
+export const WEIGHTS = ["g", "oz"] as const;
+/** What the household weighs in. An ounce here is a weight, not the ounce of a recipe (SPEC §9). */
+export type Weight = (typeof WEIGHTS)[number];
+export const GLASSES = ["wine", "fortified", "spirit", "beer", "soft"] as const;
+export interface Settings {
+  locations: Place[];
+  units: Measure;
+  weights: Weight;
+  /** A weight sensor in Home Assistant, by entity id. */
+  scale: string | null;
+  /** How much is in a glass of something served as it is, in ml. */
+  glass_ml: Record<(typeof GLASSES)[number], number>;
+}
+
+export type Made = Pick<VersionFields, "lines" | "garnish">;
+/** What the user can change about a pour. */
+export interface PourFields {
+  version_id: string | null;
+  bar_id: string | null;
+  /** A moment in UTC. */
+  made_on: string;
+  /** How many drinks, or glasses or bottles. */
+  servings: number;
+  serving: "glass" | "bottle" | null;
+  for: string | null;
+  notes: string | null;
+  /** As it was made, when that isn't as the recipe says. */
+  changes: Made | null;
+}
+/** A drink that was made, or something served as it is (SPEC §4). */
+export interface Pour extends PourFields {
+  id: string;
+  drink_id: string | null;
+  item_id: string | null;
+  made_by: string | null;
+  /** By user id: 0.5 to 5. */
+  ratings: Record<string, number>;
+  /** What it was poured from. `took`: what was lowered there, where that is kept track of. */
+  items_used: { item_id: string; ml: number | null; took: { ml: number | null; count: number | null } | null }[];
+  photo_ids: string[];
+  /** What it was, once that is deleted. */
+  gone: {
+    drink?: string;
+    version?: string;
+    bar?: string;
+    ingredient_id?: string;
+    label?: string | null;
+    producer?: string | null;
+    vintage?: number | null;
+  } | null;
+}
+/** What the panel says next to a bottle with a size. `empty_g` is weighed, or worked out from a full one. */
+export interface Weighing {
+  density: number;
+  empty_g: number | null;
+}
+export type Weighed = "now" | "new" | "empty";
+
 /** Something on the Want to make list: one of the drinks, or a few words. */
 export interface Want {
   id: string;
@@ -182,6 +253,8 @@ export interface Fetch {
 /** What there is to say about a line; null when it is simply there. */
 export type LineMatch =
   | { how: "missing"; buy: string }
+  /** It is there, but there is less left than the recipe takes. In ml. */
+  | { how: "not_enough"; item_id: string; left: number; buy: string }
   | { how: "fetch"; fetch: Fetch[]; made: string | null }
   | { how: "made"; made: string }
   | { how: "other_bottle"; item_id: string | null };
@@ -221,12 +294,17 @@ export interface SwizzleData {
   drinks: RawDrink[];
   versions: RawVersion[];
   /** What the user changed on built-in ones. */
-  ingredient_overrides: { id: string; glass?: string }[];
-  drink_overrides: { id: string; house_version_id?: string; hidden?: boolean }[];
-  settings: { locations: Place[]; units: Measure };
+  ingredient_overrides: { id: string; glass?: string; density?: number }[];
+  drink_overrides: { id: string; house_version_id?: string; hidden?: boolean; photo_ids?: string[] }[];
+  settings: Settings;
   access: Access;
   wants: Want[];
-  /** The names of those who made versions or put something on the list, by user id. */
+  pours: Pour[];
+  /** The viewer's own, by drink id. */
+  favourites: string[];
+  /** By item id. */
+  weighing: Record<string, Weighing>;
+  /** The names of those who made versions, put something on the list, or made or rated a drink, by user id. */
   people: Record<string, string>;
   matches: Matches;
 }
@@ -239,6 +317,9 @@ export interface Builtin {
   versions: RawVersion[];
   lists: Lists;
 }
+
+/** What can have photos. */
+export type PhotosOf = "drink" | "item" | "pour";
 
 const ws =
   <R, A extends unknown[]>(command: string, message: (...args: A) => object) =>
@@ -265,13 +346,23 @@ export const api = {
   deleteDrink: ws<null, [string]>("drink/delete", (drink_id) => ({ drink_id })),
   hideDrink: ws<unknown, [string, boolean]>("drink/hide", (drink_id, hidden) => ({ drink_id, hidden })),
   setHouse: ws<unknown, [string]>("drink/house", (version_id) => ({ version_id })),
-  addVersion: ws<RawVersion, [string, string | null, VersionFields]>("version/add", (drink_id, based_on, values) => ({ ...values, drink_id, based_on })),
+  addVersion: ws<RawVersion, [string, string | null, VersionFields, string?]>("version/add", (drink_id, based_on, values, pour_id) => ({ ...values, drink_id, based_on, ...(pour_id && { pour_id }) })),
   saveVersion: ws<RawVersion, [string, VersionFields]>("version/save", (version_id, values) => ({ ...values, version_id })),
   deleteVersion: ws<null, [string]>("version/delete", (version_id) => ({ version_id })),
   addWant: ws<Want, [{ drink_id?: string; text?: string; note?: string }]>("want/add", (values) => values),
   saveWant: ws<Want, [string, { text?: string; note?: string }]>("want/save", (want_id, values) => ({ ...values, want_id })),
   tickWant: ws<Want, [string, boolean]>("want/tick", (want_id, done) => ({ want_id, done })),
   deleteWant: ws<null, [string]>("want/delete", (want_id) => ({ want_id })),
-  saveUnits: ws<null, [Measure]>("settings/save", (units) => ({ units })),
+  setAmount: ws<Item, [string, number]>("item/amount", (item_id, remaining_ml) => ({ item_id, remaining_ml })),
+  weigh: ws<Item, [string, number, Weighed]>("item/amount", (item_id, grams, weighed) => ({ item_id, grams, weighed })),
+  readScale: ws<{ grams: number }, []>("scale/read", () => ({})),
+  setDensity: ws<unknown, [string, number | null]>("ingredient/density", (ingredient_id, density) => ({ ingredient_id, density })),
+  logPour: ws<Pour, [{ bar_id: string; version_id?: string; item_id?: string; servings?: number; serving?: string }]>("pour/log", (values) => values),
+  savePour: ws<Pour, [string, Partial<PourFields>]>("pour/save", (pour_id, values) => ({ ...values, pour_id })),
+  ratePour: ws<Pour, [string, number | null]>("pour/rate", (pour_id, rating) => ({ pour_id, rating })),
+  deletePour: ws<null, [string]>("pour/delete", (pour_id) => ({ pour_id })),
+  setFavourite: ws<string[], [string, boolean]>("drink/favourite", (drink_id, on) => ({ drink_id, on })),
+  setPhotos: ws<null, [PhotosOf, string, string[]]>("photos/set", (of, id_of, photo_ids) => ({ of, id_of, photo_ids })),
+  saveSettings: ws<null, [Partial<Omit<Settings, "locations" | "glass_ml">> & { glass_ml?: Partial<Settings["glass_ml"]> }]>("settings/save", (values) => values),
   savePlaces: ws<Place[], [Partial<Place>[]]>("locations/save", (locations) => ({ locations })),
 };

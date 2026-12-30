@@ -34,6 +34,9 @@ export default {
   show: "Visa igen",
   isHidden: "{name} är dold",
   hiddenNote: "Drinken är dold i listan.",
+  favourite: "Favorit",
+  favourites: "Favoriter",
+  unmade: "Inte gjorda än",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

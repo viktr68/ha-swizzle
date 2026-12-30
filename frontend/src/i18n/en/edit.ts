@@ -36,4 +36,6 @@ export default {
   saveDrink: "Save the drink",
   saved: "{name} saved",
   readOnly: "Only someone who can edit the bar can change recipes.",
+  howMade: "How {name} was made",
+  howMadeHint: "Change what was different this time. The recipe stays as it is.",
 };

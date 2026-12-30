@@ -9,7 +9,7 @@ import pytest
 from homeassistant.core import HomeAssistant
 
 from custom_components.swizzle import websocket_api
-from custom_components.swizzle.access import SHARED, access_of
+from custom_components.swizzle.access import OWN, READS, SHARED, access_of
 from custom_components.swizzle.catalog import INGREDIENTS
 
 
@@ -117,10 +117,14 @@ async def test_other_panels_are_told(hass: HomeAssistant, hass_ws_client, send) 
     assert (await other.receive_json())["type"] == "result"
 
 
-async def test_everything_that_writes_is_shared() -> None:
-    reads = {"ws_data", "ws_builtin", "ws_subscribe"}
+async def test_everything_that_writes_is_shared_or_somebodys_own() -> None:
+    marks = {
+        READS: {"ws_data", "ws_builtin", "ws_subscribe", "ws_scale_read"},
+        OWN: {"ws_pour_log", "ws_pour_save", "ws_pour_rate", "ws_pour_delete", "ws_photos_set"},
+    }
     for command in websocket_api.COMMANDS:
-        assert (access_of(command) == SHARED) is (command.__name__ not in reads), command.__name__
+        name = command.__name__
+        assert access_of(command) == next((mark for mark, some in marks.items() if name in some), SHARED), name
 
 
 async def test_a_read_only_user_changes_nothing(

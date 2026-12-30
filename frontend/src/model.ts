@@ -161,10 +161,18 @@ export class Catalog {
 }
 
 /** What an item is called: its label, else what it is. */
-export function itemName(item: Item, catalog: Catalog): string {
+export function itemName(item: Pick<Item, "label" | "ingredient_id" | "vintage">, catalog: Catalog): string {
   const name = item.label ?? catalog.name(item.ingredient_id);
   return item.vintage ? `${name} ${item.vintage}` : name;
 }
+
+/** What a tap that changes how much there is can lose, to put it back. */
+export const stock = ({ status, count, spares, size_ml, remaining_ml, amount_at, bought_on, opened_on, best_before }: Item) =>
+  ({ status, count, spares, size_ml, remaining_ml, amount_at, bought_on, opened_on, best_before });
+
+/** Kinds that are poured by the ml, so that how much is left can be kept track of. As in amounts.py. */
+export const isMeasured = (kind: string | undefined): boolean =>
+  ["spirit", "liqueur", "fortified_wine", "wine", "beer_cider", "syrup", "juice", "mixer"].includes(kind ?? "");
 
 export const inUse = (data: SwizzleData): Bar[] => data.bars.filter((bar) => !bar.away);
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 import hashlib
 from pathlib import Path
 
@@ -10,11 +11,12 @@ from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
 
-from . import websocket_api
+from . import photos, websocket_api
 from .const import (
     DOMAIN,
     PANEL_COMPONENT,
@@ -47,6 +49,7 @@ type SwizzleConfigEntry = ConfigEntry[SwizzleRuntime]
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register things that live for the whole HA run (no way to remove them)."""
     websocket_api.async_register(hass)
+    photos.async_register(hass)
     await hass.http.async_register_static_paths(
         [StaticPathConfig(PANEL_STATIC_URL, str(FRONTEND_DIR), cache_headers=False)]
     )
@@ -59,6 +62,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> b
     await store.async_load()
     entry.runtime_data = SwizzleRuntime(store=store)
     entry.async_on_unload(WantReady(hass, store).async_start())
+
+    @callback
+    def sweep(_now: datetime | None = None) -> None:
+        """Uploads that were never put anywhere."""
+        if store.async_sweep_photos():
+            store.async_changed()
+
+    sweep()
+    entry.async_on_unload(async_track_time_interval(hass, sweep, timedelta(days=1)))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     await panel_custom.async_register_panel(

@@ -11,9 +11,12 @@ import { errorText, language, setLanguage, t } from "./i18n/index.ts";
 import "./drink-view";
 import "./drinks-view";
 import "./item-view";
+import { Log } from "./log";
+import "./log-view";
 import "./make-view";
 import { Catalog } from "./model";
 import { fromPath, isModified, leavePage, navigate, pageOf, TABS, toPath, type Tab } from "./nav";
+import "./pour-view";
 import { Readiness } from "./readiness";
 import { isForm } from "./recipe-form";
 import { Cookbook } from "./recipes";
@@ -130,13 +133,14 @@ class SwizzlePanel extends LitElement {
     return this._loading;
   };
 
-  private run = async <T>(change: Promise<T>): Promise<T | undefined> => {
+  private run = async <T>(change: Promise<T>, refused?: (key: string) => boolean): Promise<T | undefined> => {
     try {
       const result = await change;
       await this.load();
       return result;
     } catch (err) {
-      this.toast({ text: errorText(err), error: true });
+      const key = (err as { translation_key?: string } | undefined)?.translation_key;
+      if (!key || !refused?.(key)) this.toast({ text: errorText(err), error: true });
       void this.load();
       return undefined;
     }
@@ -166,6 +170,7 @@ class SwizzlePanel extends LitElement {
       catalog,
       book,
       ready: new Readiness(this._data!, catalog, book),
+      log: new Log(this._data!, catalog, book),
       canEdit: !this._data!.access.read_only,
       run: this.run,
       say: (text, undo) => this.toast({ text, undo }),
@@ -238,6 +243,12 @@ class SwizzlePanel extends LitElement {
       if (page === "make") return html`<swizzle-make-view .app=${app} .versionId=${id ?? ""}></swizzle-make-view>`;
       if (isForm(page) && app.canEdit) return html`<swizzle-recipe-form .app=${app} .mode=${page} .recordId=${id ?? ""}></swizzle-recipe-form>`;
       return html`<swizzle-drinks-view .app=${app}></swizzle-drinks-view>`;
+    }
+    if (tab === "log") {
+      const app = this.app;
+      if (page === "pour") return html`<swizzle-pour-view .app=${app} .pourId=${id ?? ""}></swizzle-pour-view>`;
+      if (page === "change") return html`<swizzle-recipe-form .app=${app} .mode=${page} .recordId=${id ?? ""}></swizzle-recipe-form>`;
+      return html`<swizzle-log-view .app=${app}></swizzle-log-view>`;
     }
     if (tab === "settings") return html`<swizzle-settings-view .app=${this.app}></swizzle-settings-view>`;
     return html`<div class="card empty">

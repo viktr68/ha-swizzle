@@ -1,16 +1,22 @@
 // One item: everything there is to say about it, and moving it to another bar.
 
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
+import "./amount-card";
 import { api, STATUSES, type Item, type ItemFields, type Status } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import "./delete-button";
+import { rememberedBar } from "./device.ts";
+import { listStyles } from "./drink-parts";
 import { drawGlass } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { ingredientOptions } from "./ingredient-select";
 import { glassOptions } from "./recipe-parts";
-import { fieldsFor, itemName } from "./model";
+import { showInLog } from "./log-view";
+import { fieldsFor, isMeasured, itemName } from "./model";
 import { leavePage } from "./nav";
+import "./photos";
+import { canPour, logServed, pastPours, pourStyles, usualServing } from "./pour-parts";
 import { OTHER } from "./recipes";
 import { shared } from "./styles";
 
@@ -31,6 +37,7 @@ class ItemView extends LitElement {
   /** Chosen but not saved yet: the fields shown follow it. */
   _ingredient = "";
   _status: Status = "have";
+  private _stored?: Status;
   /** "" follows the style. */
   _glass = "";
   _to = "";
@@ -41,16 +48,18 @@ class ItemView extends LitElement {
   }
 
   protected willUpdate(changed: PropertyValues) {
+    // Weighed empty, or marked by someone else meanwhile: the form follows, so saving it doesn't take that back.
+    if (this.item && this.item.status !== this._stored) this._status = this._stored = this.item.status;
     if (!changed.has("itemId")) return;
+    this._status = this._stored = this.item?.status ?? "have";
     this._ingredient = this.item?.ingredient_id ?? "";
-    this._status = this.item?.status ?? "have";
     this._glass = this.item?.glass ?? "";
     this._to = "";
   }
 
   render() {
     const item = this.item;
-    const { data, catalog, canEdit } = this.app;
+    const { data, catalog, canEdit, log } = this.app;
     if (!item) return html`<div class="card"><p class="muted">${t("item.gone")}</p></div>`;
     const kind = catalog.get(this._ingredient)?.kind ?? "other";
     const show = fieldsFor(kind);
@@ -65,7 +74,9 @@ class ItemView extends LitElement {
         ${more.hint ? html`<span class="hint">${more.hint}</span>` : nothing}
       </label>`;
     const usual = catalog.get(this._ingredient)?.abv;
+    const past = log.ofThing(item);
     return html`
+      ${item.serve && canPour(this.app, item) ? this.pourButtons(item) : nothing}
       <form class="card" @submit=${this.save}>
         <h2>${itemName(item, catalog)}</h2>
         <fieldset ?disabled=${!canEdit}>
@@ -113,6 +124,11 @@ class ItemView extends LitElement {
         </fieldset>
         ${canEdit ? html`<button class="primary" ?disabled=${this._busy}>${t("common.save")}</button>` : nothing}
       </form>
+      ${isMeasured(catalog.get(item.ingredient_id)?.kind) ? html`<swizzle-amount-card .app=${this.app} .item=${item}></swizzle-amount-card>` : nothing}
+      ${canEdit || item.photo_ids.length
+        ? html`<div class="card"><swizzle-photos .app=${this.app} .of=${"item"} .idOf=${item.id} .ids=${item.photo_ids} .can=${canEdit}></swizzle-photos></div>`
+        : nothing}
+      ${pastPours(this.app, past, past.length ? log.what(past[0]) : "", showInLog)}
       ${canEdit && data.bars.length > 1 ? this.moveForm(item) : nothing}
       ${canEdit
         ? html`<div class="card">
@@ -121,6 +137,20 @@ class ItemView extends LitElement {
           </div>`
         : nothing}
     `;
+  }
+
+  /** Logging it, the usual way first. */
+  private pourButtons(item: Item) {
+    const usual = usualServing(this.app, item);
+    const ways = usual === "bottle" ? (["bottle", "glass"] as const) : (["glass", "bottle"] as const);
+    return html`<div class="actions pour">
+      ${ways.map((serving) => html`<button class=${serving === usual ? "primary" : ""} ?disabled=${this._busy} @click=${() => this.pour(item, serving)}>${t(serving === "bottle" ? "log.logBottle" : "log.logGlass")}</button>`)}
+    </div>`;
+  }
+  private async pour(item: Item, serving: "glass" | "bottle") {
+    this._busy = true;
+    await logServed(this.app, item, this.app.ready.pick(rememberedBar()), serving);
+    this._busy = false;
   }
 
   /** What it is served in (SPEC §4b): as its style says, or a glass of its own. */
@@ -238,7 +268,12 @@ class ItemView extends LitElement {
 
   static styles = [
     shared,
+    listStyles,
+    pourStyles,
     css`
+      .pour {
+        margin-bottom: 12px;
+      }
       h2 {
         margin-bottom: 12px;
         overflow-wrap: anywhere;

@@ -3,7 +3,7 @@
 
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { repeat } from "lit/directives/repeat.js";
-import { api, type DrinkFields, type Line, type VersionFields } from "./api";
+import { api, type DrinkFields, type Line, type Pour, type VersionFields } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import { openVersion } from "./drink-view";
@@ -17,8 +17,9 @@ import { differences, lineName, OTHER, type Drink, type Version } from "./recipe
 import { recipeStyles, shared } from "./styles";
 import { hasAmount, parseAmount, showNumber } from "./units";
 
-/** add: a new drink. tweak: a new version from the one given. version: change it. edit: the drink's own fields. */
-const MODES = ["add", "tweak", "version", "edit"] as const;
+/** add: a new drink. tweak: a new version from the one given. version: change it. edit: the drink's own fields.
+ * change: what was done differently one time, for a pour. keep: that as a new version. */
+const MODES = ["add", "tweak", "version", "edit", "change", "keep"] as const;
 type Mode = (typeof MODES)[number];
 export const isForm = (page: string | undefined): page is Mode => MODES.includes(page as Mode);
 
@@ -60,18 +61,24 @@ class RecipeForm extends LitElement {
   _busy = false;
 
   private get version(): Version | undefined {
+    if (this.pour) return this.app.book.version(this.pour.version_id);
     return this.mode === "tweak" || this.mode === "version" ? this.app.book.version(this.recordId) : undefined;
   }
+  private get pour(): Pour | undefined {
+    return this.mode === "change" || this.mode === "keep" ? this.app.log.pour(this.recordId) : undefined;
+  }
   private get drink(): Drink | undefined {
+    if (this.pour) return this.app.book.drink(this.pour.drink_id);
     return this.app.book.drink(this.mode === "edit" ? this.recordId : (this.version?.drink_id ?? null));
   }
 
   protected willUpdate(changed: PropertyValues) {
     if (!changed.has("mode") && !changed.has("recordId")) return;
-    const { version, drink } = this;
+    const { version, drink, pour } = this;
+    const made = pour?.changes ?? version;
     const draft = (line: Line): Draft => ({ ...line, key: nextKey++, text: line.amount === null ? "" : showNumber(line.amount, line.unit), open: false });
-    this._lines = (version?.lines ?? []).map(draft);
-    this._garnish = (version?.garnish ?? []).map(draft);
+    this._lines = (made?.lines ?? []).map(draft);
+    this._garnish = (made?.garnish ?? []).map(draft);
     this._fields = {
       name: this.mode === "version" ? (version?.name ?? "") : this.mode === "add" ? t("edit.firstVersion") : "",
       source: this.mode === "version" ? (version?.source ?? null) : null,
@@ -87,23 +94,24 @@ class RecipeForm extends LitElement {
   }
 
   render() {
-    const { mode, drink, version } = this;
-    const gone = (mode === "edit" && (!drink || drink.builtin)) || (mode === "tweak" && !version) || (mode === "version" && (!version || version.builtin));
+    const { mode, drink, version, pour } = this;
+    const gone = (mode === "change" && !(pour && (pour.changes || version) && this.app.log.canChange(pour))) || (mode === "keep" && !(pour && drink)) || (mode === "edit" && (!drink || drink.builtin)) || (mode === "tweak" && !version) || (mode === "version" && (!version || version.builtin));
     if (gone) return html`<div class="card"><p class="muted">${t("drinks.gone")}</p></div>`;
-    const title = mode === "add" ? t("edit.newDrink") : mode === "tweak" ? t("edit.newVersion", { name: drink!.name }) : t("edit.editDrink", { name: mode === "edit" ? drink!.name : version!.name });
+    const title = mode === "change" ? t("edit.howMade", { name: this.app.log.name(pour!) }) : mode === "keep" ? t("edit.newVersion", { name: drink!.name }) : mode === "add" ? t("edit.newDrink") : mode === "tweak" ? t("edit.newVersion", { name: drink!.name }) : t("edit.editDrink", { name: mode === "edit" ? drink!.name : version!.name });
     return html`<form @submit=${this.save} @keydown=${this.enter}>
       <div class="card">
         <h2>${title}</h2>
         ${mode === "tweak" ? html`<p class="muted">${t("edit.basedOn", { name: version!.name })}</p>` : nothing}
         ${mode === "add" || mode === "edit" ? this.drinkFields() : nothing}
-        ${mode === "edit" ? nothing : html`<label>${t("edit.versionName")}
+        ${mode === "change" ? html`<p class="muted">${t("edit.howMadeHint")}</p>` : nothing}
+        ${mode === "edit" || mode === "change" ? nothing : html`<label>${t("edit.versionName")}
           <input required maxlength="80" placeholder=${t("edit.versionHint")} .value=${this._fields.name} @input=${(ev: Event) => this.put({ name: (ev.target as HTMLInputElement).value })} />
         </label>`}
       </div>
       ${mode === "edit" ? nothing : this.versionFields()}
       <div class="actions end">
-        <button class="primary" ?disabled=${this._busy || (mode !== "edit" && !this._lines.length)}>${t(mode === "add" || mode === "edit" ? "edit.saveDrink" : "edit.save")}</button>
-        <button type="button" @click=${() => leavePage("drinks")}>${t("common.cancel")}</button>
+        <button class="primary" ?disabled=${this._busy || (mode !== "edit" && !this._lines.length)}>${t(mode === "add" || mode === "edit" ? "edit.saveDrink" : mode === "change" ? "common.save" : "edit.save")}</button>
+        <button type="button" @click=${() => leavePage(mode === "change" ? "log" : "drinks")}>${t("common.cancel")}</button>
       </div>
     </form>`;
   }
@@ -165,7 +173,7 @@ class RecipeForm extends LitElement {
         <h3 class="next">${t("recipe.garnish")}</h3>
         ${this.rows("garnish", this._garnish)}
       </div>
-      <div class="card">
+      ${this.mode === "change" ? nothing : html`<div class="card">
         <div class="pair">${select("method", book.lists.methods, t("recipe.method"))}${select("ice", book.lists.ice, t("recipe.ice"))}</div>
         <div class="glassfield">
           ${drawGlass(fields.glass, 80)}
@@ -181,7 +189,7 @@ class RecipeForm extends LitElement {
           <label>${t("edit.source")}<input maxlength="200" placeholder=${t("edit.sourceHint")} .value=${fields.source ?? ""} @input=${(ev: Event) => this.put({ source: (ev.target as HTMLInputElement).value || null })} /></label>
         </div>
         <label>${t("recipe.notes")}<textarea rows="3" maxlength="5000" .value=${fields.notes ?? ""} @input=${(ev: Event) => this.put({ notes: (ev.target as HTMLTextAreaElement).value || null })}></textarea></label>
-      </div>
+      </div>`}
       ${changes?.length
         ? html`<div class="card"><h3>${t("edit.changes")}</h3><ul class="changes">${changes.map((change) => html`<li>${change}</li>`)}</ul></div>`
         : nothing}`;
@@ -190,7 +198,7 @@ class RecipeForm extends LitElement {
   /** What differs so far from the version it starts from. */
   private changes(): string[] | undefined {
     const { book, data } = this.app;
-    const base = this.mode === "tweak" ? this.version : book.version(this.version?.based_on ?? null);
+    const base = this.mode === "tweak" || this.pour ? this.version : book.version(this.version?.based_on ?? null);
     return base && differences(base, { ...base, ...this.values() }, book, data.settings.units);
   }
 
@@ -360,6 +368,19 @@ class RecipeForm extends LitElement {
       if (await run(api.saveDrink(hass, drink!.id, this._drink))) {
         say(t("edit.saved", { name: this._drink.name }));
         leavePage("drinks");
+      }
+    } else if (mode === "change") {
+      const { lines, garnish } = values;
+      if (await run(api.savePour(hass, this.recordId, { changes: { lines, garnish } }))) {
+        say(t("item.saved"));
+        leavePage("log");
+      }
+    } else if (mode === "keep") {
+      const saved = await run(api.addVersion(hass, drink!.id, version?.id ?? null, values, this.recordId));
+      if (saved) {
+        openVersion(saved);
+        say(t("edit.saved", { name: saved.name }));
+        replacePage(toPath("drinks", "drink", saved.drink_id));
       }
     } else {
       const saved = await run(mode === "tweak" ? api.addVersion(hass, drink!.id, version!.id, values) : api.saveVersion(hass, version!.id, values));

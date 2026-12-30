@@ -7,7 +7,7 @@ import { define } from "./define";
 import { rememberedBar } from "./device.ts";
 import { t, type Key } from "./i18n/index.ts";
 import { chosen, ingredientOptions } from "./ingredient-select";
-import { ALL, fold, inUse, itemName, pickBar, type Ingredient } from "./model";
+import { ALL, fold, inUse, itemName, pickBar, stock, type Ingredient } from "./model";
 import { openPage, toPath } from "./nav";
 import { shared } from "./styles";
 
@@ -118,10 +118,7 @@ class AddView extends LitElement {
     if (!item) return;
     say(t("add.added", { name: alias ?? one.name }), () => {
       if (!again) void run(api.deleteItem(hass, item.id));
-      else {
-        const { status, count, bought_on, opened_on, best_before } = again;
-        void run(api.saveItem(hass, item.id, { status, count, bought_on, opened_on, best_before }));
-      }
+      else void run(api.saveItem(hass, item.id, stock(again)));
     });
   }
 

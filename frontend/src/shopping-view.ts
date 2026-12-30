@@ -6,7 +6,7 @@ import type { App } from "./app";
 import "./buy-next";
 import { define } from "./define";
 import { t } from "./i18n/index.ts";
-import { itemName } from "./model";
+import { itemName, stock } from "./model";
 import { follow, toPath } from "./nav";
 import { shared } from "./styles";
 
@@ -53,9 +53,8 @@ class ShoppingView extends LitElement {
   /** Buying something is recorded by having it again (SPEC §8a). */
   private async bought(item: Item) {
     const { hass, catalog, run, say } = this.app;
-    const { status, count, bought_on, opened_on, best_before } = item;
     if (!(await run(api.setStatus(hass, item.id, "have")))) return;
-    say(t("shopping.boughtOne", { name: itemName(item, catalog) }), () => run(api.saveItem(hass, item.id, { status, count, bought_on, opened_on, best_before })));
+    say(t("shopping.boughtOne", { name: itemName(item, catalog) }), () => run(api.saveItem(hass, item.id, stock(item))));
   }
 
   static styles = [

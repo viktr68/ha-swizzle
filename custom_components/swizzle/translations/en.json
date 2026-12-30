@@ -64,6 +64,63 @@
     },
     "want_missing": {
       "message": "Pick a drink, or write what you want to try"
+    },
+    "not_yours": {
+      "message": "You can only change what you logged yourself"
+    },
+    "in_the_future": {
+      "message": "That is in the future. Check the date and time"
+    },
+    "not_measured": {
+      "message": "Only what is poured can be measured: spirits, liqueurs, wine, beer, syrups, juice and mixers"
+    },
+    "counted": {
+      "message": "This is counted in whole ones. Clear the count first to keep track of how much is left in one"
+    },
+    "size_missing": {
+      "message": "Say how big the bottle is first"
+    },
+    "more_than_full": {
+      "message": "That is more than the bottle holds"
+    },
+    "empty_unknown": {
+      "message": "Swizzle doesn't know what the empty bottle weighs yet. Weigh one when it is new, or when it is empty"
+    },
+    "weight_too_low": {
+      "message": "That is less than the empty bottle weighs. Is it the right bottle, and is the scale set to zero?"
+    },
+    "weight_too_high": {
+      "message": "That is more than the bottle weighs when it is full. Is it the right bottle and size?"
+    },
+    "looks_empty": {
+      "message": "That is what the empty bottle weighs. Is it out?"
+    },
+    "weight_not_full": {
+      "message": "A full bottle of this size weighs more than that"
+    },
+    "weight_too_heavy": {
+      "message": "No bottle of this size is that heavy. Check the weight and the size"
+    },
+    "weights_disagree": {
+      "message": "The full and the empty weight don't fit together for a bottle of this size. Check them both"
+    },
+    "no_scale": {
+      "message": "Pick a scale in Settings first"
+    },
+    "scale_silent": {
+      "message": "The scale isn't answering. Check it in Home Assistant"
+    },
+    "scale_nothing": {
+      "message": "The scale shows nothing. Put the bottle on it and try again"
+    },
+    "photo_unreadable": {
+      "message": "That isn't a photo Swizzle can read. Use a JPEG, PNG or WebP"
+    },
+    "photo_too_big": {
+      "message": "That photo is too big"
+    },
+    "photos_enough": {
+      "message": "There is no room for more photos here"
     }
   },
   "entity": {

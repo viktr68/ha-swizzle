@@ -64,6 +64,63 @@
     },
     "want_missing": {
       "message": "Välj en drink, eller skriv vad ni vill prova"
+    },
+    "not_yours": {
+      "message": "Du kan bara ändra det du själv har loggat"
+    },
+    "in_the_future": {
+      "message": "Det är i framtiden. Kontrollera datum och tid"
+    },
+    "not_measured": {
+      "message": "Bara det som hälls upp kan mätas: sprit, likör, vin, öl, sirap, juice och blanddryck"
+    },
+    "counted": {
+      "message": "Det här räknas i hela. Ta bort antalet först om du vill följa hur mycket som är kvar i en"
+    },
+    "size_missing": {
+      "message": "Ange först hur stor flaskan är"
+    },
+    "more_than_full": {
+      "message": "Det är mer än flaskan rymmer"
+    },
+    "empty_unknown": {
+      "message": "Swizzle vet inte än vad den tomma flaskan väger. Väg en när den är ny eller när den är tom"
+    },
+    "weight_too_low": {
+      "message": "Det är mindre än den tomma flaskan väger. Är det rätt flaska, och är vågen nollställd?"
+    },
+    "weight_too_high": {
+      "message": "Det är mer än flaskan väger när den är full. Är det rätt flaska och storlek?"
+    },
+    "looks_empty": {
+      "message": "Så mycket väger den tomma flaskan. Är den slut?"
+    },
+    "weight_not_full": {
+      "message": "En full flaska i den här storleken väger mer än så"
+    },
+    "weight_too_heavy": {
+      "message": "Ingen flaska i den här storleken är så tung. Kontrollera vikten och storleken"
+    },
+    "weights_disagree": {
+      "message": "Vikten som full och som tom går inte ihop för en flaska i den här storleken. Kontrollera båda"
+    },
+    "no_scale": {
+      "message": "Välj en våg i Inställningar först"
+    },
+    "scale_silent": {
+      "message": "Vågen svarar inte. Kontrollera den i Home Assistant"
+    },
+    "scale_nothing": {
+      "message": "Vågen visar ingenting. Ställ flaskan på den och försök igen"
+    },
+    "photo_unreadable": {
+      "message": "Det är inte ett foto som Swizzle kan läsa. Använd JPEG, PNG eller WebP"
+    },
+    "photo_too_big": {
+      "message": "Fotot är för stort"
+    },
+    "photos_enough": {
+      "message": "Det får inte plats fler foton här"
     }
   },
   "entity": {

@@ -28,4 +28,5 @@ export default {
   bringBack: "Bring it back",
   broughtBack: "{name} is back. Check what is still good.",
   items: { one: "{count} thing", other: "{count} things" },
+  left: "{amount} left",
 };

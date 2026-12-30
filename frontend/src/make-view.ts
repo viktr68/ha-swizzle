@@ -9,17 +9,19 @@ import { rememberedBar } from "./device.ts";
 import { t, type Key } from "./i18n/index.ts";
 import { follow, replacePage, toPath } from "./nav";
 import { glassBlock, lineRows } from "./recipe-parts";
-import { steps, strengthText } from "./recipes";
+import { logDrink } from "./pour-parts";
+import { steps, strengthText, type Version } from "./recipes";
 import { recipeStyles, shared } from "./styles";
 
 const TIMES = [1, 2, 3, 4, 6, 8];
 
 class MakeView extends LitElement {
-  static properties = { app: { attribute: false }, versionId: { attribute: false }, _times: { state: true }, _measure: { state: true } };
+  static properties = { app: { attribute: false }, versionId: { attribute: false }, _times: { state: true }, _measure: { state: true }, _busy: { state: true } };
   app!: App;
   versionId = "";
   _times = 1;
   _measure?: Measure;
+  _busy = false;
   private _awake?: { release(): Promise<void> };
 
   render() {
@@ -28,7 +30,8 @@ class MakeView extends LitElement {
     const drink = version && book.drink(version.drink_id);
     if (!version || !drink) return html`<div class="card"><p class="muted">${t("drinks.gone")}</p></div>`;
     const measure = this._measure ?? data.settings.units;
-    const { match } = ready.version(version.id, ready.pick(rememberedBar()));
+    const choice = ready.pick(rememberedBar());
+    const { match } = ready.version(version.id, choice);
     const tweak = toPath("drinks", "tweak", version.id);
     return html`
       <div class="card">
@@ -62,8 +65,18 @@ class MakeView extends LitElement {
         ${version.notes ? html`<p class="notes">${version.notes}</p>` : nothing}
         <p class="muted">${strengthText(version, book)}</p>
       </div>
-      ${canEdit ? html`<a class="button" href=${tweak} @click=${(ev: MouseEvent) => follow(ev, tweak, replacePage)}>${t("drinks.tweak")}</a>` : nothing}
+      <div class="actions">
+        <button class="primary made" ?disabled=${this._busy} @click=${() => this.made(version, choice)}><ha-icon icon="mdi:check"></ha-icon>${t("log.madeIt")}</button>
+        ${canEdit ? html`<a class="button" href=${tweak} @click=${(ev: MouseEvent) => follow(ev, tweak, replacePage)}>${t("drinks.tweak")}</a>` : nothing}
+      </div>
     `;
+  }
+
+  /** The pour's page takes this one's place, so back goes to the drink. */
+  private async made(version: Version, choice: string) {
+    this._busy = true;
+    await logDrink(this.app, version, choice, this._times, replacePage);
+    this._busy = false;
   }
 
   connectedCallback() {
@@ -96,6 +109,12 @@ class MakeView extends LitElement {
     shared,
     recipeStyles,
     css`
+      .made {
+        min-height: 56px;
+        padding: 0 28px;
+        border-radius: 28px;
+        font-size: 20px;
+      }
       .title {
         display: flex;
         flex-wrap: wrap;

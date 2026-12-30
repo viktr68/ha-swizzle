@@ -1,6 +1,6 @@
 // Amounts: stored as entered, converted only to be shown (SPEC §9). No drawing here.
 
-import type { Measure } from "./api.ts";
+import type { Measure, Weight } from "./api.ts";
 import { language } from "./i18n/index.ts";
 
 /** The bartender's ounce, which bar measures are marked in: 30 ml, not 29.57. */
@@ -41,6 +41,20 @@ export const roughMl = ({ amount, unit }: Amount): number => (hasAmount(unit) ? 
 /** Two amounts that are the same, whatever they are written in. */
 export const sameAmount = (a: Amount, b: Amount): boolean =>
   a.unit === b.unit ? a.amount === b.amount : isMeasure(a.unit) && isMeasure(b.unit) && clean((a.amount ?? 0) * ML[a.unit]) === clean((b.amount ?? 0) * ML[b.unit]);
+
+// --- What is left in a bottle, and what it weighs (SPEC §6a, §9) ---
+
+/** ml in what the household measures in, finer than a recipe: to a ml, or a tenth of a cl or an ounce. */
+export const fromMl = (ml: number, to: Measure): number => (to === "ml" ? Math.round(ml) : Math.round((ml / ML[to]) * 10) / 10);
+/** The same, where an amount was set in this measure or another: 40 ml is 1.33 oz. */
+export const toStep = (ml: number, to: Measure): number => Math.round((ml / ML[to]) * 100) / 100;
+export const toMl = (n: number, from: Measure): number => clean(n * ML[from]);
+
+/** An ounce on a scale, in grams. Not the ounce of a recipe. */
+const OUNCE = 28.349523125;
+/** Grams in what the household weighs in: whole grams, or hundredths of an ounce. */
+export const fromGrams = (grams: number, to: Weight): number => (to === "g" ? Math.round(grams) : Math.round((grams / OUNCE) * 100) / 100);
+export const toGrams = (n: number, from: Weight): number => (from === "g" ? n : n * OUNCE);
 
 const FRACTIONS: [number, string][] = [[1 / 8, "⅛"], [1 / 4, "¼"], [1 / 3, "⅓"], [1 / 2, "½"], [2 / 3, "⅔"], [3 / 4, "¾"]];
 

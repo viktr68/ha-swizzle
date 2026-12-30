@@ -37,6 +37,8 @@ export default {
   saveDrink: "Spara drinken",
   saved: "{name} sparad",
   readOnly: "Bara den som får ändra i baren kan ändra recept.",
+  howMade: "Hur {name} gjordes",
+  howMadeHint: "Ändra det som var annorlunda den här gången. Receptet är kvar som det är.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

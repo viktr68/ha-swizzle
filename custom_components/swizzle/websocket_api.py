@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import date
+from datetime import date, datetime
 from functools import wraps
 from typing import Any
 
@@ -15,8 +15,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
-from . import access, bars, catalog, recipes, wants
-from .const import COLLECTIONS, DOMAIN, SIGNAL_CHANGED
+from . import access, amounts, bars, catalog, photos, pour_logged, pours, recipes, records, scale, wants
+from .const import COLLECTIONS, DOMAIN, SIGNAL_CHANGED, UNSENT
 from .messages import SwizzleError, send_error
 from .storage import SwizzleData
 
@@ -63,9 +63,37 @@ def _whole(low: int, high: int) -> Callable[[Any], int]:
     return check
 
 
+def _moment(value: Any) -> str | None:
+    """A date and time with its time zone, kept in UTC, or none."""
+    if value is None:
+        return None
+    try:
+        moment = datetime.fromisoformat(value)
+    except (TypeError, ValueError) as err:
+        raise vol.Invalid("expected a date and time") from err
+    if moment.tzinfo is None:
+        raise vol.Invalid("expected a time zone")
+    return pours.utc(moment)
+
+
+def _above_zero(most: float) -> Callable[[Any], float]:
+    """A number above 0. (To Python, true is one too.)"""
+
+    def check(value: Any) -> float:
+        if not isinstance(value, int | float) or isinstance(value, bool) or not 0 < value <= most:
+            raise vol.Invalid(f"expected a number above 0, up to {most}")
+        return value
+
+    return check
+
+
 ID = vol.All(str, vol.Length(min=1, max=64))
 NAME = _text(80)
 ABV = vol.Any(None, vol.All(vol.Coerce(float), vol.Range(0, 100)))
+
+SIZE = _above_zero(50_000)  # ml: a keg is the biggest thing at a bar
+GRAMS = _above_zero(100_000)
+LEFT = vol.Any(0, SIZE)
 
 ITEM_FIELDS = {
     vol.Optional("bar_id"): vol.Any(None, ID),
@@ -77,6 +105,11 @@ ITEM_FIELDS = {
     vol.Optional("status"): vol.In(bars.STATUSES),
     vol.Optional("spares"): _whole(0, 999),
     vol.Optional("count"): vol.Any(None, _whole(0, 9999)),
+    vol.Optional("size_ml"): vol.Any(None, SIZE),
+    vol.Optional("remaining_ml"): vol.Any(None, LEFT),
+    vol.Optional("empty_g"): vol.Any(None, GRAMS),
+    vol.Optional("full_g"): vol.Any(None, GRAMS),
+    vol.Optional("amount_at"): _moment,
     vol.Optional("bought_on"): _day,
     vol.Optional("opened_on"): _day,
     vol.Optional("best_before"): _day,
@@ -126,6 +159,32 @@ DRINK_FIELDS = {
     vol.Optional("families"): vol.All([vol.In(catalog.LISTS["families"])], vol.Unique()),
     vol.Optional("occasions"): vol.All([vol.In(catalog.LISTS["occasions"])], vol.Unique()),
     vol.Optional("riff_of"): vol.Any(None, ID),
+}
+
+
+def _stars(value: Any) -> float | None:
+    """One to five stars with halves; half a star is the least."""
+    if value is None:
+        return None
+    if not isinstance(value, int | float) or isinstance(value, bool) or value * 2 not in range(1, 11):
+        raise vol.Invalid("expected stars from 0.5 to 5 in halves")
+    return value
+
+
+POUR_FIELDS = {
+    vol.Optional("version_id"): ID,
+    vol.Optional("made_on"): vol.All(_moment, vol.NotIn([None])),
+    vol.Optional("servings"): _whole(1, 100),
+    vol.Optional("serving"): vol.In(pours.SERVINGS),
+    vol.Optional("for"): NAME,
+    vol.Optional("notes"): _text(5000),
+    vol.Optional("changes"): vol.Any(
+        None,
+        {
+            vol.Required("lines"): vol.All([LINE], vol.Length(max=40)),
+            vol.Optional("garnish"): vol.All([LINE], vol.Length(max=20)),
+        },
+    ),
 }
 
 
@@ -190,17 +249,23 @@ async def ws_data(hass: HomeAssistant, connection: Connection, msg: Msg) -> None
     # Read before the data, so nothing in the answer is older than the rest of it.
     users = {user.id: user.name for user in await hass.auth.async_get_users()}
     data = store.data
-    makers = {one["created_by"] for name in ("versions", "wants") for one in data[name].values()}
+    makers = {one["created_by"] for name in ("versions", "wants", "pours") for one in data[name].values()}
+    raters = {user_id for pour in data["pours"].values() for user_id in pour["ratings"]}
+    viewer = connection.user
     connection.send_result(
         msg["id"],
         {
-            **{name: list(data[name].values()) for name in COLLECTIONS},
+            **{name: list(data[name].values()) for name in COLLECTIONS if name not in UNSENT},
+            # Everybody has their own, and sees no one else's.
+            "favourites": data["favourites"].get(viewer.id, []),
             # Worked out from the rest, so it is never older or newer than that.
             "matches": store.matches,
+            "weighing": store.weighing,
             "settings": store.settings,
-            "access": access.for_panel(data["settings"], connection.user),
-            # Who made which version and wants to make what (SPEC §4, §7c), and no other name.
-            "people": {maker: users[maker] for maker in makers if users.get(maker)},
+            "access": access.for_panel(data["settings"], viewer),
+            # Who made which version, wants to make what, and made or rated what is in the log
+            # (SPEC §4, §7c), and no other name.
+            "people": {one: users[one] for one in makers | raters if users.get(one)},
         },
     )
 
@@ -345,6 +410,37 @@ def ws_item_move(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
 
 
 @websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/item/amount",
+        vol.Required("item_id"): ID,
+        vol.Optional("size_ml"): SIZE,
+        vol.Exclusive("remaining_ml", "how"): LEFT,
+        vol.Exclusive("grams", "how"): GRAMS,
+        vol.Optional("weighed", default="now"): vol.In(["now", "new", "empty"]),
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_item_amount(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """How much is left in a bottle: in ml, or as it weighs now, when new, or empty."""
+    if (grams := msg.get("grams")) is not None:
+        return amounts.weigh(store.data, msg["item_id"], grams, msg["weighed"], msg.get("size_ml"))
+    if "remaining_ml" not in msg:
+        raise SwizzleError("amount_missing")
+    return amounts.set_amount(store.data, msg["item_id"], msg["remaining_ml"], msg.get("size_ml"))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/scale/read"})
+@callback
+@access.reads
+@_with_store
+def ws_scale_read(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """What the scale picked in Settings shows now. Nothing reads it but this."""
+    return {"grams": scale.read(store.hass, store.settings["scale"])}
+
+
+@websocket_api.websocket_command(
     {vol.Required("type"): f"{DOMAIN}/item/delete", vol.Required("item_id"): ID}
 )
 @callback
@@ -419,6 +515,21 @@ def ws_ingredient_glass(store: SwizzleData, connection: Connection, msg: Msg) ->
     return bars.set_glass(store.data, msg["ingredient_id"], msg["glass"])
 
 
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/ingredient/density",
+        vol.Required("ingredient_id"): ID,
+        vol.Required("density"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(0.7, 1.6))),
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_ingredient_density(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Grams per ml, also of a built-in one. None: as Swizzle has it."""
+    return bars.set_density(store.data, msg["ingredient_id"], msg["density"])
+
+
 # --- Drinks and versions ----------------------------------------------------
 
 
@@ -491,6 +602,7 @@ def ws_drink_house(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
         vol.Required("type"): f"{DOMAIN}/version/add",
         vol.Required("drink_id"): ID,
         vol.Optional("based_on"): vol.Any(None, ID),
+        vol.Optional("pour_id"): ID,  # keep what was made then
         **VERSION_FIELDS,
     }
 )
@@ -500,6 +612,8 @@ def ws_drink_house(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
 def ws_version_add(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
     """Another way to make a drink."""
     values = _given(msg, VERSION_FIELDS) | _fields(msg, "based_on")
+    if (pour_id := msg.get("pour_id")) is not None:
+        return pours.keep_as_version(store.data, pour_id, msg["drink_id"], values, connection.user.id)
     return recipes.add_version(store.data, msg["drink_id"], values, connection.user.id)
 
 
@@ -585,18 +699,134 @@ def ws_want_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None
     wants.delete(store.data, msg["want_id"])
 
 
+# --- The log, favourites and photos ------------------------------------------
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/pour/log",
+        vol.Required("bar_id"): ID,
+        vol.Optional("item_id"): ID,
+        vol.Optional("rating"): _stars,
+        **POUR_FIELDS,
+    }
+)
+@callback
+@access.own
+@_changes
+def ws_pour_log(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """A drink was made, or something was served as it is. It is the caller's own."""
+    values = _given(msg, POUR_FIELDS) | _fields(msg, "bar_id", "item_id", "rating")
+    return pour_logged.async_log(store, values, connection.user.id, connection.user.name)
+
+
+def _own_pour(store: SwizzleData, connection: Connection, msg: Msg) -> str:
+    """The pour that is meant, when the caller may change it."""
+    pour = records.get(store.data["pours"], msg["pour_id"])
+    access.check_own(store.data["settings"], connection.user, pour)
+    return pour["id"]
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/pour/save",
+        vol.Required("pour_id"): ID,
+        vol.Optional("bar_id"): ID,
+        **POUR_FIELDS,
+    }
+)
+@callback
+@access.own
+@_changes
+def ws_pour_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Correct a pour, and what it took from the bar."""
+    values = _given(msg, POUR_FIELDS) | _fields(msg, "bar_id")
+    return pours.save(store.data, _own_pour(store, connection, msg), values, dt_util.now())
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/pour/rate",
+        vol.Required("pour_id"): ID,
+        vol.Required("rating"): _stars,
+    }
+)
+@callback
+@access.own
+@_changes
+def ws_pour_rate(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """The caller's own rating."""
+    return pours.rate(store.data, _own_pour(store, connection, msg), connection.user.id, msg["rating"])
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/pour/delete", vol.Required("pour_id"): ID}
+)
+@callback
+@access.own
+@_changes
+def ws_pour_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """Take a pour out of the log, and put back what it took."""
+    pours.delete(store.data, _own_pour(store, connection, msg))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/drink/favourite",
+        vol.Required("drink_id"): ID,
+        vol.Required("on"): bool,
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_drink_favourite(store: SwizzleData, connection: Connection, msg: Msg) -> list[str]:
+    """One of the caller's own favourites. Not for a read-only user (SPEC §10)."""
+    return pours.favourite(store.data, msg["drink_id"], connection.user.id, msg["on"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/photos/set",
+        vol.Required("of"): vol.In(["drink", "item", "pour"]),
+        vol.Required("id_of"): ID,
+        vol.Required("photo_ids"): vol.All([ID], vol.Length(max=100), vol.Unique()),
+    }
+)
+@callback
+@access.own
+@_changes
+def ws_photos_set(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """Which photos a drink, an item or a pour has. A read-only user has only their own pours."""
+    settings, user = store.data["settings"], connection.user
+    if msg["of"] == "pour":
+        access.check_own(settings, user, records.get(store.data["pours"], msg["id_of"]))
+    elif access.is_read_only(settings, user):
+        raise SwizzleError("read_only")
+    photos.put(store.data, msg["of"], msg["id_of"], msg["photo_ids"], user.id)
+
+
 # --- Settings ----------------------------------------------------------------
 
 
 @websocket_api.websocket_command(
-    {vol.Required("type"): f"{DOMAIN}/settings/save", vol.Required("units"): vol.In(["ml", "cl", "oz"])}
+    {
+        vol.Required("type"): f"{DOMAIN}/settings/save",
+        vol.Optional("units"): vol.In(["ml", "cl", "oz"]),
+        vol.Optional("weights"): vol.In(["g", "oz"]),
+        vol.Optional("scale"): vol.Any(None, vol.All(str, vol.Match(r"^sensor\.[a-z0-9_]{1,200}$"))),
+        vol.Optional("glass_ml"): {vol.In(list(pours.GLASS_ML)): _above_zero(2000)},
+    }
 )
 @callback
 @access.shared
 @_changes
 def ws_settings_save(store: SwizzleData, connection: Connection, msg: Msg) -> None:
     """The household's choices."""
-    store.data["settings"]["units"] = msg["units"]
+    settings = store.data["settings"]
+    settings.update(_fields(msg, "units", "weights", "scale"))
+    if "glass_ml" in msg:
+        settings["glass_ml"] = {**settings.get("glass_ml", {}), **msg["glass_ml"]}
 
 
 COMMANDS = (
@@ -610,11 +840,14 @@ COMMANDS = (
     ws_item_status,
     ws_item_open_spare,
     ws_item_move,
+    ws_item_amount,
+    ws_scale_read,
     ws_item_delete,
     ws_ingredient_save,
     ws_ingredient_delete,
     ws_locations_save,
     ws_ingredient_glass,
+    ws_ingredient_density,
     ws_drink_add,
     ws_drink_save,
     ws_drink_delete,
@@ -627,6 +860,12 @@ COMMANDS = (
     ws_want_save,
     ws_want_tick,
     ws_want_delete,
+    ws_pour_log,
+    ws_pour_save,
+    ws_pour_rate,
+    ws_pour_delete,
+    ws_drink_favourite,
+    ws_photos_set,
     ws_settings_save,
 )
 

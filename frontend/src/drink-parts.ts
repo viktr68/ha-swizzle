@@ -14,15 +14,17 @@ export interface Filters {
   occasion: string;
   spirit: string;
   strong: string;
+  favourite: boolean;
+  unmade: boolean;
 }
-export const NO_FILTERS: Filters = { family: "", occasion: "", spirit: "", strong: "" };
+export const NO_FILTERS: Filters = { family: "", occasion: "", spirit: "", strong: "", favourite: false, unmade: false };
 
-export function filterFields({ book }: App, { family, occasion, spirit, strong }: Filters, set: (change: Partial<Filters>) => void) {
+export function filterFields({ book }: App, { family, occasion, spirit, strong, favourite, unmade }: Filters, set: (change: Partial<Filters>) => void) {
   const shown = book.drinks.filter((drink) => !drink.hidden);
   const spirits = [...new Set(shown.flatMap((drink) => book.spirits(drink)))].sort(byName);
   const families = book.lists.families.filter((one) => shown.some((drink) => drink.families.includes(one)));
   const occasions = book.lists.occasions.filter((one) => shown.some((drink) => drink.occasions.includes(one)));
-  const field = (key: keyof Filters, label: string, any: string, chosen: string, options: [string, string][]) =>
+  const field = (key: "family" | "occasion" | "spirit" | "strong", label: string, any: string, chosen: string, options: [string, string][]) =>
     html`<select aria-label=${label} @change=${(ev: Event) => set({ [key]: (ev.target as HTMLSelectElement).value })}>
       <option value="" ?selected=${!chosen}>${any}</option>
       ${options.map(([value, name]) => html`<option value=${value} ?selected=${value === chosen}>${name}</option>`)}
@@ -32,6 +34,10 @@ export function filterFields({ book }: App, { family, occasion, spirit, strong }
     ${field("occasion", t("drinks.occasion"), t("drinks.allOccasions"), occasion, occasions.map((one) => [one, t(`occasion.${one}` as Key)]))}
     ${field("spirit", t("drinks.spirit"), t("drinks.allSpirits"), spirit, spirits.map((one) => [one.id, one.name]))}
     ${field("strong", t("ready.strength"), t("ready.anyStrength"), strong, [["light", t("ready.light", { percent: STRONG })], ["strong", t("ready.strong", { percent: STRONG })]])}
+  </div>
+  <div class="choices more">
+    <button aria-pressed=${favourite} @click=${() => set({ favourite: !favourite })}>${t("drinks.favourites")}</button>
+    <button aria-pressed=${unmade} @click=${() => set({ unmade: !unmade })}>${t("drinks.unmade")}</button>
   </div>`;
 }
 
@@ -47,7 +53,7 @@ export const wantMark = () => html`<span class="state want"><ha-icon icon="mdi:b
 
 /** `quiet`: leave out "Ready" under a heading that says so. `mark`: whether to say it is on the list. */
 export function drinkRow(app: App, drink: Drink, choice: string, { quiet = false, mark = true } = {}) {
-  const { catalog, ready } = app;
+  const { catalog, data, ready } = app;
   const found = ready.drink(drink, choice);
   const { version, match } = found;
   const path = toPath("drinks", "drink", drink.id);
@@ -60,6 +66,7 @@ export function drinkRow(app: App, drink: Drink, choice: string, { quiet = false
       <span class="muted">${about.charAt(0).toLocaleUpperCase(language()) + about.slice(1)}</span>
       ${drink.versions.length > 1 ? html`<span class="muted">${t("drinks.versions", { count: drink.versions.length })}</span>` : nothing}
       ${silent ? nothing : stateLine(app, found, choice)}
+      ${data.favourites.includes(drink.id) ? html`<span class="state want"><ha-icon icon="mdi:heart"></ha-icon><span>${t("drinks.favourite")}</span></span>` : nothing}
       ${mark && ready.want(drink.id) ? wantMark() : nothing}
     </span>
   </a>`;
@@ -95,6 +102,9 @@ export const listStyles = css`
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 0 12px;
   }
+  .choices.more {
+    margin: 8px 0 4px;
+  }
   .list {
     padding: 0;
     overflow: hidden;
@@ -126,14 +136,14 @@ export const listStyles = css`
     line-height: 0;
     color: var(--secondary-text-color);
   }
-  .what {
+  .row .what {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
     overflow-wrap: anywhere;
   }
-  .what .muted {
+  .row .what .muted {
     font-size: 13px;
   }
 `;

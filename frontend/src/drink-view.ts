@@ -6,9 +6,12 @@ import type { App } from "./app";
 import { define } from "./define";
 import "./delete-button";
 import { rememberedBar } from "./device.ts";
-import { stateLine, stateStyles, wantMark } from "./drink-parts";
+import { listStyles, stateLine, stateStyles, wantMark } from "./drink-parts";
 import { t, type Key } from "./i18n/index.ts";
 import { follow, leavePage, toPath } from "./nav";
+import { showInLog } from "./log-view";
+import "./photos";
+import { logDrink, pastPours, pourStyles } from "./pour-parts";
 import { glassBlock, lineRows } from "./recipe-parts";
 import { align, amountText, differences, lineName, steps, strengthText, type Drink, type Version } from "./recipes";
 import { recipeStyles, shared } from "./styles";
@@ -20,12 +23,13 @@ const open = new Map<string, string>();
 export const openVersion = (version: { id: string; drink_id: string }) => void open.set(version.drink_id, version.id);
 
 class DrinkView extends LitElement {
-  static properties = { app: { attribute: false }, drinkId: { attribute: false }, _version: { state: true }, _other: { state: true } };
+  static properties = { app: { attribute: false }, drinkId: { attribute: false }, _version: { state: true }, _other: { state: true }, _busy: { state: true } };
   app!: App;
   drinkId = "";
   _version = "";
   /** The version shown beside it. */
   _other = "";
+  _busy = false;
 
   protected willUpdate(changed: PropertyValues) {
     if (!changed.has("drinkId")) return;
@@ -40,7 +44,7 @@ class DrinkView extends LitElement {
   }
 
   render() {
-    const { book, canEdit, data, ready } = this.app;
+    const { book, canEdit, data, log, ready } = this.app;
     const drink = book.drink(this.drinkId);
     if (!drink) return html`<div class="card"><p class="muted">${t("drinks.gone")}</p></div>`;
     const version = drink.versions.find((one) => one.id === this._version) ?? drink.house;
@@ -52,6 +56,7 @@ class DrinkView extends LitElement {
     const units = data.settings.units;
     const base = book.version(version.based_on);
     const changes = base ? differences(base, version, book, units) : [];
+    const favourite = data.favourites.includes(drink.id);
     const make = toPath("drinks", "make", version.id);
     // Not the name it already has here: a Glühwein is "also called" that only in English.
     const also = drink.aliases.filter((alias) => alias.localeCompare(drink.name, undefined, { sensitivity: "base" }) !== 0);
@@ -61,7 +66,16 @@ class DrinkView extends LitElement {
         ? html`<div class="card note"><p>${t("drinks.hiddenNote")}</p>${canEdit ? html`<button class="primary" @click=${() => this.hide(drink, false)}>${t("drinks.show")}</button>` : nothing}</div>`
         : nothing}
       <div class="card">
-        <h2>${drink.name}</h2>
+        <div class="name">
+          <h2>${drink.name}</h2>
+          ${canEdit
+            ? html`<button class="heart" aria-label=${t("drinks.favourite")} aria-pressed=${favourite} @click=${() => this.app.run(api.setFavourite(this.app.hass, drink.id, !favourite))}>
+                <ha-icon icon=${favourite ? "mdi:heart" : "mdi:heart-outline"}></ha-icon>
+              </button>`
+            : favourite
+              ? html`<ha-icon icon="mdi:heart"></ha-icon>`
+              : nothing}
+        </div>
         <p class="muted">${[...drink.families.map((one) => t(`family.${one}` as Key)), ...drink.occasions.map((one) => t(`occasion.${one}` as Key))].join(" · ")}</p>
         ${also.length ? html`<p class="muted">${t("drinks.alsoCalled", { names: also.join(", ") })}</p>` : nothing}
         ${riffOf ? html`<p class="muted">${t("drinks.riffOf")} ${this.link(riffOf)}</p>` : nothing}
@@ -74,6 +88,9 @@ class DrinkView extends LitElement {
                 </button>`,
               )}
             </div>`
+          : nothing}
+        ${canEdit || drink.photo_ids.length
+          ? html`<swizzle-photos .app=${this.app} .of=${"drink"} .idOf=${drink.id} .ids=${drink.photo_ids} .can=${canEdit}></swizzle-photos>`
           : nothing}
       </div>
 
@@ -93,6 +110,7 @@ class DrinkView extends LitElement {
         </div>
         <div class="actions main">
           <a class="button primary" href=${make} @click=${(ev: MouseEvent) => follow(ev, make)}><ha-icon icon="mdi:glass-cocktail"></ha-icon>${t("drinks.make")}</a>
+          <button ?disabled=${this._busy} @click=${() => this.made(version, choice)}><ha-icon icon="mdi:check"></ha-icon>${t("log.madeIt")}</button>
           ${canEdit
             ? html`<button aria-pressed=${!!want} @click=${() => this.toggleWant(drink)}><ha-icon icon=${want ? "mdi:bookmark" : "mdi:bookmark-outline"}></ha-icon>${t(want ? "want.listed" : "want.title")}</button>`
             : want
@@ -119,6 +137,8 @@ class DrinkView extends LitElement {
           : nothing}
       </div>
 
+      ${pastPours(this.app, log.ofDrink(drink.id), `drink:${drink.id}`, showInLog)}
+
       ${drink.versions.length > 1 ? this.compare(drink, version) : nothing}
 
       ${canEdit
@@ -136,6 +156,12 @@ class DrinkView extends LitElement {
           </div>`
         : nothing}
     `;
+  }
+
+  private async made(version: Version, choice: string) {
+    this._busy = true;
+    await logDrink(this.app, version, choice);
+    this._busy = false;
   }
 
   private link(drink: Drink) {
@@ -218,8 +244,33 @@ class DrinkView extends LitElement {
   static styles = [
     shared,
     recipeStyles,
+    listStyles,
     stateStyles,
+    pourStyles,
     css`
+      .name {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .name h2 {
+        flex: 1;
+        min-width: 0;
+      }
+      .heart {
+        flex: none;
+        width: 44px;
+        min-height: 44px;
+        margin: -8px -8px 0 0;
+        padding: 0;
+        border: 0;
+      }
+      .heart ha-icon {
+        --mdc-icon-size: 24px;
+      }
+      swizzle-photos {
+        margin-top: 12px;
+      }
       p {
         margin: 0 0 4px;
       }

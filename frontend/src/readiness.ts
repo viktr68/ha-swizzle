@@ -4,7 +4,8 @@
 import { STATES, type Bar, type Fetch, type LineMatch, type Match, type Matches, type Served, type SwizzleData, type Want } from "./api.ts";
 import { language, t, type Key } from "./i18n/index.ts";
 import { ALL, inUse, itemName, pickBarInUse, type Catalog } from "./model.ts";
-import { listOf, type Cookbook, type Drink, type Version } from "./recipes.ts";
+import { amountText, listOf, type Cookbook, type Drink, type Version } from "./recipes.ts";
+import { fromMl } from "./units.ts";
 
 /** A version as it is at a bar. */
 export interface Found {
@@ -98,6 +99,10 @@ export class Readiness {
       return t(`made.${how ?? "other"}` as Key, { from: listOf(names), a: names[0], b: names[1] });
     };
     if (found.how === "missing") return found.buy === asked ? t("ready.missing") : t("ready.missingBuy", { name: this.catalog.inline(found.buy) });
+    if (found.how === "not_enough") {
+      const unit = this.data.settings.units;
+      return t("ready.notEnough", { left: amountText({ amount: fromMl(found.left, unit), unit }) });
+    }
     if (found.how === "made") return made(found.made);
     if (found.how === "other_bottle") return t("ready.instead", { name: this.thing({ ingredient_id: "", item_id: found.item_id }) });
     return [this.from(found.fetch), found.made ? made(found.made) : ""].filter(Boolean).join(" · ");

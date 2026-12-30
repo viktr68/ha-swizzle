@@ -11,6 +11,7 @@ import { drawGlass } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { ALL } from "./model";
 import { follow, toPath } from "./nav";
+import { logServed, usualServing } from "./pour-parts";
 import type { OnOffer } from "./readiness";
 import type { Drink } from "./recipes";
 import { shared } from "./styles";
@@ -67,7 +68,7 @@ class TonightView extends LitElement {
     const wanted = data.wants.filter((want) => !want.done_on).length;
     const want = toPath("drinks", "want");
     // The filters are about drinks; without alcohol, a soda fits too.
-    const served = ready.served(choice).filter(({ group }) => !filtered || (group === "soft" && this._filters.family === "non_alcoholic" && !this._filters.spirit && this._filters.strong !== "strong"));
+    const served = ready.served(choice).filter(({ group }) => !filtered || (group === "soft" && this._filters.family === "non_alcoholic" && !this._filters.spirit && !this._filters.favourite && !this._filters.unmade && this._filters.strong !== "strong"));
     const empty = !data.items.some((item) => !data.bars.find((bar) => bar.id === item.bar_id)?.away);
     return html`
       ${ready.used.length > 1
@@ -113,7 +114,7 @@ class TonightView extends LitElement {
       ${served.map(
         ({ group, items }) => html`<details class="card list" ?open=${!this._closed.has(group)} @toggle=${(ev: Event) => this.toggle(group, (ev.target as HTMLDetailsElement).open)}>
           <summary>${t(`served.${group}`)} <span class="muted">${items.length}</span></summary>
-          ${items.map((item) => this.offer(item))}
+          ${items.map((item) => this.offer(item, choice))}
         </details>`,
       )}
     `;
@@ -128,12 +129,17 @@ class TonightView extends LitElement {
     </div>`;
   }
 
-  private offer({ id, name, about, glass }: OnOffer) {
+  private offer({ id, name, about, glass }: OnOffer, choice: string) {
     const inside = html`<span class="pic">${drawGlass(glass, 56)}</span>
       <span class="what"><span>${name}</span>${about ? html`<span class="muted">${about}</span>` : nothing}</span>`;
     if (!id) return html`<div class="row">${inside}</div>`;
     const path = toPath("bar", "item", id);
-    return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${inside}</a>`;
+    const item = this.app.data.items.find((one) => one.id === id)!;
+    const serving = usualServing(this.app, item);
+    return html`<div class="offer">
+      <a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${inside}</a>
+      <button aria-label=${t(serving === "bottle" ? "log.logBottleOf" : "log.logGlassOf", { name })} @click=${() => logServed(this.app, item, choice, serving, false)}>${t("log.log")}</button>
+    </div>`;
   }
 
   static styles = [
@@ -152,6 +158,19 @@ class TonightView extends LitElement {
       }
       p {
         margin: 0;
+      }
+      .offer {
+        display: flex;
+        align-items: center;
+        border-top: 1px solid var(--divider-color);
+      }
+      .offer .row {
+        flex: 1;
+        min-width: 0;
+      }
+      .offer button {
+        flex: none;
+        margin-inline-end: 12px;
       }
       .inside {
         padding: 0 16px 12px;
