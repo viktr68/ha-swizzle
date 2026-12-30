@@ -15,4 +15,5 @@ export default {
   anyStrength: "Strong and light",
   strong: "Strong, {percent}% and up",
   light: "Light, under {percent}%",
+  notEnough: "not enough: {left} left",
 };

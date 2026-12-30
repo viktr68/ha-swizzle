@@ -16,6 +16,7 @@ export default {
   anyStrength: "Starka och lätta",
   strong: "Starka, från {percent} %",
   light: "Lätta, under {percent} %",
+  notEnough: "räcker inte: {left} kvar",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

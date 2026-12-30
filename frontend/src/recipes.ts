@@ -23,6 +23,7 @@ export interface Drink {
   riff_of: string | null;
   builtin: boolean;
   hidden: boolean;
+  photo_ids: string[];
   /** The house version first, then the built-in ones, then the household's, oldest first. */
   versions: Version[];
   house: Version;
@@ -34,6 +35,8 @@ export class Cookbook {
   readonly lists: Lists;
   readonly catalog: Catalog;
   private data: SwizzleData;
+  /** The drinks somebody in the household has made. */
+  private made: Set<string | null>;
   private byId = new Map<string, Drink>();
   private versions = new Map<string, Version>();
   private glasses: Map<string, Glass>;
@@ -42,6 +45,7 @@ export class Cookbook {
     this.catalog = catalog;
     this.lists = builtin.lists;
     this.data = data;
+    this.made = new Set(data.pours.map((pour) => pour.drink_id));
     this.glasses = new Map(builtin.lists.glasses.map((glass) => [glass.id, glass]));
     const overrides = new Map(data.drink_overrides.map((one) => [one.id, one]));
     const versions: Version[] = [
@@ -67,6 +71,7 @@ export class Cookbook {
         riff_of: raw.riff_of,
         builtin: raw.name == null,
         hidden: override?.hidden ?? false,
+        photo_ids: (raw.name == null ? override?.photo_ids : raw.photo_ids) ?? [],
         versions: [house, ...own.filter((version) => version !== house)],
         house,
       });
@@ -91,10 +96,12 @@ export class Cookbook {
   }
 
   /** Drinks for what was typed, by name, other name or ingredient, and for the filters. By name when nothing was typed. */
-  search(typed: string, { family = "", spirit = "", strong = "" } = {}): Drink[] {
+  search(typed: string, { family = "", spirit = "", strong = "", favourite = false, unmade = false } = {}): Drink[] {
     const fits = this.drinks.filter(
       (drink) =>
         !drink.hidden &&
+        (!favourite || this.data.favourites.includes(drink.id)) &&
+        (!unmade || !this.made.has(drink.id)) &&
         (!family || drink.families.includes(family)) &&
         (!spirit || this.spirits(drink).some((one) => one.id === spirit)) &&
         (!strong || drink.versions.some((version) => strongOrLight(version, this) === strong)),

@@ -187,7 +187,8 @@ export const recipeStyles = css`
     font-size: 14px;
     color: var(--secondary-text-color);
   }
-  .lines .atbar.missing {
+  .lines .atbar.missing,
+  .lines .atbar.not_enough {
     color: var(--error-color, #db4437);
   }
   .steps {

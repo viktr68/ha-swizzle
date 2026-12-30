@@ -7,9 +7,11 @@ import type { App } from "./app";
 import { define } from "./define";
 import { rememberBar, rememberedBar, rememberedGroup, rememberGroup } from "./device.ts";
 import { language, t, type Key } from "./i18n/index.ts";
-import { ALL, groupItems, inUse, isPast, itemName, pickBar, sectionsFor, type Section } from "./model";
+import { ALL, groupItems, inUse, isPast, itemName, pickBar, sectionsFor, stock, type Section } from "./model";
 import { follow, toPath } from "./nav";
+import { amountText } from "./recipes";
 import { shared } from "./styles";
+import { fromMl } from "./units";
 
 export const showDate = (day: string): string =>
   new Date(`${day}T12:00:00`).toLocaleDateString(language(), { day: "numeric", month: "short", year: "numeric" });
@@ -119,6 +121,7 @@ class BarView extends LitElement {
     const about = [
       item.label ? catalog.name(item.ingredient_id) : "",
       item.count ? t("bar.count", { count: item.count }) : "",
+      item.remaining_ml && item.status !== "out" ? t("bar.left", { amount: this.amount(item.remaining_ml) }) : "",
       item.spares && item.status !== "out" ? t("bar.spares", { count: item.spares }) : "",
       item.opened_on && item.status !== "out" ? t("bar.opened", { date: showDate(item.opened_on) }) : "",
       item.best_before && item.status !== "out" && !isPast(item) ? t("bar.bestBefore", { date: showDate(item.best_before) }) : "",
@@ -145,14 +148,18 @@ class BarView extends LitElement {
     </div>`;
   }
 
+  private amount(ml: number): string {
+    const unit = this.app.data.settings.units;
+    return amountText({ amount: fromMl(ml, unit), unit });
+  }
+
   private async setStatus(item: Item, status: Status) {
     if (item.status === status) return;
     const { hass, catalog, run, say } = this.app;
-    const { status: was, count, bought_on, opened_on, best_before } = item;
     if (!(await run(api.setStatus(hass, item.id, status)))) return;
-    // A slip of the thumb loses nothing: undo puts the count and the dates back too.
+    // A slip of the thumb loses nothing: undo puts the count, the amount and the dates back too.
     say(t("bar.statusSet", { name: itemName(item, catalog), status: t(`bar.${status}`) }), () =>
-      run(api.saveItem(hass, item.id, { status: was, count, bought_on, opened_on, best_before })),
+      run(api.saveItem(hass, item.id, stock(item))),
     );
   }
 

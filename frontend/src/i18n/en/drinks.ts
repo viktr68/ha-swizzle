@@ -31,4 +31,7 @@ export default {
   show: "Show again",
   isHidden: "{name} is hidden",
   hiddenNote: "This drink is hidden from the list.",
+  favourite: "Favourite",
+  favourites: "Favourites",
+  unmade: "Not made yet",
 };

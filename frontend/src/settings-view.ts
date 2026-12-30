@@ -1,18 +1,21 @@
 // The Settings tab: bars, places, and the user's own ingredients.
 
 import { LitElement, html, css, nothing } from "lit";
-import { api, MEASURES, type Bar, type Place } from "./api";
+import { api, GLASSES, MEASURES, WEIGHTS, type Bar, type Place } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import "./delete-button";
 import { t } from "./i18n/index.ts";
 import { inUse } from "./model";
 import { shared } from "./styles";
+import { parseAmount, showNumber, toMl, toStep } from "./units";
 
 /** Icons for a bar. A short list: what a home bar looks like, inside and out. */
 const ICONS = ["glass-cocktail", "cart", "glass-wine", "beer", "bottle-wine", "cupboard", "fridge", "sofa", "grill", "umbrella-beach", "pool", "home"].map((name) => `mdi:${name}`);
 
 const NEW = "new";
+/** What a scale can say, as scale.py reads it. */
+const SCALE_UNITS = ["g", "kg", "oz", "lb"];
 
 class SettingsView extends LitElement {
   static properties = { app: { attribute: false }, _open: { state: true }, _icon: { state: true } };
@@ -38,10 +41,11 @@ class SettingsView extends LitElement {
         <p class="muted">${t("settings.unitsHint")}</p>
         <div class="choices" role="group" aria-label=${t("settings.units")}>
           ${MEASURES.map(
-            (unit) => html`<button aria-pressed=${data.settings.units === unit} ?disabled=${!canEdit} @click=${() => this.app.run(api.saveUnits(this.app.hass, unit))}>${unit}</button>`,
+            (unit) => html`<button aria-pressed=${data.settings.units === unit} ?disabled=${!canEdit} @click=${() => this.app.run(api.saveSettings(this.app.hass, { units: unit }))}>${unit}</button>`,
           )}
         </div>
       </section>
+      ${this.measuring()}
       <section class="card">
         <h2>${t("settings.places")}</h2>
         <p class="muted">${t("settings.placesHint")}</p>
@@ -73,6 +77,51 @@ class SettingsView extends LitElement {
         )}
       </section>
     `;
+  }
+
+  /** Only for those who keep track of how much is left (SPEC §6a), so folded away until then. */
+  private measuring() {
+    const { data, hass, canEdit, run } = this.app;
+    const { weights, scale, glass_ml, units } = data.settings;
+    const states = Object.entries(hass.states ?? {});
+    const name = (id: string) => String(states.find(([one]) => one === id)?.[1].attributes.friendly_name ?? id);
+    const scales = states
+      .filter(([id, { attributes }]) => id.startsWith("sensor.") && (attributes.device_class === "weight" || (!attributes.device_class && SCALE_UNITS.includes(String(attributes.unit_of_measurement)))))
+      .map(([id]) => id);
+    if (scale && !scales.includes(scale)) scales.unshift(scale);
+    return html`<details class="card" ?open=${!!scale || Object.keys(data.weighing).length > 0}>
+      <summary>${t("settings.amounts")}</summary>
+      <p class="muted">${t("settings.amountsHint")}</p>
+      <div class="field">${t("settings.weights")}
+        <div class="choices" role="group" aria-label=${t("settings.weights")}>
+          ${WEIGHTS.map((unit) => html`<button aria-pressed=${weights === unit} ?disabled=${!canEdit} @click=${() => run(api.saveSettings(hass, { weights: unit }))}>${t(`settings.weight_${unit}`)}</button>`)}
+        </div>
+      </div>
+      <label>${t("settings.scale")}
+        <select ?disabled=${!canEdit} @change=${(ev: Event) => run(api.saveSettings(hass, { scale: (ev.target as HTMLSelectElement).value || null }))}>
+          <option value="" ?selected=${!scale}>${t("common.none")}</option>
+          ${scales.map((id) => html`<option value=${id} ?selected=${id === scale}>${name(id)}</option>`)}
+        </select>
+        <span class="hint">${t(scales.length ? "settings.scaleHint" : "settings.scaleNone")}</span>
+      </label>
+      <div class="field">${t("settings.glasses", { unit: units })}
+        <div class="pair glasses">
+          ${GLASSES.map(
+            (glass) => html`<label>${t(`settings.glass_${glass}`)}
+              <input inputmode="decimal" autocomplete="off" ?disabled=${!canEdit} .value=${showNumber(toStep(glass_ml[glass], units), "ml")} @change=${(ev: Event) => this.saveGlass(glass, ev.target as HTMLInputElement)} />
+            </label>`,
+          )}
+        </div>
+      </div>
+    </details>`;
+  }
+
+  private async saveGlass(glass: (typeof GLASSES)[number], input: HTMLInputElement) {
+    const { data, hass, run } = this.app;
+    const { units, glass_ml } = data.settings;
+    const typed = parseAmount(input.value);
+    const saved = typed !== undefined && (await run(api.saveSettings(hass, { glass_ml: { [glass]: toMl(typed, units) } }))) !== undefined;
+    if (!saved) input.value = showNumber(toStep(glass_ml[glass], units), "ml");
   }
 
   private bar(bar: Bar) {
@@ -162,6 +211,18 @@ class SettingsView extends LitElement {
     css`
       .muted {
         margin: 0 0 12px;
+      }
+      summary {
+        font-size: 20px;
+        font-weight: 500;
+        min-height: 32px;
+        cursor: pointer;
+      }
+      details .muted {
+        margin-top: 4px;
+      }
+      .glasses {
+        margin-top: 8px;
       }
       ha-icon {
         --mdc-icon-size: 22px;

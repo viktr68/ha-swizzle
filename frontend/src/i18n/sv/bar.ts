@@ -29,6 +29,7 @@ export default {
   bringBack: "Ta fram den",
   broughtBack: "{name} är tillbaka. Se efter vad som fortfarande är bra.",
   items: { one: "{count} sak", other: "{count} saker" },
+  left: "{amount} kvar",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */
