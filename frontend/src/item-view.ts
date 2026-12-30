@@ -8,7 +8,7 @@ import { define } from "./define";
 import "./delete-button";
 import { rememberedBar } from "./device.ts";
 import { listStyles } from "./drink-parts";
-import { drawGlass } from "./glass-view";
+import { showGlass } from "./glass-view";
 import { beginText, reason } from "./freshness.ts";
 import { t } from "./i18n/index.ts";
 import { keepsFields, keepsFrom } from "./keeps";
@@ -191,7 +191,7 @@ class ItemView extends LitElement {
     const glass = this._glass || usual;
     const standIn = book.standIn(glass);
     return html`<div class="glassfield">
-        ${drawGlass(glass, 120)}
+        ${showGlass(glass, 120)}
         <label>${t("item.glass")}
           <select name="glass" @change=${(ev: Event) => (this._glass = (ev.target as HTMLSelectElement).value)}>
             <option value="" ?selected=${!this._glass}>${t("item.glassAuto", { glass: book.glassName(usual) })}</option>
@@ -335,8 +335,7 @@ class ItemView extends LitElement {
         align-items: flex-end;
         gap: 12px;
       }
-      .glassfield svg {
-        flex: none;
+      .glassfield img {
         margin-bottom: 14px;
       }
       .glassfield label {

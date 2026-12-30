@@ -110,7 +110,7 @@ class DrinkView extends LitElement {
                   <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, units, 1, { ready, found: found.match.garnish })}</ul>`
               : nothing}
           </div>
-          ${glassBlock(version, book, 150)}
+          ${glassBlock(version, book, 120)}
         </div>
         ${canEdit || version.photo_ids.length || borrowed
           ? html`<swizzle-photos

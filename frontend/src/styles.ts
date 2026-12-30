@@ -222,7 +222,7 @@ export const recipeStyles = css`
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    gap: 4px;
     max-width: 120px;
     text-align: center;
     font-size: 15px;

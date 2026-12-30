@@ -34,12 +34,16 @@ await Promise.all(
 // A language that was removed leaves no file behind.
 for (const file of readdirSync(`${outdir}languages`)) if (!(file.replace(/\.js$/, "") in hashes)) rmSync(`${outdir}languages/${file}`);
 
+// The pictures of the glasses lie beside the bundles. By their hash a browser knows a new one from the one it kept.
+const pictures = {};
+for (const file of readdirSync(`${outdir}glasses`).sort()) pictures[file.replace(/\.webp$/, "")] = createHash("sha256").update(readFileSync(`${outdir}glasses/${file}`)).digest("hex").slice(0, 8);
+
 const bundles = {
   ...options,
   entryPoints: [`${here}src/swizzle-panel.ts`, `${here}src/swizzle-card.ts`],
   outdir,
   // In a fixed order, so the same source always builds the same bundle.
-  define: { __LANGUAGE_FILES__: JSON.stringify(Object.fromEntries(Object.entries(hashes).sort())) },
+  define: { __LANGUAGE_FILES__: JSON.stringify(Object.fromEntries(Object.entries(hashes).sort())), __GLASS_FILES__: JSON.stringify(pictures) },
 };
 if (watch) await (await context(bundles)).watch();
 else await build(bundles);

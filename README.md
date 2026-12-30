@@ -35,7 +35,7 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 - **Tonight**: what you can make at the bar you stand at, what needs a bottle from another bar, and what is one purchase away. Beer, wine and soft drinks too.
 - **Shopping**: what has run out, and which purchase would open up the most drinks. Pick a to-do list in Settings, and you can add things to it with one tap.
 - **Want to make**: drinks to try. Swizzle tells you when you can make one.
-- **Drinks**: search by name or ingredient. Each drink has one or more versions, with the glass drawn and the steps written out.
+- **Drinks**: search by name or ingredient. Each drink has one or more versions, with a picture of the glass and the steps written out.
 - **Your own version**: change anything in a recipe and save it as a version of your own. The original stays, and Swizzle shows what differs. Every version can have its own photos, the built-in ones too.
 - **Make**: the recipe in large type for a phone or tablet at the bar, for one or several drinks, in ml, cl or oz.
 - **Bar**: have, low or out for everything you keep at home, in one or more bars.
@@ -129,6 +129,10 @@ npm test
 ## Related
 
 [Vitola](https://github.com/viktr68/ha-vitola), a cigar humidor and tasting journal for Home Assistant, is Swizzle's sibling. The two are separate integrations and share no code at run time.
+
+## Pictures
+
+The pictures of the glasses were made with an AI image generator (Google Gemini) for Swizzle. The drawings of them are Swizzle's own.
 
 ## License
 

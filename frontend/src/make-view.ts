@@ -54,7 +54,7 @@ class MakeView extends LitElement {
         <div class="top">
           <ul class="lines">${lineRows(version.lines, book, measure, this._times, { ready, found: match.lines })}</ul>
           <div class="side">
-            ${glassBlock(version, book, 190)}
+            ${glassBlock(version, book, 160)}
             <span>${t(`ice.${version.ice}` as Key)}</span>
           </div>
         </div>
@@ -197,13 +197,16 @@ class MakeView extends LitElement {
         white-space: pre-wrap;
         overflow-wrap: anywhere;
       }
+      .glassblock {
+        max-width: 160px;
+      }
       @media (max-width: 420px) {
         .glassblock {
           max-width: 112px;
         }
-        .glassblock svg {
-          width: 104px;
-          height: 170px;
+        .glassblock img {
+          width: 112px;
+          height: 112px;
         }
       }
       @media (min-width: 700px) {

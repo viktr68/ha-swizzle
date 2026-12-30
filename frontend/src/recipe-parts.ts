@@ -2,7 +2,7 @@
 
 import { html, nothing } from "lit";
 import type { LineMatch, Measure } from "./api";
-import { drawGlass } from "./glass-view";
+import { showGlass } from "./glass-view";
 import { t, type Key } from "./i18n/index.ts";
 import type { Readiness } from "./readiness";
 import { amountText, lineName, OTHER, type Cookbook, type Version } from "./recipes";
@@ -40,11 +40,11 @@ export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times 
   });
 }
 
-/** The glass, drawn and named, with what to use when there is none at home. */
-export function glassBlock(version: Version, book: Cookbook, height: number) {
+/** The glass, shown and named, with what to use when there is none at home. */
+export function glassBlock(version: Version, book: Cookbook, side: number) {
   const standIn = book.standIn(version.glass);
   return html`<div class="glassblock">
-    ${drawGlass(version.glass, height)}
+    ${showGlass(version.glass, side)}
     <span>${book.glassName(version.glass, version.glass_text)}</span>
     ${standIn ? html`<span class="about">${t("recipe.standIn", { glass: book.glassName(standIn) })}</span>` : nothing}
   </div>`;

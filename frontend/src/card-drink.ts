@@ -55,7 +55,7 @@ class DrinkCard extends SwizzleCard<DrinkConfig> {
           ${stateLine(home, found, choice)}
           ${pastLine(home, found)}
         </div>
-        ${glassBlock(version, book, 84)}
+        ${glassBlock(version, book, 88)}
       </div>
       ${on(this._config!.show_ingredients)
         ? html`<ul class="lines">${lineRows(version.lines, book, measure)}</ul>
@@ -74,7 +74,10 @@ class DrinkCard extends SwizzleCard<DrinkConfig> {
     SwizzleCard.styles,
     css`
       swizzle-photo {
-        height: 200px;
+        /* Wide enough for a photo taken upright to keep its glass. */
+        aspect-ratio: 4 / 3;
+        max-height: 340px;
+        width: 100%;
         margin-bottom: 12px;
       }
       .top {

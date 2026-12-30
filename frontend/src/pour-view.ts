@@ -7,7 +7,7 @@ import type { App } from "./app";
 import { showDate } from "./freshness.ts";
 import { define } from "./define";
 import "./delete-button";
-import { drawGlass } from "./glass-view";
+import { showGlass } from "./glass-view";
 import { language, t } from "./i18n/index.ts";
 import { dayOf, fromField, toField } from "./log";
 import { itemName } from "./model";
@@ -46,7 +46,7 @@ class PourView extends LitElement {
             <p class="muted">${[log.versionName(pour), thing?.label ? this.app.catalog.name(thing.ingredient_id) : "", thing?.producer].filter(Boolean).join(" · ")}</p>
             <p class="muted">${facts.filter(Boolean).join(" · ")}</p>
           </div>
-          ${drawGlass(log.glass(pour), 90)}
+          ${showGlass(log.glass(pour), 96)}
         </div>
         ${can && me
           ? html`<h3>${t("log.yourRating")}</h3>
@@ -197,9 +197,6 @@ class PourView extends LitElement {
       .top > :first-child {
         flex: 1;
         min-width: 0;
-      }
-      .top svg {
-        flex: none;
       }
       h2 a {
         color: inherit;

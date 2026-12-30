@@ -7,7 +7,7 @@ import { api, type DrinkFields, type Line, type Pour, type VersionFields } from 
 import type { App } from "./app";
 import { define } from "./define";
 import { openVersion } from "./drink-view";
-import { drawGlass } from "./glass-view";
+import { showGlass } from "./glass-view";
 import { t, type Key } from "./i18n/index.ts";
 import { chosen, ingredientOptions } from "./ingredient-select";
 import { fold, itemName, type Ingredient } from "./model";
@@ -176,7 +176,7 @@ class RecipeForm extends LitElement {
       ${this.mode === "change" ? nothing : html`<div class="card">
         <div class="pair">${select("method", book.lists.methods, t("recipe.method"))}${select("ice", book.lists.ice, t("recipe.ice"))}</div>
         <div class="glassfield">
-          ${drawGlass(fields.glass, 80)}
+          ${showGlass(fields.glass, 96)}
           <label>${t("recipe.glass")}
             <select @change=${(ev: Event) => this.put({ glass: (ev.target as HTMLSelectElement).value })}>${glassOptions(book, fields.glass)}</select>
           </label>
@@ -495,8 +495,7 @@ class RecipeForm extends LitElement {
         align-items: flex-end;
         gap: 12px;
       }
-      .glassfield svg {
-        flex: none;
+      .glassfield img {
         margin-bottom: 14px;
       }
       .glassfield label {
