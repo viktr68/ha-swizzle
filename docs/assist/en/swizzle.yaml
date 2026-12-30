@@ -14,7 +14,7 @@ intents:
           - "what (drinks|cocktails) can (I|we) make [now|right now|tonight]"
           - "(what|which) (drink|cocktail) can (I|we) make [now|right now|tonight]"
           - "what can (I|we) (drink|mix) [now|right now|tonight]"
-          - "what can (I|we) make at the bar [now|right now|tonight]"
+          - "what can (I|we) make [at the bar] [now|right now|tonight]"
           - "what (drinks|cocktails) can (I|we) make at {swizzle_bar:bar}"
           - "what [drinks|cocktails] can (I|we) make with {swizzle_thing:ingredient}"
   SwizzleHowToMake:

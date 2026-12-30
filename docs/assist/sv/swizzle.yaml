@@ -15,6 +15,7 @@ intents:
           - "vilken drink kan (jag|vi|man) (göra|blanda) [nu|just nu|ikväll|i kväll]"
           - "vad kan (jag|vi) (dricka|blanda) [nu|just nu|ikväll|i kväll]"
           - "vad kan (jag|vi|man) göra i baren [nu|just nu|ikväll|i kväll]"
+          - "vad kan (jag|vi|man) göra för drinkar [nu|just nu|ikväll|i kväll]"
           - "(vad|vilka) [för] drinkar kan (jag|vi|man) (göra|blanda) i {swizzle_bar:bar}"
           - "(vad|vilka drinkar|vad för drinkar) kan (jag|vi|man) (göra|blanda) med {swizzle_thing:ingredient}"
   SwizzleHowToMake:

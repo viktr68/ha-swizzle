@@ -34,7 +34,7 @@ var u={"panel-sv":"ce28dd8541b4"};await Promise.race([customElements.whenDefined
       font-weight: 500;
       color: var(--secondary-text-color);
     }
-    h3:first-of-type {
+    h2 + h3 {
       margin-top: 0;
     }
     p {
@@ -480,7 +480,7 @@ var u={"panel-sv":"ce28dd8541b4"};await Promise.race([customElements.whenDefined
     text-align: center;
     font-size: 15px;
   }
-`;var nt=class extends M{static{this.getConfigElement=()=>document.createElement("swizzle-drink-card-editor")}static{this.getStubConfig=()=>({drink:"negroni"})}getCardSize(){return 5}drink(e){return this._config.drink?e.book.drink(this._config.drink):void 0}heading(e){let t=this.drink(e);return{title:t?.name??h("card.drinkName"),path:t?S("drinks","drink",t.id):S("drinks")}}body(e,t){let{book:n,data:r,ready:s}=e,a=this.drink(e);if(!a)return g`<p class="muted">${h(this._config.drink?"card.drinkGone":"card.drinkPick")}</p>`;let o=a.versions.find(f=>f.id===this._config.version)??a.house,d=s.version(o.id,t),c=r.settings.units,p=S("drinks","make",o.id),l=Ti(o,n);return g`
+`;var nt=class extends M{static{this.getConfigElement=()=>document.createElement("swizzle-drink-card-editor")}static{this.getStubConfig=()=>({drink:"negroni"})}getCardSize(){return 5}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}drink(e){return this._config.drink?e.book.drink(this._config.drink):void 0}heading(e){let t=this.drink(e);return{title:t?.name??h("card.drinkName"),path:t?S("drinks","drink",t.id):S("drinks")}}body(e,t){let{book:n,data:r,ready:s}=e,a=this.drink(e);if(!a)return g`<p class="muted">${h(this._config.drink?"card.drinkGone":"card.drinkPick")}</p>`;let o=a.versions.find(f=>f.id===this._config.version)??a.house,d=s.version(o.id,t),c=r.settings.units,p=S("drinks","make",o.id),l=Ti(o,n);return g`
       <div class="top">
         <div class="about-it">
           ${a.versions.length>1?g`<div class="muted">${o.name}</div>`:m}
@@ -496,14 +496,18 @@ var u={"panel-sv":"ce28dd8541b4"};await Promise.race([customElements.whenDefined
     `}static{this.styles=[Wi,Ii,M.styles,x`
       .top {
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
-        gap: 12px;
+        gap: 8px 12px;
       }
       .about-it {
-        min-width: 0;
+        flex: 1 1 130px;
         display: flex;
         flex-direction: column;
         gap: 4px;
+      }
+      .lines .amount {
+        flex-basis: 64px;
       }
       .make {
         display: inline-flex;

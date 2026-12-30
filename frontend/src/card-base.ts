@@ -232,7 +232,7 @@ export abstract class SwizzleCard<C extends CardConfig> extends OnHome<C> {
       font-weight: 500;
       color: var(--secondary-text-color);
     }
-    h3:first-of-type {
+    h2 + h3 {
       margin-top: 0;
     }
     p {

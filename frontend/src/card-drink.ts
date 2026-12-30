@@ -20,6 +20,11 @@ class DrinkCard extends SwizzleCard<DrinkConfig> {
     return 5;
   }
 
+  /** A recipe needs the width: beside another card its lines break in the middle of words. */
+  getGridOptions() {
+    return { columns: 12, min_columns: 6, rows: "auto" };
+  }
+
   private drink(home: Home): Drink | undefined {
     return this._config!.drink ? home.book.drink(this._config!.drink) : undefined;
   }
@@ -66,14 +71,18 @@ class DrinkCard extends SwizzleCard<DrinkConfig> {
     css`
       .top {
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
-        gap: 12px;
+        gap: 8px 12px;
       }
       .about-it {
-        min-width: 0;
+        flex: 1 1 130px;
         display: flex;
         flex-direction: column;
         gap: 4px;
+      }
+      .lines .amount {
+        flex-basis: 64px;
       }
       .make {
         display: inline-flex;

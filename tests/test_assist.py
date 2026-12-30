@@ -331,6 +331,7 @@ async def test_agents_get_the_intents_as_tools(hass, loaded_entry, ask) -> None:
 
 SAID = {
     "en": [
+        ("what can I make", "At Living room you can make"),
         ("what can I drink tonight", "At Living room you can make"),
         ("what cocktails can we make", "At Living room you can make"),
         ("what can I make with gin", "With gin"),
@@ -348,6 +349,7 @@ SAID = {
     ],
     "sv": [
         ("vad kan vi dricka ikväll", "I Living room kan du göra"),
+        ("vad kan jag göra för drinkar", "I Living room kan du göra"),
         ("vilka drinkar kan jag göra", "I Living room kan du göra"),
         ("vad kan jag göra med gin", "Med gin"),
         ("vilka drinkar kan vi göra i cellar bar", "I Cellar bar"),
