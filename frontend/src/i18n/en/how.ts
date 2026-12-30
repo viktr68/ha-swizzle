@@ -5,4 +5,6 @@ export default {
   muddle: "Muddled",
   float: "Floated on top",
   rim: "On the rim of the glass",
+  drop: "Dropped in, in a shot glass",
+  beside: "Served beside the drink",
 };

@@ -2,7 +2,7 @@
 
 **Home bar, recipes and drink log for Home Assistant.**
 
-> **Status: early.** The Bar, the Drinks, Tonight and Shopping work: Swizzle knows what you have, 119 drinks and your own, what you can make now, and what to buy next. You can't log drinks yet, the Log and Menus screens are empty, and there is no release. What it will do, and in which order, is in [SPEC.md](SPEC.md).
+> **Status: early.** The Bar, the Drinks, Tonight and Shopping work: Swizzle knows what you have, 150 drinks and your own, what you can make now, and what to buy next. You can't log drinks yet, the Log and Menus screens are empty, and there is no release. What it will do, and in which order, is in [SPEC.md](SPEC.md).
 
 Swizzle answers one question at a glance: what can I make right now, and what one purchase would open up the most? It puts three things together:
 

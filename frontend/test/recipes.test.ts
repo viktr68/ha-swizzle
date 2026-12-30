@@ -26,14 +26,14 @@ const names = (drinks: { name: string }[]) => drinks.map((one) => one.name);
 
 test("every built-in drink and word has a text", () => {
   const b = book();
-  assert.equal(b.drinks.length, 119);
+  assert.equal(b.drinks.length, 150);
   for (const drink of b.drinks) {
     assert.notEqual(drink.name, drink.id);
     for (const version of drink.versions) assert.ok(version.name !== classic("negroni").name && version.source!.length > 5);
   }
   const { lists } = builtin;
   const listed: [string[], object][] = [
-    [lists.families, en.family], [lists.methods, en.method], [lists.ice, en.ice], [lists.units, en.unit], [lists.units, en.unitName], [["none", ...lists.hows], en.how],
+    [lists.families, en.family], [lists.occasions, en.occasion], [lists.methods, en.method], [lists.ice, en.ice], [lists.units, en.unit], [lists.units, en.unitName], [["none", ...lists.hows], en.how],
   ];
   for (const [ids, texts] of listed) assert.deepEqual(Object.keys(texts).sort(), [...ids].sort());
 });
@@ -56,13 +56,33 @@ test("a drink is found by its name, another name, or what is in it", () => {
   assert.ok(names(b.search("campari")).includes("Negroni"));
   assert.equal(names(b.search("pina"))[0], "Piña Colada");
   assert.deepEqual(b.search("sidecar"), []);
-  assert.equal(b.search("").length, 118);
+  assert.equal(b.search("").length, 149);
   const without = names(b.search("", { family: "non_alcoholic" }));
-  assert.ok(without.length === 13 && without.includes("Virgin Mojito") && !without.includes("Mojito"), String(without));
+  assert.ok(without.length === 16 && without.includes("Virgin Mojito") && !without.includes("Mojito"), String(without));
+  assert.equal(names(b.search("bucks fizz"))[0], "Mimosa");
+  assert.equal(names(b.search("porto tonico"))[0], "White Port and Tonic");
+  assert.equal(names(b.search("jager bomb"))[0], "Jägerbomb");
   const cognac = names(b.search("", { spirit: "brandy" }));
   assert.ok(cognac.includes("Sazerac") && !cognac.includes("Negroni"));
   setLanguageCode("sv");
   assert.deepEqual(names(book().search("gin and tonic")), ["Gin och tonic"]);
+});
+
+test("a welcome drink is an occasion, not a family: it has both, and a filter of its own", () => {
+  const b = book({ drinks: [{ id: "own", name: "Door Opener", aliases: [], families: ["sour"], occasions: ["welcome"], riff_of: null }], versions: [mine("negroni", { drink_id: "own", based_on: null })] });
+  const welcome = names(b.search("", { occasion: "welcome" }));
+  assert.equal(welcome.length, 33);
+  for (const name of ["Bellini", "Glögg", "Virgin Bellini", "Door Opener"]) assert.ok(welcome.includes(name), name);
+  assert.ok(!welcome.includes("Negroni") && !welcome.includes("Jägerbomb"));
+  assert.deepEqual(b.drink("bellini")!.families, ["spritz"]);
+  assert.deepEqual(names(b.search("", { occasion: "welcome", family: "non_alcoholic" })), ["Alcohol-free Glögg", "Fruit Punch", "Virgin Bellini", "Virgin Hugo"]);
+  assert.deepEqual(names(b.search("", { occasion: "welcome", family: "shot" })), []);
+  // A drink stored before occasions has none.
+  const old = book({ drinks: [{ id: "old", name: "Old", aliases: [], families: [], riff_of: null } as never], versions: [mine("negroni", { drink_id: "old", based_on: null })] });
+  assert.deepEqual(old.drink("old")!.occasions, []);
+  setLanguageCode("sv");
+  assert.equal(names(book().search("välkomst")).length, 0);
+  assert.ok(names(book().search("", { occasion: "welcome" })).includes("Fruktbål"));
 });
 
 test("a riff knows what it is a riff of, and the other way round", () => {
@@ -171,6 +191,48 @@ test("hot drinks warm the glass, floats go last, and a rim comes first", () => {
   assert.ok(!how("margarita").some((step) => step.startsWith("Garnish")));
 });
 
+test("a shot is layered, dropped in, or served with something beside it", () => {
+  assert.deepEqual(how("b_52"), ["Chill the glass.", "Pour coffee liqueur into the glass.", "Float Irish cream and cognac orange liqueur on top: pour it slowly over the back of a spoon."]);
+  assert.deepEqual(how("jagerbomb"), ["Chill the glass.", "Pour energy drink into the glass.", "Pour Jägermeister into a shot glass and drop it into the drink, glass and all."]);
+  assert.deepEqual(how("boilermaker"), ["Chill the glass.", "Pour whiskey into the glass.", "Serve 330 ml beer beside it."]);
+  assert.deepEqual(how("tequila_salt_lime").at(-1), "Serve 1 pinch salt and 1 lime wedge beside it.");
+  assert.equal(how("boilermaker", undefined, 2).at(-1), "Serve 660 ml beer beside it.");
+  // A hot shot is not poured into a chilled glass.
+  assert.deepEqual(how("hot_shot"), ["Pour Galliano into the glass.", "Float coffee and cream on top: pour it slowly over the back of a spoon."]);
+  // What is beside the glass is not in the drink: a Boilermaker is as strong as its whiskey.
+  const b = book();
+  assert.equal(Math.round(strength(b.version("boilermaker.classic")!, b)!), 40);
+  assert.equal(Math.round(strength(b.version("jagerbomb.classic")!, b)!), 9);
+});
+
+test("a pot is heated and strained, a bowl is mixed, and both serve many", () => {
+  assert.deepEqual(how("mulled_wine"), [
+    "Heat red wine, sugar, orange, cinnamon sticks, cloves, and star anise gently in a pot until it steams. Do not let it boil.",
+    "Take the pot off the heat and let it stand for a while, then strain.",
+    "Serve in the glasses.",
+  ]);
+  assert.deepEqual(how("fruit_punch"), [
+    "Mix pineapple juice and orange juice in a bowl or a jug.",
+    "Add lemon-lime soda just before serving.",
+    "Serve in glasses filled with ice.",
+    "Garnish with 3 orange slices, 3 lemon slices, 8 strawberries, and 4 mint sprigs.",
+  ]);
+  assert.equal(book().version("glogg.classic")!.serves, 10);
+  // Heated for one, with nothing whole in it: nothing to strain.
+  const cup = mine("hot_toddy", { method: "heat", lines: [line("milk", 200), line("honey", 1, { unit: "tbsp" })], garnish: [] });
+  assert.deepEqual(how("hot_toddy", cup), ["Heat milk and honey gently in a pot until it steams. Do not let it boil.", "Pour into the glass."]);
+  // One drink built in the glass is still built in the glass.
+  assert.ok(how("negroni", mine("negroni", { serves: 1 }))[0].endsWith("into the glass."));
+  assert.equal(how("negroni", mine("negroni", { serves: 4 }))[0], "Mix gin, Campari, and sweet vermouth in a bowl or a jug.");
+  setLanguageCode("sv");
+  assert.equal(how("fruit_punch")[0], "Blanda ananasjuice och apelsinjuice i en bål eller en kanna.");
+});
+
+test("with nothing under it, the first thing with bubbles is poured, not topped up", () => {
+  assert.deepEqual(how("black_velvet"), ["Chill the glass.", "Pour stout into the glass.", "Top up with sparkling wine.", "Stir gently."]);
+  assert.deepEqual(how("dark_n_stormy").slice(0, 2), ["Fill the glass with ice.", "Top up with ginger beer."]);
+});
+
 test("muddling with nothing marked takes the fruit and the sugar", () => {
   const plain = classic("caipirinha").lines.map((one) => ({ ...one, how: null }));
   assert.deepEqual(how("caipirinha", mine("caipirinha", { lines: plain })).slice(0, 2), ["Muddle limes and sugar gently in the glass.", "Add cachaça."]);
@@ -205,7 +267,7 @@ test("the strength is a fair estimate", () => {
   for (const drink of b.drinks) for (const version of drink.versions) {
     const n = strength(version, b)!;
     if (drink.families.includes("non_alcoholic")) assert.equal(strengthText(version, b), "without alcohol");
-    else assert.ok(n > 4 && n < 40, `${version.id}: ${n}`);
+    else assert.ok(n > 4 && n <= 40, `${version.id}: ${n}`);
   }
 });
 

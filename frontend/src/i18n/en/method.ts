@@ -8,4 +8,5 @@ export default {
   muddle: "Muddled in the glass",
   swizzle: "Swizzled",
   throw: "Thrown",
+  heat: "Heated in a pot",
 };

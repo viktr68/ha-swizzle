@@ -129,6 +129,22 @@ async def test_a_store_from_phase_2_gets_the_want_to_make_list(
     assert set(store.matches["drinks"]) == set(catalog.DRINKS)
 
 
+async def test_a_drink_from_before_occasions_gets_none(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    old = {"id": "d1", "name": "Mine", "aliases": [], "families": ["sour"], "riff_of": None}
+    marked = {**old, "id": "d2", "occasions": ["welcome"]}
+    hass_storage[STORAGE_KEY] = {
+        "version": 1,
+        "minor_version": 4,
+        "key": STORAGE_KEY,
+        "data": {**empty_data(), "drinks": {"d1": old, "d2": marked}},
+    }
+    store = (await _setup(hass)).runtime_data.store
+    assert store.data["drinks"] == {"d1": {**old, "occasions": []}, "d2": marked}
+    assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION == 5
+
+
 async def test_units_follow_home_assistant_until_chosen(
     hass: HomeAssistant, hass_storage: dict[str, Any]
 ) -> None:

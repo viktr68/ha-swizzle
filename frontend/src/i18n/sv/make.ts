@@ -34,6 +34,14 @@ export default {
   strain_one_large: "Sila ner i glaset över en stor isbit.",
   strain_crushed: "Fyll glaset med krossad is och sila ner drinken.",
   float: "Lägg {list} överst: häll sakta över baksidan av en sked.",
+  drop: "Häll {list} i ett shotglas och släpp ner det i drinken, med glas och allt.",
+  beside: "Servera {list} bredvid.",
+  heat: "Värm {list} försiktigt i en kastrull tills det ryker. Låt det inte koka.",
+  steep: "Ta kastrullen från värmen och låt stå en stund, sila sedan.",
+  bowl: "Blanda {list} i en bål eller en kanna.",
+  bowlTop: "Tillsätt {list} strax före servering.",
+  serveMany: "Servera i glasen.",
+  serveManyIce: "Servera i glas fyllda med is.",
   garnish: "Garnera med {list}.",
 } satisfies Translated<typeof en>;
 

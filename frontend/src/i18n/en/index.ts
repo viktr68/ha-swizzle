@@ -17,6 +17,7 @@ import made from "./made.ts";
 import make from "./make.ts";
 import method from "./method.ts";
 import nav from "./nav.ts";
+import occasion from "./occasion.ts";
 import ready from "./ready.ts";
 import recipe from "./recipe.ts";
 import served from "./served.ts";
@@ -28,4 +29,4 @@ import unitName from "./unitName.ts";
 import unitOf from "./unitOf.ts";
 import want from "./want.ts";
 
-export const en = { add, bar, common, diff, drinks, edit, empty, family, glassGroup, how, ice, item, kind, made, make, method, nav, ready, recipe, served, settings, shopping, tonight, unit, unitName, unitOf, want };
+export const en = { add, bar, common, diff, drinks, edit, empty, family, glassGroup, how, ice, item, kind, made, make, method, nav, occasion, ready, recipe, served, settings, shopping, tonight, unit, unitName, unitOf, want };

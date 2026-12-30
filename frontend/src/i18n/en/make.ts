@@ -33,5 +33,13 @@ export default {
   strain_one_large: "Strain into the glass over one large ice cube.",
   strain_crushed: "Fill the glass with crushed ice and strain into it.",
   float: "Float {list} on top: pour it slowly over the back of a spoon.",
+  drop: "Pour {list} into a shot glass and drop it into the drink, glass and all.",
+  beside: "Serve {list} beside it.",
+  heat: "Heat {list} gently in a pot until it steams. Do not let it boil.",
+  steep: "Take the pot off the heat and let it stand for a while, then strain.",
+  bowl: "Mix {list} in a bowl or a jug.",
+  bowlTop: "Add {list} just before serving.",
+  serveMany: "Serve in the glasses.",
+  serveManyIce: "Serve in glasses filled with ice.",
   garnish: "Garnish with {list}.",
 };

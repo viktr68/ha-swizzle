@@ -118,6 +118,8 @@ export interface DrinkFields {
   name: string;
   aliases: string[];
   families: string[];
+  /** When it is served: "welcome" (SPEC §4). Not a family. */
+  occasions: string[];
   riff_of: string | null;
 }
 export interface RawDrink extends Omit<DrinkFields, "name"> {
@@ -135,6 +137,7 @@ export interface Glass {
 /** What a recipe can say, in the order it is shown. */
 export interface Lists {
   families: string[];
+  occasions: string[];
   methods: string[];
   ice: string[];
   units: string[];

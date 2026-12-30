@@ -20,6 +20,7 @@ export interface Drink {
   name: string;
   aliases: string[];
   families: string[];
+  occasions: string[];
   riff_of: string | null;
   builtin: boolean;
   hidden: boolean;
@@ -64,6 +65,7 @@ export class Cookbook {
         name: raw.name ?? nameOf("drinks", raw.id),
         aliases: raw.aliases,
         families: raw.families,
+        occasions: raw.occasions ?? [],
         riff_of: raw.riff_of,
         builtin: raw.name == null,
         hidden: override?.hidden ?? false,
@@ -91,11 +93,12 @@ export class Cookbook {
   }
 
   /** Drinks for what was typed, by name, other name or ingredient, and for the filters. By name when nothing was typed. */
-  search(typed: string, { family = "", spirit = "", strong = "" } = {}): Drink[] {
+  search(typed: string, { family = "", occasion = "", spirit = "", strong = "" } = {}): Drink[] {
     const fits = this.drinks.filter(
       (drink) =>
         !drink.hidden &&
         (!family || drink.families.includes(family)) &&
+        (!occasion || drink.occasions.includes(occasion)) &&
         (!spirit || this.spirits(drink).some((one) => one.id === spirit)) &&
         (!strong || drink.versions.some((version) => strongOrLight(version, this) === strong)),
     );
@@ -226,16 +229,16 @@ export function differences(from: Version, to: Version, book: Cookbook, measure:
 // --- How strong it is ----------------------------------------------------
 
 /** How much water the ice adds, as a part of what goes in: the usual figures, not a measurement. */
-const DILUTION: Record<string, number> = { shake: 0.25, stir: 0.2, throw: 0.2, blend: 0.4, swizzle: 0.35, build: 0.1, muddle: 0.1 };
+const DILUTION: Record<string, number> = { shake: 0.25, stir: 0.2, throw: 0.2, blend: 0.4, swizzle: 0.35, build: 0.1, muddle: 0.1, heat: 0 };
 const ALCOHOLIC = ["spirit", "liqueur", "fortified_wine", "wine", "beer_cider"];
 
-/** The estimated strength in %, or undefined when an ingredient's own isn't known. */
+/** The estimated strength in %, or undefined when an ingredient's own isn't known. Of the drink itself: not of what is served beside it. */
 export function strength(version: Version, book: Cookbook): number | undefined {
   const { catalog } = book;
   let [volume, alcohol] = [0, 0];
   for (const line of version.lines) {
     const kind = catalog.get(line.ingredient_id)?.kind;
-    if (!kind || kind === "fresh" || kind === "pantry" || line.optional) continue;
+    if (!kind || kind === "fresh" || kind === "pantry" || line.optional || line.how === "beside") continue;
     const abv = catalog.abv(line.ingredient_id);
     if (abv === null && ALCOHOLIC.includes(kind)) return undefined;
     const ml = roughMl(line);
@@ -245,7 +248,7 @@ export function strength(version: Version, book: Cookbook): number | undefined {
   if (!volume) return undefined;
   const iced = version.ice !== "none" || ["shake", "stir", "throw", "blend"].includes(version.method);
   // What is topped up afterwards isn't shaken or stirred with the ice.
-  const still = version.lines.filter((line) => !isTop(line, catalog)).reduce((sum, line) => sum + roughMl(line), 0);
+  const still = version.lines.filter((line) => !isTop(line, catalog) && line.how !== "beside").reduce((sum, line) => sum + roughMl(line), 0);
   return (100 * alcohol) / (volume + (iced ? still * DILUTION[version.method] : 0));
 }
 
@@ -263,6 +266,9 @@ export function strengthText(version: Version, book: Cookbook): string {
 }
 
 // --- How to make it ------------------------------------------------------
+
+/** Units of whole things: a stick, a slice, a strip of peel. */
+const WHOLE = ["piece", "slice", "wedge", "twist", "leaf", "sprig"];
 
 /** What goes in last: "top up", and anything with bubbles. */
 const isTop = (line: Line, catalog: Catalog): boolean => !line.how && (line.unit === "top_up" || (line.unit !== "rinse" && catalog.is(line.ingredient_id, "fizzy")));
@@ -284,8 +290,12 @@ export function steps(version: Version, book: Cookbook, measure: Measure, times 
     else if (some.length) out.push(t(key, { list: names(some) }));
   };
 
-  const inGlass = !["shake", "stir", "throw", "blend"].includes(method);
-  const hot = version.glass === "heatproof" || version.glass === "coffee_mug";
+  const heated = method === "heat";
+  const inGlass = !["shake", "stir", "throw", "blend", "heat"].includes(method);
+  // A batch built for a bowl or a jug, not in one glass.
+  const bowl = method === "build" && version.serves > 1;
+  const warmed = version.glass === "heatproof" || version.glass === "coffee_mug";
+  const hot = warmed || heated || book.drink(version.drink_id)?.families.includes("hot");
   const kind = (line: Line) => catalog.get(line.ingredient_id)?.kind;
   let muddled = lines.filter((line) => line.how === "muddle" && method !== "blend");
   // Muddling with nothing marked: the fruit and herbs, and the dry sugar with them.
@@ -295,16 +305,29 @@ export function steps(version: Version, book: Cookbook, measure: Measure, times 
   const rinse = lines.filter((line) => line.unit === "rinse");
   const float = lines.filter((line) => line.how === "float");
   const rim = [...lines, ...garnish.map((line) => ({ ...line, optional: false }))].filter((line) => line.how === "rim");
-  const top = lines.filter((line) => isTop(line, catalog) && !muddled.includes(line));
-  const main = lines.filter((line) => ![...muddled, ...rinse, ...float, ...rim, ...top].includes(line));
+  const drop = lines.filter((line) => line.how === "drop");
+  const beside = lines.filter((line) => line.how === "beside");
+  let top = heated ? [] : lines.filter((line) => isTop(line, catalog) && !muddled.includes(line));
+  let main = lines.filter((line) => ![...muddled, ...rinse, ...float, ...rim, ...drop, ...beside, ...top].includes(line));
+  // With nothing under it, the first of what would be topped up is simply poured.
+  if (inGlass && ice === "none" && !main.length && !muddled.length) [main, top] = [top.slice(0, 1), top.slice(1)];
 
-  if (hot) say("make.warm");
-  else if (ice === "none") say("make.chill");
+  if (warmed && !heated && !bowl) say("make.warm");
+  else if (ice === "none" && !hot && !bowl) say("make.chill");
   say("make.rim", rim);
   say("make.rinse", rinse);
-  say(inGlass ? "make.muddleGlass" : method === "stir" ? "make.muddleMixing" : "make.muddleShaker", muddled);
+  if (!heated) say(inGlass ? "make.muddleGlass" : method === "stir" ? "make.muddleMixing" : "make.muddleShaker", muddled);
 
-  if (inGlass) {
+  if (heated) {
+    say("make.heat", main);
+    // Whole spices, peel and slices give their taste slowly, and are not for the glass.
+    if (main.some((line) => WHOLE.includes(line.unit))) say("make.steep");
+    say(version.serves > 1 ? "make.serveMany" : "make.pourOut");
+  } else if (bowl) {
+    say("make.bowl", main);
+    say("make.bowlTop", top);
+    say(ice === "none" ? "make.serveMany" : "make.serveManyIce");
+  } else if (inGlass) {
     say(muddled.length ? "make.add" : "make.pour", main);
     if (method === "swizzle") say(ice === "crushed" || ice === "none" ? "make.swizzleCrushed" : "make.swizzle");
     else if (ice !== "none") say(`make.fill_${ice}` as Key);
@@ -319,6 +342,8 @@ export function steps(version: Version, book: Cookbook, measure: Measure, times 
     say("make.top", top);
   }
   say("make.float", float);
+  say("make.drop", drop);
+  if (beside.length) out.push(t("make.beside", { list: listOf(beside.map((line) => lineText(line, catalog, measure, times))) }));
   const pieces = garnish.filter((line) => line.how !== "rim").map((line) => lineText(line, catalog, measure, times));
   if (pieces.length) out.push(t("make.garnish", { list: listOf(pieces) }));
   return out;
