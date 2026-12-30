@@ -160,7 +160,7 @@ class RecipeForm extends LitElement {
       <div class="card">
         <div class="pair">${select("method", book.lists.methods, t("recipe.method"))}${select("ice", book.lists.ice, t("recipe.ice"))}</div>
         <div class="glassfield">
-          ${drawGlass(fields.glass, 110)}
+          ${drawGlass(fields.glass, 80)}
           <label>${t("recipe.glass")}
             <select @change=${(ev: Event) => this.put({ glass: (ev.target as HTMLSelectElement).value })}>${glassOptions(book, fields.glass)}</select>
           </label>

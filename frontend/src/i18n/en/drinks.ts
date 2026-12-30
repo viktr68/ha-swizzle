@@ -8,7 +8,7 @@ export default {
   allSpirits: "Any spirit",
   add: "New drink",
   noMatch: "No drink matches.",
-  found: { one: "{count} drink", other: "{count} drinkar" },
+  found: { one: "{count} drink", other: "{count} drinks" },
   versions: { one: "{count} version", other: "{count} versions" },
   hidden: { one: "{count} hidden drink", other: "{count} hidden drinks" },
   gone: "This drink is no longer here.",

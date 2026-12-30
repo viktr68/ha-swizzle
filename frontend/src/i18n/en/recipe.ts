@@ -9,7 +9,7 @@ export default {
   steps: "How to make it",
   notes: "Notes",
   serves: "Serves",
-  strength: "about {percent} %, estimated",
+  strength: "about {percent}%, estimated",
   noAlcohol: "without alcohol",
   optional: "optional",
   standIn: "or: {glass}",

@@ -2,7 +2,7 @@ import type en from "../en/ice.ts";
 import type { Translated } from "../types.ts";
 
 export default {
-  none: "Ingen is",
+  none: "Ingen is i glaset",
   cubes: "Isbitar",
   one_large: "En stor isbit",
   crushed: "Krossad is",

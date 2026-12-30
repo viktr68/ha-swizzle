@@ -186,7 +186,7 @@
        {"ingredient_id": "blackberry", "amount": 1, "unit": "piece", "optional": true}]}
   ]},
   {"id": "caipirinha", "families": ["sour"], "versions": [
-    {"id": "caipirinha.classic", "name": "classic", "source": "iba", "method": "muddle", "glass": "rocks", "ice": "cubes",
+    {"id": "caipirinha.classic", "name": "classic", "source": "iba", "method": "muddle", "glass": "double_rocks", "ice": "cubes",
      "lines": [
        {"ingredient_id": "cachaca", "amount": 60, "unit": "ml"},
        {"ingredient_id": "lime", "amount": 8, "unit": "wedge", "how": "muddle"},
@@ -345,8 +345,7 @@
        {"ingredient_id": "lemon_juice", "amount": 15, "unit": "ml"},
        {"ingredient_id": "simple_syrup", "amount": 15, "unit": "ml"},
        {"ingredient_id": "sparkling_wine", "amount": 60, "unit": "ml"}],
-     "garnish": [
-       {"ingredient_id": "lemon", "amount": 1, "unit": "twist", "optional": true}]}
+     "garnish": []}
   ]},
   {"id": "bellini", "families": ["spritz"], "versions": [
     {"id": "bellini.classic", "name": "classic", "source": "iba", "method": "build", "glass": "flute", "ice": "none",
