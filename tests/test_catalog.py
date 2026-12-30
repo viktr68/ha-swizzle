@@ -16,7 +16,7 @@ def test_the_tree() -> None:
     for record in raw:
         assert set(record) <= {
             "id", "kind", "parent_id", "abv", "staple", "aliases", "glass", "serve", "fizzy", "foams",
-            "from", "made", "flavoured", "density", "fresh_days", "fresh_from",
+            "from", "made", "flavoured", "density", "fresh_days", "fresh_from", "tastes",
         }, record
         assert record.get("glass", "rocks") in catalog.GLASS_IDS
         assert record["kind"] in catalog.KINDS
@@ -39,6 +39,16 @@ def test_what_is_made_from_what() -> None:
         assert record["from"] and set(record["from"]) <= set(catalog.INGREDIENTS) - {record["id"]}
         # The panel has a text for each (frontend/src/i18n/en/made.ts).
         assert record["made"] in {"squeeze", "equal_parts", "two_to_one", "blend", "separate", "spoon"}
+
+
+def test_tastes() -> None:
+    names = ["sour", "sweet", "bitter", "herbal", "fruity", "spicy", "smoky", "creamy"]
+    assert catalog.INGREDIENTS["campari"]["tastes"]["bitter"] == 3
+    for record in catalog.INGREDIENTS.values():
+        if (tastes := record.get("tastes")) is not None:
+            # In one order, and only what there is to taste.
+            assert tastes and list(tastes) == [name for name in names if name in tastes], record
+            assert all(isinstance(n, int) and 1 <= n <= 3 for n in tastes.values()), record
 
 
 def test_aliases_point_to_one_ingredient() -> None:

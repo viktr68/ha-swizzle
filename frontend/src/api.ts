@@ -100,6 +100,8 @@ export interface RawIngredient {
   /** What it can be made from, and how: a key to `made.ts` in the language files. */
   from?: string[];
   made?: string;
+  /** What it tastes of, each 0 to 3; else as what is above it (SPEC §7c). */
+  tastes?: Partial<Record<string, number>>;
 }
 
 /** One ingredient in a recipe, or one garnish. */

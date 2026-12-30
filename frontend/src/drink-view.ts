@@ -2,13 +2,14 @@
 
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { live } from "lit/directives/live.js";
-import { api } from "./api";
+import { api, STATES } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import "./delete-button";
 import { rememberedBar } from "./device.ts";
-import { listStyles, pastLine, stateLine, stateStyles, wantMark } from "./drink-parts";
+import { drinkRow, listStyles, pastLine, stateLine, stateStyles, wantMark } from "./drink-parts";
 import { t, type Key } from "./i18n/index.ts";
+import { moreLike, type Alike } from "./like";
 import { follow, leavePage, toPath } from "./nav";
 import "./share-card";
 import "./swap-form";
@@ -158,6 +159,8 @@ class DrinkView extends LitElement {
 
       ${drink.versions.length > 1 ? this.compare(drink, version) : nothing}
 
+      ${this.alike(drink, choice)}
+
       <swizzle-share-card .app=${this.app} .drink=${drink} .version=${version}></swizzle-share-card>
 
       ${canEdit
@@ -181,6 +184,16 @@ class DrinkView extends LitElement {
           </div>`
         : nothing}
     `;
+  }
+
+  /** What is ready comes first; among those, what is most like it. */
+  private alike(drink: Drink, choice: string) {
+    const { book, ready } = this.app;
+    const state = ({ one }: Alike<Drink>) => STATES.indexOf(ready.drink(one, choice).match.state);
+    const some = moreLike(drink, book).sort((a, b) => state(a) - state(b));
+    return some.length
+      ? html`<div class="card list alike"><h3>${t("like.title")}</h3>${some.map(({ one, why }) => drinkRow(this.app, one, choice, { why }))}</div>`
+      : nothing;
   }
 
   /** Something is missing: the user may say that something else will do, from now on (SPEC §5). */
@@ -290,6 +303,10 @@ class DrinkView extends LitElement {
     stateStyles,
     pourStyles,
     css`
+      .alike h3 {
+        margin: 0;
+        padding: 16px 16px 8px;
+      }
       .name {
         display: flex;
         align-items: flex-start;

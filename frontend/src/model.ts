@@ -44,6 +44,10 @@ export interface Found {
 }
 
 /** The built-in ingredients and the user's own, as one tree. */
+/** What a drink can taste of (SPEC §4). */
+export const TASTES = ["sour", "sweet", "bitter", "herbal", "fruity", "spicy", "smoky", "creamy"] as const;
+export type Taste = (typeof TASTES)[number];
+
 export class Catalog {
   readonly kinds: string[];
   private kindGlass: Record<string, string>;
@@ -152,6 +156,11 @@ export class Catalog {
   /** How strong it is: its own figure, else that of the nearest one above. Null: nobody has said. */
   abv(id: string): number | null {
     return this.line(id).find((one) => one.abv != null)?.abv ?? null;
+  }
+
+  /** What it tastes of: its own, else that of the nearest one above. Undefined: nothing worth saying. */
+  tastes(id: string): Partial<Record<Taste, number>> | undefined {
+    return this.line(id).find((one) => one.tastes)?.tastes;
   }
 
   /** Whether it, or something above it, is marked fizzy or foaming. */

@@ -16,15 +16,17 @@ export interface Filters {
   strong: string;
   favourite: boolean;
   unmade: boolean;
+  /** Another drink's id: those that are like it. Only in Tonight. */
+  like: string;
 }
-export const NO_FILTERS: Filters = { family: "", occasion: "", spirit: "", strong: "", favourite: false, unmade: false };
+export const NO_FILTERS: Filters = { family: "", occasion: "", spirit: "", strong: "", favourite: false, unmade: false, like: "" };
 
-export function filterFields({ book }: App, { family, occasion, spirit, strong, favourite, unmade }: Filters, set: (change: Partial<Filters>) => void) {
+export function filterFields({ book }: App, { family, occasion, spirit, strong, favourite, unmade, like }: Filters, set: (change: Partial<Filters>) => void, { alike = false } = {}) {
   const shown = book.drinks.filter((drink) => !drink.hidden);
   const spirits = [...new Set(shown.flatMap((drink) => book.spirits(drink)))].sort(byName);
   const families = book.lists.families.filter((one) => shown.some((drink) => drink.families.includes(one)));
   const occasions = book.lists.occasions.filter((one) => shown.some((drink) => drink.occasions.includes(one)));
-  const field = (key: "family" | "occasion" | "spirit" | "strong", label: string, any: string, chosen: string, options: [string, string][]) =>
+  const field = (key: "family" | "occasion" | "spirit" | "strong" | "like", label: string, any: string, chosen: string, options: [string, string][]) =>
     html`<select aria-label=${label} @change=${(ev: Event) => set({ [key]: (ev.target as HTMLSelectElement).value })}>
       <option value="" ?selected=${!chosen}>${any}</option>
       ${options.map(([value, name]) => html`<option value=${value} ?selected=${value === chosen}>${name}</option>`)}
@@ -34,6 +36,7 @@ export function filterFields({ book }: App, { family, occasion, spirit, strong, 
     ${field("occasion", t("drinks.occasion"), t("drinks.allOccasions"), occasion, occasions.map((one) => [one, t(`occasion.${one}` as Key)]))}
     ${field("spirit", t("drinks.spirit"), t("drinks.allSpirits"), spirit, spirits.map((one) => [one.id, one.name]))}
     ${field("strong", t("ready.strength"), t("ready.anyStrength"), strong, [["light", t("ready.light", { percent: STRONG })], ["strong", t("ready.strong", { percent: STRONG })]])}
+    ${alike ? field("like", t("like.filter"), t("like.any"), like, shown.map((one) => [one.id, one.id === like ? t("like.like", { name: one.name }) : one.name])) : nothing}
   </div>
   <div class="choices more">
     <button aria-pressed=${favourite} @click=${() => set({ favourite: !favourite })}>${t("drinks.favourites")}</button>
@@ -57,8 +60,8 @@ export function pastLine({ ready }: Pick<App, "ready">, { match }: Found) {
 /** The mark of the Want to make list. */
 export const wantMark = () => html`<span class="state want"><ha-icon icon="mdi:bookmark"></ha-icon><span>${t("want.listed")}</span></span>`;
 
-/** `quiet`: leave out "Ready" under a heading that says so. `mark`: whether to say it is on the list. */
-export function drinkRow(app: App, drink: Drink, choice: string, { quiet = false, mark = true } = {}) {
+/** `why`: a line of its own, on why it is there. `quiet`: leave out "Ready" under a heading that says so. `mark`: whether to say it is on the list. */
+export function drinkRow(app: App, drink: Drink, choice: string, { quiet = false, mark = true, why = "" } = {}) {
   const { book, catalog, data, hass, ready } = app;
   const found = ready.drink(drink, choice);
   const { version, match } = found;
@@ -70,6 +73,7 @@ export function drinkRow(app: App, drink: Drink, choice: string, { quiet = false
     <span class="what">
       <span>${drink.name}${version !== drink.house ? html` <span class="muted">${version.name}</span>` : nothing}</span>
       <span class="muted">${about.charAt(0).toLocaleUpperCase(language()) + about.slice(1)}</span>
+      ${why ? html`<span class="muted">${why}</span>` : nothing}
       ${drink.versions.length > 1 ? html`<span class="muted">${t("drinks.versions", { count: drink.versions.length })}</span>` : nothing}
       ${silent ? nothing : stateLine(app, found, choice)}
       ${pastLine(app, found)}

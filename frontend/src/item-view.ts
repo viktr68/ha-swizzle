@@ -15,8 +15,10 @@ import { keepsFields, keepsFrom } from "./keeps";
 import { ingredientOptions } from "./ingredient-select";
 import { glassOptions } from "./recipe-parts";
 import { showInLog } from "./log-view";
-import { fieldsFor, isMeasured, itemName } from "./model";
-import { leavePage } from "./nav";
+import { ALL, fieldsFor, isMeasured, itemName } from "./model";
+import { itemsLike } from "./like";
+import { follow, leavePage, toPath } from "./nav";
+import { picture } from "./photo";
 import "./photos";
 import { beginItem, canPour, logServed, pastPours, pourStyles, usualServing } from "./pour-parts";
 import { OTHER } from "./recipes";
@@ -147,6 +149,7 @@ class ItemView extends LitElement {
         ? html`<div class="card"><swizzle-photos .app=${this.app} .of=${"item"} .idOf=${item.id} .ids=${item.photo_ids} .can=${canEdit}></swizzle-photos></div>`
         : nothing}
       ${pastPours(this.app, past, past.length ? log.what(past[0]) : "", showInLog)}
+      ${item.serve ? this.alike(item) : nothing}
       ${canEdit && data.bars.length > 1 ? this.moveForm(item) : nothing}
       ${canEdit
         ? html`<div class="card">
@@ -155,6 +158,25 @@ class ItemView extends LitElement {
           </div>`
         : nothing}
     `;
+  }
+
+  /** What else there is at home like it (SPEC §7c). */
+  private alike(item: Item) {
+    const { catalog, data, hass, ready } = this.app;
+    const served = new Set(ready.served(ALL).flatMap(({ items }) => items.map((one) => one.id)));
+    const some = itemsLike(item, data.items.filter((one) => served.has(one.id)), catalog);
+    if (!some.length) return nothing;
+    return html`<div class="card list alike">
+      <h3>${t("like.title")}</h3>
+      <p class="muted">${t("like.onHand")}</p>
+      ${some.map(({ one, why }) => {
+        const path = toPath("bar", "item", one.id);
+        return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
+          ${picture(hass, one.photo_ids[0], one.glass ?? catalog.glass(one.ingredient_id), 56)}
+          <span class="what"><span>${itemName(one, catalog)}</span><span class="muted">${why}</span></span>
+        </a>`;
+      })}
+    </div>`;
   }
 
   /** What there is to say about how old it is, and one tap for when it was opened or bought (SPEC §6b). */
@@ -314,6 +336,14 @@ class ItemView extends LitElement {
     listStyles,
     pourStyles,
     css`
+      .alike h3 {
+        margin: 0;
+        padding: 16px 16px 0;
+      }
+      .alike p {
+        margin: 0;
+        padding: 0 16px 8px;
+      }
       .pour {
         margin-bottom: 12px;
       }

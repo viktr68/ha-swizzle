@@ -10,6 +10,7 @@ import { drinkRow, filterFields, listStyles, NO_FILTERS, stateStyles, type Filte
 import { eveningRow } from "./evening-parts";
 import { openGuestPage } from "./guest-view";
 import { t } from "./i18n/index.ts";
+import { likeFilter } from "./like";
 import { eveningsOf, isOn } from "./menus";
 import { ALL } from "./model";
 import { follow, toPath } from "./nav";
@@ -60,7 +61,9 @@ class TonightView extends LitElement {
     const { book, data, ready } = this.app;
     const choice = ready.pick(this._choice);
     const filtered = Object.values(this._filters).some(Boolean);
-    const found = book.search("", this._filters);
+    const like = likeFilter(this._filters.like, book);
+    const found = book.search("", this._filters).filter((drink) => !like || like.has(drink.id));
+    if (like) found.sort((a, b) => like.get(b.id)! - like.get(a.id)!);
     const ids = new Set(found.map((drink) => drink.id));
     // What is wanted comes first.
     const inState = (state: string) => {
@@ -74,7 +77,7 @@ class TonightView extends LitElement {
     const wanted = data.wants.filter((want) => !want.done_on).length;
     const want = toPath("drinks", "want");
     // The filters are about drinks; without alcohol, a soda fits too.
-    const served = ready.served(choice).filter(({ group }) => !filtered || (group === "soft" && this._filters.family === "non_alcoholic" && !this._filters.spirit && !this._filters.favourite && !this._filters.unmade && this._filters.strong !== "strong"));
+    const served = ready.served(choice).filter(({ group }) => !filtered || (group === "soft" && this._filters.family === "non_alcoholic" && !this._filters.spirit && !this._filters.favourite && !this._filters.unmade && !like && this._filters.strong !== "strong"));
     const evenings = eveningsOf(data).filter((one) => isOn(one) && (choice === ALL || one.bar_id === choice));
     const empty = !data.items.some((item) => !data.bars.find((bar) => bar.id === item.bar_id)?.away);
     return html`
@@ -93,7 +96,7 @@ class TonightView extends LitElement {
         ? this.empty()
         : html`<details class="card list" ?open=${filtered}>
             <summary>${t("tonight.filter")}</summary>
-            <div class="inside">${filterFields(this.app, this._filters, (change) => this.filter(change))}</div>
+            <div class="inside">${filterFields(this.app, this._filters, (change) => this.filter(change), { alike: true })}</div>
           </details>`}
       <div class="tools">
         ${makeable.length ? html`<button @click=${() => this.surprise(makeable)}><ha-icon icon="mdi:dice-multiple"></ha-icon>${t("tonight.surprise")}</button>` : nothing}

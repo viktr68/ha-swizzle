@@ -19,6 +19,7 @@ import how, { same as howSame } from "./how.ts";
 import ice, { same as iceSame } from "./ice.ts";
 import item, { same as itemSame } from "./item.ts";
 import kind, { same as kindSame } from "./kind.ts";
+import like, { same as likeSame } from "./like.ts";
 import log, { same as logSame } from "./log.ts";
 import made, { same as madeSame } from "./made.ts";
 import make, { same as makeSame } from "./make.ts";
@@ -34,13 +35,14 @@ import served, { same as servedSame } from "./served.ts";
 import settings, { same as settingsSame } from "./settings.ts";
 import shopping, { same as shoppingSame } from "./shopping.ts";
 import swap, { same as swapSame } from "./swap.ts";
+import taste, { same as tasteSame } from "./taste.ts";
 import tonight, { same as tonightSame } from "./tonight.ts";
 import unit, { same as unitSame } from "./unit.ts";
 import unitName, { same as unitNameSame } from "./unitName.ts";
 import unitOf, { same as unitOfSame } from "./unitOf.ts";
 import want, { same as wantSame } from "./want.ts";
 
-export const sv = { access, add, amount, bar, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, item, kind, log, made, make, menus, method, nav, occasion, photos, print, ready, recipe, served, settings, shopping, swap, tonight, unit, unitName, unitOf, want };
+export const sv = { access, add, amount, bar, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, item, kind, like, log, made, make, menus, method, nav, occasion, photos, print, ready, recipe, served, settings, shopping, swap, taste, tonight, unit, unitName, unitOf, want };
 
 export const same: Record<string, string[]> = {
   access: accessSame,
@@ -64,6 +66,7 @@ export const same: Record<string, string[]> = {
   ice: iceSame,
   item: itemSame,
   kind: kindSame,
+  like: likeSame,
   log: logSame,
   made: madeSame,
   make: makeSame,
@@ -79,6 +82,7 @@ export const same: Record<string, string[]> = {
   settings: settingsSame,
   shopping: shoppingSame,
   swap: swapSame,
+  taste: tasteSame,
   tonight: tonightSame,
   unit: unitSame,
   unitName: unitNameSame,
