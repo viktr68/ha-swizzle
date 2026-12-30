@@ -111,7 +111,9 @@ test("a version is found by its own name, and all of them by the drink's", () =>
   assert.equal(book({ versions: [grand], drink_overrides: [{ id: "old_fashioned", house_version_id: "grand" }] }).search("old fashioned")[0].version!.id, "grand");
   // By what is in it, only those that have it.
   assert.ok(found("cognac orange").includes("grand") && !found("cognac orange").includes("old_fashioned.classic"));
-  // Every built-in recipe is called "Classic", so that alone finds none.
+  // A built-in one too.
+  assert.deepEqual(found("fifty fifty"), ["dry_martini.fifty_fifty"]);
+  // Nearly every drink has one called "Classic", so that alone finds none.
   assert.deepEqual(found("classic"), []);
   assert.equal(found("negroni classic")[0], "negroni.classic");
   // A filter on what is in it is for the version, and a hidden drink's stay hidden.
@@ -119,6 +121,30 @@ test("a version is found by its own name, and all of them by the drink's", () =>
   assert.deepEqual(book({ versions: [grand], drink_overrides: [{ id: "old_fashioned", hidden: true }] }).search("grand old"), []);
   // With nothing typed it is a list of drinks, and no version is meant.
   assert.ok(b.search("").length === 150 && b.search("").every((one) => !one.version));
+});
+
+test("a brand or a bottle finds what it can go in", () => {
+  const bottle = (ingredient_id: string, more: Partial<Item>) => ({ id: more.label ?? "x", ingredient_id, bar_id: null, label: null, producer: null, ...more }) as Item;
+  const b = book({ items: [bottle("blanco_tequila", { label: "Patrón Silver" }), bottle("bourbon", { label: "Small Batch", producer: "Calumet Farm" })] });
+  const found = (typed: string, on = b, filter = {}) => on.withBrand(typed, filter, on.search(typed, filter)).map(({ brand, hits }) => [brand.name, brand.ingredient_id, hits.map(({ version }) => version!.id)] as const);
+  // A well-known name, and what it is.
+  assert.deepEqual(b.search("grand marnier"), []);
+  const [[name, is, drinks]] = found("Grand Marnier");
+  assert.deepEqual([name, is, drinks.includes("b_52.classic"), drinks.includes("negroni.classic")], ["Grand Marnier", "cognac_orange_liqueur", true, false]);
+  // The user's own bottle goes for what it is and all above it, and instead of the well-known name for the same.
+  const [mine, ...rest] = found("patron");
+  assert.deepEqual([mine[0], rest.length], ["Patrón Silver", 0]);
+  assert.ok(mine[2].includes("margarita.classic") && !mine[2].includes("daiquiri.classic"));
+  assert.deepEqual(found("patron", book())[0].slice(0, 2), ["Patrón", "tequila"]);
+  assert.ok(found("calumet")[0][2].includes("old_fashioned.classic"));
+  // A flavoured one is only what it says: no plain rum drinks for a spiced rum.
+  assert.ok(!(found("captain morgan")[0]?.[2] ?? []).includes("daiquiri.classic"));
+  // Not what the search has already, no more than three, and nothing for a letter or two.
+  assert.ok(!found("martini").some(([, , some]) => some.includes("dry_martini.classic")));
+  assert.ok(found("mar").length <= 3);
+  assert.deepEqual([found("gr"), found("xyzzy"), found("")], [[], [], []]);
+  // The filters go for these too.
+  assert.deepEqual(found("patron", b, { spirit: "gin" })[0][2], ["long_island_iced_tea.classic"]);
 });
 
 test("a drink is found by its name, another name, or what is in it", () => {

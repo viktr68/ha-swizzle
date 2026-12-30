@@ -2,7 +2,7 @@ import type en from "../en/drinks.ts";
 import type { Translated } from "../types.ts";
 
 export default {
-  search: "Zoek een drankje of ingrediënt",
+  search: "Zoek een drankje, ingrediënt of merk",
   family: "Soort drankje",
   allFamilies: "Alle soorten",
   occasion: "Gelegenheid",
@@ -14,6 +14,7 @@ export default {
   found: { one: "{count} drankje", other: "{count} drankjes" },
   versions: { one: "{count} versie", other: "{count} versies" },
   versionOf: "Versie van {name}",
+  with: "Met {name}",
   hidden: { one: "{count} verborgen drankje", other: "{count} verborgen drankjes" },
   gone: "Dit drankje is er niet meer.",
   which: "Versies",

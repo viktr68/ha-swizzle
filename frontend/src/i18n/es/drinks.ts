@@ -2,7 +2,7 @@ import type en from "../en/drinks.ts";
 import type { Translated } from "../types.ts";
 
 export default {
-  search: "Busca un cóctel o un ingrediente",
+  search: "Busca un cóctel, un ingrediente o una marca",
   family: "Tipo de cóctel",
   allFamilies: "Todos los tipos",
   occasion: "Ocasión",
@@ -14,6 +14,7 @@ export default {
   found: { one: "{count} cóctel", other: "{count} cócteles" },
   versions: { one: "{count} versión", other: "{count} versiones" },
   versionOf: "Versión de {name}",
+  with: "Con {name}",
   hidden: { one: "{count} cóctel oculto", other: "{count} cócteles ocultos" },
   gone: "Este cóctel ya no existe.",
   which: "Versiones",

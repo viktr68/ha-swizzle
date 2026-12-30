@@ -2,7 +2,7 @@ import type en from "../en/drinks.ts";
 import type { Translated } from "../types.ts";
 
 export default {
-  search: "Chercher un cocktail ou un ingrédient",
+  search: "Chercher un cocktail, un ingrédient ou une marque",
   family: "Type de cocktail",
   allFamilies: "Tous les types",
   occasion: "Occasion",
@@ -14,6 +14,7 @@ export default {
   found: { one: "{count} cocktail", other: "{count} cocktails" },
   versions: { one: "{count} version", other: "{count} versions" },
   versionOf: "Version du cocktail {name}",
+  with: "Avec {name}",
   hidden: { one: "{count} cocktail masqué", other: "{count} cocktails masqués" },
   gone: "Ce cocktail n'existe plus.",
   which: "Versions",

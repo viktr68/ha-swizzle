@@ -3,7 +3,7 @@
 
 import type { Builtin, Glass, Line, Lists, Measure, RawVersion, SwizzleData } from "./api.ts";
 import { language, nameOf, t, type Key } from "./i18n/index.ts";
-import { byName, closest, finder, itemName, type Catalog, type Ingredient } from "./model.ts";
+import { byName, closest, finder, itemName, type Brand, type Catalog, type Ingredient } from "./model.ts";
 import { hasAmount, isMeasure, roughMl, sameAmount, showNumber, shown, type Amount } from "./units.ts";
 
 export const OTHER = "other";
@@ -14,6 +14,16 @@ export interface Version extends RawVersion {
   /** Who made it, when that is known. */
   by?: string;
   photo_ids: string[];
+}
+
+/** What drinks can be picked by, besides what is typed. */
+export interface Filter {
+  family?: string;
+  occasion?: string;
+  spirit?: string;
+  strong?: string;
+  favourite?: boolean;
+  unmade?: boolean;
 }
 
 /** What a search found: a drink, and which version of it when something was typed. */
@@ -132,16 +142,11 @@ export class Cookbook {
     return [...new Set(roots)].filter((one) => one?.kind === "spirit") as Ingredient[];
   }
 
-  /**
-   * Drinks for what was typed, by name, other name, a version's name or ingredient, and for the filters.
-   * Each version that fits is one of its own, the house version first: a drink's name finds them all. With
-   * nothing typed, the drinks by name, and no version is meant.
-   */
-  search(typed: string, { family = "", occasion = "", spirit = "", strong = "", favourite = false, unmade = false } = {}): Hit[] {
-    // A filter on what is in it is for the versions that are meant: all of a drink's, or the one that was found.
+  /** The drinks that fit some filters, and whether one version does on what is in it. */
+  private fitting({ family = "", occasion = "", spirit = "", strong = "", favourite = false, unmade = false }: Filter) {
     const suits = (of: Pick<Drink, "versions">): boolean =>
       (!spirit || this.spirits(of).some((one) => one.id === spirit)) && (!strong || of.versions.some((version) => strongOrLight(version, this) === strong));
-    const fits = this.drinks.filter(
+    const drinks = this.drinks.filter(
       (drink) =>
         !drink.hidden &&
         (!favourite || this.data.favourites.includes(drink.id)) &&
@@ -150,11 +155,24 @@ export class Cookbook {
         (!occasion || drink.occasions.includes(occasion)) &&
         suits(drink),
     );
+    /** A drink's versions, the house version first. */
+    const versions = (drink: Drink): Version[] => [drink.house, ...drink.versions.filter((one) => one !== drink.house)].filter((one) => suits({ versions: [one] }));
+    return { drinks, versions };
+  }
+
+  /**
+   * Drinks for what was typed, by name, other name, a version's name or ingredient, and for the filters.
+   * Each version that fits is one of its own, the house version first: a drink's name finds them all. With
+   * nothing typed, the drinks by name, and no version is meant.
+   */
+  search(typed: string, filter: Filter = {}): Hit[] {
+    const { drinks: fits, versions: suiting } = this.fitting(filter);
     if (!typed.trim()) return fits.map((drink) => ({ drink }));
     const find = finder(typed);
+    const classic = nameOf("versions", "classic");
     // By name first; by what is in it after that.
     const hits = (drink: Drink): { version: Version; rank: number }[] => {
-      const versions = [drink.house, ...drink.versions.filter((one) => one !== drink.house)].filter((one) => suits({ versions: [one] }));
+      const versions = suiting(drink);
       const ranked = (rank: (version: Version) => number | undefined) =>
         versions.flatMap((version) => {
           const at = rank(version);
@@ -162,8 +180,8 @@ export class Cookbook {
         });
       const named = closest(find, [drink.name, ...(drink.builtin ? [nameOf("drinks", drink.id, "en")] : []), ...drink.aliases]);
       if (named !== undefined) return versions.map((version) => ({ version, rank: named }));
-      // Every built-in recipe is called "Classic": that alone finds none of them.
-      const own = ranked((version) => (version.builtin && find(version.name) !== undefined ? undefined : closest(find, [version.name, `${drink.name} ${version.name}`])));
+      // Nearly every drink has one called "Classic": that alone finds none of them.
+      const own = ranked((version) => (version.name === classic && find(classic) !== undefined ? undefined : closest(find, [version.name, `${drink.name} ${version.name}`])));
       if (own.length) return own.sort((a, b) => a.rank - b.rank);
       return ranked((version) => (closest(find, version.lines.flatMap((line) => this.catalog.names(line.ingredient_id))) === undefined ? undefined : 10));
     };
@@ -172,6 +190,25 @@ export class Cookbook {
       .filter(({ found }) => found.length)
       .sort((a, b) => a.found[0].rank - b.found[0].rank)
       .flatMap(({ drink, found }) => found.map(({ version }) => ({ drink, version })));
+  }
+
+  /**
+   * What the brands and bottles that were typed can go in (SPEC §7): Patrón in every drink on tequila. At most
+   * three of them, the closest first, and not what the search has `found` already.
+   */
+  withBrand(typed: string, filter: Filter = {}, found: Hit[] = []): { brand: Brand; hits: Hit[] }[] {
+    const brands = this.catalog.brands(typed, this.data.items);
+    if (!brands.length) return [];
+    const { drinks, versions } = this.fitting(filter);
+    const there = new Set(found.map(({ version }) => version?.id));
+    const all = drinks.flatMap((drink) => versions(drink).flatMap((version) => (there.has(version.id) ? [] : [{ drink, version }])));
+    return brands
+      .map((brand) => {
+        const counts = this.catalog.countsAs(brand.ingredient_id);
+        return { brand, hits: all.filter(({ version }) => version.lines.some((line) => counts.has(line.ingredient_id))) };
+      })
+      .filter(({ hits }) => hits.length)
+      .slice(0, 3);
   }
 
   /** A glass's name, or the user's own words for it. */

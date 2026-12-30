@@ -2,7 +2,7 @@ import type en from "../en/drinks.ts";
 import type { Translated } from "../types.ts";
 
 export default {
-  search: "Drink oder Zutat suchen",
+  search: "Drink, Zutat oder Marke suchen",
   family: "Art des Drinks",
   allFamilies: "Alle Arten",
   occasion: "Anlass",
@@ -14,6 +14,7 @@ export default {
   found: { one: "{count} Drink", other: "{count} Drinks" },
   versions: { one: "{count} Version", other: "{count} Versionen" },
   versionOf: "Version von {name}",
+  with: "Mit {name}",
   hidden: { one: "{count} ausgeblendeter Drink", other: "{count} ausgeblendete Drinks" },
   gone: "Diesen Drink gibt es nicht mehr.",
   which: "Versionen",

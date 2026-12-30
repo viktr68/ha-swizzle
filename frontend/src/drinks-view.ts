@@ -1,12 +1,14 @@
 // The Drinks tab (SPEC §7): every drink, with search and filters.
 
 import { LitElement, html, css, nothing } from "lit";
+import { STATES } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
 import { drinkRow, filterFields, listStyles, NO_FILTERS, stateStyles } from "./drink-parts";
 import { t } from "./i18n/index.ts";
 import { follow, toPath } from "./nav";
+import type { Hit } from "./recipes";
 import { shared } from "./styles";
 
 /** What was searched for, kept while a drink is open, so back returns to the same list. */
@@ -23,10 +25,15 @@ class DrinksView extends LitElement {
   }
 
   render() {
-    const { book, canEdit, ready } = this.app;
+    const { book, canEdit, catalog, ready } = this.app;
     const { typed, ...filters } = this._find;
     const found = book.search(typed, filters);
     const choice = ready.pick(rememberedBar());
+    // What can be made with it now goes first: that is what one asks when naming a bottle.
+    const state = ({ version }: Hit) => STATES.indexOf(ready.version(version!.id, choice).match.state);
+    const brands = book.withBrand(typed, filters, found).map(({ brand, hits }) => ({ brand, hits: hits.sort((a, b) => state(a) - state(b)) }));
+    const row = ({ drink, version }: Hit) => drinkRow(this.app, drink, choice, { only: version });
+    const count = new Set([...found, ...brands.flatMap(({ hits }) => hits)].map(({ drink, version }) => version?.id ?? drink.id)).size;
     const hidden = book.drinks.filter((drink) => drink.hidden);
     const add = toPath("drinks", "add");
     return html`
@@ -36,10 +43,14 @@ class DrinksView extends LitElement {
         ${filterFields(this.app, filters, (change) => this.set(change))}
       </div>
       <div class="tools">
-        <span class="muted" role="status">${found.length ? t("drinks.found", { count: found.length }) : t("drinks.noMatch")}</span>
+        <span class="muted" role="status">${count ? t("drinks.found", { count }) : t("drinks.noMatch")}</span>
         ${canEdit ? html`<a class="button primary" href=${add} @click=${(ev: MouseEvent) => follow(ev, add)}><ha-icon icon="mdi:plus"></ha-icon>${t("drinks.add")}</a>` : nothing}
       </div>
-      ${found.length ? html`<div class="card list">${found.map(({ drink, version }) => drinkRow(this.app, drink, choice, { only: version }))}</div>` : nothing}
+      ${found.length ? html`<div class="card list">${found.map(row)}</div>` : nothing}
+      ${brands.map(
+        ({ brand, hits }) => html`<h2>${t("drinks.with", { name: brand.name })} <span class="muted">${catalog.name(brand.ingredient_id)}</span></h2>
+          <div class="card list">${hits.map(row)}</div>`,
+      )}
       ${hidden.length
         ? html`<details class="card list">
             <summary>${t("drinks.hidden", { count: hidden.length })}</summary>

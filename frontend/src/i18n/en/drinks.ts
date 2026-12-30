@@ -1,7 +1,7 @@
 // The Drinks tab and a drink's page (SPEC §7).
 
 export default {
-  search: "Search a drink or an ingredient",
+  search: "Search a drink, an ingredient or a brand",
   family: "Kind of drink",
   allFamilies: "All kinds",
   occasion: "Occasion",
@@ -13,6 +13,7 @@ export default {
   found: { one: "{count} drink", other: "{count} drinks" },
   versions: { one: "{count} version", other: "{count} versions" },
   versionOf: "Version of {name}",
+  with: "With {name}",
   hidden: { one: "{count} hidden drink", other: "{count} hidden drinks" },
   gone: "This drink is no longer here.",
   which: "Versions",

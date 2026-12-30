@@ -2,7 +2,7 @@ import type en from "../en/drinks.ts";
 import type { Translated } from "../types.ts";
 
 export default {
-  search: "Sök en drink eller en ingrediens",
+  search: "Sök en drink, en ingrediens eller ett märke",
   family: "Sorts drink",
   allFamilies: "Alla sorter",
   occasion: "Tillfälle",
@@ -14,6 +14,7 @@ export default {
   found: { one: "{count} drink", other: "{count} drinkar" },
   versions: { one: "{count} version", other: "{count} versioner" },
   versionOf: "Version av {name}",
+  with: "Med {name}",
   hidden: { one: "{count} dold drink", other: "{count} dolda drinkar" },
   gone: "Den här drinken finns inte längre.",
   which: "Versioner",

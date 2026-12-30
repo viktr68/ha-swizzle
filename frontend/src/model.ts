@@ -43,6 +43,12 @@ export interface Found {
   alias?: string;
 }
 
+/** A name on a bottle, and what is in it. */
+export interface Brand {
+  name: string;
+  ingredient_id: string;
+}
+
 /** The built-in ingredients and the user's own, as one tree. */
 /** What a drink can taste of (SPEC §4). */
 export const TASTES = ["sour", "sweet", "bitter", "herbal", "fruity", "spicy", "smoky", "creamy"] as const;
@@ -149,6 +155,40 @@ export class Catalog {
     const line: Ingredient[] = [];
     for (let one = this.all.get(id); one; one = this.up(one)) line.push(one);
     return line;
+  }
+
+  /** What it counts as in a recipe (SPEC §5), as matching.py has it: itself and those above, but a citrus vodka is no vodka. */
+  countsAs(id: string): Set<string> {
+    const line = this.line(id);
+    const end = line.findIndex((one) => one.flavoured);
+    return new Set((end < 0 ? line : line.slice(0, end + 1)).map((one) => one.id));
+  }
+
+  /**
+   * The brands and bottles with what was typed in their name, and what each one is: the user's own first, then
+   * the well-known names. A well-known name that one of the user's bottles already answers for is left out.
+   */
+  brands(typed: string, items: Item[]): Brand[] {
+    if (typed.trim().length < 3) return [];
+    const find = finder(typed);
+    const byRank = (a: { rank: number; name: string }, b: { rank: number; name: string }) => a.rank - b.rank || byName(a, b);
+    const own = items.flatMap((item) => {
+      const rank = closest(find, [item.label, item.producer, [item.producer, item.label].filter(Boolean).join(" ")].flatMap((name) => name || []));
+      return rank === undefined ? [] : [{ name: item.label ?? item.producer!, ingredient_id: item.ingredient_id, rank }];
+    });
+    const known = [...this.all.values()].flatMap((one) =>
+      (one.aliases ?? []).flatMap((name) => {
+        const rank = find(name);
+        return rank === undefined || own.some((mine) => this.line(mine.ingredient_id).some((above) => above.id === one.id)) ? [] : [{ name, ingredient_id: one.id, rank }];
+      }),
+    );
+    const seen = new Set<string>();
+    return [...own.sort(byRank), ...known.sort(byRank)]
+      .filter(({ name, ingredient_id }) => {
+        const key = `${ingredient_id} ${fold(name)}`;
+        return !seen.has(key) && seen.add(key);
+      })
+      .map(({ name, ingredient_id }) => ({ name, ingredient_id }));
   }
 
   /** The most general ingredient above it: gin for a London dry. */
