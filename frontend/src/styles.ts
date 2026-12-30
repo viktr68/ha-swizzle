@@ -31,4 +31,113 @@ export const shared = css`
     padding: 10px 12px;
     margin: 8px 0;
   }
+  button,
+  .button {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--divider-color);
+    border-radius: 20px;
+    background: none;
+    color: var(--primary-color);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  button.primary,
+  .button.primary {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--text-primary-color);
+  }
+  button.danger {
+    color: var(--error-color, #db4437);
+  }
+  button:focus-visible,
+  a:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .choices button {
+    min-height: 36px;
+    color: var(--primary-text-color);
+  }
+  .choices button[aria-pressed="true"] {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--text-primary-color);
+  }
+  label,
+  .field {
+    display: block;
+    font-size: 14px;
+    color: var(--secondary-text-color);
+    margin: 0 0 14px;
+  }
+  input:not([type="checkbox"]),
+  select,
+  textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 16px; /* smaller, and iPhones zoom in on a tap */
+    color: var(--primary-text-color);
+    background: var(--input-fill-color, var(--secondary-background-color));
+    border: 1px solid var(--divider-color);
+    border-radius: 8px;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: -1px;
+  }
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--primary-text-color);
+  }
+  .check input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--primary-color);
+  }
+  .hint {
+    display: block;
+    font-size: 13px;
+    color: var(--secondary-text-color);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    column-gap: 12px;
+  }
 `;

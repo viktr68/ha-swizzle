@@ -16,6 +16,36 @@
     },
     "read_only": {
       "message": "An admin has made you read-only, so you can't change this"
+    },
+    "not_found": {
+      "message": "That no longer exists. Someone may have removed it"
+    },
+    "name_missing": {
+      "message": "Give it a name first"
+    },
+    "kind_missing": {
+      "message": "Choose what kind of ingredient it is"
+    },
+    "last_bar": {
+      "message": "At least one bar has to stay in use"
+    },
+    "bar_has_items": {
+      "message": "Move, share or delete what is in this bar first"
+    },
+    "ingredient_in_use": {
+      "message": "Something still uses this ingredient"
+    },
+    "under_itself": {
+      "message": "An ingredient can't be placed under itself"
+    },
+    "no_spares": {
+      "message": "There are no spares left"
+    },
+    "same_bar": {
+      "message": "It is already there"
+    },
+    "bad_quantity": {
+      "message": "There aren't that many to move"
     }
   }
 }

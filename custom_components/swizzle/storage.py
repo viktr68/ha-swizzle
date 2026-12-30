@@ -4,10 +4,18 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 
-from .const import COLLECTIONS, STORAGE_KEY, STORAGE_MINOR_VERSION, STORAGE_VERSION
+from . import bars
+from .const import (
+    COLLECTIONS,
+    SIGNAL_CHANGED,
+    STORAGE_KEY,
+    STORAGE_MINOR_VERSION,
+    STORAGE_VERSION,
+)
 
 SAVE_DELAY = 2  # seconds; batches bursts of edits into one write
 
@@ -46,6 +54,7 @@ class SwizzleData:
     """In-memory copy of the store, saved back with a short delay."""
 
     def __init__(self, hass: HomeAssistant) -> None:
+        self._hass = hass
         self._store = SwizzleStore(
             hass,
             STORAGE_VERSION,
@@ -58,15 +67,16 @@ class SwizzleData:
     async def async_load(self) -> None:
         """Load from disk, creating a fresh store on first run."""
         stored = await self._store.async_load()
-        if stored is None:
-            self.data = empty_data()
+        self.data = empty_data() if stored is None else stored
+        # A home always has a bar, also one whose store is older than bars.
+        if bars.ensure_start(self.data, self._hass.config.language) or stored is None:
             await self._store.async_save(self.data)
-        else:
-            self.data = stored
 
-    def async_schedule_save(self) -> None:
-        """Save soon; call after any change to self.data."""
+    @callback
+    def async_changed(self) -> None:
+        """Save soon and tell the open panels; call after any change to self.data."""
         self._store.async_delay_save(lambda: self.data, SAVE_DELAY)
+        async_dispatcher_send(self._hass, SIGNAL_CHANGED)
 
     async def async_flush(self) -> None:
         """Write now, e.g. before unloading, so nothing waits on the delay."""

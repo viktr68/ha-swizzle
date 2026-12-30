@@ -71,6 +71,14 @@ export function t(key: Key, params?: Params): string {
   return fill(text, params);
 }
 
+/** A built-in ingredient's name in the current language, else in English. */
+export function builtinName(id: string, lang = store.language): string {
+  return store.texts[lang]?.ingredients?.[id] ?? store.texts.en?.ingredients?.[id] ?? id;
+}
+
+/** The language in use, for sorting and for writing dates and numbers. */
+export const language = (): string => store.language;
+
 /** A thrown error's text: one of Swizzle's own in the current language, else its message. */
 export function errorText(err: unknown): string {
   if (err && typeof err === "object") {

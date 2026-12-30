@@ -10,11 +10,12 @@ NAME: Final = "Swizzle"
 # Storage: one JSON file at .storage/swizzle.data (SPEC §3).
 STORAGE_KEY: Final = "swizzle.data"
 STORAGE_VERSION: Final = 1
-STORAGE_MINOR_VERSION: Final = 1
+STORAGE_MINOR_VERSION: Final = 2  # 2: bars
 
 # Record collections kept in the store (SPEC §4). Each is a dict keyed by UUID.
 # Only what the user wrote: built-in ingredients and recipes ship as files (SPEC §3).
 COLLECTIONS: Final = (
+    "bars",
     "ingredients",
     "items",
     "drinks",
@@ -30,3 +31,6 @@ PANEL_ICON: Final = "mdi:glass-cocktail"
 PANEL_COMPONENT: Final = "swizzle-panel"
 PANEL_STATIC_URL: Final = "/swizzle_static"
 PANEL_FILENAME: Final = "swizzle-panel.js"
+
+# Sent after every change, so every open panel follows along.
+SIGNAL_CHANGED: Final = f"{DOMAIN}_changed"
