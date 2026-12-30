@@ -10,6 +10,7 @@ import { language, t, type Key } from "./i18n/index.ts";
 import { ALL, groupItems, inUse, isPast, itemName, pickBar, sectionsFor, stock, type Section } from "./model";
 import { follow, toPath } from "./nav";
 import { amountText } from "./recipes";
+import { listOffer } from "./shopping-list";
 import { shared } from "./styles";
 import { fromMl } from "./units";
 
@@ -160,6 +161,7 @@ class BarView extends LitElement {
     // A slip of the thumb loses nothing: undo puts the count, the amount and the dates back too.
     say(t("bar.statusSet", { name: itemName(item, catalog), status: t(`bar.${status}`) }), () =>
       run(api.saveItem(hass, item.id, stock(item))),
+      listOffer(this.app, item, status),
     );
   }
 

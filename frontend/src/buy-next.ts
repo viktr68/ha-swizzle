@@ -7,6 +7,7 @@ import { wantMark, stateStyles } from "./drink-parts";
 import { language, t } from "./i18n/index.ts";
 import { itemName } from "./model";
 import { follow, toPath } from "./nav";
+import { addToList, hasList } from "./shopping-list";
 import { shared } from "./styles";
 
 /** As many as are shown at first. */
@@ -33,6 +34,9 @@ class BuyNext extends LitElement {
         const item = put && data.items.find((one) => one.id === put.item_id);
         return html`<div class="one">
           <span class="name">${catalog.name(ingredient_id)}</span>
+          ${hasList(this.app)
+            ? html`<button class="icon" title=${t("shopping.add")} aria-label=${`${t("shopping.add")}: ${catalog.name(ingredient_id)}`} @click=${() => addToList(this.app, { ingredient_ids: [ingredient_id] })}><ha-icon icon="mdi:cart-plus"></ha-icon></button>`
+            : nothing}
           <span class="muted">${t("shopping.opens", { count: versions.length })}</span>
           <span class="drinks">${versions.map((version, i) => {
             const path = toPath("drinks", "drink", version.drink_id);
@@ -58,6 +62,7 @@ class BuyNext extends LitElement {
         margin: 0;
       }
       .one {
+        position: relative;
         display: flex;
         flex-direction: column;
         gap: 2px;
@@ -69,6 +74,18 @@ class BuyNext extends LitElement {
       }
       .name {
         font-weight: 500;
+      }
+      .one:has(.icon) {
+        padding-right: 72px;
+      }
+      .icon {
+        position: absolute;
+        top: 8px;
+        right: 12px;
+        width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border-radius: 50%;
       }
       .one a {
         color: var(--primary-color);

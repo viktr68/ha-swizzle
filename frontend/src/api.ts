@@ -179,6 +179,10 @@ export interface Settings {
   weights: Weight;
   /** A weight sensor in Home Assistant, by entity id. */
   scale: string | null;
+  /** A to-do list in Home Assistant, by entity id (SPEC §8a). */
+  shopping_list: string | null;
+  /** Whether what runs low is offered for it too. */
+  shopping_low: boolean;
   /** How much is in a glass of something served as it is, in ml. */
   glass_ml: Record<(typeof GLASSES)[number], number>;
 }
@@ -363,6 +367,7 @@ export const api = {
   deletePour: ws<null, [string]>("pour/delete", (pour_id) => ({ pour_id })),
   setFavourite: ws<string[], [string, boolean]>("drink/favourite", (drink_id, on) => ({ drink_id, on })),
   setPhotos: ws<null, [PhotosOf, string, string[]]>("photos/set", (of, id_of, photo_ids) => ({ of, id_of, photo_ids })),
+  addToList: ws<{ added: string[]; already: string[] }, [{ item_ids?: string[]; ingredient_ids?: string[] }]>("shopping/add", (wanted) => wanted),
   saveSettings: ws<null, [Partial<Omit<Settings, "locations" | "glass_ml">> & { glass_ml?: Partial<Settings["glass_ml"]> }]>("settings/save", (values) => values),
   savePlaces: ws<Place[], [Partial<Place>[]]>("locations/save", (locations) => ({ locations })),
 };

@@ -8,6 +8,7 @@ import { define } from "./define";
 import { t } from "./i18n/index.ts";
 import { itemName, stock } from "./model";
 import { follow, toPath } from "./nav";
+import { addToList, hasList } from "./shopping-list";
 import { shared } from "./styles";
 
 class ShoppingView extends LitElement {
@@ -39,6 +40,9 @@ class ShoppingView extends LitElement {
                     return html`<span class="muted">${bar_id ? t("shopping.has", { bar: bar(bar_id), name }) : t("shopping.sharedHas", { name })}</span>`;
                   })}
                 </a>
+                ${hasList(this.app)
+                  ? html`<button class="icon" title=${t("shopping.add")} aria-label=${`${t("shopping.add")}: ${itemName(one, catalog)}`} @click=${() => addToList(this.app, { item_ids: [one.id] })}><ha-icon icon="mdi:cart-plus"></ha-icon></button>`
+                  : nothing}
                 ${this.app.canEdit ? html`<button aria-label=${`${t("shopping.bought")}: ${itemName(one, catalog)}`} @click=${() => this.bought(one)}>${t("shopping.bought")}</button>` : nothing}
               </div>`;
             })}
@@ -95,6 +99,13 @@ class ShoppingView extends LitElement {
         color: inherit;
         text-decoration: none;
         overflow-wrap: anywhere;
+      }
+      .icon {
+        flex: none;
+        width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border-radius: 50%;
       }
       .row .muted {
         font-size: 13px;

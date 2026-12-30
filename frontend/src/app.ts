@@ -22,6 +22,12 @@ export interface App {
    * undefined. `refused` gets its key first, and returns true when it has shown it in its own way.
    */
   run<T>(change: Promise<T>, refused?: (key: string) => boolean): Promise<T | undefined>;
-  /** A line at the bottom of the screen for a few seconds, with Undo when there is a way back. */
-  say(text: string, undo?: () => void): void;
+  /** A line at the bottom of the screen for a few seconds, with Undo when there is a way back, and a next step. */
+  say(text: string, undo?: () => void, next?: NextStep): void;
+}
+
+/** Something the user may well want to do now: a second button in the line at the bottom. */
+export interface NextStep {
+  text: string;
+  run: () => void;
 }

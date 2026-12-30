@@ -18,6 +18,7 @@ import { leavePage } from "./nav";
 import "./photos";
 import { canPour, logServed, pastPours, pourStyles, usualServing } from "./pour-parts";
 import { OTHER } from "./recipes";
+import { addToList, listOffer, offersList } from "./shopping-list";
 import { shared } from "./styles";
 
 const SHARED = "shared";
@@ -122,7 +123,14 @@ class ItemView extends LitElement {
           ${catalog.glass(this._ingredient) || item.glass ? this.glassField(item) : nothing}
           <label>${t("item.notes")}<textarea name="notes" rows="3" maxlength="2000" .defaultValue=${item.notes ?? ""}></textarea></label>
         </fieldset>
-        ${canEdit ? html`<button class="primary" ?disabled=${this._busy}>${t("common.save")}</button>` : nothing}
+        ${canEdit
+          ? html`<div class="actions">
+              <button class="primary" ?disabled=${this._busy}>${t("common.save")}</button>
+              ${offersList(this.app, item.status)
+                ? html`<button type="button" @click=${() => addToList(this.app, { item_ids: [item.id] })}><ha-icon icon="mdi:cart-plus"></ha-icon>${t("shopping.add")}</button>`
+                : nothing}
+            </div>`
+          : nothing}
       </form>
       ${isMeasured(catalog.get(item.ingredient_id)?.kind) ? html`<swizzle-amount-card .app=${this.app} .item=${item}></swizzle-amount-card>` : nothing}
       ${canEdit || item.photo_ids.length
@@ -209,7 +217,7 @@ class ItemView extends LitElement {
     const saved = Object.keys(values).length ? await run(api.saveItem(hass, item.id, values)) : item;
     this._busy = false;
     if (!saved) return;
-    say(t("item.saved"));
+    say(t("item.saved"), undefined, saved.status === item.status ? undefined : listOffer(this.app, saved, saved.status));
     leavePage("bar");
   }
 

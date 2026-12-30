@@ -13,4 +13,7 @@ export default {
   opens: { one: "Opens up {count} recipe", other: "Opens up {count} recipes" },
   away: "There is some at {bar}, which is put away",
   all: "Show all {count}",
+  add: "Add to the shopping list",
+  listed: "{name} is on the shopping list",
+  listedAlready: "{name} was already on the shopping list",
 };

@@ -1,0 +1,29 @@
+// Putting things on the household's own shopping list: a to-do list in Home Assistant (SPEC §8a).
+// Swizzle keeps no list of its own.
+
+import { api, type Item, type Status } from "./api";
+import type { App } from "./app";
+import { t } from "./i18n/index.ts";
+
+/** Whether anything can be put on a list: one is picked, and this user may. */
+export const hasList = (app: App) => app.canEdit && app.data.settings.shopping_list !== null;
+
+/** Whether an item with this status is offered for the list: what is out, and what is low if they want that. */
+export const offersList = (app: App, status: Status) => hasList(app) && (status === "out" || (status === "low" && app.data.settings.shopping_low));
+
+export interface Wanted {
+  item_ids?: string[];
+  ingredient_ids?: string[];
+}
+
+/** Add it, and say how that went. */
+export async function addToList(app: App, wanted: Wanted): Promise<void> {
+  const done = await app.run(api.addToList(app.hass, wanted));
+  if (!done) return;
+  const [name] = [...done.added, ...done.already];
+  if (name) app.say(t(done.added.length ? "shopping.listed" : "shopping.listedAlready", { name }));
+}
+
+/** The button beside Undo, once something is marked as out. With a spare to open there is nothing to buy yet. */
+export const listOffer = (app: App, item: Item, status: Status) =>
+  offersList(app, status) && !item.spares ? { text: t("shopping.add"), run: () => void addToList(app, { item_ids: [item.id] }) } : undefined;
