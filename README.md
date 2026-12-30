@@ -48,6 +48,8 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 - **On paper, and as an image**: print a menu in one of two styles, or save it as an image. A recipe can be an image too, to send to a friend. Both are made on your own device.
 - **Bar**: have, low or out for everything you keep at home, in one or more bars.
 - **Log**: tap Made it, and give the drink stars, a note and photos. Log a beer or a glass of wine too. Made it differently? Save it as a version.
+- **Stats and your taste**: which drinks you make, which are the best rated and which version won, and what those you rate high have in common. From December also a look back at the year. It never counts how much anybody had.
+- **Labels**: a QR code for a bottle, a shelf or a bar. See [below](#labels-and-nfc-tags).
 - **Use these first**: what won't keep much longer, and what to make with it. Swizzle tells you what is past its best and why, and still lets you use it. The days are a hint about taste, not food-safety advice, and you can change them.
 - **Swaps**: say once that bourbon will do for rye. Swizzle then counts it, and always says so.
 - **How much is left**, if you want to know: type it, set it by eye, or weigh the bottle, also with a scale in Home Assistant. Drinks you log lower it.
@@ -66,6 +68,15 @@ Your guests scan a QR code and see tonight's menu on their own phones, in their 
   - **Score a blind taste test** on their own phones. The reveal goes up on the large view.
   - **Go to Vitola's guest page,** when you have [Vitola](#related) and its guest page is on.
 - **On a TV:** open the short address the panel shows in the TV's web browser, and type the code it gives you into the panel. On a tablet, open the link's large view.
+
+## Labels and NFC tags
+
+A label on a bottle, a shelf or a bar opens its page in Swizzle when you scan it with your phone. Scanning only opens the page and never changes anything. A label holds an address and nothing secret, and whoever scans it has to be signed in to Home Assistant.
+
+- **To make them:** Settings in the panel → Labels, or "Make a label" on the page of a bottle or a shelf. Pick a size and what to label, and print them at full size, or save them as an image.
+- **What they open:** a bottle's page, with have / low / out at the top; what stands on a shelf; or Tonight for that bar.
+- **App or web address:** the usual choice opens the Home Assistant app, and goes on working if your address changes. A web address opens in the phone's browser.
+- **NFC tags:** add a tag in the Home Assistant app under Settings → Tags, and then say on the Labels page what it is on. The phone that scans it gets a notification that opens the page. An app that writes NFC tags can put the label's link on the tag instead, and then the page opens straight away.
 
 ## Backup and sharing
 
