@@ -2,10 +2,10 @@
 
 import { css, html, nothing } from "lit";
 import type { App } from "./app";
-import { drawGlass } from "./glass-view";
 import { language, t, type Key } from "./i18n/index.ts";
 import { ALL, byName } from "./model";
 import { follow, toPath } from "./nav";
+import { picture } from "./photo";
 import type { Found } from "./readiness";
 import { STRONG, type Drink } from "./recipes";
 
@@ -59,14 +59,14 @@ export const wantMark = () => html`<span class="state want"><ha-icon icon="mdi:b
 
 /** `quiet`: leave out "Ready" under a heading that says so. `mark`: whether to say it is on the list. */
 export function drinkRow(app: App, drink: Drink, choice: string, { quiet = false, mark = true } = {}) {
-  const { catalog, data, ready } = app;
+  const { book, catalog, data, hass, ready } = app;
   const found = ready.drink(drink, choice);
   const { version, match } = found;
   const path = toPath("drinks", "drink", drink.id);
   const about = version.lines.map((line) => catalog.inline(line.ingredient_id)).join(", ");
   const silent = quiet && match.state === "ready" && !(choice === ALL && ready.used.length > 1);
   return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
-    <span class="pic">${drawGlass(version.glass, 56)}</span>
+    ${picture(hass, book.cover(drink, version), version.glass, 56)}
     <span class="what">
       <span>${drink.name}${version !== drink.house ? html` <span class="muted">${version.name}</span>` : nothing}</span>
       <span class="muted">${about.charAt(0).toLocaleUpperCase(language()) + about.slice(1)}</span>
@@ -144,8 +144,14 @@ export const listStyles = css`
   }
   .pic {
     flex: none;
+    min-width: 48px;
+    text-align: center;
     line-height: 0;
     color: var(--secondary-text-color);
+  }
+  .pic swizzle-photo {
+    width: 48px;
+    height: 56px;
   }
   .row .what {
     flex: 1;

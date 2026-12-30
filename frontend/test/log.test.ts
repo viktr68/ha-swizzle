@@ -116,3 +116,10 @@ test("undo puts back the amount and since when it was right", () => {
   const was = item({ size_ml: 700, remaining_ml: 300, amount_at: "2026-12-30T18:00:00+00:00", status: "low", spares: 1 });
   assert.deepEqual(stock(was), { status: "low", count: null, spares: 1, size_ml: 700, remaining_ml: 300, amount_at: was.amount_at, bought_on: null, opened_on: null, best_before: null, not_first: false });
 });
+
+test("a pour without a photo shows the one of what it is of", () => {
+  const { log } = app({ items: [item({ photo_ids: ["bottle"] })], version_overrides: [{ id: negroni.id, photo_ids: ["classic"] }] });
+  const photo = (id: string) => log.photo(log.pour(id)!);
+  assert.deepEqual(["old", "beer", "gone", "lost"].map(photo), ["classic", "bottle", undefined, undefined]);
+  assert.equal(log.photo({ ...log.pour("old")!, photo_ids: ["own"] }), "own");
+});

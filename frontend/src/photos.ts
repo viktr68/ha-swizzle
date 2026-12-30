@@ -1,5 +1,4 @@
-// Photos of a drink, a version, a bottle or a pour (SPEC §3). They are behind Home Assistant's login, and a picture
-// on a page can't log in, so each is shown by an address that is signed for a day.
+// The photos of a drink, a version, a bottle or a pour (SPEC §3), shown large, added and deleted.
 
 import { LitElement, css, html, nothing } from "lit";
 import { api, type Hass, type PhotosOf } from "./api";
@@ -7,22 +6,8 @@ import type { App } from "./app";
 import { define } from "./define";
 import "./delete-button";
 import { t } from "./i18n/index.ts";
+import { URL_OF } from "./photo";
 import { shared } from "./styles";
-
-const URL_OF = "/api/swizzle/photos";
-const SIGNED_FOR = 24 * 3600; // seconds
-const REUSED_FOR = 12 * 3600 * 1000; // ms
-const signed = new Map<string, { at: number; url: Promise<string> }>();
-
-function photoUrl(hass: Hass, id: string, small: boolean): Promise<string> {
-  const path = `${URL_OF}/${id}${small ? "/thumb" : ""}`;
-  const there = signed.get(path);
-  if (there && Date.now() - there.at < REUSED_FOR) return there.url;
-  const url = hass.callWS<{ path: string }>({ type: "auth/sign_path", path, expires: SIGNED_FOR }).then((answer) => answer.path);
-  url.catch(() => signed.delete(path));
-  signed.set(path, { at: Date.now(), url });
-  return url;
-}
 
 /** What the server reads. Without HEIC here, an iPhone hands over a JPEG. */
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -51,47 +36,6 @@ async function upload(hass: Hass, file: File): Promise<string> {
   const said = await answer.json().catch(() => ({}));
   throw { message: answer.statusText, ...said, translation_domain: "swizzle", translation_key: said.translation_key ?? (answer.status === 413 ? "photo_too_big" : undefined) };
 }
-
-/** One small photo that isn't tapped by itself: in a list. */
-class Photo extends LitElement {
-  static properties = { hass: { attribute: false }, photoId: { attribute: false }, small: { attribute: false }, _src: { state: true } };
-  hass!: Hass;
-  photoId = "";
-  small = true;
-  _src = "";
-  private _of = "";
-
-  protected willUpdate() {
-    const of = `${this.photoId}/${this.small}`;
-    if (of === this._of) return;
-    this._of = of;
-    this._src = "";
-    photoUrl(this.hass, this.photoId, this.small).then(
-      (url) => {
-        if (of === this._of) this._src = url;
-      },
-      () => undefined,
-    );
-  }
-  render() {
-    return this._src ? html`<img src=${this._src} alt="" />` : nothing;
-  }
-  static styles = css`
-    :host {
-      display: block;
-      overflow: hidden;
-      border-radius: 8px;
-      background: var(--secondary-background-color);
-    }
-    img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: var(--swizzle-photo-fit, cover);
-    }
-  `;
-}
-define("swizzle-photo", Photo);
 
 /** The photos of something, with a button to add one. */
 class Photos extends LitElement {

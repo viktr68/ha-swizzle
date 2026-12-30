@@ -11,7 +11,7 @@ import { builtin, dataWith } from "./fixtures.ts";
 beforeEach(() => void setLanguageCode("en"));
 
 const bar = (id: string, name: string, away = false): Bar => ({ id, name, icon: null, away, notes: null }) as Bar;
-const item = (id: string, ingredient_id: string, bar_id: string | null, label: string | null = null): Item => ({ id, ingredient_id, bar_id, label, producer: null, glass: null, status: "have" }) as Item;
+const item = (id: string, ingredient_id: string, bar_id: string | null, label: string | null = null): Item => ({ id, ingredient_id, bar_id, label, producer: null, glass: null, photo_ids: [], status: "have" }) as Item;
 const match = (more: Partial<Match> = {}): Match => ({ state: "ready", buy: [], fetch: [], swaps: [], past: [], lines: [], garnish: [], ...more });
 
 const BARS = [bar("a", "Cabinet"), bar("b", "Cellar")];

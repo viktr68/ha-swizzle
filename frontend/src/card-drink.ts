@@ -8,6 +8,7 @@ import { pastLine, stateLine, stateStyles } from "./drink-parts";
 import { t } from "./i18n/index.ts";
 import { byName } from "./model";
 import { follow, toPath } from "./nav";
+import "./photo";
 import { glassBlock, lineRows } from "./recipe-parts";
 import { steps, strengthText, type Drink } from "./recipes";
 import { recipeStyles } from "./styles";
@@ -44,7 +45,9 @@ class DrinkCard extends SwizzleCard<DrinkConfig> {
     const measure = data.settings.units;
     const make = toPath("drinks", "make", version.id);
     const strength = strengthText(version, book);
+    const photo = book.photo(version);
     return html`
+      ${photo ? html`<swizzle-photo .hass=${this.hass} .photoId=${photo} .small=${false}></swizzle-photo>` : nothing}
       <div class="top">
         <div class="about-it">
           ${drink.versions.length > 1 ? html`<div class="muted">${version.name}</div>` : nothing}
@@ -70,6 +73,10 @@ class DrinkCard extends SwizzleCard<DrinkConfig> {
     stateStyles,
     SwizzleCard.styles,
     css`
+      swizzle-photo {
+        height: 200px;
+        margin-bottom: 12px;
+      }
       .top {
         display: flex;
         flex-wrap: wrap;

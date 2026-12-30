@@ -71,6 +71,21 @@ test("a version without a photo borrows the classic's, else the drink's own", ()
   assert.equal(lent({ version_overrides: classics }, "negroni.classic"), undefined);
 });
 
+test("a list shows the drink's own photo, else that of the version it means", () => {
+  const cover = (own: Partial<SwizzleData>, version?: string) => {
+    const b = book({ versions: [mine("negroni", { photo_ids: ["m1"] })], ...own });
+    return b.cover(b.drink("negroni")!, version ? b.version(version) : undefined);
+  };
+  const version_overrides = [{ id: "negroni.classic", photo_ids: ["c1"] }];
+  const drink = [{ id: "negroni", photo_ids: ["d1"] }];
+  assert.equal(cover({}), undefined);
+  assert.equal(cover({ version_overrides }), "c1");
+  assert.equal(cover({ version_overrides, drink_overrides: drink }), "d1");
+  // Meant is a version that isn't the house version, such as the only one that can be made.
+  assert.equal(cover({ version_overrides, drink_overrides: drink }, "mine"), "m1");
+  assert.equal(cover({ drink_overrides: [{ id: "negroni", house_version_id: "mine" }] }), "m1");
+});
+
 test("in a drink of one's own the first version lends its photo, and is no less one's own", () => {
   const own = { id: "own", name: "Porch", aliases: [], families: [], occasions: [], riff_of: null, house_version_id: "two", photo_ids: ["d1"] };
   const of = (id: string, photo_ids: string[] = []) => mine("negroni", { id, name: id, drink_id: "own", based_on: null, photo_ids });

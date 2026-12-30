@@ -72,6 +72,14 @@ export class Log {
     return (this.book.version(pour.version_id) ?? this.book.drink(pour.drink_id)?.house)?.glass ?? null;
   }
 
+  /** Its own photo, else the one of what it is of. */
+  photo(pour: Pour): string | undefined {
+    if (pour.photo_ids.length) return pour.photo_ids[0];
+    if (this.thing(pour)) return this.item(pour)?.photo_ids[0];
+    const drink = this.book.drink(pour.drink_id);
+    return drink && this.book.cover(drink, this.book.version(pour.version_id));
+  }
+
   barName(pour: Pour): string {
     return this.data.bars.find((bar) => bar.id === pour.bar_id)?.name ?? pour.gone?.bar ?? "";
   }

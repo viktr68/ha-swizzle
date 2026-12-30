@@ -23,6 +23,7 @@ export interface OnOffer {
   name: string;
   about: string;
   glass: string | null;
+  photo?: string;
   /** It stands at another bar. */
   fetch: boolean;
 }
@@ -158,6 +159,7 @@ export class Readiness {
         about: [what, item?.producer, where].filter(Boolean).join(" · "),
         fetch: one.state === "fetch",
         glass: item ? (item.glass ?? this.catalog.glass(item.ingredient_id)) : this.catalog.glass("still_water"),
+        photo: item?.photo_ids[0],
       };
       return { one, offer };
     });

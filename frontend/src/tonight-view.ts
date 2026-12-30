@@ -7,10 +7,10 @@ import "./buy-next";
 import { define } from "./define";
 import { rememberBar, rememberClosed, rememberedBar, rememberedClosed } from "./device.ts";
 import { drinkRow, filterFields, listStyles, NO_FILTERS, stateStyles, type Filters } from "./drink-parts";
-import { drawGlass } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { ALL } from "./model";
 import { follow, toPath } from "./nav";
+import { picture } from "./photo";
 import { logServed, usualServing } from "./pour-parts";
 import type { OnOffer } from "./readiness";
 import type { Drink } from "./recipes";
@@ -140,8 +140,8 @@ class TonightView extends LitElement {
     </div>`;
   }
 
-  private offer({ id, name, about, glass }: OnOffer, choice: string) {
-    const inside = html`<span class="pic">${drawGlass(glass, 56)}</span>
+  private offer({ id, name, about, glass, photo }: OnOffer, choice: string) {
+    const inside = html`${picture(this.app.hass, photo, glass, 56)}
       <span class="what"><span>${name}</span>${about ? html`<span class="muted">${about}</span>` : nothing}</span>`;
     if (!id) return html`<div class="row">${inside}</div>`;
     const path = toPath("bar", "item", id);

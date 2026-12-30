@@ -4,11 +4,11 @@ import { css, html, nothing } from "lit";
 import { api, type Item, type Pour } from "./api";
 import type { App } from "./app";
 import { showDate } from "./freshness.ts";
-import { drawGlass } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { dayOf } from "./log";
 import { isMeasured, itemName, stock } from "./model";
 import { follow, leavePage, openPage, toPath } from "./nav";
+import { picture } from "./photo";
 import "./photos";
 import type { Version } from "./recipes";
 import { starsOf } from "./stars";
@@ -72,7 +72,7 @@ export function pourRow(app: App, pour: Pour, { dated = false, named = true } = 
   ].filter(Boolean);
   return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
     ${named || pour.photo_ids.length
-      ? html`<span class="pic">${pour.photo_ids.length ? html`<swizzle-photo .hass=${app.hass} .photoId=${pour.photo_ids[0]}></swizzle-photo>` : drawGlass(log.glass(pour), 56)}</span>`
+      ? picture(app.hass, log.photo(pour), log.glass(pour), 56)
       : nothing}
     <span class="what">
       ${named ? html`<span>${log.name(pour)}</span>` : nothing}
@@ -99,14 +99,6 @@ export function pastPours(app: App, pours: Pour[], what: string, showAll: (what:
 }
 
 export const pourStyles = css`
-  .row swizzle-photo {
-    width: 48px;
-    height: 56px;
-  }
-  .row .pic {
-    min-width: 48px;
-    text-align: center;
-  }
   .row .notes {
     display: -webkit-box;
     -webkit-box-orient: vertical;

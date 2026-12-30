@@ -4,10 +4,10 @@ import { css, html, nothing } from "lit";
 import { offer, SwizzleCard, SwizzleCardEditor, type Home } from "./card-base";
 import { cut, on, type TonightConfig } from "./card-options.ts";
 import { define } from "./define";
-import { drawGlass } from "./glass-view";
 import { language, t } from "./i18n/index.ts";
 import { ALL } from "./model";
 import { follow, toPath } from "./nav";
+import { picture } from "./photo";
 import { listOf, type Drink } from "./recipes";
 
 class TonightCard extends SwizzleCard<TonightConfig> {
@@ -43,13 +43,13 @@ class TonightCard extends SwizzleCard<TonightConfig> {
     `;
   }
 
-  private drink({ catalog, ready }: Home, drink: Drink, choice: string, tile: boolean) {
+  private drink({ book, catalog, ready }: Home, drink: Drink, choice: string, tile: boolean) {
     const { version, bars, match } = ready.drink(drink, choice);
     const path = toPath("drinks", "drink", drink.id);
     const where = choice === ALL && ready.used.length > 1 ? listOf(bars.map((bar) => bar.name)) : "";
     const about = version.lines.map((line) => catalog.inline(line.ingredient_id)).join(", ");
     return html`<a class=${tile ? "tile" : "row"} href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
-      <span class="pic">${drawGlass(version.glass, tile ? 84 : 48)}</span>
+      ${picture(this.hass, book.cover(drink, version), version.glass, tile ? 84 : 48)}
       <span class="what">
         <span>${drink.name}</span>
         <span class="muted">${about.charAt(0).toLocaleUpperCase(language()) + about.slice(1)}</span>
@@ -81,6 +81,21 @@ class TonightCard extends SwizzleCard<TonightConfig> {
       }
       .tile .what {
         width: 100%;
+      }
+      .tile .pic {
+        width: 100%;
+        text-align: center;
+      }
+      .tile swizzle-photo {
+        aspect-ratio: 4 / 3;
+      }
+      .row .pic {
+        min-width: 48px;
+        text-align: center;
+      }
+      .row swizzle-photo {
+        width: 48px;
+        height: 48px;
       }
     `,
   ];

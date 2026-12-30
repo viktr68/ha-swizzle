@@ -105,6 +105,14 @@ export class Cookbook {
     if (drink.classic.photo_ids.length) return { id: drink.classic.photo_ids[0], of: drink.classic };
     return drink.photo_ids.length ? { id: drink.photo_ids[0], of: null } : undefined;
   }
+  /** The photo to show for a version: its own, else the borrowed one. */
+  photo(version: Version): string | undefined {
+    return version.photo_ids[0] ?? this.borrowed(version)?.id;
+  }
+  /** The one photo for a drink in a list or a menu: of the drink as a whole, unless another version than the house's is meant. */
+  cover(drink: Drink, version: Version = drink.house): string | undefined {
+    return (version === drink.house ? drink.photo_ids[0] : undefined) ?? this.photo(version);
+  }
   riffs(id: string): Drink[] {
     return this.drinks.filter((drink) => drink.riff_of === id && !drink.hidden);
   }
