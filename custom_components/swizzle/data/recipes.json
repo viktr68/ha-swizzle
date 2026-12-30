@@ -1,0 +1,417 @@
+[
+  {"id": "americano", "families": ["highball"], "versions": [
+    {"id": "americano.classic", "name": "classic", "source": "iba", "method": "build", "glass": "rocks", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "campari", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "sweet_vermouth", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "soda_water", "unit": "top_up"}],
+     "garnish": [
+       {"ingredient_id": "orange", "amount": 0.5, "unit": "slice", "optional": true},
+       {"ingredient_id": "lemon", "amount": 1, "unit": "twist", "optional": true}]}
+  ]},
+  {"id": "daiquiri", "families": ["sour"], "versions": [
+    {"id": "daiquiri.classic", "name": "classic", "source": "iba", "method": "shake", "glass": "coupe", "ice": "none",
+     "lines": [
+       {"ingredient_id": "white_rum", "amount": 60, "unit": "ml"},
+       {"ingredient_id": "lime_juice", "amount": 20, "unit": "ml"},
+       {"ingredient_id": "sugar", "amount": 2, "unit": "barspoon"}],
+     "garnish": []}
+  ]},
+  {"id": "dry_martini", "families": ["stirred_strong"], "aliases": ["Martini"], "versions": [
+    {"id": "dry_martini.classic", "name": "classic", "source": "iba", "method": "stir", "glass": "cocktail", "ice": "none",
+     "lines": [
+       {"ingredient_id": "gin", "amount": 60, "unit": "ml"},
+       {"ingredient_id": "dry_vermouth", "amount": 10, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "lemon", "amount": 1, "unit": "twist", "optional": true}]},
+    {"id": "dry_martini.fifty_fifty", "name": "fifty_fifty", "source": "common", "method": "stir", "glass": "nick_nora", "ice": "none",
+     "lines": [
+       {"ingredient_id": "gin", "amount": 45, "unit": "ml"},
+       {"ingredient_id": "dry_vermouth", "amount": 45, "unit": "ml"},
+       {"ingredient_id": "orange_bitters", "amount": 1, "unit": "dash"}],
+     "garnish": [
+       {"ingredient_id": "lemon", "amount": 1, "unit": "twist", "optional": true}]}
+  ]},
+  {"id": "manhattan", "families": ["stirred_strong"], "versions": [
+    {"id": "manhattan.classic", "name": "classic", "source": "iba", "method": "stir", "glass": "cocktail", "ice": "none",
+     "lines": [
+       {"ingredient_id": "rye_whiskey", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "sweet_vermouth", "amount": 20, "unit": "ml"},
+       {"ingredient_id": "aromatic_bitters", "amount": 1, "unit": "dash"}],
+     "garnish": [
+       {"ingredient_id": "cocktail_cherry", "amount": 1, "unit": "piece", "optional": true}]},
+    {"id": "manhattan.perfect", "name": "perfect", "source": "common", "method": "stir", "glass": "cocktail", "ice": "none",
+     "lines": [
+       {"ingredient_id": "rye_whiskey", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "sweet_vermouth", "amount": 10, "unit": "ml"},
+       {"ingredient_id": "dry_vermouth", "amount": 10, "unit": "ml"},
+       {"ingredient_id": "aromatic_bitters", "amount": 1, "unit": "dash"}],
+     "garnish": [
+       {"ingredient_id": "lemon", "amount": 1, "unit": "twist", "optional": true}]}
+  ]},
+  {"id": "negroni", "families": ["stirred_strong"], "versions": [
+    {"id": "negroni.classic", "name": "classic", "source": "iba", "method": "build", "glass": "rocks", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "gin", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "campari", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "sweet_vermouth", "amount": 30, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "orange", "amount": 0.5, "unit": "slice", "optional": true}]}
+  ]},
+  {"id": "boulevardier", "families": ["stirred_strong"], "riff_of": "negroni", "versions": [
+    {"id": "boulevardier.classic", "name": "classic", "source": "iba", "method": "stir", "glass": "cocktail", "ice": "none",
+     "lines": [
+       {"ingredient_id": "bourbon", "amount": 45, "unit": "ml"},
+       {"ingredient_id": "campari", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "sweet_vermouth", "amount": 30, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "orange", "amount": 1, "unit": "twist", "optional": true}]}
+  ]},
+  {"id": "old_fashioned", "families": ["stirred_strong"], "versions": [
+    {"id": "old_fashioned.classic", "name": "classic", "source": "iba", "method": "build", "glass": "rocks", "ice": "one_large",
+     "lines": [
+       {"ingredient_id": "bourbon", "amount": 45, "unit": "ml"},
+       {"ingredient_id": "sugar_cube", "amount": 1, "unit": "piece", "how": "muddle"},
+       {"ingredient_id": "aromatic_bitters", "amount": 2, "unit": "dash", "how": "muddle"},
+       {"ingredient_id": "water", "amount": 2, "unit": "dash", "how": "muddle"}],
+     "garnish": [
+       {"ingredient_id": "orange", "amount": 1, "unit": "twist", "optional": true},
+       {"ingredient_id": "cocktail_cherry", "amount": 1, "unit": "piece", "optional": true}]}
+  ]},
+  {"id": "sazerac", "families": ["stirred_strong"], "versions": [
+    {"id": "sazerac.classic", "name": "classic", "source": "iba", "method": "stir", "glass": "rocks", "ice": "none",
+     "lines": [
+       {"ingredient_id": "cognac", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "sugar_cube", "amount": 1, "unit": "piece", "how": "muddle"},
+       {"ingredient_id": "peychauds_bitters", "amount": 2, "unit": "dash", "how": "muddle"},
+       {"ingredient_id": "absinthe", "unit": "rinse"}],
+     "garnish": [
+       {"ingredient_id": "lemon", "amount": 1, "unit": "twist", "optional": true}]},
+    {"id": "sazerac.rye", "name": "rye", "source": "common", "method": "stir", "glass": "rocks", "ice": "none",
+     "lines": [
+       {"ingredient_id": "rye_whiskey", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "sugar_cube", "amount": 1, "unit": "piece", "how": "muddle"},
+       {"ingredient_id": "peychauds_bitters", "amount": 2, "unit": "dash", "how": "muddle"},
+       {"ingredient_id": "absinthe", "unit": "rinse"}],
+     "garnish": [
+       {"ingredient_id": "lemon", "amount": 1, "unit": "twist", "optional": true}]}
+  ]},
+  {"id": "whiskey_sour", "families": ["sour"], "versions": [
+    {"id": "whiskey_sour.classic", "name": "classic", "source": "iba", "method": "shake", "glass": "rocks", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "bourbon", "amount": 45, "unit": "ml"},
+       {"ingredient_id": "lemon_juice", "amount": 25, "unit": "ml"},
+       {"ingredient_id": "simple_syrup", "amount": 20, "unit": "ml"},
+       {"ingredient_id": "egg_white", "amount": 15, "unit": "ml", "optional": true}],
+     "garnish": [
+       {"ingredient_id": "orange", "amount": 0.5, "unit": "slice", "optional": true},
+       {"ingredient_id": "cocktail_cherry", "amount": 1, "unit": "piece", "optional": true}]}
+  ]},
+  {"id": "sidecar", "families": ["sour"], "versions": [
+    {"id": "sidecar.classic", "name": "classic", "source": "iba", "method": "shake", "glass": "coupe", "ice": "none",
+     "lines": [
+       {"ingredient_id": "cognac", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "triple_sec", "amount": 20, "unit": "ml"},
+       {"ingredient_id": "lemon_juice", "amount": 20, "unit": "ml"}],
+     "garnish": []}
+  ]},
+  {"id": "margarita", "families": ["sour"], "versions": [
+    {"id": "margarita.classic", "name": "classic", "source": "iba", "method": "shake", "glass": "coupe", "ice": "none",
+     "lines": [
+       {"ingredient_id": "tequila", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "triple_sec", "amount": 20, "unit": "ml"},
+       {"ingredient_id": "lime_juice", "amount": 15, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "salt", "amount": 1, "unit": "pinch", "how": "rim", "optional": true}]}
+  ]},
+  {"id": "cosmopolitan", "families": ["sour"], "versions": [
+    {"id": "cosmopolitan.classic", "name": "classic", "source": "iba", "method": "shake", "glass": "cocktail", "ice": "none",
+     "lines": [
+       {"ingredient_id": "citrus_vodka", "amount": 40, "unit": "ml"},
+       {"ingredient_id": "triple_sec", "amount": 15, "unit": "ml"},
+       {"ingredient_id": "lime_juice", "amount": 15, "unit": "ml"},
+       {"ingredient_id": "cranberry_juice", "amount": 30, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "lemon", "amount": 1, "unit": "twist", "optional": true}]}
+  ]},
+  {"id": "clover_club", "families": ["sour"], "versions": [
+    {"id": "clover_club.classic", "name": "classic", "source": "iba", "method": "shake", "glass": "coupe", "ice": "none",
+     "lines": [
+       {"ingredient_id": "gin", "amount": 45, "unit": "ml"},
+       {"ingredient_id": "raspberry_syrup", "amount": 15, "unit": "ml"},
+       {"ingredient_id": "lemon_juice", "amount": 15, "unit": "ml"},
+       {"ingredient_id": "egg_white", "amount": 15, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "raspberry", "amount": 2, "unit": "piece", "optional": true}]}
+  ]},
+  {"id": "last_word", "families": ["sour"], "versions": [
+    {"id": "last_word.classic", "name": "classic", "source": "iba", "method": "shake", "glass": "coupe", "ice": "none",
+     "lines": [
+       {"ingredient_id": "gin", "amount": 22.5, "unit": "ml"},
+       {"ingredient_id": "green_chartreuse", "amount": 22.5, "unit": "ml"},
+       {"ingredient_id": "maraschino_liqueur", "amount": 22.5, "unit": "ml"},
+       {"ingredient_id": "lime_juice", "amount": 22.5, "unit": "ml"}],
+     "garnish": []}
+  ]},
+  {"id": "pisco_sour", "families": ["sour"], "versions": [
+    {"id": "pisco_sour.classic", "name": "classic", "source": "iba", "method": "shake", "glass": "coupe", "ice": "none",
+     "lines": [
+       {"ingredient_id": "pisco", "amount": 60, "unit": "ml"},
+       {"ingredient_id": "lemon_juice", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "simple_syrup", "amount": 20, "unit": "ml"},
+       {"ingredient_id": "egg_white", "amount": 1, "unit": "piece"}],
+     "garnish": [
+       {"ingredient_id": "aromatic_bitters", "amount": 3, "unit": "dash", "optional": true}]}
+  ]},
+  {"id": "penicillin", "families": ["sour"], "versions": [
+    {"id": "penicillin.classic", "name": "classic", "source": "iba", "method": "shake", "glass": "rocks", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "blended_scotch", "amount": 60, "unit": "ml"},
+       {"ingredient_id": "lemon_juice", "amount": 22.5, "unit": "ml"},
+       {"ingredient_id": "honey_syrup", "amount": 22.5, "unit": "ml"},
+       {"ingredient_id": "ginger", "amount": 3, "unit": "slice", "how": "muddle"},
+       {"ingredient_id": "islay_scotch", "amount": 7.5, "unit": "ml", "how": "float"}],
+     "garnish": [
+       {"ingredient_id": "candied_ginger", "amount": 1, "unit": "piece", "optional": true}]}
+  ]},
+  {"id": "bramble", "families": ["sour"], "versions": [
+    {"id": "bramble.classic", "name": "classic", "source": "iba", "method": "shake", "glass": "rocks", "ice": "crushed",
+     "lines": [
+       {"ingredient_id": "gin", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "lemon_juice", "amount": 25, "unit": "ml"},
+       {"ingredient_id": "simple_syrup", "amount": 12.5, "unit": "ml"},
+       {"ingredient_id": "creme_de_mure", "amount": 15, "unit": "ml", "how": "float"}],
+     "garnish": [
+       {"ingredient_id": "lemon", "amount": 1, "unit": "slice", "optional": true},
+       {"ingredient_id": "blackberry", "amount": 1, "unit": "piece", "optional": true}]}
+  ]},
+  {"id": "caipirinha", "families": ["sour"], "versions": [
+    {"id": "caipirinha.classic", "name": "classic", "source": "iba", "method": "muddle", "glass": "double_rocks", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "cachaca", "amount": 60, "unit": "ml"},
+       {"ingredient_id": "lime", "amount": 8, "unit": "wedge", "how": "muddle"},
+       {"ingredient_id": "sugar", "amount": 4, "unit": "tsp", "how": "muddle"}],
+     "garnish": []}
+  ]},
+  {"id": "mai_tai", "families": ["tiki", "sour"], "versions": [
+    {"id": "mai_tai.classic", "name": "classic", "source": "iba", "method": "shake", "glass": "double_rocks", "ice": "crushed",
+     "lines": [
+       {"ingredient_id": "jamaican_rum", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "aged_rum", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "dry_curacao", "amount": 15, "unit": "ml"},
+       {"ingredient_id": "orgeat", "amount": 15, "unit": "ml"},
+       {"ingredient_id": "lime_juice", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "simple_syrup", "amount": 7.5, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "mint", "amount": 1, "unit": "sprig", "optional": true},
+       {"ingredient_id": "lime", "amount": 1, "unit": "twist", "optional": true},
+       {"ingredient_id": "pineapple", "amount": 1, "unit": "slice", "optional": true}]}
+  ]},
+  {"id": "queens_park_swizzle", "families": ["tiki", "highball"], "versions": [
+    {"id": "queens_park_swizzle.classic", "name": "classic", "source": "common", "method": "swizzle", "glass": "collins", "ice": "crushed",
+     "lines": [
+       {"ingredient_id": "aged_rum", "amount": 60, "unit": "ml"},
+       {"ingredient_id": "lime_juice", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "demerara_syrup", "amount": 15, "unit": "ml"},
+       {"ingredient_id": "mint", "amount": 8, "unit": "leaf", "how": "muddle"},
+       {"ingredient_id": "aromatic_bitters", "amount": 2, "unit": "dash"}],
+     "garnish": [
+       {"ingredient_id": "mint", "amount": 1, "unit": "sprig", "optional": true}]}
+  ]},
+  {"id": "pina_colada", "families": ["tiki", "frozen", "creamy"], "versions": [
+    {"id": "pina_colada.classic", "name": "classic", "source": "iba", "method": "blend", "glass": "hurricane", "ice": "crushed",
+     "lines": [
+       {"ingredient_id": "white_rum", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "coconut_cream", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "pineapple_juice", "amount": 50, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "pineapple", "amount": 1, "unit": "slice", "optional": true},
+       {"ingredient_id": "cocktail_cherry", "amount": 1, "unit": "piece", "optional": true}]}
+  ]},
+  {"id": "gin_and_tonic", "families": ["highball"], "aliases": ["G&T", "GT"], "versions": [
+    {"id": "gin_and_tonic.classic", "name": "classic", "source": "common", "method": "build", "glass": "highball", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "gin", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "tonic_water", "amount": 150, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "lime", "amount": 1, "unit": "wedge", "optional": true}]}
+  ]},
+  {"id": "tom_collins", "families": ["highball", "fizz"], "aliases": ["John Collins"], "versions": [
+    {"id": "tom_collins.classic", "name": "classic", "source": "iba", "method": "build", "glass": "collins", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "gin", "amount": 45, "unit": "ml"},
+       {"ingredient_id": "lemon_juice", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "simple_syrup", "amount": 15, "unit": "ml"},
+       {"ingredient_id": "soda_water", "amount": 60, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "lemon", "amount": 1, "unit": "slice", "optional": true},
+       {"ingredient_id": "cocktail_cherry", "amount": 1, "unit": "piece", "optional": true}]}
+  ]},
+  {"id": "gin_fizz", "families": ["fizz"], "versions": [
+    {"id": "gin_fizz.classic", "name": "classic", "source": "iba", "method": "shake", "glass": "highball", "ice": "none",
+     "lines": [
+       {"ingredient_id": "gin", "amount": 45, "unit": "ml"},
+       {"ingredient_id": "lemon_juice", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "simple_syrup", "amount": 10, "unit": "ml"},
+       {"ingredient_id": "soda_water", "unit": "top_up"}],
+     "garnish": [
+       {"ingredient_id": "lemon", "amount": 1, "unit": "slice", "optional": true}]}
+  ]},
+  {"id": "mojito", "families": ["highball"], "versions": [
+    {"id": "mojito.classic", "name": "classic", "source": "iba", "method": "build", "glass": "highball", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "white_rum", "amount": 45, "unit": "ml"},
+       {"ingredient_id": "lime_juice", "amount": 20, "unit": "ml"},
+       {"ingredient_id": "mint", "amount": 6, "unit": "sprig", "how": "muddle"},
+       {"ingredient_id": "sugar", "amount": 2, "unit": "tsp", "how": "muddle"},
+       {"ingredient_id": "soda_water", "unit": "top_up"}],
+     "garnish": [
+       {"ingredient_id": "mint", "amount": 1, "unit": "sprig", "optional": true},
+       {"ingredient_id": "lime", "amount": 1, "unit": "slice", "optional": true}]}
+  ]},
+  {"id": "moscow_mule", "families": ["highball"], "versions": [
+    {"id": "moscow_mule.classic", "name": "classic", "source": "iba", "method": "build", "glass": "copper_mug", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "vodka", "amount": 45, "unit": "ml"},
+       {"ingredient_id": "lime_juice", "amount": 10, "unit": "ml"},
+       {"ingredient_id": "ginger_beer", "amount": 120, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "lime", "amount": 1, "unit": "slice", "optional": true}]}
+  ]},
+  {"id": "dark_n_stormy", "families": ["highball"], "versions": [
+    {"id": "dark_n_stormy.classic", "name": "classic", "source": "iba", "method": "build", "glass": "highball", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "dark_rum", "amount": 60, "unit": "ml", "how": "float"},
+       {"ingredient_id": "ginger_beer", "amount": 100, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "lime", "amount": 1, "unit": "wedge", "optional": true}]}
+  ]},
+  {"id": "cuba_libre", "families": ["highball"], "aliases": ["Rum and Coke"], "versions": [
+    {"id": "cuba_libre.classic", "name": "classic", "source": "iba", "method": "build", "glass": "highball", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "white_rum", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "lime_juice", "amount": 10, "unit": "ml"},
+       {"ingredient_id": "cola", "amount": 120, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "lime", "amount": 1, "unit": "wedge", "optional": true}]}
+  ]},
+  {"id": "paloma", "families": ["highball"], "versions": [
+    {"id": "paloma.classic", "name": "classic", "source": "iba", "method": "build", "glass": "highball", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "tequila", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "lime_juice", "amount": 5, "unit": "ml"},
+       {"ingredient_id": "salt", "amount": 1, "unit": "pinch"},
+       {"ingredient_id": "grapefruit_soda", "amount": 100, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "lime", "amount": 1, "unit": "slice", "optional": true}]}
+  ]},
+  {"id": "bloody_mary", "families": ["highball"], "versions": [
+    {"id": "bloody_mary.classic", "name": "classic", "source": "iba", "method": "stir", "glass": "highball", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "vodka", "amount": 45, "unit": "ml"},
+       {"ingredient_id": "tomato_juice", "amount": 90, "unit": "ml"},
+       {"ingredient_id": "lemon_juice", "amount": 15, "unit": "ml"},
+       {"ingredient_id": "worcestershire_sauce", "amount": 2, "unit": "dash"},
+       {"ingredient_id": "hot_sauce", "amount": 2, "unit": "dash"},
+       {"ingredient_id": "celery_salt", "amount": 1, "unit": "pinch"},
+       {"ingredient_id": "black_pepper", "amount": 1, "unit": "pinch"}],
+     "garnish": [
+       {"ingredient_id": "celery", "amount": 1, "unit": "piece", "optional": true},
+       {"ingredient_id": "lemon", "amount": 1, "unit": "wedge", "optional": true}]}
+  ]},
+  {"id": "mint_julep", "families": ["stirred_strong"], "versions": [
+    {"id": "mint_julep.classic", "name": "classic", "source": "iba", "method": "build", "glass": "julep_cup", "ice": "crushed",
+     "lines": [
+       {"ingredient_id": "bourbon", "amount": 60, "unit": "ml"},
+       {"ingredient_id": "mint", "amount": 4, "unit": "sprig", "how": "muddle"},
+       {"ingredient_id": "sugar", "amount": 1, "unit": "tsp", "how": "muddle"},
+       {"ingredient_id": "water", "amount": 2, "unit": "tsp", "how": "muddle"}],
+     "garnish": [
+       {"ingredient_id": "mint", "amount": 1, "unit": "sprig", "optional": true}]}
+  ]},
+  {"id": "aperol_spritz", "families": ["spritz"], "aliases": ["Spritz Veneziano"], "versions": [
+    {"id": "aperol_spritz.classic", "name": "classic", "source": "iba", "method": "build", "glass": "all_purpose", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "aperol", "amount": 60, "unit": "ml"},
+       {"ingredient_id": "prosecco", "amount": 90, "unit": "ml"},
+       {"ingredient_id": "soda_water", "unit": "top_up"}],
+     "garnish": [
+       {"ingredient_id": "orange", "amount": 1, "unit": "slice", "optional": true}]}
+  ]},
+  {"id": "french_75", "families": ["fizz"], "versions": [
+    {"id": "french_75.classic", "name": "classic", "source": "iba", "method": "shake", "glass": "flute", "ice": "none",
+     "lines": [
+       {"ingredient_id": "gin", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "lemon_juice", "amount": 15, "unit": "ml"},
+       {"ingredient_id": "simple_syrup", "amount": 15, "unit": "ml"},
+       {"ingredient_id": "sparkling_wine", "amount": 60, "unit": "ml"}],
+     "garnish": []}
+  ]},
+  {"id": "bellini", "families": ["spritz"], "versions": [
+    {"id": "bellini.classic", "name": "classic", "source": "iba", "method": "build", "glass": "flute", "ice": "none",
+     "lines": [
+       {"ingredient_id": "peach_puree", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "prosecco", "amount": 100, "unit": "ml"}],
+     "garnish": []}
+  ]},
+  {"id": "espresso_martini", "families": ["creamy"], "versions": [
+    {"id": "espresso_martini.classic", "name": "classic", "source": "iba", "method": "shake", "glass": "cocktail", "ice": "none",
+     "lines": [
+       {"ingredient_id": "vodka", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "coffee_liqueur", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "simple_syrup", "amount": 10, "unit": "ml"},
+       {"ingredient_id": "espresso", "amount": 30, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "coffee_beans", "amount": 3, "unit": "piece", "optional": true}]}
+  ]},
+  {"id": "white_russian", "families": ["creamy"], "versions": [
+    {"id": "white_russian.classic", "name": "classic", "source": "common", "method": "build", "glass": "rocks", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "vodka", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "coffee_liqueur", "amount": 20, "unit": "ml"},
+       {"ingredient_id": "cream", "amount": 30, "unit": "ml", "how": "float"}],
+     "garnish": []}
+  ]},
+  {"id": "irish_coffee", "families": ["hot", "creamy"], "versions": [
+    {"id": "irish_coffee.classic", "name": "classic", "source": "iba", "method": "build", "glass": "heatproof", "ice": "none",
+     "lines": [
+       {"ingredient_id": "irish_whiskey", "amount": 50, "unit": "ml"},
+       {"ingredient_id": "coffee", "amount": 120, "unit": "ml"},
+       {"ingredient_id": "sugar", "amount": 1, "unit": "tsp"},
+       {"ingredient_id": "cream", "amount": 50, "unit": "ml", "how": "float"}],
+     "garnish": []}
+  ]},
+  {"id": "shirley_temple", "families": ["non_alcoholic", "highball"], "versions": [
+    {"id": "shirley_temple.classic", "name": "classic", "source": "common", "method": "build", "glass": "highball", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "grenadine", "amount": 15, "unit": "ml"},
+       {"ingredient_id": "lime_juice", "amount": 10, "unit": "ml"},
+       {"ingredient_id": "ginger_ale", "amount": 150, "unit": "ml"}],
+     "garnish": [
+       {"ingredient_id": "cocktail_cherry", "amount": 1, "unit": "piece", "optional": true}]}
+  ]},
+  {"id": "virgin_mojito", "families": ["non_alcoholic", "highball"], "aliases": ["Nojito"], "riff_of": "mojito", "versions": [
+    {"id": "virgin_mojito.classic", "name": "classic", "source": "common", "method": "build", "glass": "highball", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "lime_juice", "amount": 30, "unit": "ml"},
+       {"ingredient_id": "mint", "amount": 6, "unit": "sprig", "how": "muddle"},
+       {"ingredient_id": "sugar", "amount": 2, "unit": "tsp", "how": "muddle"},
+       {"ingredient_id": "soda_water", "unit": "top_up"}],
+     "garnish": [
+       {"ingredient_id": "mint", "amount": 1, "unit": "sprig", "optional": true},
+       {"ingredient_id": "lime", "amount": 1, "unit": "slice", "optional": true}]}
+  ]},
+  {"id": "virgin_mary", "families": ["non_alcoholic", "highball"], "riff_of": "bloody_mary", "versions": [
+    {"id": "virgin_mary.classic", "name": "classic", "source": "common", "method": "stir", "glass": "highball", "ice": "cubes",
+     "lines": [
+       {"ingredient_id": "tomato_juice", "amount": 120, "unit": "ml"},
+       {"ingredient_id": "lemon_juice", "amount": 15, "unit": "ml"},
+       {"ingredient_id": "worcestershire_sauce", "amount": 2, "unit": "dash"},
+       {"ingredient_id": "hot_sauce", "amount": 2, "unit": "dash"},
+       {"ingredient_id": "celery_salt", "amount": 1, "unit": "pinch"},
+       {"ingredient_id": "black_pepper", "amount": 1, "unit": "pinch"}],
+     "garnish": [
+       {"ingredient_id": "celery", "amount": 1, "unit": "piece", "optional": true},
+       {"ingredient_id": "lemon", "amount": 1, "unit": "wedge", "optional": true}]}
+  ]}
+]

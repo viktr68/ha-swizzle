@@ -20,4 +20,6 @@ export default {
   ownHint: "Those you have added yourself. One that is used can't be deleted.",
   ownNone: "None yet. You can add one when you add something to a bar.",
   readOnly: "Only someone who can edit the bar can change this.",
+  units: "Measure in",
+  unitsHint: "Recipes are shown in this. What you write is kept as you wrote it.",
 };

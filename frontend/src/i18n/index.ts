@@ -76,6 +76,19 @@ export function builtinName(id: string, lang = store.language): string {
   return store.texts[lang]?.ingredients?.[id] ?? store.texts.en?.ingredients?.[id] ?? id;
 }
 
+/** What one of a built-in ingredient is called: "Lemon", where the bar says "Lemons". */
+export function oneName(id: string): string {
+  return store.texts[store.language]?.names?.one[id] ?? builtinName(id);
+}
+
+/** Whether a built-in ingredient's name keeps its capital inside a sentence: "Campari", but "gin". */
+export const keepsCapital = (id: string): boolean => (store.texts[store.language] ?? store.texts.en)?.names?.capital.includes(id) ?? false;
+
+/** The name of a built-in drink, version, source or glass in the current language, else in English. */
+export function nameOf(part: "drinks" | "versions" | "sources" | "glasses", id: string, lang = store.language): string {
+  return store.texts[lang]?.names?.[part][id] ?? store.texts.en?.names?.[part][id] ?? id;
+}
+
 /** The language in use, for sorting and for writing dates and numbers. */
 export const language = (): string => store.language;
 

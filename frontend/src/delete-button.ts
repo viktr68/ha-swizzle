@@ -6,14 +6,16 @@ import { t } from "./i18n/index.ts";
 import { shared } from "./styles";
 
 class DeleteButton extends LitElement {
-  static properties = { label: {}, _asking: { state: true } };
+  static properties = { label: {}, text: {}, _asking: { state: true } };
   /** What a screen reader says when "Delete" alone doesn't tell what. */
   label = "";
+  /** What the button says, when "Delete" alone doesn't. */
+  text = "";
   _asking = false;
 
   render() {
     if (!this._asking) {
-      return html`<button class="danger" aria-label=${this.label || t("common.delete")} @click=${() => (this._asking = true)}>${t("common.delete")}</button>`;
+      return html`<button class="danger" aria-label=${this.label || this.text || t("common.delete")} @click=${() => (this._asking = true)}>${this.text || t("common.delete")}</button>`;
     }
     return html`<span class="actions" role="group" aria-label=${t("common.deleteSure")}>
       <span>${t("common.deleteSure")}</span>

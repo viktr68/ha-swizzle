@@ -1,7 +1,7 @@
 // The Settings tab: bars, places, and the user's own ingredients.
 
 import { LitElement, html, css, nothing } from "lit";
-import { api, type Bar, type Place } from "./api";
+import { api, MEASURES, type Bar, type Place } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import "./delete-button";
@@ -32,6 +32,15 @@ class SettingsView extends LitElement {
         <p class="muted">${t("settings.barsHint")}</p>
         ${data.bars.map((bar) => (this._open === bar.id ? this.barForm(bar) : this.bar(bar)))}
         ${canEdit ? (this._open === NEW ? this.barForm() : html`<button @click=${() => this.edit()}><ha-icon icon="mdi:plus"></ha-icon>${t("settings.addBar")}</button>`) : nothing}
+      </section>
+      <section class="card">
+        <h2>${t("settings.units")}</h2>
+        <p class="muted">${t("settings.unitsHint")}</p>
+        <div class="choices" role="group" aria-label=${t("settings.units")}>
+          ${MEASURES.map(
+            (unit) => html`<button aria-pressed=${data.settings.units === unit} ?disabled=${!canEdit} @click=${() => this.app.run(api.saveUnits(this.app.hass, unit))}>${unit}</button>`,
+          )}
+        </div>
       </section>
       <section class="card">
         <h2>${t("settings.places")}</h2>

@@ -8,9 +8,14 @@ import type { App } from "./app";
 import "./bar-view";
 import { define } from "./define";
 import { errorText, language, setLanguage, t } from "./i18n/index.ts";
+import "./drink-view";
+import "./drinks-view";
 import "./item-view";
+import "./make-view";
 import { Catalog } from "./model";
 import { fromPath, isModified, leavePage, navigate, pageOf, TABS, toPath, type Tab } from "./nav";
+import { isForm } from "./recipe-form";
+import { Cookbook } from "./recipes";
 import "./settings-view";
 import { shared } from "./styles";
 
@@ -147,12 +152,14 @@ class SwizzlePanel extends LitElement {
     if (this._app?.data === this._data && this._appLanguage === language()) return this._app!;
     const panel = this;
     this._appLanguage = language();
+    const catalog = new Catalog(this._builtin!, this._data!.ingredients, this._data!.ingredient_overrides);
     return (this._app = {
       get hass() {
         return panel.hass;
       },
       data: this._data!,
-      catalog: new Catalog(this._builtin!, this._data!.ingredients),
+      catalog,
+      book: new Cookbook(this._builtin!, this._data!, catalog),
       canEdit: !this._data!.access.read_only,
       run: this.run,
       say: (text, undo) => this.toast({ text, undo }),
@@ -215,6 +222,13 @@ class SwizzlePanel extends LitElement {
       if (page === "add" && app.canEdit) return html`<swizzle-add-view .app=${app}></swizzle-add-view>`;
       if (page === "item") return html`<swizzle-item-view .app=${app} .itemId=${id ?? ""}></swizzle-item-view>`;
       return html`<swizzle-bar-view .app=${app}></swizzle-bar-view>`;
+    }
+    if (tab === "drinks") {
+      const app = this.app;
+      if (page === "drink") return html`<swizzle-drink-view .app=${app} .drinkId=${id ?? ""}></swizzle-drink-view>`;
+      if (page === "make") return html`<swizzle-make-view .app=${app} .versionId=${id ?? ""}></swizzle-make-view>`;
+      if (isForm(page) && app.canEdit) return html`<swizzle-recipe-form .app=${app} .mode=${page} .recordId=${id ?? ""}></swizzle-recipe-form>`;
+      return html`<swizzle-drinks-view .app=${app}></swizzle-drinks-view>`;
     }
     if (tab === "settings") return html`<swizzle-settings-view .app=${this.app}></swizzle-settings-view>`;
     return html`<div class="card empty">

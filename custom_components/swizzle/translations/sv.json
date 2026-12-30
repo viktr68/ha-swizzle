@@ -46,6 +46,21 @@
     },
     "bad_quantity": {
       "message": "Det finns inte så många att flytta"
+    },
+    "amount_missing": {
+      "message": "Ange hur mycket av varje ingrediens"
+    },
+    "lines_missing": {
+      "message": "Ett recept behöver minst en ingrediens"
+    },
+    "glass_missing": {
+      "message": "Välj ett glas, eller beskriv det med några ord"
+    },
+    "riff_of_itself": {
+      "message": "En drink kan inte vara en variant av sig själv"
+    },
+    "last_version": {
+      "message": "Det här är drinkens enda version. Ta bort drinken i stället"
     }
   }
 }

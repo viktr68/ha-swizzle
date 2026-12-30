@@ -17,7 +17,7 @@ export default {
   bestBefore: "Best before",
   abv: "Strength, %",
   serve: "Served as it is",
-  serveHint: "Like a beer or a glass of wine. It can still go into a drink.",
+  serveHint: "Like a beer, a glass of wine or a cola. It can still go into a drink.",
   notes: "Notes",
   saved: "Saved",
   move: "Move",
@@ -30,4 +30,7 @@ export default {
   nowShared: "{name} is shared by all bars",
   deleteHint: "If it has only run out, mark it as out instead.",
   deleted: "{name} deleted",
+  glass: "Glass",
+  glassAuto: "As usual for it: {glass}",
+  glassEvery: "For all {name}, not only this one",
 };

@@ -11,6 +11,7 @@ from pytest_homeassistant_custom_component.common import (
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
 from custom_components.swizzle.const import (
     DOMAIN,
@@ -93,15 +94,36 @@ async def test_migrates_an_older_store(
         "version": 1,
         "minor_version": 1,
         "key": STORAGE_KEY,
-        "data": {"items": {"i1": {"id": "i1", "label": "Rye"}}},
+        "data": {
+            "items": {"i1": {"id": "i1", "label": "Rye"}},
+            "ingredients": {"g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin"}},
+        },
     }
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
-    expected = {**empty_data(), "items": {"i1": {"id": "i1", "label": "Rye"}}}
+    expected = {
+        **empty_data(),
+        "items": {"i1": {"id": "i1", "label": "Rye", "glass": None, "glass_text": None}},
+        "ingredients": {
+            "g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin", "glass": None}
+        },
+    }
     assert _started(entry.runtime_data.store.data) == expected
     # The migrated shape is written back at the new version.
     assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION
     assert _started(hass_storage[STORAGE_KEY]["data"]) == expected
+
+
+async def test_units_follow_home_assistant_until_chosen(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    store = (await _setup(hass)).runtime_data.store
+    assert store.settings["units"] == "ml"
+    hass.config.units = US_CUSTOMARY_SYSTEM
+    assert store.settings["units"] == "oz"
+    assert "units" not in store.data["settings"]
+    store.data["settings"]["units"] = "cl"
+    assert store.settings["units"] == "cl"
 
 
 async def test_newer_store_refuses_to_load(

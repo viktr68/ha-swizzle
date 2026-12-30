@@ -15,7 +15,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
-from . import access, bars, catalog
+from . import access, bars, catalog, recipes
 from .const import COLLECTIONS, DOMAIN, SIGNAL_CHANGED
 from .messages import SwizzleError, send_error
 from .storage import SwizzleData
@@ -82,8 +82,55 @@ ITEM_FIELDS = {
     vol.Optional("best_before"): _day,
     vol.Optional("location"): vol.Any(None, ID),
     vol.Optional("serve"): bool,
+    vol.Optional("glass"): vol.In([None, *catalog.GLASS_IDS, recipes.OTHER]),
+    vol.Optional("glass_text"): NAME,
     vol.Optional("notes"): _text(2000),
 }
+
+
+def _amount(value: Any) -> float | int | None:
+    """How much of something, exactly as entered (SPEC §4); none for "top up"."""
+    if value is None:
+        return None
+    if not isinstance(value, int | float) or isinstance(value, bool) or not 0 < value <= 10000:
+        raise vol.Invalid("expected an amount above 0")
+    return value
+
+
+GLASS = vol.In([*catalog.GLASS_IDS, recipes.OTHER])
+
+LINE = {
+    vol.Required("ingredient_id"): ID,
+    vol.Optional("amount"): _amount,
+    vol.Optional("unit"): vol.In(catalog.LISTS["units"]),
+    vol.Optional("how"): vol.In([None, *catalog.LISTS["hows"]]),
+    vol.Optional("optional"): bool,
+    vol.Optional("item_id"): vol.Any(None, ID),
+    vol.Optional("note"): NAME,
+}
+VERSION_FIELDS = {
+    vol.Optional("name"): NAME,
+    vol.Optional("source"): _text(200),
+    vol.Optional("method"): vol.In(catalog.LISTS["methods"]),
+    vol.Optional("glass"): GLASS,
+    vol.Optional("glass_text"): NAME,
+    vol.Optional("ice"): vol.In(catalog.LISTS["ice"]),
+    vol.Optional("serves"): _whole(1, 100),
+    vol.Optional("lines"): vol.All([LINE], vol.Length(max=40)),
+    vol.Optional("garnish"): vol.All([LINE], vol.Length(max=20)),
+    vol.Optional("notes"): _text(5000),
+}
+DRINK_FIELDS = {
+    vol.Optional("name"): NAME,
+    vol.Optional("aliases"): vol.All([vol.All(NAME, vol.NotIn([None]))], vol.Length(max=20)),
+    vol.Optional("families"): vol.All([vol.In(catalog.LISTS["families"])], vol.Unique()),
+    vol.Optional("riff_of"): vol.Any(None, ID),
+}
+
+
+def _given(msg: Msg, fields: dict[Any, Any]) -> Msg:
+    """The fields of a list like the ones above that were sent."""
+    return _fields(msg, *(str(field) for field in fields))
 
 
 def _fields(msg: Msg, *names: str) -> Msg:
@@ -132,26 +179,43 @@ def _changes(func: Callable[[SwizzleData, Connection, Msg], Any]) -> Callable:
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/data"})
-@callback
+@websocket_api.async_response
 @access.reads
-@_with_store
-def ws_data(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+async def ws_data(hass: HomeAssistant, connection: Connection, msg: Msg) -> None:
     """Everything the panel shows that the user wrote, in one go."""
+    if (store := _store(hass)) is None:
+        send_error(connection, msg["id"], "not_loaded", "not_loaded")
+        return
+    # Read before the data, so nothing in the answer is older than the rest of it.
+    users = {user.id: user.name for user in await hass.auth.async_get_users()}
     data = store.data
-    return {
-        **{name: list(data[name].values()) for name in COLLECTIONS},
-        "settings": data["settings"],
-        "access": access.for_panel(data["settings"], connection.user),
-    }
+    makers = {version["created_by"] for version in data["versions"].values()}
+    connection.send_result(
+        msg["id"],
+        {
+            **{name: list(data[name].values()) for name in COLLECTIONS},
+            "settings": store.settings,
+            "access": access.for_panel(data["settings"], connection.user),
+            # Who made which version (SPEC §4), and no other name.
+            "people": {maker: users[maker] for maker in makers if users.get(maker)},
+        },
+    )
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/builtin"})
 @callback
 @access.reads
 def ws_builtin(hass: HomeAssistant, connection: Connection, msg: Msg) -> None:
-    """The built-in ingredients. The panel asks once: they change only with a release."""
+    """What ships with Swizzle. The panel asks once: it changes only with a release."""
     connection.send_result(
-        msg["id"], {"kinds": catalog.KINDS, "ingredients": list(catalog.INGREDIENTS.values())}
+        msg["id"],
+        {
+            "kinds": catalog.KINDS,
+            "ingredients": list(catalog.INGREDIENTS.values()),
+            "drinks": list(catalog.DRINKS.values()),
+            "versions": list(catalog.VERSIONS.values()),
+            "lists": catalog.LISTS,
+        },
     )
 
 
@@ -337,6 +401,141 @@ def ws_locations_save(store: SwizzleData, connection: Connection, msg: Msg) -> l
     return bars.save_locations(store.data, msg["locations"])
 
 
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/ingredient/glass",
+        vol.Required("ingredient_id"): ID,
+        vol.Required("glass"): vol.In([None, *catalog.GLASS_IDS]),
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_ingredient_glass(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """What a style is served in, also a built-in one."""
+    return bars.set_glass(store.data, msg["ingredient_id"], msg["glass"])
+
+
+# --- Drinks and versions ----------------------------------------------------
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/drink/add",
+        **DRINK_FIELDS,
+        vol.Required("version"): VERSION_FIELDS,
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_drink_add(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """A new drink and its first version."""
+    values = _given(msg, DRINK_FIELDS)
+    return recipes.add_drink(store.data, values, msg["version"], connection.user.id)
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/drink/save", vol.Required("drink_id"): ID, **DRINK_FIELDS}
+)
+@callback
+@access.shared
+@_changes
+def ws_drink_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Change one of the user's own drinks."""
+    return recipes.save_drink(store.data, msg["drink_id"], _given(msg, DRINK_FIELDS))
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/drink/delete", vol.Required("drink_id"): ID}
+)
+@callback
+@access.shared
+@_changes
+def ws_drink_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """Delete one of the user's own drinks, with its versions."""
+    recipes.delete_drink(store.data, msg["drink_id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/drink/hide",
+        vol.Required("drink_id"): ID,
+        vol.Required("hidden"): bool,
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_drink_hide(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Hide a built-in drink, or show it again."""
+    return recipes.hide_drink(store.data, msg["drink_id"], msg["hidden"])
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/drink/house", vol.Required("version_id"): ID}
+)
+@callback
+@access.shared
+@_changes
+def ws_drink_house(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Make a version its drink's house version."""
+    return recipes.set_house_version(store.data, msg["version_id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/version/add",
+        vol.Required("drink_id"): ID,
+        vol.Optional("based_on"): vol.Any(None, ID),
+        **VERSION_FIELDS,
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_version_add(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Another way to make a drink."""
+    values = _given(msg, VERSION_FIELDS) | _fields(msg, "based_on")
+    return recipes.add_version(store.data, msg["drink_id"], values, connection.user.id)
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/version/save", vol.Required("version_id"): ID, **VERSION_FIELDS}
+)
+@callback
+@access.shared
+@_changes
+def ws_version_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Change one of the user's own versions."""
+    return recipes.save_version(store.data, msg["version_id"], _given(msg, VERSION_FIELDS))
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/version/delete", vol.Required("version_id"): ID}
+)
+@callback
+@access.shared
+@_changes
+def ws_version_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """Delete one of the user's own versions."""
+    recipes.delete_version(store.data, msg["version_id"])
+
+
+# --- Settings ----------------------------------------------------------------
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/settings/save", vol.Required("units"): vol.In(["ml", "cl", "oz"])}
+)
+@callback
+@access.shared
+@_changes
+def ws_settings_save(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """The household's choices."""
+    store.data["settings"]["units"] = msg["units"]
+
+
 COMMANDS = (
     ws_data,
     ws_builtin,
@@ -352,6 +551,16 @@ COMMANDS = (
     ws_ingredient_save,
     ws_ingredient_delete,
     ws_locations_save,
+    ws_ingredient_glass,
+    ws_drink_add,
+    ws_drink_save,
+    ws_drink_delete,
+    ws_drink_hide,
+    ws_drink_house,
+    ws_version_add,
+    ws_version_save,
+    ws_version_delete,
+    ws_settings_save,
 )
 
 

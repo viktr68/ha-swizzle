@@ -141,3 +141,62 @@ export const shared = css`
     column-gap: 12px;
   }
 `;
+
+/** A recipe on a drink's page and on the Make screen. */
+export const recipeStyles = css`
+  h2,
+  h3 {
+    overflow-wrap: anywhere;
+  }
+  h3 {
+    font-size: 17px;
+    font-weight: 500;
+    margin: 0 0 4px;
+  }
+  h4 {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--secondary-text-color);
+    margin: 12px 0 0;
+  }
+  .about {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--secondary-text-color);
+  }
+  .lines {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+  }
+  .lines li {
+    display: flex;
+    gap: 12px;
+    padding: 4px 0;
+  }
+  .lines .amount {
+    flex: 0 0 84px;
+    font-weight: 500;
+  }
+  .lines .what {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .steps {
+    margin: 0;
+    padding-inline-start: 24px;
+  }
+  .steps li {
+    padding: 3px 0;
+  }
+  .glassblock {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    max-width: 120px;
+    text-align: center;
+    font-size: 15px;
+  }
+`;

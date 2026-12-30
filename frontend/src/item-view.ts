@@ -5,10 +5,13 @@ import { api, STATUSES, type Item, type ItemFields, type Status } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import "./delete-button";
+import { drawGlass } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { ingredientOptions } from "./ingredient-select";
+import { glassOptions } from "./recipe-parts";
 import { fieldsFor, itemName } from "./model";
 import { leavePage } from "./nav";
+import { OTHER } from "./recipes";
 import { shared } from "./styles";
 
 const SHARED = "shared";
@@ -19,6 +22,7 @@ class ItemView extends LitElement {
     itemId: { attribute: false },
     _ingredient: { state: true },
     _status: { state: true },
+    _glass: { state: true },
     _to: { state: true },
     _busy: { state: true },
   };
@@ -27,6 +31,8 @@ class ItemView extends LitElement {
   /** Chosen but not saved yet: the fields shown follow it. */
   _ingredient = "";
   _status: Status = "have";
+  /** "" follows the style. */
+  _glass = "";
   _to = "";
   _busy = false;
 
@@ -38,6 +44,7 @@ class ItemView extends LitElement {
     if (!changed.has("itemId")) return;
     this._ingredient = this.item?.ingredient_id ?? "";
     this._status = this.item?.status ?? "have";
+    this._glass = this.item?.glass ?? "";
     this._to = "";
   }
 
@@ -94,13 +101,14 @@ class ItemView extends LitElement {
             ${show.opened || item.opened_on ? day("opened_on", t("item.opened")) : nothing}
             ${day("best_before", t("item.bestBefore"))}
           </div>
-          ${show.abv
-            ? html`${number("abv", t("item.abv"), { max: 100, step: "0.1", placeholder: usual == null ? "" : String(usual) })}
-                <label class="check">
-                  <input type="checkbox" name="serve" .defaultChecked=${item.serve} />
-                  <span>${t("item.serve")}<span class="hint">${t("item.serveHint")}</span></span>
-                </label>`
+          ${show.abv ? number("abv", t("item.abv"), { max: 100, step: "0.1", placeholder: usual == null ? "" : String(usual) }) : nothing}
+          ${show.serve || item.serve
+            ? html`<label class="check">
+                <input type="checkbox" name="serve" .defaultChecked=${item.serve} />
+                <span>${t("item.serve")}<span class="hint">${t("item.serveHint")}</span></span>
+              </label>`
             : nothing}
+          ${catalog.glass(this._ingredient) || item.glass ? this.glassField(item) : nothing}
           <label>${t("item.notes")}<textarea name="notes" rows="3" maxlength="2000" .defaultValue=${item.notes ?? ""}></textarea></label>
         </fieldset>
         ${canEdit ? html`<button class="primary" ?disabled=${this._busy}>${t("common.save")}</button>` : nothing}
@@ -113,6 +121,29 @@ class ItemView extends LitElement {
           </div>`
         : nothing}
     `;
+  }
+
+  /** What it is served in (SPEC §4b): as its style says, or a glass of its own. */
+  private glassField(item: Item) {
+    const { catalog, book } = this.app;
+    const usual = catalog.glass(this._ingredient);
+    const glass = this._glass || usual;
+    const standIn = book.standIn(glass);
+    return html`<div class="glassfield">
+        ${drawGlass(glass, 120)}
+        <label>${t("item.glass")}
+          <select name="glass" @change=${(ev: Event) => (this._glass = (ev.target as HTMLSelectElement).value)}>
+            <option value="" ?selected=${!this._glass}>${t("item.glassAuto", { glass: book.glassName(usual) })}</option>
+            ${glassOptions(book, this._glass)}
+          </select>
+          ${standIn ? html`<span class="hint">${t("recipe.standIn", { glass: book.glassName(standIn) })}</span>` : nothing}
+        </label>
+      </div>
+      ${this._glass === OTHER
+        ? html`<label>${t("edit.glassText")}<input name="glass_text" required maxlength="80" .defaultValue=${item.glass_text ?? ""} /></label>`
+        : this._glass && this.app.canEdit
+          ? html`<label class="check"><input type="checkbox" name="every" /><span>${t("item.glassEvery", { name: catalog.name(this._ingredient) })}</span></label>`
+          : nothing}`;
   }
 
   private async save(ev: SubmitEvent) {
@@ -133,7 +164,18 @@ class ItemView extends LitElement {
     if ((ev.target as HTMLFormElement).elements.namedItem("serve")) put("serve", form.has("serve"));
     put("status", this._status);
     const { hass, run, say } = this.app;
+    const every = form.has("every");
+    put("glass", every ? null : this._glass || null);
+    if (this._glass === OTHER) {
+      put("glass_text", String(form.get("glass_text")).trim());
+      if ("glass_text" in values) values.glass = OTHER;
+      else if ("glass" in values) values.glass_text = item.glass_text;
+    }
     this._busy = true;
+    if (every && (await run(api.setGlass(hass, this._ingredient, this._glass))) === undefined) {
+      this._busy = false;
+      return;
+    }
     const saved = Object.keys(values).length ? await run(api.saveItem(hass, item.id, values)) : item;
     this._busy = false;
     if (!saved) return;
@@ -205,6 +247,19 @@ class ItemView extends LitElement {
         border: 0;
         margin: 0;
         padding: 0;
+        min-width: 0;
+      }
+      .glassfield {
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+      }
+      .glassfield svg {
+        flex: none;
+        margin-bottom: 14px;
+      }
+      .glassfield label {
+        flex: 1;
         min-width: 0;
       }
       .status {

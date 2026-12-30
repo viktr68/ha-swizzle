@@ -7,7 +7,7 @@ import type { App } from "./app";
 import { define } from "./define";
 import { language, t, type Key } from "./i18n/index.ts";
 import { ALL, groupItems, inUse, isPast, itemName, pickBar, sectionsFor, type Section } from "./model";
-import { isModified, openPage, toPath } from "./nav";
+import { follow, toPath } from "./nav";
 import { shared } from "./styles";
 
 const BAR_KEY = "swizzle-bar";
@@ -108,13 +108,7 @@ class BarView extends LitElement {
 
   private addLink(text: string) {
     const path = toPath("bar", "add");
-    return html`<a class="button primary" href=${path} @click=${(ev: MouseEvent) => this.follow(ev, path)}><ha-icon icon="mdi:plus"></ha-icon>${text}</a>`;
-  }
-
-  private follow(ev: MouseEvent, path: string) {
-    if (isModified(ev)) return;
-    ev.preventDefault();
-    openPage(path);
+    return html`<a class="button primary" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}><ha-icon icon="mdi:plus"></ha-icon>${text}</a>`;
   }
 
   private empty() {
@@ -155,7 +149,7 @@ class BarView extends LitElement {
       item.best_before && item.status !== "out" && !isPast(item) ? t("bar.bestBefore", { date: showDate(item.best_before) }) : "",
     ].filter(Boolean);
     return html`<div class="row ${item.status}">
-      <a href=${path} @click=${(ev: MouseEvent) => this.follow(ev, path)}>
+      <a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
         <span class="name">${name}</span>
         ${about.length ? html`<span class="muted">${about.join(" · ")}</span>` : nothing}
         ${isPast(item) ? html`<span class="past">${t("bar.past", { date: showDate(item.best_before!) })}</span>` : nothing}

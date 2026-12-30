@@ -1,7 +1,7 @@
 // What the server sent, made easy to show: names, the ingredient tree, search, and groups. No drawing here.
 
 import type { Bar, Builtin, Item, RawIngredient, SwizzleData } from "./api.ts";
-import { builtinName, language } from "./i18n/index.ts";
+import { builtinName, keepsCapital, language, oneName } from "./i18n/index.ts";
 
 export interface Ingredient extends RawIngredient {
   name: string;
@@ -12,7 +12,30 @@ export interface Ingredient extends RawIngredient {
 export const fold = (text: string): string =>
   text.normalize("NFD").replace(/[\p{M}'’]/gu, "").toLowerCase();
 
-const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, language());
+export const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, language());
+
+const parts = (name: string) => name.split(/[^\p{L}\p{N}]+/u);
+
+/**
+ * Finds what was typed: every word has to start a word in the name. Gives how close the name is, lower
+ * is closer: the name itself, then names with those very words ("London dry gin" for "gin"), then names
+ * that begin with it ("Ginger ale"), then the rest. Undefined: no match, or nothing was typed.
+ */
+export function finder(typed: string): (name: string) => number | undefined {
+  const query = fold(typed.trim());
+  const words = parts(query).filter(Boolean);
+  return (raw) => {
+    const name = fold(raw);
+    if (!words.length || !words.every((word) => parts(name).some((part) => part.startsWith(word)))) return undefined;
+    return name === query ? 0 : words.every((word) => parts(name).includes(word)) ? 1 : name.startsWith(query) ? 2 : 3;
+  };
+}
+
+/** The closest of some names for a finder; undefined when none match. */
+export function closest(find: (name: string) => number | undefined, names: string[]): number | undefined {
+  const ranks = names.map(find).filter((rank) => rank !== undefined);
+  return ranks.length ? Math.min(...ranks) : undefined;
+}
 
 export interface Found {
   one: Ingredient;
@@ -23,13 +46,19 @@ export interface Found {
 /** The built-in ingredients and the user's own, as one tree. */
 export class Catalog {
   readonly kinds: string[];
+  private kindGlass: Record<string, string>;
   private all = new Map<string, Ingredient>();
   private below = new Map<string | null, Ingredient[]>();
 
-  constructor(builtin: Builtin, own: RawIngredient[]) {
+  constructor(builtin: Builtin, own: RawIngredient[], overrides: SwizzleData["ingredient_overrides"] = []) {
     this.kinds = builtin.kinds;
+    this.kindGlass = builtin.lists.kind_glass;
     for (const raw of builtin.ingredients) this.all.set(raw.id, { ...raw, name: builtinName(raw.id), builtin: true });
     for (const raw of own) this.all.set(raw.id, { ...raw, name: raw.name ?? "", builtin: false });
+    for (const { id, glass } of overrides) {
+      const one = this.all.get(id);
+      if (one && glass) this.all.set(id, { ...one, glass });
+    }
     for (const one of this.all.values()) {
       const parent = one.parent_id ?? null;
       this.below.set(parent, [...(this.below.get(parent) ?? []), one]);
@@ -70,29 +99,64 @@ export class Catalog {
     return out;
   }
 
-  /**
-   * Ingredients for what was typed: every word has to start a word in the name, in the user's language
-   * or in English, or in a well-known name on the bottle. The name itself first, then names with those
-   * very words ("London dry gin" for "gin"), then names that begin with it ("Ginger ale"), then the rest.
-   */
+  /** Ingredients for what was typed, by name in the user's language or in English, or by a well-known name on the bottle. */
   search(typed: string): Found[] {
-    const query = fold(typed.trim());
-    if (!query) return [];
-    const words = query.split(/\s+/);
-    const parts = (name: string) => name.split(/[^\p{L}\p{N}]+/u);
-    const matches = (name: string) => words.every((word) => parts(name).some((part) => part.startsWith(word)));
-    const rank = (name: string) => (name === query ? 0 : words.every((word) => parts(name).includes(word)) ? 1 : name.startsWith(query) ? 2 : 3);
+    const find = finder(typed);
     const found: (Found & { rank: number })[] = [];
     for (const one of this.all.values()) {
-      const names = [one.name, ...(one.builtin ? [builtinName(one.id, "en")] : [])].map(fold).filter(matches);
-      if (names.length) {
-        found.push({ one, rank: Math.min(...names.map(rank)) });
+      const rank = closest(find, this.names(one.id));
+      if (rank !== undefined) {
+        found.push({ one, rank });
         continue;
       }
-      const alias = one.aliases?.find((name) => matches(fold(name)));
-      if (alias) found.push({ one, alias, rank: rank(fold(alias)) });
+      const alias = one.aliases?.find((name) => find(name) !== undefined);
+      if (alias) found.push({ one, alias, rank: find(alias)! });
     }
     return found.sort((a, b) => a.rank - b.rank || byName(a.one, b.one)).map(({ one, alias }) => ({ one, alias }));
+  }
+
+  /** The names to find an ingredient by: in the user's language, and in English. */
+  names(id: string): string[] {
+    const one = this.all.get(id);
+    return one ? [one.name, ...(one.builtin ? [builtinName(id, "en")] : [])] : [];
+  }
+
+  /** What one of it is called: "Lemon", where the bar says "Lemons". */
+  one(id: string): string {
+    return this.all.get(id)?.builtin ? oneName(id) : this.name(id);
+  }
+
+  /** A name (of this ingredient) as it is written inside a sentence. The user's own stay as typed. */
+  inline(id: string, name = this.name(id)): string {
+    return this.all.get(id)?.builtin && !keepsCapital(id) ? name.charAt(0).toLocaleLowerCase(language()) + name.slice(1) : name;
+  }
+
+  /** The ingredient and those above it, the closest first. */
+  line(id: string): Ingredient[] {
+    const line: Ingredient[] = [];
+    for (let one = this.all.get(id); one; one = this.up(one)) line.push(one);
+    return line;
+  }
+
+  /** The most general ingredient above it: gin for a London dry. */
+  root(id: string): Ingredient | undefined {
+    return this.line(id).at(-1);
+  }
+
+  /** How strong it is: its own figure, else that of the nearest one above. Null: nobody has said. */
+  abv(id: string): number | null {
+    return this.line(id).find((one) => one.abv != null)?.abv ?? null;
+  }
+
+  /** Whether it, or something above it, is marked fizzy or foaming. */
+  is(id: string, what: "fizzy" | "foams"): boolean {
+    return this.line(id).some((one) => one[what]);
+  }
+
+  /** What it is served in: its own glass, else the nearest one's up the tree, else its kind's (SPEC §4b). */
+  glass(id: string): string | null {
+    const line = this.line(id);
+    return line.find((one) => one.glass)?.glass ?? this.kindGlass[line[0]?.kind] ?? null;
   }
 }
 
@@ -169,6 +233,7 @@ export function fieldsFor(kind: string) {
     count: counted,
     spares: !counted,
     abv: ["spirit", "liqueur", "fortified_wine", "wine", "beer_cider", "bitters"].includes(kind),
+    serve: ["spirit", "liqueur", "fortified_wine", "wine", "beer_cider", "bitters", "juice", "mixer"].includes(kind),
     label: kind !== "fresh",
     maker: ["spirit", "fortified_wine", "wine", "beer_cider"].includes(kind),
     vintage: ["fortified_wine", "wine"].includes(kind),

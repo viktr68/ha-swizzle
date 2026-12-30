@@ -18,7 +18,7 @@ export default {
   bestBefore: "Bäst före",
   abv: "Alkoholhalt, %",
   serve: "Serveras som den är",
-  serveHint: "Som en öl eller ett glas vin. Den kan ändå användas i en drink.",
+  serveHint: "Som en öl, ett glas vin eller en cola. Den kan ändå användas i en drink.",
   notes: "Anteckningar",
   saved: "Sparat",
   move: "Flytta",
@@ -31,6 +31,9 @@ export default {
   nowShared: "{name} delas av alla barer",
   deleteHint: "Om det bara har tagit slut, markera det som slut i stället.",
   deleted: "{name} borttagen",
+  glass: "Glas",
+  glassAuto: "Som brukligt: {glass}",
+  glassEvery: "För allt av sorten {name}, inte bara den här",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */
