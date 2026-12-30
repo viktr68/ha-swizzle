@@ -8,7 +8,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from . import bars, catalog, menus, pours, recipes
+from . import bars, blinds, catalog, menus, pours, recipes
 
 
 def text(longest: int) -> Callable[[Any], str | None]:
@@ -187,6 +187,15 @@ EVENING_FIELDS = {
     vol.Optional("ended_at"): moment,
     vol.Optional("notes"): text(5000),
 }
+
+BLIND_FIELDS = {
+    vol.Optional("name"): NAME,
+    vol.Required("numbers"): vol.All(
+        [{vol.Optional("version_id"): vol.Any(None, ID), vol.Optional("item_id"): vol.Any(None, ID)}],
+        vol.Length(max=max(blinds.MOST.values())),
+    ),
+}
+SCORES = vol.All([stars], vol.Length(max=max(blinds.MOST.values())))
 
 KEEPS = whole(0, 3650)  # days; 0: it just keeps
 SWAPS = vol.All([ID], vol.Length(max=20), vol.Unique())

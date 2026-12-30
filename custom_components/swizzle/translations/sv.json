@@ -217,6 +217,27 @@
     },
     "guest_options": {
       "message": "Välj vilken bar gästsidan gäller"
+    },
+    "guest_no_other": {
+      "message": "Vitola har ingen gästsida igång just nu. Starta den först"
+    },
+    "order_gone": {
+      "message": "Den beställningen väntar inte längre. Någon kan ha tagit hand om den, eller så har gästen tagit tillbaka den"
+    },
+    "blind_numbers": {
+      "message": "Välj 2 till 4 versioner av en drink, eller 2 till 8 saker som serveras som de är"
+    },
+    "blind_over": {
+      "message": "Det här blindtestet är avslöjat, så poängen kan inte ändras"
+    },
+    "blind_not_yours": {
+      "message": "Bara den som gjorde i ordning blindtestet kan göra det"
+    },
+    "blind_knows": {
+      "message": "Du gjorde i ordning det här blindtestet, så du vet vad numren är"
+    },
+    "blind_enough": {
+      "message": "Det får inte plats fler poäng i det här blindtestet"
     }
   },
   "entity": {

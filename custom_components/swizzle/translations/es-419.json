@@ -217,6 +217,27 @@
     },
     "guest_options": {
       "message": "Elige para qué bar es la página de invitados"
+    },
+    "guest_no_other": {
+      "message": "Vitola no tiene ninguna página de invitados activa ahora. Inicia esa primero"
+    },
+    "order_gone": {
+      "message": "Ese pedido ya no está en espera. Puede que alguien se haya encargado o que el invitado lo haya retirado"
+    },
+    "blind_numbers": {
+      "message": "Elige de 2 a 4 versiones de un cóctel, o de 2 a 8 cosas que se sirven tal cual"
+    },
+    "blind_over": {
+      "message": "Esta cata a ciegas ya se ha revelado, así que las puntuaciones no se pueden cambiar"
+    },
+    "blind_not_yours": {
+      "message": "Solo quien preparó la cata a ciegas puede hacer eso"
+    },
+    "blind_knows": {
+      "message": "Tú preparaste esta cata a ciegas, así que sabes qué es cada número"
+    },
+    "blind_enough": {
+      "message": "No caben más puntuaciones en esta cata a ciegas"
     }
   },
   "entity": {

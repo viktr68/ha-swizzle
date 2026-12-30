@@ -71,6 +71,7 @@ def _addresses(code: str) -> list[tuple[str, str]]:
         ("get", f"{BASE}/guest/{code}"),
         ("get", f"{BASE}/guest/{code}/data"),
         ("get", f"{BASE}/guest/{code}/photo/abc"),
+        ("post", f"{BASE}/guest/{code}/send"),
         ("get", f"{BASE}/tv"),
         ("post", f"{BASE}/tv/code"),
         ("get", f"{BASE}/tv/code/{code}"),
@@ -474,6 +475,7 @@ async def test_one_ipv6_device_is_one_address() -> None:
 async def test_the_limits_leave_room_for_a_party() -> None:
     """Twenty phones behind one address, asking every 15 seconds and opening the page again now and then."""
     assert guest.LIMITS["page"] >= 20 * 4 * 2
+    assert guest.LIMITS["send"] >= 20 * 5
 
 
 async def test_nothing_is_cached_indexed_or_told_to_others(page, visitor) -> None:
@@ -508,7 +510,9 @@ async def test_the_page_can_load_nothing_from_outside(page, visitor) -> None:
 
 
 async def test_guests_can_only_look(page, visitor) -> None:
+    """Unless the host lets them send something in, which is the product's to say (test_orders.py)."""
     await page.start({})
+    assert (await _answer(visitor, f"{BASE}/guest/{_code(page)}/send", "post"))[0] == 404
     before = json.dumps(page.product.store.data, default=str)
     for method in ("post", "put", "delete", "patch"):
         for tail in ("", "/data", "/photo/abc"):
@@ -524,3 +528,89 @@ def test_the_shared_files_know_nothing_of_the_product() -> None:
         text = (folder / name).read_text(encoding="utf-8").lower()
         for word in ("drink", "swizzle", "bottle", "recipe", "vitola"):
             assert word not in text, (name, word)
+
+
+# ----- the other integration's page -----------------------------------------------------------
+
+
+class Other:
+    """A stand-in for the other integration's guest page: the two things of it that are used (SPEC §7b)."""
+
+    def __init__(self, link: Any, *, running: bool = True, remote: bool = False) -> None:
+        self.link, self.running, self.remote = link, running, remote
+
+    def status(self) -> dict[str, Any]:
+        return {"running": self.running, "remote": self.remote}
+
+    def links(self) -> dict[str, Any] | None:
+        return {"link": self.link} if self.running else None
+
+
+@pytest.fixture
+def other(hass: HomeAssistant, page) -> Other:
+    found = hass.data[f"{page.product.other}_guest_page"] = Other(f"http://home.test/api/{page.product.other}/guest/{WRONG}")
+    return found
+
+
+async def _link(page, visitor) -> str | None:
+    return json.loads((await _answer(visitor, f"{BASE}/guest/{_code(page)}/data"))[1])["other"]
+
+
+@pytest.fixture
+def linked(page) -> dict[str, bool]:
+    """The product's own switch for it."""
+    return {page.product.other: True}
+
+
+async def test_the_link_to_the_other_page_is_off_until_the_host_turns_it_on(page, visitor, other, linked) -> None:
+    assert page.status()["other"] is True
+    await page.start({})
+    assert await _link(page, visitor) is None
+    await page.start(linked)
+    assert await _link(page, visitor) == other.link
+
+
+async def test_the_link_goes_when_either_page_ends(page, visitor, other, linked) -> None:
+    await page.start(linked)
+    other.running = False
+    assert await _link(page, visitor) is None
+    assert page.status()["other"] is False
+    other.running, other.link = True, other.link.replace("A", "B")  # it started another
+    assert await _link(page, visitor) == other.link
+    del page.hass.data[f"{page.product.other}_guest_page"]  # it was taken away
+    assert await _link(page, visitor) is None
+    code = _code(page)
+    await page.end()
+    assert (await _answer(visitor, f"{BASE}/guest/{code}/data"))[0] == 404
+
+
+async def test_it_is_offered_only_with_a_page_to_link_to(hass_ws_client, page, linked) -> None:
+    client = await hass_ws_client()
+    assert (await _call(client, "guest_page/status"))["result"]["other"] is False
+    reply = await _call(client, "guest_page/start", options=linked)
+    assert reply["error"]["translation_key"] == "guest_no_other"
+    assert page.running() is None
+
+
+async def test_what_is_odd_about_the_other_page_means_there_is_none(hass: HomeAssistant, page, visitor, other, linked) -> None:
+    await page.start(linked)
+    name = page.product.other
+    for link in (None, 7, "", "javascript:alert(1)", f"javascript:/api/{name}/guest/x", "http://home.test/", f"http://x/api/{name}/guest/a b", f"//x/api/{name}/guest/x", f"/api/{name}/guest/x\n"):
+        other.link = link
+        assert await _link(page, visitor) is None, link
+    other.link = f"/api/{name}/guest/{WRONG}"  # without an address of its own Home Assistant gives a path
+    assert await _link(page, visitor) == other.link
+    for odd in (object(), None, Other(other.link, running="yes"), 7):
+        hass.data[f"{name}_guest_page"] = odd
+        assert await _link(page, visitor) is None
+    assert (await _answer(visitor, f"{BASE}/guest/{_code(page)}/data"))[0] == 200
+
+
+async def test_a_guest_outside_gets_no_link_that_wont_open(hass, hass_ws_client, page, visitor, other, linked) -> None:
+    await async_process_ha_core_config(hass, {"external_url": "https://away.test"})
+    page.product.store.data["settings"]["guest_remote"] = True
+    await page.start(linked, remote=True)
+    with patch.object(guest, "_at_home", return_value=False):
+        assert await _link(page, visitor) is None
+        other.remote = True
+        assert await _link(page, visitor) == other.link

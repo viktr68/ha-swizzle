@@ -13,7 +13,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from . import bars, catalog, evenings, menus, pours, recipes
+from . import bars, blinds, catalog, evenings, menus, pours, recipes
 from .const import COLLECTIONS, STORAGE_MINOR_VERSION, STORAGE_VERSION
 from .fields import ABV, GLASS, GRAMS, KEEPS, LEFT, SIZE, above_zero, amount, day, moment, stars, whole
 from .messages import SwizzleError
@@ -199,6 +199,20 @@ _POUR_CHECKS = {
 _ENTRY = vol.Schema({vol.Optional(key, default=None): _or_none(ID) for key in menus.KEYS}, extra=vol.REMOVE_EXTRA)
 
 
+_NUMBERED = vol.Schema(
+    _with(
+        blinds.NUMBER_DEFAULTS,
+        {**{key: _or_none(ID) for key in ("version_id", "drink_id", "item_id")}, "gone": _or_none(_GONE)},
+    ),
+    extra=vol.REMOVE_EXTRA,
+)
+_SCORES = [_or_none(stars)]
+_GUEST = vol.Schema(
+    _with({**blinds.GUEST_DEFAULTS, "id": ...}, {"id": ID, "name": _words, "scores": _SCORES, "phone": _flag}),
+    extra=vol.REMOVE_EXTRA,
+)
+
+
 def _override(checks: Record) -> vol.Schema:
     return vol.Schema({vol.Required("id"): ID, **{vol.Optional(k): v for k, v in checks.items()}}, extra=vol.REMOVE_EXTRA)
 
@@ -235,6 +249,16 @@ RECORDS: dict[str, vol.Schema] = {
             "notes": _words,
             "photo_ids": IDS,
             "gone": _or_none(vol.Schema({vol.Optional(key): _words for key in ("bar", "menu")}, extra=vol.REMOVE_EXTRA)),
+        },
+    ),
+    "blind_tests": _record(
+        blinds.BLIND_DEFAULTS,
+        {
+            "name": _words,
+            "numbers": vol.All([_NUMBERED], vol.Length(min=blinds.LEAST, max=max(blinds.MOST.values()))),
+            "scores": {ID: _SCORES},
+            "guests": vol.All([_GUEST], vol.Length(max=blinds.MOST_WRITTEN + blinds.MOST_PHONES)),
+            "revealed_at": WHEN,
         },
     ),
     "wants": _record(
@@ -327,6 +351,8 @@ def backup(raw: Record) -> tuple[Data, dict[str, str]]:
     if any(not isinstance(one, dict) for name in COLLECTIONS for one in old.get(name, {}).values()):
         raise SwizzleError("import_damaged")
     old = upgrade(old, raw["minor_version"])
+    # A blind test that isn't revealed has no business in a file either: it would tell (SPEC §7c).
+    old["blind_tests"] = {one: test for one, test in old["blind_tests"].items() if test.get("revealed_at")}
 
     data = empty_data()
     for name, check in RECORDS.items():
@@ -344,19 +370,32 @@ def backup(raw: Record) -> tuple[Data, dict[str, str]]:
     return data, _checked(PEOPLE, raw.get("people") or {})
 
 
+def _is_a_number(one: Record) -> bool:
+    """A number of a blind test is a version, an item, or the name of one that is gone."""
+    gone = one["gone"] or {}
+    if one["version_id"] is None and one["item_id"] is None:
+        return bool(gone.get("version")) or "ingredient_id" in gone
+    return one["version_id"] is None or one["item_id"] is None
+
+
 def _hangs_together(data: Data) -> None:
     own, drinks, versions = data["ingredients"], data["drinks"], data["versions"]
     lines = [line for one in versions.values() for line in (*one["lines"], *one["garnish"])]
     poured = [one["changes"] for one in data["pours"].values() if one["changes"]]
     lines += [line for made in poured for line in (*made["lines"], *made["garnish"])]
     items = data["items"].values()
+    numbers = [one for test in data["blind_tests"].values() for one in test["numbers"]]
     _ingredients(
         [
             *(one["ingredient_id"] for one in (*items, *lines)),
             *(one["parent_id"] for one in own.values() if one["parent_id"]),
             *(swap for one in (*own.values(), *data["ingredient_overrides"].values()) for swap in one.get("substitutes") or ()),
             *data["ingredient_overrides"],
-            *(gone["ingredient_id"] for one in data["pours"].values() if (gone := one["gone"]) and "ingredient_id" in gone),
+            *(
+                gone["ingredient_id"]
+                for one in (*data["pours"].values(), *numbers)
+                if (gone := one["gone"]) and "ingredient_id" in gone
+            ),
         ],
         own,
     )
@@ -373,10 +412,10 @@ def _hangs_together(data: Data) -> None:
     _known(data["drink_overrides"], catalog.DRINKS)
     _known(data["version_overrides"], catalog.VERSIONS)
     pours_ = data["pours"].values()
-    speaks_of = [one["drink_id"] for one in (*versions.values(), *data["wants"].values(), *pours_)]
+    speaks_of = [one["drink_id"] for one in (*versions.values(), *data["wants"].values(), *pours_, *numbers)]
     _known([*speaks_of, *(one["riff_of"] for one in drinks.values())], drinks, catalog.DRINKS)
     of = {**{one: v["drink_id"] for one, v in catalog.VERSIONS.items()}, **{one: v["drink_id"] for one, v in versions.items()}}
-    _known((one["version_id"] for one in pours_), of)
+    _known((one["version_id"] for one in (*pours_, *numbers)), of)
     on_menus = [one for menu in data["menus"].values() for one in menu["entries"]]
     if any(sum(one[key] is not None for key in menus.KEYS) != 1 for one in on_menus):
         raise SwizzleError("import_damaged")
@@ -392,9 +431,13 @@ def _hangs_together(data: Data) -> None:
     if set(drinks) - set(of.values()):
         raise SwizzleError("import_damaged")  # a drink always has a version
     used = (use["item_id"] for one in pours_ for use in one["items_used"])
-    _known([*(line["item_id"] for line in lines), *(one["item_id"] for one in pours_), *used], data["items"])
+    _known([*(line["item_id"] for line in lines), *(one["item_id"] for one in (*pours_, *numbers)), *used], data["items"])
     if any((one["drink_id"] is None) == (one["text"] is None) for one in data["wants"].values()):
         raise SwizzleError("import_damaged")
+    for test in data["blind_tests"].values():
+        rows = [*test["scores"].values(), *(one["scores"] for one in test["guests"])]
+        if any(len(row) != len(test["numbers"]) for row in rows) or not all(map(_is_a_number, test["numbers"])):
+            raise SwizzleError("import_damaged")
     everything = {*drinks, *catalog.DRINKS}
     data["favourites"] = {who: [one for one in ids if one in everything] for who, ids in data["favourites"].items()}
 

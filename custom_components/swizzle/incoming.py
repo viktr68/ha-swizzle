@@ -58,6 +58,7 @@ SORTS = {
     "wants": "wants",
     "menus": "menus",
     "evenings": "evenings",
+    "blind_tests": "blind_tests",
 }
 CHOICES = ("units", "weights", "scale", "shopping_list", "shopping_low", "glass_ml")
 
@@ -85,6 +86,8 @@ def _as_people_here(data: Data, people: dict[str, str]) -> None:
     for pour in data["pours"].values():
         pour["made_by"] = who(pour["made_by"])
         pour["ratings"] = {who(one): stars for one, stars in pour["ratings"].items()}
+    for test in data["blind_tests"].values():
+        test["scores"] = {who(one): scores for one, scores in test["scores"].items()}
     favourites: dict[str, list[str]] = {}
     for one, ids in data["favourites"].items():
         favourites[who(one)] = list(dict.fromkeys([*favourites.get(who(one), []), *ids]))
@@ -267,6 +270,8 @@ def _name(names: Names, collection: str, record: Record) -> str | None:
         return record["text"] or names.drink(record["drink_id"])
     if collection == "evenings":
         return record["name"] or record["started_at"][:10]
+    if collection == "blind_tests":
+        return record["name"] or record["revealed_at"][:10]
     return record.get("name")
 
 
@@ -576,6 +581,9 @@ def _write(store: SwizzleData, new: Data, unpacked: dict[str, Record], user_id: 
         new["photos"][photo_id] = {**records.new({**photo, "placed": True}, user_id), "id": photo_id}
     for name in empty_data():
         store.data[name] = new[name]
+    # The guest page ended with it (SPEC §7b), and what was asked for there with that.
+    if new["guest_page"] is None:
+        store.orders.clear()
     store.async_changed()
 
 

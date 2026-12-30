@@ -12,10 +12,13 @@ from typing import Any
 
 import voluptuous as vol
 
-from . import access, bars, catalog, menus, photos, recipes, strength
+from homeassistant.util import dt as dt_util
+
+from . import access, bars, blinds, can_make, catalog, menus, orders, photos, recipes, strength
+from .fields import stars
 from .guest import GuestError
 from .matching import GROUPS, WATER
-from .messages import send_error
+from .messages import SwizzleError, send_error
 from .naming import Names
 from .records import Record
 from .storage import SwizzleData
@@ -31,12 +34,32 @@ OPTIONS = vol.Schema(
         vol.Optional("leave_out", default=list): vol.All([vol.In([*GROUPS, WATER])], vol.Unique()),
         # What can no longer be made drops off instead of being marked.
         vol.Optional("drop", default=False): bool,
+        # What guests may do besides looking, and whether they are handed the link to Vitola's page.
+        vol.Optional("orders", default=False): bool,
+        vol.Optional("blind", default=False): bool,
+        vol.Optional("vitola", default=False): bool,
     }
 )
 
 
+# What a guest can send, whole: anything more or else is refused.
+_ID = vol.All(str, vol.Length(min=1, max=64))
+ORDER = vol.Schema({vol.Required("order"): _ID, vol.Optional("name"): vol.Any(None, str)})
+TAKE_BACK = vol.Schema({vol.Required("take_back"): _ID})
+SCORES = vol.Schema({vol.Required("blind"): _ID, vol.Required("scores"): vol.All([stars], vol.Length(max=max(blinds.MOST.values())))})
+
+
+def _checked(schema: vol.Schema, sent: dict[str, Any]) -> dict[str, Any]:
+    try:
+        return schema(sent)
+    except vol.Invalid as err:
+        raise ValueError("not as it should be") from err
+
+
 class DrinkMenu:
     """The `Product` of Swizzle's guest page."""
+
+    other = "vitola"
 
     def __init__(self, store: SwizzleData) -> None:
         self.store = store
@@ -71,6 +94,62 @@ class DrinkMenu:
             raise GuestError("not_found")
         return options
 
+    def links_other(self, options: dict[str, Any]) -> bool:
+        return bool(options["vitola"])
+
+    # ----- what guests send in (SPEC §7b) ------------------------------------------------
+
+    def takes(self, options: dict[str, Any]) -> bool:
+        return bool(options["orders"] or options["blind"])
+
+    def over(self) -> None:
+        if self.store.orders.clear():
+            self.store.async_orders_changed()
+
+    def receive(self, options: dict[str, Any], visitor: str, sent: dict[str, Any]) -> dict[str, Any]:
+        names = self._names(None)
+        if options["orders"] and "order" in sent:
+            self._order(options, visitor, _checked(ORDER, sent))
+        elif options["orders"] and "take_back" in sent:
+            self.store.orders.take_back(visitor, _checked(TAKE_BACK, sent)["take_back"])
+        elif options["blind"] and "blind" in sent:
+            return {"blind": self._scored(options, visitor, _checked(SCORES, sent), names)}
+        else:
+            raise ValueError("nothing that is taken")
+        self.store.async_orders_changed()
+        return {"orders": self._asked_for(visitor)}
+
+    def _order(self, options: dict[str, Any], visitor: str, sent: dict[str, Any]) -> None:
+        # What guests see now, by the same rules, so nothing else can be asked for.
+        there = {found[1]: found[0] for one in self._shown(options) if one["can"] and (found := orders.key_of(one))}
+        name = orders.clean_name(sent.get("name"))
+        if (key := there.get(sent["order"])) is None:
+            raise GuestError("order_out")
+        self.store.orders.add(visitor, sent["order"], key, options["bar_id"], name)
+
+    def _asked_for(self, visitor: str) -> list[dict[str, Any]]:
+        """What one phone asked for, by the id of its entry, and how it went."""
+        return [{"id": one.id, "entry_id": one.entry_id, "state": one.state} for one in self.store.orders.of(visitor)]
+
+    def _blind_test(self, options: dict[str, Any]) -> Record | None:
+        if not options["blind"]:
+            return None
+        now, page = dt_util.utcnow(), self.load()
+        since = dt_util.parse_datetime(page["started_at"]) if page else None
+        return blinds.on_the_page(self.store.data, since or now, now)
+
+    def _scored(self, options: dict[str, Any], visitor: str, sent: dict[str, Any], names: Names) -> dict[str, Any]:
+        test = self._blind_test(options)
+        if test is None or test["id"] != sent["blind"] or test["revealed_at"] is not None:
+            raise GuestError("blind_over")
+        try:
+            if not blinds.score_by_phone(test, visitor, sent["scores"]):
+                raise GuestError("blind_enough")
+        except SwizzleError as err:
+            raise ValueError("scores") from err
+        self.store.async_changed(bar=False)
+        return blinds.for_guests(test, names, visitor)
+
     def refuse(self, connection: Any, msg_id: int, err: GuestError) -> None:
         send_error(connection, msg_id, err.key, err.key, **err.params)
 
@@ -87,12 +166,19 @@ class DrinkMenu:
             and (one["can"] or not options["drop"])
         ]
 
-    def view(self, options: dict[str, Any], language: str | None) -> dict[str, Any]:
-        names = Names(self.store.data, language or self.store.hass.config.language)
+    def _names(self, language: str | None) -> Names:
+        return Names(self.store.data, language or self.store.hass.config.language)
+
+    def view(self, options: dict[str, Any], language: str | None, visitor: str | None = None) -> dict[str, Any]:
+        names = self._names(language)
         menu = self.store.data["menus"].get(options["menu_id"])
+        test = self._blind_test(options)
         return {
             "title": menu["name"] if menu else names.table["guest_title"],
             "entries": self._entries(options, names),
+            "ordering": options["orders"],
+            "orders": self._asked_for(visitor) if options["orders"] and visitor else [],
+            "blind": blinds.for_guests(test, names, visitor) if test else None,
         }
 
     def _entries(self, options: dict[str, Any], names: Names) -> list[dict[str, Any]]:
@@ -102,6 +188,26 @@ class DrinkMenu:
             order = ["drink", *GROUPS]
             entries.sort(key=lambda one: (order.index(one["group"]), one["id"] == WATER, one["name"].casefold()))
         return entries
+
+    def facts(self, options: dict[str, Any], language: str | None) -> list[dict[str, Any]]:
+        """What can be had from the page's menu, for Vitola's picker. The names of the fields are a
+        promise, and mean what they do in can_make.py: added to, never renamed (SPEC §7b)."""
+        data, found = self.store.data, []
+        for one in self._entries({**options, "drop": True}, self._names(language)):
+            if one["group"] == "drink":
+                main = can_make.base(data, recipes.version(data, one["id"]))
+            else:
+                main = WATER if one["id"] == WATER else data["items"][one["id"]]["ingredient_id"]
+            if one["abv"] is None and not one["alcohol"]:
+                one["abv"] = 0
+            found.append(
+                {
+                    "type": "drink" if one["group"] == "drink" else "served",
+                    **{key: one[key] for key in ("name", "group", "families", "style", "abv", "alcohol")},
+                    "base": can_make.line(data, main),
+                }
+            )
+        return found
 
     def _entry(self, one: dict[str, Any], bar_id: str, names: Names) -> dict[str, Any]:
         data = self.store.data

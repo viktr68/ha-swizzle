@@ -17,7 +17,7 @@ from homeassistant.helpers.event import async_track_time_change, async_track_tim
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
-from . import evenings, guest, guest_menu, incoming, outgoing, photos, services, spoken, websocket_api
+from . import evenings, guest, guest_menu, incoming, orders, outgoing, photos, services, spoken, websocket_api
 from .const import (
     CARD_FILENAME,
     DOMAIN,
@@ -55,6 +55,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     outgoing.async_register(hass)
     incoming.async_register(hass)
     guest.async_register_views(hass)
+    orders.async_register(hass)
     await spoken.async_load(hass)
     services.async_register(hass)
     await hass.http.async_register_static_paths(

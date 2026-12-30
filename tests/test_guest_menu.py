@@ -21,7 +21,7 @@ BASE = f"/api/{DOMAIN}/guest"
 
 # The whole answer. A field that isn't here must not reach a guest: adding one is a decision, made in
 # SPEC §7b first ("What Swizzle shows").
-ANSWER = {"title", "entries", "link"}
+ANSWER = {"title", "entries", "link", "other", "ordering", "orders", "blind"}
 ENTRY = {
     "id", "name", "photo_id", "group", "glass", "glass_name", "ingredients", "abv", "alcohol", "families", "occasions",
     "producer", "style", "vintage", "unavailable",
@@ -282,7 +282,9 @@ async def test_a_bar_that_is_put_away_has_no_page(house, hass_ws_client, page) -
 
 async def test_one_bar_is_always_said(house, page) -> None:
     await page.start({})
-    assert page.running()["options"] == {"bar_id": house["home"], "menu_id": None, "leave_out": [], "drop": False}
+    assert page.running()["options"] == {
+        "bar_id": house["home"], "menu_id": None, "leave_out": [], "drop": False, "orders": False, "blind": False, "vitola": False,
+    }  # fmt: skip
 
 
 # ----- pictures -----------------------------------------------------------------------------------
@@ -338,7 +340,7 @@ async def test_the_card_gets_the_same_menu_without_a_page(house, hass_ws_client,
         {"type": "swizzle/guest_page/view", "options": {"menu_id": house["menu"]}, "language": "sv"}
     )
     view = (await client.receive_json())["result"]
-    assert set(view) == ANSWER - {"link"}
+    assert set(view) == ANSWER - {"link", "other"}
     assert len(view["entries"]) == 5
     assert page.running() is None
 
@@ -365,3 +367,45 @@ async def test_what_is_added_later_is_on_it_too(house, page, freezer) -> None:
     )
     house["store"].async_changed()
     assert "Added later" in _names(page)
+
+
+# ----- plain facts for Vitola's picker (SPEC §7b) ------------------------------------------------
+
+# A promise, like that of `what_can_i_make` (SPEC §8c): added to, never renamed.
+FACT = {"type", "name", "group", "families", "style", "base", "abv", "alcohol"}
+
+
+async def test_the_facts_are_of_what_can_be_had_on_the_live_menu(house, page) -> None:
+    assert page.facts() == []  # nothing is on
+    await page.start({"menu_id": house["menu"], "leave_out": ["soft"]})
+    facts = page.facts("en")
+    assert all(set(one) == FACT for one in facts)
+    # Not the Daiquiri, which can't be made, nor the water, which the host left out.
+    assert [(one["type"], one["name"]) for one in facts] == [("drink", "House drink"), ("drink", "Negroni"), ("served", "Hop Garden")]
+    negroni, beer = facts[1:]
+    assert negroni["base"] == ["spirit", "gin"] or negroni["base"][-1] == "gin"
+    assert (negroni["group"], negroni["alcohol"], negroni["style"]) == ("drink", True, None) and negroni["families"]
+    assert (beer["group"], beer["style"], beer["abv"], beer["base"][-1]) == ("beer", "IPA", 6.4, "ipa")
+    assert SECRET not in json.dumps(facts)
+    await page.end()
+    assert page.facts() == []
+
+
+async def test_the_facts_mean_what_they_do_elsewhere(house, page, hass) -> None:
+    """The fields it shares with `what_can_i_make` say the same of the same thing."""
+    await page.start({})
+    answer = await hass.services.async_call("swizzle", "what_can_i_make", {}, blocking=True, return_response=True)
+    there = {(one["type"], one["name"]): one for one in next(value for value in answer.values() if isinstance(value, list))}
+    facts = page.facts("en")
+    assert {"House drink", "Negroni", "Hop Garden", "Cola", "Water"} <= {one["name"] for one in facts}
+    for one in facts:
+        same = there[(one["type"], one["name"])]
+        for key in ("families", "base", "abv", "alcohol"):
+            assert one[key] == same[key], (one["name"], key)
+
+
+async def test_what_is_saved_is_in_no_fact(house, page) -> None:
+    house["store"].data["items"][house["beer"]]["off_menu"] = True
+    house["store"].async_changed()
+    await page.start({})
+    assert "Hop Garden" not in [one["name"] for one in page.facts("en")]

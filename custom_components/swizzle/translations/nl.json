@@ -217,6 +217,27 @@
     },
     "guest_options": {
       "message": "Kies voor welke bar de gastenpagina is"
+    },
+    "guest_no_other": {
+      "message": "Vitola heeft nu geen gastenpagina aan staan. Start die eerst"
+    },
+    "order_gone": {
+      "message": "Die bestelling wacht niet meer. Misschien heeft iemand die afgehandeld, of heeft de gast die teruggenomen"
+    },
+    "blind_numbers": {
+      "message": "Kies 2 tot 4 versies van één drankje, of 2 tot 8 dingen die zo worden geserveerd"
+    },
+    "blind_over": {
+      "message": "Deze blindproeverij is onthuld, dus de scores kunnen niet meer veranderen"
+    },
+    "blind_not_yours": {
+      "message": "Alleen wie de blindproeverij heeft klaargezet kan dat doen"
+    },
+    "blind_knows": {
+      "message": "Jij hebt deze blindproeverij klaargezet, dus je weet wat de nummers zijn"
+    },
+    "blind_enough": {
+      "message": "Er passen geen scores meer in deze blindproeverij"
     }
   },
   "entity": {
