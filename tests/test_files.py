@@ -385,6 +385,7 @@ def test_zips_that_are_wrong(monkeypatch, full) -> None:
 def shared(full) -> tuple[dict[str, Any], str]:
     """A home with a drink that names a bottle, uses an ingredient of its own, and says a lot."""
     pepper = next(one["id"] for one in full["ingredients"].values() if one["name"] == "Pepper vodka")
+    full["ingredients"][pepper]["photo_ids"] = ["bottle"]
     bottle = next(one["id"] for one in full["items"].values() if one["ingredient_id"] == pepper)
     lines = [
         {"ingredient_id": pepper, "amount": 45, "item_id": bottle, "note": "Ask Robin"},
@@ -418,7 +419,9 @@ def test_a_shared_recipe_says_nothing_of_anybody(shared) -> None:
 
 def test_a_recipe_put_into_another_home(shared) -> None:
     data, version = shared
-    given = filed.recipe(_recipe(data, version, notes=True, rating=True))
+    doc = _recipe(data, version, notes=True, rating=True)
+    doc["ingredients"][0]["photo_ids"] = ["theirs"]  # a file somebody made by hand
+    given = filed.recipe(doc)
     home = _fresh()
     before = deepcopy(home)
     new, report = incoming.add_recipe(home, given, "me")
@@ -429,6 +432,7 @@ def test_a_recipe_put_into_another_home(shared) -> None:
     assert (drink["name"], drink["created_by"], made["notes"], made["lines"][0]["item_id"]) == ("Hot Lips", "me", "For Kim", None)
     own = new["ingredients"][made["lines"][0]["ingredient_id"]]
     assert (own["name"], own["parent_id"], own["created_by"]) == ("Pepper vodka", "vodka", "me")
+    assert (own["photo_ids"], own["substitutes"]) == ([], [])
     assert not new["pours"] and "4.5" not in json.dumps(new)
     # It holds together as a store does.
     filed.backup(_backup(new))
@@ -604,6 +608,14 @@ def test_photos_of_versions_go_along(full) -> None:
     lost = _backup(full)
     lost["data"]["version_overrides"]["nope.classic"] = {"id": "nope.classic", "photo_ids": ["p2"]}
     assert _refused(lambda: filed.backup(lost)) == "import_damaged"
+
+
+def test_photos_of_own_ingredients_go_along(full) -> None:
+    own = next(iter(full["ingredients"].values()))
+    own["photo_ids"] = ["p1"]
+    full["photos"]["p1"] = {"id": "p1"}
+    new, _, wanted = _merge(_fresh(), _backup(full), photo_ids=frozenset(full["photos"]))
+    assert "p1" in wanted and new["ingredients"] == full["ingredients"]
 
 
 async def test_settings_never_chosen_are_in_the_file_too(hass, hass_client, admin, store, own_folder) -> None:

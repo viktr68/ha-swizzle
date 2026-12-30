@@ -8,6 +8,7 @@ import { define } from "./define";
 import { rememberedBar } from "./device.ts";
 import { stateLine, stateStyles } from "./drink-parts";
 import { t, type Key } from "./i18n/index.ts";
+import { picStyles } from "./ingredient-pic";
 import { follow, leavePage, replacePage, toPath } from "./nav";
 import { glassBlock, lineRows } from "./recipe-parts";
 import { logDrink, logged } from "./pour-parts";
@@ -47,7 +48,7 @@ class MakeView extends LitElement {
   }
 
   render() {
-    const { book, data, canEdit, ready } = this.app;
+    const { book, data, canEdit, hass, ready } = this.app;
     const version = book.version(this.versionId);
     const drink = version && book.drink(version.drink_id);
     if (!version || !drink) return html`<div class="card"><p class="muted">${t("drinks.gone")}</p></div>`;
@@ -76,7 +77,7 @@ class MakeView extends LitElement {
         </div>
         ${this._times * version.serves > 1 ? html`<p class="total" role="status">${t("make.total", { count: this._times * version.serves })}</p>` : nothing}
         <div class="top">
-          <ul class="lines">${lineRows(version.lines, book, measure, this._times, { ready, found: match.lines, have })}</ul>
+          <ul class="lines">${lineRows(version.lines, book, measure, this._times, { ready, found: match.lines, have }, { hass, side: 48 })}</ul>
           <div class="side">
             ${glassBlock(version, book, 160)}
             <span>${t(`ice.${version.ice}` as Key)}</span>
@@ -84,7 +85,7 @@ class MakeView extends LitElement {
         </div>
         ${version.garnish.length
           ? html`<h3>${t("recipe.garnish")}</h3>
-              <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, measure, this._times, { ready, found: match.garnish, have })}</ul>`
+              <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, measure, this._times, { ready, found: match.garnish, have }, { hass, side: 48 })}</ul>`
           : nothing}
       </div>
       <div class="card">
@@ -142,12 +143,13 @@ class MakeView extends LitElement {
     shared,
     recipeStyles,
     stateStyles,
+    picStyles,
     css`
       .state {
         margin-bottom: 12px;
         font-size: 16px;
       }
-      .made {
+      button.made {
         min-height: 56px;
         padding: 0 28px;
         border-radius: 28px;
@@ -201,15 +203,21 @@ class MakeView extends LitElement {
         font-size: 17px;
       }
       .lines li {
-        display: block;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 12px;
         padding: 8px 0;
         font-size: 22px;
         line-height: 1.25;
       }
       .lines .amount {
-        display: block;
+        flex: 1;
         font-size: 26px;
         font-weight: 600;
+      }
+      .lines .what {
+        flex: 1 1 100%;
       }
       .lines .about,
       .lines .atbar {
@@ -241,8 +249,10 @@ class MakeView extends LitElement {
       }
       @media (min-width: 700px) {
         .lines li {
-          display: flex;
-          align-items: baseline;
+          flex-wrap: nowrap;
+        }
+        .lines .what {
+          flex: 1;
         }
         .lines .amount {
           flex: 0 0 140px;

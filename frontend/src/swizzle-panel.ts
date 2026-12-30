@@ -16,6 +16,8 @@ import "./drinks-view";
 import "./evening-form";
 import "./evening-view";
 import "./guest-view";
+import "./ingredient-view";
+import "./ingredients-view";
 import "./item-view";
 import "./labels-view";
 import { Log } from "./log";
@@ -279,6 +281,8 @@ class SwizzlePanel extends LitElement {
       if (page === "add" && app.canEdit) return html`<swizzle-add-view .app=${app}></swizzle-add-view>`;
       if (page === "new" && app.canEdit) return html`<swizzle-item-view .app=${app} .itemId=${""} .newId=${id ?? ""} .at=${at ?? ""}></swizzle-item-view>`;
       if (page === "item") return html`<swizzle-item-view .app=${app} .itemId=${id ?? ""} .newId=${""} .at=${""}></swizzle-item-view>`;
+      if (page === "ingredients") return html`<swizzle-ingredients-view .app=${app} .only=${id === "own" ? "own" : "all"}></swizzle-ingredients-view>`;
+      if (page === "ingredient") return html`<swizzle-ingredient-view .app=${app} .ingredientId=${id ?? ""}></swizzle-ingredient-view>`;
       return html`<swizzle-bar-view .app=${app} .place=${page === "place" ? (id ?? "") : ""}></swizzle-bar-view>`;
     }
     if (tab === "drinks") {

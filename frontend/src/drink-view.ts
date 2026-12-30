@@ -9,6 +9,7 @@ import "./delete-button";
 import { rememberedBar } from "./device.ts";
 import { drinkRow, listStyles, forgetVersion, openedVersion, openVersion, pastLine, stateLine, stateStyles, wantMark } from "./drink-parts";
 import { colon, type Key, t } from "./i18n/index.ts";
+import { picStyles } from "./ingredient-pic";
 import { moreLike, type Alike } from "./like";
 import { follow, leavePage, toPath } from "./nav";
 import "./share-card";
@@ -44,7 +45,7 @@ class DrinkView extends LitElement {
   }
 
   render() {
-    const { book, canEdit, data, log, ready } = this.app;
+    const { book, canEdit, data, hass, log, ready } = this.app;
     const drink = book.drink(this.drinkId);
     if (!drink) return html`<div class="card"><p class="muted">${t("drinks.gone")}</p></div>`;
     const version = drink.versions.find((one) => one.id === this._version) ?? drink.house;
@@ -62,6 +63,7 @@ class DrinkView extends LitElement {
     const make = toPath("drinks", "make", version.id);
     // Not the name it already has here: a Glühwein is "also called" that only in English.
     const also = drink.aliases.filter((alias) => alias.localeCompare(drink.name, undefined, { sensitivity: "base" }) !== 0);
+    const pictured = { hass, side: 36, links: true };
     const facts = [t(`method.${version.method}` as Key), t(`ice.${version.ice}` as Key), strengthText(version, book), version.serves > 1 ? `${t("recipe.serves")} ${version.serves}` : ""];
     return html`
       ${drink.hidden
@@ -103,13 +105,15 @@ class DrinkView extends LitElement {
             <p class="muted">${facts.filter(Boolean).join(" · ")}</p>
             ${stateLine(this.app, found, choice)}
             ${pastLine(this.app, found)}
-            <ul class="lines">${lineRows(version.lines, book, units, 1, { ready, found: found.match.lines, have })}</ul>
-            ${version.garnish.length
-              ? html`<h4>${t("recipe.garnish")}</h4>
-                  <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, units, 1, { ready, found: found.match.garnish, have })}</ul>`
-              : nothing}
           </div>
           ${glassBlock(version, book, 120)}
+          <div class="recipe">
+            <ul class="lines">${lineRows(version.lines, book, units, 1, { ready, found: found.match.lines, have }, pictured)}</ul>
+            ${version.garnish.length
+              ? html`<h4>${t("recipe.garnish")}</h4>
+                  <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, units, 1, { ready, found: found.match.garnish, have }, pictured)}</ul>`
+              : nothing}
+          </div>
         </div>
         ${canEdit || version.photo_ids.length || borrowed
           ? html`<swizzle-photos
@@ -299,7 +303,17 @@ class DrinkView extends LitElement {
     listStyles,
     stateStyles,
     pourStyles,
+    picStyles,
     css`
+      .lines li {
+        align-items: center;
+      }
+      .lines .ingredient {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-color: var(--divider-color);
+        text-underline-offset: 3px;
+      }
       .alike h3 {
         margin: 0;
         padding: 16px 16px 8px;
@@ -345,13 +359,31 @@ class DrinkView extends LitElement {
       .note p {
         margin-bottom: 12px;
       }
+      /* The lines go beside the glass where there is room, else below it, the whole width. */
       .top {
-        display: flex;
-        gap: 12px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto 1fr;
+        column-gap: 12px;
       }
-      .top > :first-child {
-        flex: 1;
-        min-width: 0;
+      .top .glassblock {
+        grid-area: 1 / 2 / span 2;
+      }
+      @media (max-width: 599px) {
+        .top .glassblock {
+          grid-area: 1 / 2;
+          max-width: 104px;
+        }
+        .top .glassblock img {
+          width: 88px;
+          height: 88px;
+        }
+        .top .recipe {
+          grid-column: 1 / -1;
+        }
+        .lines .amount {
+          flex-basis: 72px;
+        }
       }
       .main {
         margin-top: 16px;

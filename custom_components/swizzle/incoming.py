@@ -28,7 +28,7 @@ from homeassistant.components.http import KEY_HASS, KEY_HASS_USER, HomeAssistant
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later
 
-from . import access, catalog, filed, photos, recipes, records
+from . import access, bars, catalog, filed, photos, recipes, records
 from .messages import SwizzleError
 from .naming import Names
 from .outgoing import JSON_NAME, PHOTO_NAME, refuse, store_of
@@ -309,7 +309,8 @@ def add_recipe(data: Data, given: Record, user_id: str | None) -> tuple[Data, Re
             None,
         )
         if same is None:
-            made = records.new({**{k: v for k, v in one.items() if k != "id"}, "parent_id": above}, user_id)
+            of_the_home = {key: list(bars.INGREDIENT_DEFAULTS[key]) for key in bars.INGREDIENT_OF_THE_HOME}
+            made = records.new({**{k: v for k, v in one.items() if k != "id"}, "parent_id": above, **of_the_home}, user_id)
             made["id"] = same = _id_for(one["id"], own)
             own[same] = made
             added.append(one["name"])

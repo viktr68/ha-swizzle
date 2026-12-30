@@ -303,6 +303,28 @@ async def test_a_photo_is_put_somewhere_by_who_took_it(hass, hass_client, admin,
     assert not (await _ok(admin("data"))).get("photos")
 
 
+async def test_an_ingredient_of_ones_own_has_photos(hass, hass_client, admin, guest, store, photo_folder) -> None:
+    client = await hass_client()
+    mine = (await (await _upload(client, _picture(size=(20, 20)))).json())["id"]
+    shrub = await _ok(admin("ingredient/save", name="Shrub", kind="syrup"))
+    assert shrub["photo_ids"] == []
+    here = {"of": "ingredient", "id_of": shrub["id"]}
+    assert await _key(guest("photos/set", **here, photo_ids=[])) == "read_only"
+    await _ok(admin("photos/set", **here, photo_ids=[mine]))
+    # Kept when something else about it changes, and there for everybody.
+    await _ok(admin("ingredient/save", ingredient_id=shrub["id"], name="Berry shrub"))
+    seen = (await _ok(guest("data")))["ingredients"]
+    assert [(one["name"], one["photo_ids"]) for one in seen] == [("Berry shrub", [mine])]
+    # A built-in one is read-only (SPEC §4c).
+    other = (await (await _upload(client, _picture(size=(20, 20)))).json())["id"]
+    assert await _key(admin("photos/set", of="ingredient", id_of="gin", photo_ids=[other])) == "not_found"
+    assert "gin" not in store.data["ingredient_overrides"]
+    # Gone with the ingredient, the files too.
+    await _ok(admin("ingredient/delete", ingredient_id=shrub["id"]))
+    await hass.async_block_till_done()
+    assert set(store.data["photos"]) == {other} and len(list(photo_folder.iterdir())) == 2
+
+
 RECIPE = {
     "name": "Ours",
     "lines": [{"ingredient_id": "gin", "amount": 40, "unit": "ml"}],

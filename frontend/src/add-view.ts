@@ -1,12 +1,13 @@
 // Adding things to a bar: search or browse, one tap each, so a real bar is entered in minutes.
 
 import { LitElement, html, css, nothing } from "lit";
-import { api, type Item } from "./api";
+import { api, type Item, type RawIngredient } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
 import { t, type Key } from "./i18n/index.ts";
-import { chosen, flavouredField, ingredientOptions } from "./ingredient-select";
+import "./ingredient-form";
+import { ingredientPic, picStyles } from "./ingredient-pic";
 import { ALL, fold, inUse, itemName, pickBar, stock, type Ingredient } from "./model";
 import { openPage, toPath } from "./nav";
 import { shared } from "./styles";
@@ -15,14 +16,12 @@ import { shared } from "./styles";
 const SHARED = "shared";
 
 class AddView extends LitElement {
-  static properties = { app: { attribute: false }, _to: { state: true }, _query: { state: true }, _own: { state: true }, _under: { state: true }, _busy: { state: true } };
+  static properties = { app: { attribute: false }, _to: { state: true }, _query: { state: true }, _own: { state: true }, _busy: { state: true } };
   app!: App;
   _to = "";
   _query = "";
   /** The form for an ingredient of the user's own is open. */
   _own = false;
-  /** What it is closest to, as picked in that form. */
-  _under = "";
   /** Ingredients on their way to the server, so an impatient tap adds one, not two. */
   _busy = new Set<string>();
 
@@ -70,10 +69,10 @@ class AddView extends LitElement {
               ? html`<div class="card list">${found.map(({ one, alias }) => this.row(one, 0, [...catalog.above(one.id), ...(alias ? [one.name] : [])].join(" › "), alias))}</div>`
               : html`<p class="muted none">${t("add.noMatch")}</p>`}
             ${this._own
-              ? this.ownForm(typed)
+              ? html`<div class="card"><swizzle-ingredient-form .app=${this.app} .name=${typed} .save=${t("bar.add")} @saved=${this.addOwn} @cancelled=${() => (this._own = false)}></swizzle-ingredient-form></div>`
               : found.some(({ one, alias }) => fold(alias ?? one.name) === fold(typed))
                 ? nothing
-                : html`<button class="own" @click=${() => ((this._own = true), (this._under = ""))}><ha-icon icon="mdi:plus"></ha-icon>${t("add.own", { name: typed })}</button>`}
+                : html`<button class="own" @click=${() => (this._own = true)}><ha-icon icon="mdi:plus"></ha-icon>${t("add.own", { name: typed })}</button>`}
           `
         : catalog.kinds.map(
             (kind) => html`<details class="card list">
@@ -91,7 +90,8 @@ class AddView extends LitElement {
   private row(one: Ingredient, depth: number, above = "", alias?: string) {
     const name = alias ?? one.name;
     const there = this.there(one);
-    return html`<div class="row" style=${`padding-inline-start: ${16 + depth * 20}px`}>
+    return html`<div class="row" style=${`padding-inline-start: ${12 + depth * 20}px`}>
+      ${ingredientPic(this.app.hass, this.app.catalog, one.id, 40)}
       <div class="what">
         <span>${name}</span>
         ${above || one.staple ? html`<span class="muted">${[above, one.staple ? t("add.staple") : ""].filter(Boolean).join(" · ")}</span>` : nothing}
@@ -124,35 +124,14 @@ class AddView extends LitElement {
     });
   }
 
-  private ownForm(typed: string) {
-    return html`<form class="card" @submit=${this.addOwn}>
-      <label>${t("add.ownName")}<input name="name" required maxlength="80" .value=${typed} /></label>
-      <label>${t("add.ownUnder")}
-        <select name="under" required @change=${(ev: Event) => (this._under = (ev.target as HTMLSelectElement).value)}>${ingredientOptions(this.app.catalog, "", true)}</select>
-        <span class="hint">${t("add.ownHint")}</span>
-      </label>
-      ${flavouredField(this.app.catalog, this._under)}
-      <div class="actions">
-        <button class="primary">${t("bar.add")}</button>
-        <button type="button" @click=${() => (this._own = false)}>${t("common.cancel")}</button>
-      </div>
-    </form>`;
-  }
-
-  private async addOwn(ev: SubmitEvent) {
-    ev.preventDefault();
-    const form = new FormData(ev.target as HTMLFormElement);
+  private addOwn = async (ev: CustomEvent<RawIngredient>) => {
     const { hass, run, say } = this.app;
-    const name = String(form.get("name")).trim();
-    const made = await run(api.saveIngredient(hass, { name, ...chosen(String(form.get("under"))), flavoured: form.has("flavoured") }));
-    if (!made) return;
-    const item = await run(api.addItem(hass, { ingredient_id: made.id, bar_id: this.barId }));
+    const { id, name } = ev.detail;
     this._own = false;
-    if (item) {
-      this._query = "";
-      say(t("add.added", { name }));
-    }
-  }
+    if (!(await run(api.addItem(hass, { ingredient_id: id, bar_id: this.barId })))) return;
+    this._query = "";
+    say(t("add.added", { name }));
+  };
 
   protected firstUpdated() {
     // On a phone the keyboard would cover the list to browse; with a mouse, typing at once is quicker.
@@ -161,6 +140,7 @@ class AddView extends LitElement {
 
   static styles = [
     shared,
+    picStyles,
     css`
       h2 {
         margin-bottom: 12px;
@@ -181,8 +161,8 @@ class AddView extends LitElement {
       .row {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 4px 12px 4px 16px;
+        gap: 12px;
+        padding: 4px 12px;
         min-height: 48px;
         border-top: 1px solid var(--divider-color);
       }

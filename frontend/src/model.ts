@@ -115,6 +115,22 @@ export class Catalog {
     return out;
   }
 
+  /** What counts as it because it stands below it (SPEC §5), in tree order; and what stands there but is flavoured, so it doesn't. */
+  beneath(id: string): { counts: Ingredient[]; flavoured: Ingredient[] } {
+    const out = { counts: [] as Ingredient[], flavoured: [] as Ingredient[] };
+    const walk = (at: string) => {
+      for (const one of this.below.get(at) ?? []) {
+        if (one.flavoured) out.flavoured.push(one);
+        else {
+          out.counts.push(one);
+          walk(one.id);
+        }
+      }
+    };
+    walk(id);
+    return out;
+  }
+
   /** Ingredients for what was typed, by name in the user's language or in English, or by a well-known name on the bottle. */
   search(typed: string): Found[] {
     const find = finder(typed);
@@ -241,6 +257,15 @@ export class Catalog {
     return [...this.all.values()].filter((one) => one.substitutes?.length).sort(byName);
   }
 
+  /** The name of its picture: its own, else that of the nearest one above (SPEC §4c). Null: only its kind is known. */
+  picture(id: string): string | null {
+    return this.line(id).find((one) => one.picture)?.picture ?? null;
+  }
+  /** The photo that goes before its picture: the household's of this one, else of the nearest one above. */
+  photo(id: string): string | undefined {
+    return this.line(id).find((one) => one.photo_ids?.length)?.photo_ids![0];
+  }
+
   /** What it is served in: its own glass, else the nearest one's up the tree, else its kind's (SPEC §4b). */
   glass(id: string): string | null {
     const line = this.line(id);
@@ -273,6 +298,15 @@ export function nowThere(data: SwizzleData, catalog: Catalog, ingredient_id: str
 /** What a tap that changes how much there is can lose, to put it back. */
 export const stock = ({ status, count, spares, size_ml, remaining_ml, amount_at, bought_on, opened_on, best_before, not_first }: Item) =>
   ({ status, count, spares, size_ml, remaining_ml, amount_at, bought_on, opened_on, best_before, not_first });
+
+/** There is some of it, as matching.py has it. */
+export const onHand = ({ status, spares }: Pick<Item, "status" | "spares">): boolean => status !== "out" || spares > 0;
+
+/** Everything there is some of at a bar in use, by what it counts as: a London dry is there as itself and as gin. */
+export function atHome(data: SwizzleData, catalog: Catalog): Set<string> {
+  const used = new Set<string | null>([null, ...inUse(data).map((bar) => bar.id)]);
+  return new Set(data.items.filter((item) => onHand(item) && used.has(item.bar_id)).flatMap((item) => [...catalog.countsAs(item.ingredient_id)]));
+}
 
 /** Kinds that are poured by the ml, so that how much is left can be kept track of. As in amounts.py. */
 export const isMeasured = (kind: string | undefined): boolean =>

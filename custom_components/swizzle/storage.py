@@ -77,6 +77,9 @@ def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
             pour.setdefault("evening_id", None)
     if old_minor_version < 11:
         _to_a_page_for_each_bar(data)
+    if old_minor_version < 12:
+        for ingredient in data["ingredients"].values():
+            ingredient.setdefault("photo_ids", [])
     return data
 
 

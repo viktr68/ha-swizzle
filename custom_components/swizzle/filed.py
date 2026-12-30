@@ -128,6 +128,7 @@ INGREDIENT_CHECKS = {
     "flavoured": _flag,
     "fresh_days": _or_none(KEEPS),
     "substitutes": IDS,
+    "photo_ids": IDS,
 }
 _VERSION = {**catalog.VERSION_DEFAULTS, "name": ..., "glass": ..., "lines": ...}
 _ITEM_CHECKS = {
@@ -469,7 +470,18 @@ _RECIPE = vol.Schema(
             vol.Length(min=1, max=200),
         ),
         vol.Optional("ingredients", default=list): vol.All(
-            [vol.Schema(_with({**bars.INGREDIENT_DEFAULTS, "id": ..., "name": ..., "kind": ...}, {**INGREDIENT_CHECKS, "id": ID}), extra=vol.REMOVE_EXTRA)],
+            [
+                vol.Schema(
+                    _with(
+                        {
+                            **{key: value for key, value in bars.INGREDIENT_DEFAULTS.items() if key not in bars.INGREDIENT_OF_THE_HOME},
+                            **{"id": ..., "name": ..., "kind": ...},
+                        },
+                        {**INGREDIENT_CHECKS, "id": ID},
+                    ),
+                    extra=vol.REMOVE_EXTRA,
+                )
+            ],
             vol.Length(max=200),
         ),
         vol.Optional("rating", default=None): _or_none(
@@ -495,8 +507,6 @@ def recipe(raw: Record) -> Record:
     # What is in somebody else's bar means nothing here, whoever wrote the file.
     for line in lines:
         line["item_id"] = None
-    for one in own.values():
-        one["substitutes"] = []
     for version in found["versions"]:
         version["based_on"] = version["based_on"] if version["based_on"] in ids else None
     drink = found["drink"]

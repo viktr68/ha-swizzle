@@ -2,7 +2,7 @@
 // languages/panel-<code>.js for every other language, which both fetch, only for users of that language; and
 // the guest page. `--watch` rebuilds them as their source changes; restart it after changing a language file.
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build, context } from "esbuild";
 import { CODES, identifier } from "./src/i18n/languages.ts";
@@ -34,13 +34,18 @@ await Promise.all(
 // A language that was removed leaves no file behind.
 for (const file of readdirSync(`${outdir}languages`)) if (!(file.replace(/\.js$/, "") in hashes)) rmSync(`${outdir}languages/${file}`);
 
-// The pictures of the glasses lie beside the bundles. By their hash a browser knows a new one from the one it kept.
-const pictures = {};
-for (const file of readdirSync(`${outdir}glasses/small`).sort()) {
-  const hash = createHash("sha256");
-  for (const one of [file, `small/${file}`]) hash.update(readFileSync(`${outdir}glasses/${one}`));
-  pictures[file.replace(/\.webp$/, "")] = hash.digest("hex").slice(0, 8);
-}
+// The pictures of the glasses and the ingredients lie beside the bundles. By their hash a browser knows a new one
+// from the one it kept; and one that isn't there (they come in batches, SPEC §4c) is never asked for.
+const picturesIn = (folder) => {
+  const pictures = {};
+  for (const file of existsSync(`${outdir}${folder}/small`) ? readdirSync(`${outdir}${folder}/small`).sort() : []) {
+    if (!file.endsWith(".webp")) continue;
+    const hash = createHash("sha256");
+    for (const one of [file, `small/${file}`]) hash.update(readFileSync(`${outdir}${folder}/${one}`));
+    pictures[file.replace(/\.webp$/, "")] = hash.digest("hex").slice(0, 8);
+  }
+  return JSON.stringify(pictures);
+};
 
 // The guest page's bundle (SPEC §7b): one plain script that guest.py writes into the page, every language inside,
 // for the browsers in older TVs too.
@@ -59,7 +64,7 @@ const bundles = {
   entryPoints: [`${here}src/swizzle-panel.ts`, `${here}src/swizzle-card.ts`],
   outdir,
   // In a fixed order, so the same source always builds the same bundle.
-  define: { __LANGUAGE_FILES__: JSON.stringify(Object.fromEntries(Object.entries(hashes).sort())), __GLASS_FILES__: JSON.stringify(pictures) },
+  define: { __LANGUAGE_FILES__: JSON.stringify(Object.fromEntries(Object.entries(hashes).sort())), __GLASS_FILES__: picturesIn("glasses"), __INGREDIENT_FILES__: picturesIn("ingredients") },
 };
 if (watch) for (const one of [bundles, guest]) await (await context(one)).watch();
 else await Promise.all([build(bundles), build(guest)]);

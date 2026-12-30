@@ -5,8 +5,9 @@ import type { App } from "./app";
 import { define } from "./define";
 import { wantMark, stateStyles } from "./drink-parts";
 import { language, t } from "./i18n/index.ts";
+import { ingredientPic, picStyles } from "./ingredient-pic";
 import { itemName } from "./model";
-import { follow, toPath } from "./nav";
+import { follow, ingredientPath, toPath } from "./nav";
 import { addToList, hasList } from "./shopping-list";
 import { haveLink } from "./recipe-parts";
 import { shared } from "./styles";
@@ -22,7 +23,7 @@ class BuyNext extends LitElement {
   _all = false;
 
   render() {
-    const { ready, book, canEdit, catalog, data } = this.app;
+    const { ready, book, canEdit, catalog, data, hass } = this.app;
     const found = ready.matches.buy_next
       .map((one) => ({ ...one, versions: one.versions.map((id) => book.version(id)!).filter((version) => !this.only || this.only.has(version.drink_id))
         .sort((a, b) => ready.versionName(a).localeCompare(ready.versionName(b), language())) }))
@@ -33,19 +34,23 @@ class BuyNext extends LitElement {
       ${shown.map(({ ingredient_id, versions, wanted, away }) => {
         const put = away[0];
         const item = put && data.items.find((one) => one.id === put.item_id);
+        const about = ingredientPath(ingredient_id);
         return html`<div class="one">
-          <span class="name">${catalog.name(ingredient_id)}</span>
-          ${hasList(this.app)
-            ? html`<button class="icon" title=${t("shopping.add")} aria-label=${`${t("shopping.add")}: ${catalog.name(ingredient_id)}`} @click=${() => addToList(this.app, { ingredient_ids: [ingredient_id] })}><ha-icon icon="mdi:cart-plus"></ha-icon></button>`
-            : nothing}
-          <span class="muted">${t("shopping.opens", { count: versions.length })}</span>
-          <span class="drinks">${versions.map((version, i) => {
-            const path = toPath("drinks", "drink", version.drink_id);
-            return html`${i ? ", " : ""}<a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${ready.versionName(version)}</a>`;
-          })}</span>
-          ${versions.some((version) => wanted.includes(version.drink_id)) ? wantMark() : nothing}
-          ${item ? html`<span class="muted">${t("shopping.away", { bar: data.bars.find((bar) => bar.id === put.bar_id)?.name })}${item.label ? ` (${itemName(item, catalog)})` : ""}</span>` : nothing}
-          ${canEdit ? html`<span>${haveLink(ingredient_id, catalog.name(ingredient_id))}</span>` : nothing}
+          ${ingredientPic(hass, catalog, ingredient_id, 40)}
+          <div class="what">
+            <a class="name" href=${about} @click=${(ev: MouseEvent) => follow(ev, about)}>${catalog.name(ingredient_id)}</a>
+            ${hasList(this.app)
+              ? html`<button class="icon" title=${t("shopping.add")} aria-label=${`${t("shopping.add")}: ${catalog.name(ingredient_id)}`} @click=${() => addToList(this.app, { ingredient_ids: [ingredient_id] })}><ha-icon icon="mdi:cart-plus"></ha-icon></button>`
+              : nothing}
+            <span class="muted">${t("shopping.opens", { count: versions.length })}</span>
+            <span class="drinks">${versions.map((version, i) => {
+              const path = toPath("drinks", "drink", version.drink_id);
+              return html`${i ? ", " : ""}<a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${ready.versionName(version)}</a>`;
+            })}</span>
+            ${versions.some((version) => wanted.includes(version.drink_id)) ? wantMark() : nothing}
+            ${item ? html`<span class="muted">${t("shopping.away", { bar: data.bars.find((bar) => bar.id === put.bar_id)?.name })}${item.label ? ` (${itemName(item, catalog)})` : ""}</span>` : nothing}
+            ${canEdit ? html`<span>${haveLink(ingredient_id, catalog.name(ingredient_id))}</span>` : nothing}
+          </div>
         </div>`;
       })}
       ${shown.length < found.length ? html`<button class="more" @click=${() => (this._all = true)}>${t("shopping.all", { count: found.length })}</button>` : nothing}
@@ -55,6 +60,7 @@ class BuyNext extends LitElement {
   static styles = [
     shared,
     stateStyles,
+    picStyles,
     css`
       .list {
         padding: 0;
@@ -66,9 +72,16 @@ class BuyNext extends LitElement {
       .one {
         position: relative;
         display: flex;
+        gap: 12px;
+        padding: 10px 16px 10px 12px;
+      }
+      .what {
+        flex: 1;
+        min-width: 0;
+        display: flex;
         flex-direction: column;
+        align-items: flex-start;
         gap: 2px;
-        padding: 10px 16px;
         overflow-wrap: anywhere;
       }
       .one + .one {
@@ -93,6 +106,11 @@ class BuyNext extends LitElement {
         color: var(--primary-color);
         display: inline-block;
         padding: 4px 0;
+      }
+      .one a.name {
+        padding: 0;
+        color: inherit;
+        text-decoration: none;
       }
       .more {
         width: 100%;

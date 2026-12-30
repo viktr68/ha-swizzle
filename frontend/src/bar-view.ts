@@ -8,6 +8,7 @@ import { define } from "./define";
 import { rememberBar, rememberedBar, rememberedGroup, rememberGroup } from "./device.ts";
 import { beginText, reason, showDate } from "./freshness.ts";
 import { t, type Key } from "./i18n/index.ts";
+import { itemPic, picStyles } from "./ingredient-pic";
 import { ALL, groupItems, inUse, itemName, pickBar, sectionsFor, type Section } from "./model";
 import { makePath } from "./labels";
 import { follow, toPath } from "./nav";
@@ -66,7 +67,7 @@ class BarView extends LitElement {
                   (by) => html`<button aria-pressed=${this._by === by} @click=${() => this.group(by)}>${t(by === "kind" ? "bar.byKind" : "bar.byPlace")}</button>`,
                 )}
               </div>
-              ${canEdit ? this.addLink(t("bar.add")) : nothing}
+              <div class="actions">${this.ingredients()}${canEdit ? this.addLink(t("bar.add")) : nothing}</div>
             </div>
             ${sections.map((section) => this.section(section))}`}
       ${away.length && !bar?.away
@@ -106,13 +107,18 @@ class BarView extends LitElement {
     return html`<a class="button primary" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}><ha-icon icon="mdi:plus"></ha-icon>${text}</a>`;
   }
 
+  private ingredients() {
+    const path = toPath("bar", "ingredients");
+    return html`<a class="button" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${t("ingredients.title")}</a>`;
+  }
+
   private empty() {
     return html`<div class="card empty">
       <h2>${t("bar.emptyTitle")}</h2>
       ${this.app.canEdit
         ? html`<p class="muted">${t("bar.emptyText")}</p>
-            ${this.addLink(t("bar.emptyAdd"))}`
-        : nothing}
+            <div class="actions">${this.addLink(t("bar.emptyAdd"))}${this.ingredients()}</div>`
+        : this.ingredients()}
     </div>`;
   }
 
@@ -133,7 +139,7 @@ class BarView extends LitElement {
   }
 
   private row(item: Item) {
-    const { catalog, canEdit, data } = this.app;
+    const { catalog, canEdit, data, hass } = this.app;
     const name = itemName(item, catalog);
     const fresh = data.fresh[item.id];
     const why = fresh?.state ? fresh.why : null;
@@ -149,9 +155,12 @@ class BarView extends LitElement {
     ].filter(Boolean);
     return html`<div class="row ${item.status}">
       <a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
-        <span class="name">${name}</span>
-        ${about.length ? html`<span class="muted">${about.join(" · ")}</span>` : nothing}
-        ${why ? html`<span class=${fresh.state!}>${t(fresh.state === "past" ? "fresh.past" : "fresh.close", { reason: reason(item, fresh, catalog) })}</span>` : nothing}
+        ${itemPic(hass, catalog, item, 40)}
+        <span class="what">
+          <span class="name">${name}</span>
+          ${about.length ? html`<span class="muted">${about.join(" · ")}</span>` : nothing}
+          ${why ? html`<span class=${fresh.state!}>${t(fresh.state === "past" ? "fresh.past" : "fresh.close", { reason: reason(item, fresh, catalog) })}</span>` : nothing}
+        </span>
       </a>
       ${statusButtons(this.app, item)}
       ${begin ? html`<div class="spare"><button aria-label=${`${begin}: ${name}`} @click=${() => beginItem(this.app, item, begin)}>${begin}</button></div>` : nothing}
@@ -171,6 +180,7 @@ class BarView extends LitElement {
   static styles = [
     shared,
     statusStyles,
+    picStyles,
     css`
       .pick {
         margin-bottom: 12px;
@@ -212,7 +222,7 @@ class BarView extends LitElement {
         flex-wrap: wrap;
         align-items: center;
         gap: 4px 8px;
-        padding: 6px 12px 6px 16px;
+        padding: 6px 12px;
       }
       .row + .row,
       .plain + .plain {
@@ -223,10 +233,16 @@ class BarView extends LitElement {
         min-width: 0;
         min-height: 44px;
         display: flex;
-        flex-direction: column;
-        justify-content: center;
+        align-items: center;
+        gap: 10px;
         color: inherit;
         text-decoration: none;
+      }
+      .row .what {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
         overflow-wrap: anywhere;
       }
       .row .muted {
@@ -260,6 +276,9 @@ class BarView extends LitElement {
       .empty {
         text-align: center;
         padding: 32px 16px;
+      }
+      .empty .actions {
+        justify-content: center;
       }
       .empty p {
         margin: 0 0 16px;

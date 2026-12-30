@@ -1,10 +1,11 @@
 // Pieces of a recipe that more than one screen shows.
 
 import { html, nothing } from "lit";
-import type { LineMatch, Measure } from "./api";
+import type { Hass, LineMatch, Measure } from "./api";
 import { showGlass } from "./glass-view";
 import { t, type Key } from "./i18n/index.ts";
-import { follow, toPath } from "./nav";
+import { ingredientPic } from "./ingredient-pic";
+import { follow, ingredientPath, toPath } from "./nav";
 import type { Readiness } from "./readiness";
 import { amountText, lineName, OTHER, type Cookbook, type Version } from "./recipes";
 import { shown } from "./units";
@@ -34,15 +35,25 @@ export function haveLink(ingredient_id: string, name: string, bar_id?: string) {
   return html`<a class="pill" href=${path} aria-label=${`${t("ready.haveIt")}: ${name}`} @click=${(ev: MouseEvent) => follow(ev, path)}>${t("ready.haveIt")}</a>`;
 }
 
+/** The ingredients with their pictures; `links`: a name leads to the ingredient's page. */
+export interface Pictured {
+  hass: Hass;
+  side: number;
+  links?: boolean;
+}
+
 /** The ingredients as rows: how much, and of what, and what to know about it at the bar. */
-export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times = 1, at?: AtBar) {
+export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times = 1, at?: AtBar, pictured?: Pictured) {
   return lines.map((line, i) => {
     const found = at?.found[i];
     const amount = shown(line, measure, times);
     const about = [line.how ? t(`how.${line.how}` as Key) : "", book.bottle(line), line.note, line.optional ? t("recipe.optional") : ""].filter(Boolean);
+    const name = lineName(line, book.catalog, amount.amount);
+    const path = ingredientPath(line.ingredient_id);
     return html`<li>
+      ${pictured ? ingredientPic(pictured.hass, book.catalog, line.ingredient_id, pictured.side) : nothing}
       <span class="amount">${amountText(amount)}</span>
-      <span class="what">${lineName(line, book.catalog, amount.amount)}${about.length ? html` <span class="about">${about.join(" · ")}</span>` : nothing}
+      <span class="what">${pictured?.links ? html`<a class="ingredient" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${name}</a>` : name}${about.length ? html` <span class="about">${about.join(" · ")}</span>` : nothing}
         ${found && found.how !== "there" ? html`<span class="atbar ${found.how}">${at!.ready.line(found, line.ingredient_id)}</span>` : nothing}
         ${found?.how === "missing" && at!.have ? haveLink(found.buy, book.catalog.name(found.buy), at!.have) : nothing}
         ${found?.past ? html`<span class="atbar">${at!.ready.past(found.past)}</span>` : nothing}</span>

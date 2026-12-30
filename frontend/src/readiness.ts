@@ -117,22 +117,24 @@ export class Readiness {
     return [short, fetch, swap].filter(Boolean).join(" · ");
   }
 
+  /** How to make an ingredient from what it can be made from: "squeeze lemon". */
+  made(id: string): string {
+    const { made: how, from = [] } = this.catalog.get(id)!;
+    const names = from.map((one) => this.catalog.inline(one));
+    return t(`made.${how ?? "other"}` as Key, { from: listOf(names), a: names[0], b: names[1] });
+  }
+
   /** What to say about one line of a recipe, which asks for this ingredient. */
   line(found: LineMatch, asked: string): string {
-    const made = (id: string) => {
-      const { made: how, from = [] } = this.catalog.get(id)!;
-      const names = from.map((one) => this.catalog.inline(one));
-      return t(`made.${how ?? "other"}` as Key, { from: listOf(names), a: names[0], b: names[1] });
-    };
     if (found.how === "missing") return found.buy === asked ? t("ready.missing") : t("ready.missingBuy", { name: this.catalog.inline(found.buy) });
     if (found.how === "not_enough") {
       const unit = this.data.settings.units;
       return t("ready.notEnough", { left: amountText({ amount: fromMl(found.left, unit), unit }) });
     }
-    if (found.how === "made") return made(found.made);
+    if (found.how === "made") return this.made(found.made);
     if (found.how === "other_bottle") return t("ready.instead", { name: this.thing({ ingredient_id: "", item_id: found.item_id }) });
     if (found.how === "there") return "";
-    const how = [this.from(found.fetch), found.made ? made(found.made) : ""];
+    const how = [this.from(found.fetch), found.made ? this.made(found.made) : ""];
     if (found.how === "fetch") return how.filter(Boolean).join(" · ");
     // The ingredient that stands in, with the name on the bottle when that is another.
     const item = found.fetch.length ? undefined : this.data.items.find((one) => one.id === found.item_id);

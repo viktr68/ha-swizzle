@@ -20,6 +20,7 @@ import guestHost from "./guestHost.ts";
 import guestMenu from "./guestMenu.ts";
 import how from "./how.ts";
 import ice from "./ice.ts";
+import ingredients from "./ingredients.ts";
 import item from "./item.ts";
 import kind from "./kind.ts";
 import labels from "./labels.ts";
@@ -49,4 +50,4 @@ import unitOf from "./unitOf.ts";
 import want from "./want.ts";
 import year from "./year.ts";
 
-export const en = { access, add, amount, bar, blind, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, stats, swap, taste, tonight, unit, unitName, unitOf, want, year };
+export const en = { access, add, amount, bar, blind, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, ingredients, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, stats, swap, taste, tonight, unit, unitName, unitOf, want, year };

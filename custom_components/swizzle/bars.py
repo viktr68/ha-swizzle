@@ -69,7 +69,10 @@ INGREDIENT_DEFAULTS: Record = {
     "flavoured": False,  # counts only for a line that asks for it (SPEC §5)
     "fresh_days": None,  # as what is above it, else its kind (SPEC §6b)
     "substitutes": [],  # what may stand in for it (SPEC §5, rule 5)
+    "photo_ids": [],  # the first goes before the shared picture (SPEC §4c)
 }
+# What a recipe that is shared leaves out: it is about the home it comes from.
+INGREDIENT_OF_THE_HOME = ("substitutes", "photo_ids")
 
 
 # --- First run -------------------------------------------------------------

@@ -109,7 +109,7 @@ def _needed(data: Data, lines: Iterator[Record]) -> list[Record]:
         for one in reversed(bars.line_up(data, line["ingredient_id"])):
             if (own := data["ingredients"].get(one)) is not None:
                 found[one] = own
-    keys = ("id", *(key for key in bars.INGREDIENT_DEFAULTS if key != "substitutes"))
+    keys = ("id", *(key for key in bars.INGREDIENT_DEFAULTS if key not in bars.INGREDIENT_OF_THE_HOME))
     return [{key: one[key] for key in keys} for one in found.values()]
 
 

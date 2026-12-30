@@ -18,6 +18,7 @@ import guestHost, { same as guestHostSame } from "./guestHost.ts";
 import guestMenu, { same as guestMenuSame } from "./guestMenu.ts";
 import how, { same as howSame } from "./how.ts";
 import ice, { same as iceSame } from "./ice.ts";
+import ingredients, { same as ingredientsSame } from "./ingredients.ts";
 import item, { same as itemSame } from "./item.ts";
 import kind, { same as kindSame } from "./kind.ts";
 import labels, { same as labelsSame } from "./labels.ts";
@@ -47,7 +48,7 @@ import unitOf, { same as unitOfSame } from "./unitOf.ts";
 import want, { same as wantSame } from "./want.ts";
 import year, { same as yearSame } from "./year.ts";
 
-export const de = { access, add, amount, bar, blind, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, stats, swap, taste, tonight, unit, unitName, unitOf, want, year };
+export const de = { access, add, amount, bar, blind, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, ingredients, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, stats, swap, taste, tonight, unit, unitName, unitOf, want, year };
 
 export const same: Record<string, string[]> = {
   access: accessSame,
@@ -70,6 +71,7 @@ export const same: Record<string, string[]> = {
   guestMenu: guestMenuSame,
   how: howSame,
   ice: iceSame,
+  ingredients: ingredientsSame,
   item: itemSame,
   kind: kindSame,
   labels: labelsSame,

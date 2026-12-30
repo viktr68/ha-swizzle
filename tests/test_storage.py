@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -114,7 +115,7 @@ async def test_migrates_an_older_store(
         **empty_data(),
         "items": {"i1": RYE},
         "ingredients": {
-            "g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin", "glass": None, "density": None, **NEW_IN_7}
+            "g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin", "glass": None, "density": None, **NEW_IN_7, "photo_ids": []}
         },
     }
     assert _started(entry.runtime_data.store.data) == expected
@@ -252,7 +253,7 @@ async def test_nothing_is_lost_from_a_store_of_phase_5(
     new = entry.runtime_data.store.data
     added = {
         **{"items": {"not_first": False, "off_menu": False}, "drinks": {"off_menu": False}, "pours": {"evening_id": None}},
-        **{"ingredients": NEW_IN_7, "versions": {"photo_ids": []}},
+        **{"ingredients": {**NEW_IN_7, "photo_ids": []}, "versions": {"photo_ids": []}},
     }
     # The photos stay on what they were of: nothing goes over to a version.
     assert set(new) == {*old, "version_overrides", "evenings", "guest_pages", "blind_tests", "tag_links"} and new["version_overrides"] == {}
@@ -286,7 +287,7 @@ async def test_nothing_is_lost_from_a_store_of_phase_6(
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
-    added = {"items": {"off_menu": False}, "drinks": {"off_menu": False}, "pours": {"evening_id": None}}
+    added = {"items": {"off_menu": False}, "drinks": {"off_menu": False}, "pours": {"evening_id": None}, "ingredients": {"photo_ids": []}}
     assert set(new) == {*old, "evenings", "guest_pages", "blind_tests", "tag_links"}
     assert (new["menus"], new["evenings"], new["guest_pages"], new["blind_tests"]) == ({}, {}, {}, {})
     for name, records in old.items():
@@ -315,7 +316,8 @@ async def test_nothing_is_lost_from_a_store_of_phase_7(hass: HomeAssistant, hass
     assert set(new) == {*old, "guest_pages", "blind_tests", "tag_links"} and new["blind_tests"] == new["tag_links"] == {}
     for name, records in old.items():
         # The menus belong to no bar until somebody says which.
-        assert new[name] == ({one: {**menu, "bar_id": None} for one, menu in records.items()} if name == "menus" else records), name
+        more = {"menus": {"bar_id": None}, "ingredients": {"photo_ids": []}}.get(name, {})
+        assert new[name] == ({one: {**record, **more} for one, record in records.items()} if more else records), name
     options = {**was["options"], "orders": False, "blind": False, "vitola": False}
     assert new["guest_pages"] == {was["options"]["bar_id"]: {**was, "options": options}}
     assert hass.data[guest.KEY].links_at(was["options"]["bar_id"])["link"].endswith(f"/guest/{was['code']}")
@@ -333,7 +335,7 @@ async def test_a_store_of_phase_8_gets_links_to_tags(hass: HomeAssistant, hass_s
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
     assert entry.runtime_data.store.data == {**old, "tag_links": {}}
-    assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION == 11
+    assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION
     assert hass_storage[STORAGE_KEY]["data"] == {**old, "tag_links": {}}
 
 
@@ -359,7 +361,8 @@ async def test_a_guest_page_that_is_on_goes_on_at_its_bar(
     new = entry.runtime_data.store.data
     assert set(new) == {*old, "guest_pages", "blind_tests"}
     for name, records in old.items():
-        assert new[name] == ({one: {**menu, "bar_id": None} for one, menu in records.items()} if name == "menus" else records), name
+        more = {"menus": {"bar_id": None}, "ingredients": {"photo_ids": []}}.get(name, {})
+        assert new[name] == ({one: {**record, **more} for one, record in records.items()} if more else records), name
     assert new["guest_pages"] == {bar_id: page}
     # The page goes on showing what it showed: the test that was revealed on it, or the one to come.
     bars = {"Long ago": None, "On the page": bar_id, "Not over": bar_id}
@@ -397,6 +400,22 @@ def test_a_page_at_a_bar_that_is_not_in_use_ends_with_the_update() -> None:
         assert [one["bar_id"] for one in new["blind_tests"].values()] == [None, None, first]
     data = {**_phase_9()["data"], "guest_page": None}
     assert upgrade(data, 10)["guest_pages"] == {}
+
+
+@pytest.mark.parametrize("minor_version", [10, 11])
+async def test_own_ingredients_get_photos(hass: HomeAssistant, hass_storage: dict[str, Any], minor_version: int) -> None:
+    """Version 12 (SPEC §4c). Nothing else changes, whichever of the two versions before it the store has."""
+    text = (Path(__file__).parent / "fixtures" / "store_phase_7.json").read_text(encoding="utf-8")
+    old = {**upgrade(json.loads(text)["data"], 8), "guest_pages": {}}
+    for one in old["ingredients"].values():
+        del one["photo_ids"]
+    data = json.loads(json.dumps(old))
+    hass_storage[STORAGE_KEY] = {"version": 1, "minor_version": minor_version, "key": STORAGE_KEY, "data": data}
+    entry = await _setup(hass)
+    assert entry.state is ConfigEntryState.LOADED
+    ingredients = {one: {**record, "photo_ids": []} for one, record in old["ingredients"].items()}
+    assert ingredients and entry.runtime_data.store.data == {**old, "ingredients": ingredients}
+    assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION >= 12
 
 
 async def test_a_new_day_is_told_without_a_change(hass: HomeAssistant, hass_storage: dict[str, Any], freezer) -> None:
