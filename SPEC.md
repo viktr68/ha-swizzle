@@ -304,9 +304,10 @@ Tonight's drinks on a TV or tablet, and on the guests' own phones: scan a code, 
 - **It follows the house while it is open.** The page asks again every 15 seconds; there is no open connection, because Home Assistant's own needs a login.
 - **Guests only look.** The page changes nothing. What it shows comes from its own small answer on the server, built from a fixed list of fields, so a new field elsewhere never reaches it by accident; a test fails when one does.
 - **Kept safe.** Wrong and ended codes get the same 404. Requests are limited per address. The page loads nothing from outside, is marked not to be indexed or cached, and sends no referrer.
-- **Which address.** The code uses Home Assistant's local address by default, so guests must be on a network that reaches it. Many guest networks are set up not to, and the panel says so where the page is started. Using the remote address instead means the page can be reached from the internet while the link lives; only an admin can allow that, once, in Settings, where this is spelled out.
+- **A restore ends it.** Restoring a backup ends a running guest page and leaves the remote address not allowed, so an edited backup file can't open the page to the internet. Adding single things from a file does neither.
+- **Which address.** The code uses Home Assistant's local address by default, so guests must be on a network that reaches it. Many guest networks are set up not to, and the panel says so where the page is started. Using the remote address instead means the page can be reached from the internet while the link lives; only an admin can allow that, once, in Settings, where this is spelled out. A page on the local address is also refused when it is asked for from outside the home, whatever address was used to reach it, as far as Home Assistant can tell: behind a proxy or tunnel that doesn't pass on the visitor's address, everyone looks as if they were at home.
 - **Language.** The phone's own language when the integration has it, else English.
-- **On a TV.** Any TV with a web browser. A long link is no fun to type with a remote, so the TV opens the short address `/api/<domain>/tv`, which shows a short code; the host types that code in the panel, and the TV gets the page. The host lets the screen in, so the short code is not a way in that can be guessed. The short code lives 10 minutes, and the TV asks every few seconds whether it has been let in. The address answers only while a guest page is live.
+- **On a TV.** Any TV with a web browser. A long link is no fun to type with a remote, so the TV opens the short address `/api/<domain>/tv`, which shows a short code; the host types that code in the panel, and the TV gets the page. The host lets the screen in, so the short code is not a way in that can be guessed. The short code lives 10 minutes, and the TV asks every few seconds whether it has been let in. Only a few short codes wait at a time: 3 for one address and 30 in all. The address answers only while a guest page is live.
 - **Behind a login it is a dashboard card instead.** A wall tablet that is signed in to Home Assistant shows the same menu as a card (below), with no link at all.
 - **Guests sending something in is a later step with its own switch,** off by default: limits on how many a phone and an evening can send, an optional first name, a queue the host sees, cleared when the page ends, and nothing from it kept unless the host makes it a record of their own.
 - **Words.** The thing is "the guest page"; it is started and ended; guests "scan the code".
@@ -381,6 +382,27 @@ Off until the user picks a to-do list entity in Settings. After that, "add to th
 With several bars, a bar can be named ("what can I make at the cellar bar?"). Without one, answers cover every bar and say which; a change that could mean more than one bar's item asks which.
 
 Sentences ship in every language the panel does.
+
+### 8c. What the actions answer
+
+**`swizzle.what_can_i_make`** gives what can be had now, as plain facts. Automations and voice use it, and so does Vitola, which names tonight's drinks beside a cigar (its spec, §13.7; added 2026-12-30 at its design). Neither app needs the other, and which drink suits which cigar is decided in Vitola alone.
+
+It takes an optional `language` (else Home Assistant's) and returns `entries`, the best guess at what to show first at the top. Each entry has:
+
+| Field | What it is |
+|---|---|
+| `type` | `drink` (mixed; a version of it can be made now), `served` (served as it is, §4a) or `bottle` (a spirit or fortified wine on hand that is not marked as served) |
+| `name` | In the language asked for; an item's own label when it has one |
+| `families` | For a drink, its families as fixed keys: `sour`, `stirred_strong`, `highball`, `fizz`, `spritz`, `tiki`, `flip`, `punch`, `hot`, `shot`, `non_alcoholic`…; else empty |
+| `base` | The main ingredient as built-in ids, from general to specific: `[whiskey, bourbon]`. An ingredient the user added gives the built-in ones above it |
+| `abv` | Estimated percent, or empty when not known |
+| `alcohol` | true or false |
+| `path` | Where it opens in the panel |
+
+- **"Now" means ready, or ready with a swap** (§5), at any bar in use. What has to be fetched from another bar, is one short or is out is left out.
+- **Nothing about the household:** not which bar, how much is left, ratings, notes or who made what.
+- **It only reads.** Asking logs no pour and lowers no bottle.
+- **A promise to others.** Fields may be added, never renamed or given a new meaning. The same goes for the family keys and the ids of built-in ingredients: once released they stay.
 
 ---
 
