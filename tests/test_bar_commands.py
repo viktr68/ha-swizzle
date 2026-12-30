@@ -122,7 +122,7 @@ GUEST_COMMANDS = [getattr(websocket_guest, name) for name in ("ws_status", "ws_s
 
 async def test_everything_that_writes_is_shared_or_somebodys_own() -> None:
     marks = {
-        READS: {"ws_data", "ws_builtin", "ws_subscribe", "ws_scale_read", "ws_menu_plan", "ws_status", "ws_preview"},
+        READS: {"ws_data", "ws_builtin", "ws_subscribe", "ws_scale_read", "ws_menu_plan", "ws_status", "ws_preview", "ws_stats", "ws_year"},
         ADMIN: {"ws_access_users", "ws_access_save"},
         OWN: {"ws_pour_log", "ws_pour_save", "ws_pour_rate", "ws_pour_delete", "ws_photos_set", "ws_blind_score"},
     }

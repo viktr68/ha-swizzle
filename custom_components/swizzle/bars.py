@@ -482,6 +482,10 @@ def _replace_item(data: Data, item_id: str, by: str | None) -> None:
         if line.get("item_id") == item_id:
             line["item_id"] = by
     on_menus(data, "item_id", item_id, by)
+    if by is not None:
+        for to in data["tag_links"].values():
+            if to["id"] == item_id:
+                to["id"] = by
     gone = data["items"].pop(item_id)
     in_blind_tests(data, "item_id", item_id, by, {key: gone[key] for key in SAME_THING})
     for pour in data["pours"].values():

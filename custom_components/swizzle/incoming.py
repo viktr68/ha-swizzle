@@ -69,7 +69,7 @@ CHOICES = ("units", "weights", "scale", "shopping_list", "shopping_low", "glass_
 def is_empty(data: Data) -> bool:
     """Whether nothing was ever put in: only the bar every home starts with."""
     return len(data["bars"]) == 1 and not any(
-        data[name] for name in empty_data() if name not in ("bars", "favourites", "settings", "photos", "guest_page")
+        data[name] for name in empty_data() if name not in ("bars", "favourites", "settings", "photos", *filed.OF_THIS_HOME)
     ) and not any(data["favourites"].values())
 
 

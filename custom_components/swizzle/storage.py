@@ -21,6 +21,7 @@ from .const import (
     STORAGE_VERSION,
 )
 from .orders import Orders
+from .tags import tidy
 
 SAVE_DELAY = 2  # seconds; batches bursts of edits into one write
 
@@ -30,6 +31,7 @@ def empty_data() -> dict[str, Any]:
     data: dict[str, Any] = {name: {} for name in COLLECTIONS}
     data["favourites"] = {}  # by user: the ids of their drinks
     data["settings"] = {}
+    data["tag_links"] = {}  # by the id of one of Home Assistant's tags: what it is on (tags.py)
     data["guest_page"] = None  # the one that is on (guest.py); never sent, told or exported (SPEC §7b)
     return data
 
@@ -162,6 +164,8 @@ class SwizzleData:
         nothing that what can be made depends on, so that needn't be worked out again."""
         if bar:
             self._matches = None
+        if self.data["tag_links"]:
+            tidy(self.data)
         if self.data["photos"]:
             self.async_sweep_photos()
         self._store.async_delay_save(lambda: self.data, SAVE_DELAY)

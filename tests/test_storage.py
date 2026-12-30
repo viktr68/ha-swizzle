@@ -23,7 +23,7 @@ from custom_components.swizzle.const import (
     STORAGE_MINOR_VERSION,
     STORAGE_VERSION,
 )
-from custom_components.swizzle.storage import empty_data
+from custom_components.swizzle.storage import empty_data, upgrade
 
 
 def _started(data: dict[str, Any]) -> dict[str, Any]:
@@ -255,7 +255,7 @@ async def test_nothing_is_lost_from_a_store_of_phase_5(
         **{"ingredients": NEW_IN_7, "versions": {"photo_ids": []}},
     }
     # The photos stay on what they were of: nothing goes over to a version.
-    assert set(new) == {*old, "version_overrides", "evenings", "guest_page", "blind_tests"} and new["version_overrides"] == {}
+    assert set(new) == {*old, "version_overrides", "evenings", "guest_page", "blind_tests", "tag_links"} and new["version_overrides"] == {}
     for name, records in old.items():
         assert list(new[name]) == list(records), name
         if name in added:
@@ -287,7 +287,7 @@ async def test_nothing_is_lost_from_a_store_of_phase_6(
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
     added = {"items": {"off_menu": False}, "drinks": {"off_menu": False}, "pours": {"evening_id": None}}
-    assert set(new) == {*old, "evenings", "guest_page", "blind_tests"}
+    assert set(new) == {*old, "evenings", "guest_page", "blind_tests", "tag_links"}
     assert (new["menus"], new["evenings"], new["guest_page"], new["blind_tests"]) == ({}, {}, None, {})
     for name, records in old.items():
         assert list(new[name]) == list(records), name
@@ -311,15 +311,28 @@ async def test_nothing_is_lost_from_a_store_of_phase_7(hass: HomeAssistant, hass
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
-    assert set(new) == {*old, "blind_tests"} and new["blind_tests"] == {}
+    assert set(new) == {*old, "blind_tests", "tag_links"} and new["blind_tests"] == new["tag_links"] == {}
     for name, records in old.items():
         if name != "guest_page":
             assert new[name] == records, name
     options = {**old["guest_page"]["options"], "orders": False, "blind": False, "vitola": False}
     assert new["guest_page"] == {**old["guest_page"], "options": options}
     assert hass.data[guest.KEY].running()
-    assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION == 9
+    assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION
     assert hass_storage[STORAGE_KEY]["data"] == new
+
+
+async def test_a_store_of_phase_8_gets_links_to_tags(hass: HomeAssistant, hass_storage: dict[str, Any]) -> None:
+    """Version 9 had everything but them. Nothing else in it changes."""
+    text = (Path(__file__).parent / "fixtures" / "store_phase_7.json").read_text(encoding="utf-8")
+    old = {**upgrade(json.loads(text)["data"], 8), "guest_page": None}
+    del old["tag_links"]
+    hass_storage[STORAGE_KEY] = {"version": 1, "minor_version": 9, "key": STORAGE_KEY, "data": json.loads(json.dumps(old))}
+    entry = await _setup(hass)
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.runtime_data.store.data == {**old, "tag_links": {}}
+    assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION == 10
+    assert hass_storage[STORAGE_KEY]["data"] == {**old, "tag_links": {}}
 
 
 async def test_a_new_day_is_told_without_a_change(hass: HomeAssistant, hass_storage: dict[str, Any], freezer) -> None:

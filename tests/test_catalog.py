@@ -72,7 +72,7 @@ def test_names(lang: str) -> None:
     names = catalog.NAMES[lang]
     assert list(names["ingredients"]) == list(catalog.INGREDIENTS)
     assert list(names) == list(catalog.NAMES["en"])
-    assert names["first_bar"] and names["guest_title"]
+    assert names["first_bar"] and names["guest_title"] and names["tag_open"]
     assert len(names["locations"]) == 3 and all(names["locations"])
     twice = [n for n, c in Counter(n.casefold() for n in names["ingredients"].values()).items() if c > 1]
     assert twice == []

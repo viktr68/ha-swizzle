@@ -31,7 +31,8 @@ JSON_NAME = "swizzle.json"
 PHOTO_NAME = "photos/{}.jpg"
 CHUNK = 256 * 1024
 
-# What isn't in a backup: the photos have files of their own, the guest page is never told of, and a new
+# What isn't in a backup: the photos have files of their own, the guest page is never told of, what
+# Home Assistant's tags are on goes with those tags, and a new
 # part of the settings only comes along once filed.py knows it. So whether guests may come in from
 # outside never does (SPEC §7b).
 _SETTINGS = frozenset(str(key) for key in filed.SETTINGS.schema)
@@ -63,7 +64,7 @@ def backup(data: Data, users: dict[str, str], app_version: str, now: datetime) -
     """Everything, as it is kept. A blind test that isn't revealed is left out, since the file would
     tell what its numbers are (SPEC §7c)."""
     data = {**data, "blind_tests": {one: test for one, test in data["blind_tests"].items() if test["revealed_at"]}}
-    kept = {name: records for name, records in data.items() if name not in ("photos", "guest_page")}
+    kept = {name: records for name, records in data.items() if name not in ("photos", *filed.OF_THIS_HOME)}
     kept["settings"] = {key: value for key, value in data["settings"].items() if key in _SETTINGS}
     names = {one: users[one] for one in sorted(people_in(data)) if users.get(one)}
     return {**_head(filed.BACKUP, app_version, now), "people": names, "data": kept}

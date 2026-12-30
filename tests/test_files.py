@@ -255,6 +255,18 @@ def test_putting_a_backup_back_ends_the_guest_page(full) -> None:
             assert new["guest_page"] is None and "guest_remote" not in new["settings"]
 
 
+def test_links_to_tags_stay_with_the_home(full) -> None:
+    """They are for the tags of this Home Assistant: not in a file, not taken from one, and not lost."""
+    item = next(iter(full["items"]))
+    links = {"tag-1": {"kind": "item", "id": item, "notify": True}}
+    full["tag_links"] = links
+    doc = _backup(full)
+    assert "tag_links" not in doc["data"]
+    doc["data"]["tag_links"] = {"tag-2": {"kind": "item", "id": item, "notify": True}}
+    assert _merge(full, doc, theirs=True)[0]["tag_links"] == links
+    assert _merge(_fresh(), doc)[0]["tag_links"] == {}
+
+
 def test_menus_and_evenings_go_along(full) -> None:
     bar = next(iter(full["bars"]))
     beer = next(one for one in full["items"].values() if one["serve"])

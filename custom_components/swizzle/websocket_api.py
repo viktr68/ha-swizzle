@@ -33,6 +33,8 @@ from . import (
     records,
     scale,
     shopping,
+    stats,
+    tags,
     wants,
     websocket_guest,
 )
@@ -140,6 +142,7 @@ async def ws_data(hass: HomeAssistant, connection: Connection, msg: Msg) -> None
             "blind_tests": tests,
             # Everybody has their own, and sees no one else's.
             "favourites": data["favourites"].get(viewer.id, []),
+            "tag_links": data["tag_links"],
             # Worked out from the rest, so it is never older or newer than that.
             "matches": store.matches,
             "weighing": store.weighing,
@@ -198,6 +201,60 @@ def ws_subscribe(hass: HomeAssistant, connection: Connection, msg: Msg) -> None:
 
     connection.subscriptions[msg["id"]] = stop
     connection.send_result(msg["id"])
+
+
+# --- Stats (SPEC §7c) --------------------------------------------------------
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/stats", vol.Required("period"): vol.In(stats.PERIODS)}
+)
+@callback
+@access.reads
+@_with_store
+def ws_stats(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """What the log says of the drinks in a period, and the viewer's own taste."""
+    return stats.stats(store.data, msg["period"], connection.user.id, dt_util.now())
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/year", vol.Required("year"): whole(1, 9999)})
+@callback
+@access.reads
+@_with_store
+def ws_year(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """A look back at a year."""
+    return stats.year(store.data, msg["year"], connection.user.id, dt_util.now())
+
+
+# --- Home Assistant's tags (SPEC §7c) ------------------------------------------
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/tag/link",
+        vol.Required("tag_id"): vol.All(str, vol.Length(min=1, max=255)),
+        vol.Required("kind"): vol.In(tags.KINDS),
+        vol.Required("target_id"): ID,
+        vol.Optional("notify", default=True): bool,
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_tag_link(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Say what one of Home Assistant's tags is on."""
+    return tags.link(store.data, msg["tag_id"], msg["kind"], msg["target_id"], msg["notify"])
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/tag/unlink", vol.Required("tag_id"): vol.All(str, vol.Length(min=1, max=255))}
+)
+@callback
+@access.shared
+@_changes
+def ws_tag_unlink(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """It is on nothing any more."""
+    tags.unlink(store.data, msg["tag_id"])
 
 
 # --- Bars ------------------------------------------------------------------
@@ -1046,6 +1103,10 @@ COMMANDS = (
     ws_data,
     ws_builtin,
     ws_subscribe,
+    ws_stats,
+    ws_year,
+    ws_tag_link,
+    ws_tag_unlink,
     ws_bar_save,
     ws_bar_put_away,
     ws_bar_delete,
