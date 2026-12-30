@@ -182,6 +182,14 @@ export const recipeStyles = css`
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  .lines .atbar {
+    display: block;
+    font-size: 14px;
+    color: var(--secondary-text-color);
+  }
+  .lines .atbar.missing {
+    color: var(--error-color, #db4437);
+  }
   .steps {
     margin: 0;
     padding-inline-start: 24px;

@@ -61,6 +61,29 @@
     },
     "last_version": {
       "message": "This is the drink's only version. Delete the drink instead"
+    },
+    "want_missing": {
+      "message": "Pick a drink, or write what you want to try"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ready": {
+        "name": "Drinks ready to make",
+        "unit_of_measurement": "drinks"
+      },
+      "one_short": {
+        "name": "Drinks one purchase away",
+        "unit_of_measurement": "drinks"
+      },
+      "low": {
+        "name": "Running low",
+        "unit_of_measurement": "things"
+      },
+      "out": {
+        "name": "Out",
+        "unit_of_measurement": "things"
+      }
     }
   }
 }

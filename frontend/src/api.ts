@@ -73,6 +73,9 @@ export interface RawIngredient {
   fizzy?: boolean;
   /** Shaken without ice first. */
   foams?: boolean;
+  /** What it can be made from, and how: a key to `made.ts` in the language files. */
+  from?: string[];
+  made?: string;
 }
 
 /** One ingredient in a recipe, or one garnish. */
@@ -150,7 +153,64 @@ export interface Place {
   name: string;
 }
 
-/** Everything the panel shows that the user wrote, in one go. */
+/** Something on the Want to make list: one of the drinks, or a few words. */
+export interface Want {
+  id: string;
+  drink_id: string | null;
+  text: string | null;
+  note: string | null;
+  /** YYYY-MM-DD once made or tried. */
+  done_on: string | null;
+  created_by?: string | null;
+}
+
+// --- What can be made (SPEC §5), as the server worked it out in matching.py ---
+
+/** The best first. "swap" is for later. */
+export const STATES = ["ready", "swap", "fetch", "short"] as const;
+export type State = (typeof STATES)[number];
+
+/** Something at another bar. No item: a staple that bar is taken to have. */
+export interface Fetch {
+  ingredient_id: string;
+  item_id: string | null;
+  bar_id: string;
+}
+/** What there is to say about a line; null when it is simply there. */
+export type LineMatch =
+  | { how: "missing"; buy: string }
+  | { how: "fetch"; fetch: Fetch[]; made: string | null }
+  | { how: "made"; made: string }
+  | { how: "other_bottle"; item_id: string | null };
+
+/** One version at one bar. */
+export interface Match {
+  state: State;
+  /** What to buy, by ingredient: as few things as will do. */
+  buy: string[];
+  fetch: Fetch[];
+  lines: (LineMatch | null)[];
+  garnish: (LineMatch | null)[];
+}
+export interface Served {
+  group: "beer" | "wine" | "soft" | "other";
+  /** Null: a glass of tap water. */
+  item_id: string | null;
+  state: "ready" | "fetch";
+  bar_id: string | null;
+}
+export interface Matches {
+  /** By bar in use. `drinks`: each drink's most ready version there. */
+  bars: Record<string, { versions: Record<string, Match>; drinks: Record<string, string>; served: Served[] }>;
+  /** Each drink at its best, and where. */
+  drinks: Record<string, { state: State; short: number; hidden: boolean; at: { bar_id: string; version_id: string }[] }>;
+  /** What one purchase would open up, the best first. `away`: only a bar that is put away has it. */
+  buy_next: { ingredient_id: string; versions: string[]; wanted: string[]; away: { item_id: string; bar_id: string }[] }[];
+  /** What is used up, and what other bars have of it. No bar: shared. */
+  out: { item_id: string; elsewhere: { item_id: string; bar_id: string | null }[] }[];
+}
+
+/** Everything the panel shows that the user wrote, and what can be made from it, in one go. */
 export interface SwizzleData {
   bars: Bar[];
   items: Item[];
@@ -162,8 +222,10 @@ export interface SwizzleData {
   drink_overrides: { id: string; house_version_id?: string; hidden?: boolean }[];
   settings: { locations: Place[]; units: Measure };
   access: Access;
-  /** The names of those who made versions, by user id. */
+  wants: Want[];
+  /** The names of those who made versions or put something on the list, by user id. */
   people: Record<string, string>;
+  matches: Matches;
 }
 
 /** What ships with Swizzle, which only changes with a release. */
@@ -203,6 +265,10 @@ export const api = {
   addVersion: ws<RawVersion, [string, string | null, VersionFields]>("version/add", (drink_id, based_on, values) => ({ ...values, drink_id, based_on })),
   saveVersion: ws<RawVersion, [string, VersionFields]>("version/save", (version_id, values) => ({ ...values, version_id })),
   deleteVersion: ws<null, [string]>("version/delete", (version_id) => ({ version_id })),
+  addWant: ws<Want, [{ drink_id?: string; text?: string; note?: string }]>("want/add", (values) => values),
+  saveWant: ws<Want, [string, { text?: string; note?: string }]>("want/save", (want_id, values) => ({ ...values, want_id })),
+  tickWant: ws<Want, [string, boolean]>("want/tick", (want_id, done) => ({ want_id, done })),
+  deleteWant: ws<null, [string]>("want/delete", (want_id) => ({ want_id })),
   saveUnits: ws<null, [Measure]>("settings/save", (units) => ({ units })),
   savePlaces: ws<Place[], [Partial<Place>[]]>("locations/save", (locations) => ({ locations })),
 };

@@ -15,7 +15,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
-from . import access, bars, catalog, recipes
+from . import access, bars, catalog, recipes, wants
 from .const import COLLECTIONS, DOMAIN, SIGNAL_CHANGED
 from .messages import SwizzleError, send_error
 from .storage import SwizzleData
@@ -182,21 +182,23 @@ def _changes(func: Callable[[SwizzleData, Connection, Msg], Any]) -> Callable:
 @websocket_api.async_response
 @access.reads
 async def ws_data(hass: HomeAssistant, connection: Connection, msg: Msg) -> None:
-    """Everything the panel shows that the user wrote, in one go."""
+    """Everything the panel shows that the user wrote, and what can be made from it, in one go."""
     if (store := _store(hass)) is None:
         send_error(connection, msg["id"], "not_loaded", "not_loaded")
         return
     # Read before the data, so nothing in the answer is older than the rest of it.
     users = {user.id: user.name for user in await hass.auth.async_get_users()}
     data = store.data
-    makers = {version["created_by"] for version in data["versions"].values()}
+    makers = {one["created_by"] for name in ("versions", "wants") for one in data[name].values()}
     connection.send_result(
         msg["id"],
         {
             **{name: list(data[name].values()) for name in COLLECTIONS},
+            # Worked out from the rest, so it is never older or newer than that.
+            "matches": store.matches,
             "settings": store.settings,
             "access": access.for_panel(data["settings"], connection.user),
-            # Who made which version (SPEC §4), and no other name.
+            # Who made which version and wants to make what (SPEC §4, §7c), and no other name.
             "people": {maker: users[maker] for maker in makers if users.get(maker)},
         },
     )
@@ -522,6 +524,66 @@ def ws_version_delete(store: SwizzleData, connection: Connection, msg: Msg) -> N
     recipes.delete_version(store.data, msg["version_id"])
 
 
+# --- Want to make -----------------------------------------------------------
+
+
+WANT_NOTE = _text(500)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/want/add",
+        vol.Optional("drink_id"): ID,
+        vol.Optional("text"): NAME,
+        vol.Optional("note"): WANT_NOTE,
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_want_add(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Put a drink, or a few words, on the Want to make list."""
+    return wants.add(store.data, _fields(msg, "drink_id", "text", "note"), connection.user.id)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/want/save",
+        vol.Required("want_id"): ID,
+        vol.Optional("text"): NAME,
+        vol.Optional("note"): WANT_NOTE,
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_want_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Change what is written on the list."""
+    return wants.save(store.data, msg["want_id"], _fields(msg, "text", "note"))
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/want/tick", vol.Required("want_id"): ID, vol.Required("done"): bool}
+)
+@callback
+@access.shared
+@_changes
+def ws_want_tick(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Made or tried, or not after all."""
+    return wants.tick(store.data, msg["want_id"], msg["done"], dt_util.now().date())
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/want/delete", vol.Required("want_id"): ID}
+)
+@callback
+@access.shared
+@_changes
+def ws_want_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """Take something off the list."""
+    wants.delete(store.data, msg["want_id"])
+
+
 # --- Settings ----------------------------------------------------------------
 
 
@@ -560,6 +622,10 @@ COMMANDS = (
     ws_version_add,
     ws_version_save,
     ws_version_delete,
+    ws_want_add,
+    ws_want_save,
+    ws_want_tick,
+    ws_want_delete,
     ws_settings_save,
 )
 

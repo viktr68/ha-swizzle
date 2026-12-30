@@ -1,9 +1,10 @@
 // Pieces of a recipe that more than one screen shows.
 
 import { html, nothing } from "lit";
-import type { Measure } from "./api";
+import type { LineMatch, Measure } from "./api";
 import { drawGlass } from "./glass-view";
 import { t, type Key } from "./i18n/index.ts";
+import type { Readiness } from "./readiness";
 import { amountText, lineName, OTHER, type Cookbook, type Version } from "./recipes";
 import { shown } from "./units";
 import type { Line } from "./api";
@@ -18,14 +19,22 @@ export function glassOptions(book: Cookbook, selected: string) {
     <option value=${OTHER} ?selected=${selected === OTHER}>${t("recipe.other")}</option>`;
 }
 
-/** The ingredients as rows: how much, and of what. */
-export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times = 1) {
-  return lines.map((line) => {
+/** What there is at the bar for each line: the matches of `lines` or `garnish`, in the same order. */
+export interface AtBar {
+  ready: Readiness;
+  found: (LineMatch | null)[];
+}
+
+/** The ingredients as rows: how much, and of what, and what to know about it at the bar. */
+export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times = 1, at?: AtBar) {
+  return lines.map((line, i) => {
+    const found = at?.found[i];
     const amount = shown(line, measure, times);
     const about = [line.how ? t(`how.${line.how}` as Key) : "", book.bottle(line), line.note, line.optional ? t("recipe.optional") : ""].filter(Boolean);
     return html`<li>
       <span class="amount">${amountText(amount)}</span>
-      <span class="what">${lineName(line, book.catalog, amount.amount)}${about.length ? html` <span class="about">${about.join(" · ")}</span>` : nothing}</span>
+      <span class="what">${lineName(line, book.catalog, amount.amount)}${about.length ? html` <span class="about">${about.join(" · ")}</span>` : nothing}
+        ${found ? html`<span class="atbar ${found.how}">${at!.ready.line(found, line.ingredient_id)}</span>` : nothing}</span>
     </li>`;
   });
 }

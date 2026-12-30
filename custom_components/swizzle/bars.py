@@ -107,7 +107,7 @@ def ingredient(data: Data, ingredient_id: str) -> Record:
     return catalog.INGREDIENTS.get(ingredient_id) or records.get(data["ingredients"], ingredient_id)
 
 
-def _line_up(data: Data, ingredient_id: str | None) -> list[str]:
+def line_up(data: Data, ingredient_id: str | None) -> list[str]:
     """An ingredient and everything above it in the tree."""
     line: list[str] = []
     while ingredient_id is not None and ingredient_id not in line:
@@ -118,7 +118,7 @@ def _line_up(data: Data, ingredient_id: str | None) -> list[str]:
 
 def inherited(data: Data, ingredient_id: str, key: str) -> Any:
     """What an ingredient says, or else the nearest one above it that does. None: nobody has said."""
-    said = (ingredient(data, one).get(key) for one in _line_up(data, ingredient_id))
+    said = (ingredient(data, one).get(key) for one in line_up(data, ingredient_id))
     return next((value for value in said if value is not None), None)
 
 
@@ -133,7 +133,7 @@ def save_ingredient(data: Data, values: Record, ingredient_id: str | None, user_
     if not merged["name"]:
         raise SwizzleError("name_missing")
     if merged["parent_id"] is not None:
-        if ingredient_id is not None and ingredient_id in _line_up(data, merged["parent_id"]):
+        if ingredient_id is not None and ingredient_id in line_up(data, merged["parent_id"]):
             raise SwizzleError("under_itself")
         merged["kind"] = ingredient(data, merged["parent_id"])["kind"]
     elif merged["kind"] is None:
@@ -145,7 +145,7 @@ def save_ingredient(data: Data, values: Record, ingredient_id: str | None, user_
     records.changed(current, merged)
     # What is under it is of the same kind.
     for other in own.values():
-        if other is not current and ingredient_id in _line_up(data, other["id"]):
+        if other is not current and ingredient_id in line_up(data, other["id"]):
             other["kind"] = current["kind"]
     return current
 
@@ -266,11 +266,9 @@ def _replace_item(data: Data, item_id: str, by: str | None) -> None:
     del data["items"][item_id]
 
 
-def _same_thing(a: Record, b: Record) -> bool:
-    def key(item: Record) -> list[Any]:
-        return [v.strip().casefold() if isinstance(v := item[f], str) else v for f in SAME_THING]
-
-    return key(a) == key(b)
+def thing(item: Record) -> tuple[Any, ...]:
+    """What makes two items the same thing at two bars, to compare."""
+    return tuple(v.strip().casefold() if isinstance(v := item[f], str) else v for f in SAME_THING)
 
 
 def _is_open(item: Record) -> bool:
@@ -307,7 +305,7 @@ def move_item(
     if item["bar_id"] == bar_id:
         raise SwizzleError("same_bar")
     there = next(
-        (i for i in items.values() if i["bar_id"] == bar_id and _same_thing(i, item)), None
+        (i for i in items.values() if i["bar_id"] == bar_id and thing(i) == thing(item)), None
     )
     counted = item["count"] is not None
     if quantity is not None:

@@ -1,0 +1,18 @@
+{
+  "entity": {
+    "sensor": {
+      "ready": {
+        "default": "mdi:glass-cocktail"
+      },
+      "one_short": {
+        "default": "mdi:cart-plus"
+      },
+      "low": {
+        "default": "mdi:bottle-wine-outline"
+      },
+      "out": {
+        "default": "mdi:cart-outline"
+      }
+    }
+  }
+}

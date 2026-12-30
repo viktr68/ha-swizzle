@@ -61,6 +61,29 @@
     },
     "last_version": {
       "message": "Det här är drinkens enda version. Ta bort drinken i stället"
+    },
+    "want_missing": {
+      "message": "Välj en drink, eller skriv vad ni vill prova"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ready": {
+        "name": "Drinkar som går att göra",
+        "unit_of_measurement": "drinkar"
+      },
+      "one_short": {
+        "name": "Drinkar ett köp bort",
+        "unit_of_measurement": "drinkar"
+      },
+      "low": {
+        "name": "Lite kvar",
+        "unit_of_measurement": "saker"
+      },
+      "out": {
+        "name": "Slut",
+        "unit_of_measurement": "saker"
+      }
     }
   }
 }

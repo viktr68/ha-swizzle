@@ -5,6 +5,8 @@ import { api } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import "./delete-button";
+import { rememberedBar } from "./device.ts";
+import { stateLine, stateStyles, wantMark } from "./drink-parts";
 import { t, type Key } from "./i18n/index.ts";
 import { follow, leavePage, toPath } from "./nav";
 import { glassBlock, lineRows } from "./recipe-parts";
@@ -38,10 +40,13 @@ class DrinkView extends LitElement {
   }
 
   render() {
-    const { book, canEdit, data } = this.app;
+    const { book, canEdit, data, ready } = this.app;
     const drink = book.drink(this.drinkId);
     if (!drink) return html`<div class="card"><p class="muted">${t("drinks.gone")}</p></div>`;
     const version = drink.versions.find((one) => one.id === this._version) ?? drink.house;
+    const choice = ready.pick(rememberedBar());
+    const found = ready.version(version.id, choice);
+    const want = ready.want(drink.id);
     const riffOf = book.drink(drink.riff_of);
     const riffs = book.riffs(drink.id);
     const units = data.settings.units;
@@ -75,16 +80,22 @@ class DrinkView extends LitElement {
           <div>
             <h3>${version.name}${drink.versions.length > 1 && version === drink.house ? html` <span class="about">${t("drinks.house")}</span>` : nothing}</h3>
             <p class="muted">${facts.filter(Boolean).join(" · ")}</p>
-            <ul class="lines">${lineRows(version.lines, book, units)}</ul>
+            ${stateLine(this.app, found, choice)}
+            <ul class="lines">${lineRows(version.lines, book, units, 1, { ready, found: found.match.lines })}</ul>
             ${version.garnish.length
               ? html`<h4>${t("recipe.garnish")}</h4>
-                  <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, units)}</ul>`
+                  <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, units, 1, { ready, found: found.match.garnish })}</ul>`
               : nothing}
           </div>
           ${glassBlock(version, book, 150)}
         </div>
         <div class="actions main">
           <a class="button primary" href=${make} @click=${(ev: MouseEvent) => follow(ev, make)}><ha-icon icon="mdi:glass-cocktail"></ha-icon>${t("drinks.make")}</a>
+          ${canEdit
+            ? html`<button aria-pressed=${!!want} @click=${() => this.toggleWant(drink)}><ha-icon icon=${want ? "mdi:bookmark" : "mdi:bookmark-outline"}></ha-icon>${t(want ? "want.listed" : "want.title")}</button>`
+            : want
+              ? wantMark()
+              : nothing}
           ${canEdit ? this.go("tweak", version.id, t("drinks.tweak")) : nothing}
           ${canEdit && version !== drink.house ? html`<button @click=${() => this.setHouse(version)}>${t("drinks.setHouse")}</button>` : nothing}
         </div>
@@ -168,6 +179,13 @@ class DrinkView extends LitElement {
     </div>`;
   }
 
+  private async toggleWant(drink: Drink) {
+    const { hass, run, say, ready } = this.app;
+    const want = ready.want(drink.id);
+    const done = want ? await run(api.deleteWant(hass, want.id)) : await run(api.addWant(hass, { drink_id: drink.id }));
+    if (done !== undefined) say(t(want ? "want.removed" : "want.added", { name: drink.name }));
+  }
+
   private async setHouse(version: Version) {
     const { hass, run, say } = this.app;
     if ((await run(api.setHouse(hass, version.id))) !== undefined) say(t("drinks.houseSet", { name: version.name }));
@@ -198,6 +216,7 @@ class DrinkView extends LitElement {
   static styles = [
     shared,
     recipeStyles,
+    stateStyles,
     css`
       p {
         margin: 0 0 4px;
@@ -210,6 +229,9 @@ class DrinkView extends LitElement {
       }
       ha-icon {
         --mdc-icon-size: 18px;
+      }
+      .top .state {
+        margin-top: 8px;
       }
       .note p {
         margin-bottom: 12px;

@@ -1,0 +1,88 @@
+// What one purchase would open up, the best first (SPEC §5): in Tonight as "one short", and in Shopping.
+
+import { LitElement, css, html, nothing } from "lit";
+import type { App } from "./app";
+import { define } from "./define";
+import { wantMark, stateStyles } from "./drink-parts";
+import { language, t } from "./i18n/index.ts";
+import { itemName } from "./model";
+import { follow, toPath } from "./nav";
+import { shared } from "./styles";
+
+/** As many as are shown at first. */
+const FIRST = 6;
+
+class BuyNext extends LitElement {
+  static properties = { app: { attribute: false }, only: { attribute: false }, _all: { state: true } };
+  app!: App;
+  /** The drinks to keep to, by id, when there is a filter. */
+  only?: Set<string>;
+  _all = false;
+
+  render() {
+    const { ready, book, catalog, data } = this.app;
+    const found = ready.matches.buy_next
+      .map((one) => ({ ...one, versions: one.versions.map((id) => book.version(id)!).filter((version) => !this.only || this.only.has(version.drink_id))
+        .sort((a, b) => ready.versionName(a).localeCompare(ready.versionName(b), language())) }))
+      .filter((one) => one.versions.length);
+    if (!found.length) return html`<div class="card"><p class="muted">${t("shopping.nextNone")}</p></div>`;
+    const shown = this._all ? found : found.slice(0, FIRST);
+    return html`<div class="card list">
+      ${shown.map(({ ingredient_id, versions, wanted, away }) => {
+        const put = away[0];
+        const item = put && data.items.find((one) => one.id === put.item_id);
+        return html`<div class="one">
+          <span class="name">${catalog.name(ingredient_id)}</span>
+          <span class="muted">${t("shopping.opens", { count: versions.length })}</span>
+          <span class="drinks">${versions.map((version, i) => {
+            const path = toPath("drinks", "drink", version.drink_id);
+            return html`${i ? ", " : ""}<a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${ready.versionName(version)}</a>`;
+          })}</span>
+          ${versions.some((version) => wanted.includes(version.drink_id)) ? wantMark() : nothing}
+          ${item ? html`<span class="muted">${t("shopping.away", { bar: data.bars.find((bar) => bar.id === put.bar_id)?.name })}${item.label ? ` (${itemName(item, catalog)})` : ""}</span>` : nothing}
+        </div>`;
+      })}
+      ${shown.length < found.length ? html`<button class="more" @click=${() => (this._all = true)}>${t("shopping.all", { count: found.length })}</button>` : nothing}
+    </div>`;
+  }
+
+  static styles = [
+    shared,
+    stateStyles,
+    css`
+      .list {
+        padding: 0;
+        overflow: hidden;
+      }
+      p {
+        margin: 0;
+      }
+      .one {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 10px 16px;
+        overflow-wrap: anywhere;
+      }
+      .one + .one {
+        border-top: 1px solid var(--divider-color);
+      }
+      .name {
+        font-weight: 500;
+      }
+      .one a {
+        color: var(--primary-color);
+        display: inline-block;
+        padding: 4px 0;
+      }
+      .more {
+        width: 100%;
+        border: 0;
+        border-top: 1px solid var(--divider-color);
+        border-radius: 0;
+        min-height: 48px;
+      }
+    `,
+  ];
+}
+define("swizzle-buy-next", BuyNext);

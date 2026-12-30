@@ -5,36 +5,11 @@ import { LitElement, html, css, nothing } from "lit";
 import { api, STATUSES, type Bar, type Item, type Status } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
+import { rememberBar, rememberedBar, rememberedGroup, rememberGroup } from "./device.ts";
 import { language, t, type Key } from "./i18n/index.ts";
 import { ALL, groupItems, inUse, isPast, itemName, pickBar, sectionsFor, type Section } from "./model";
 import { follow, toPath } from "./nav";
 import { shared } from "./styles";
-
-const BAR_KEY = "swizzle-bar";
-const GROUP_KEY = "swizzle-bar-group";
-
-/** Remembered on this device. Without storage (a private window) it is forgotten, and nothing breaks. */
-export const remembered = (): string | null => {
-  try {
-    return localStorage.getItem(BAR_KEY);
-  } catch {
-    return null;
-  }
-};
-const remember = (key: string, value: string) => {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* not remembered */
-  }
-};
-const rememberedGroup = (): "kind" | "place" => {
-  try {
-    return localStorage.getItem(GROUP_KEY) === "place" ? "place" : "kind";
-  } catch {
-    return "kind";
-  }
-};
 
 export const showDate = (day: string): string =>
   new Date(`${day}T12:00:00`).toLocaleDateString(language(), { day: "numeric", month: "short", year: "numeric" });
@@ -42,17 +17,17 @@ export const showDate = (day: string): string =>
 class BarView extends LitElement {
   static properties = { app: { attribute: false }, _choice: { state: true }, _by: { state: true } };
   app!: App;
-  _choice = remembered();
+  _choice = rememberedBar();
   _by = rememberedGroup();
 
   private pick(choice: string) {
     this._choice = choice;
-    remember(BAR_KEY, choice);
+    rememberBar(choice);
   }
 
   private group(by: "kind" | "place") {
     this._by = by;
-    remember(GROUP_KEY, by);
+    rememberGroup(by);
   }
 
   render() {

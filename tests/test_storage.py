@@ -13,6 +13,8 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
+from custom_components.swizzle import catalog
+from custom_components.swizzle.bars import ITEM_DEFAULTS
 from custom_components.swizzle.const import (
     DOMAIN,
     STORAGE_KEY,
@@ -30,6 +32,9 @@ def _started(data: dict[str, Any]) -> dict[str, Any]:
     ]
     assert [p["name"] for p in data["settings"].pop("locations")] == ["Shelf", "Fridge", "Freezer"]
     return {**data, "bars": {}}
+
+
+RYE = {**ITEM_DEFAULTS, "id": "i1", "ingredient_id": "rye_whiskey", "label": "Rye"}
 
 
 async def _setup(hass: HomeAssistant) -> MockConfigEntry:
@@ -65,13 +70,13 @@ async def test_data_survives_a_reload(hass: HomeAssistant, hass_storage: dict[st
     """Also a change still waiting for its delayed save."""
     entry = await _setup(hass)
     store = entry.runtime_data.store
-    store.data["items"]["i1"] = {"id": "i1", "label": "Rye"}
+    store.data["items"]["i1"] = dict(RYE)
     store.async_changed()
 
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.runtime_data.store is not store
-    assert entry.runtime_data.store.data["items"] == {"i1": {"id": "i1", "label": "Rye"}}
+    assert entry.runtime_data.store.data["items"] == {"i1": RYE}
 
 
 async def test_changes_are_saved(
@@ -79,7 +84,7 @@ async def test_changes_are_saved(
 ) -> None:
     entry = await _setup(hass)
     store = entry.runtime_data.store
-    store.data["items"]["i1"] = {"id": "i1", "label": "Rye"}
+    store.data["items"]["i1"] = dict(RYE)
     store.async_changed()
     freezer.tick(5)
     async_fire_time_changed(hass)
@@ -95,7 +100,7 @@ async def test_migrates_an_older_store(
         "minor_version": 1,
         "key": STORAGE_KEY,
         "data": {
-            "items": {"i1": {"id": "i1", "label": "Rye"}},
+            "items": {"i1": {k: v for k, v in RYE.items() if k not in ("glass", "glass_text")}},
             "ingredients": {"g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin"}},
         },
     }
@@ -103,7 +108,7 @@ async def test_migrates_an_older_store(
     assert entry.state is ConfigEntryState.LOADED
     expected = {
         **empty_data(),
-        "items": {"i1": {"id": "i1", "label": "Rye", "glass": None, "glass_text": None}},
+        "items": {"i1": RYE},
         "ingredients": {
             "g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin", "glass": None}
         },
@@ -112,6 +117,16 @@ async def test_migrates_an_older_store(
     # The migrated shape is written back at the new version.
     assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION
     assert _started(hass_storage[STORAGE_KEY]["data"]) == expected
+
+
+async def test_a_store_from_phase_2_gets_the_want_to_make_list(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    old = {name: records for name, records in empty_data().items() if name != "wants"}
+    hass_storage[STORAGE_KEY] = {"version": 1, "minor_version": 3, "key": STORAGE_KEY, "data": {**old, "items": {"i1": RYE}}}
+    store = (await _setup(hass)).runtime_data.store
+    assert (store.data["wants"], store.data["items"]) == ({}, {"i1": RYE})
+    assert set(store.matches["drinks"]) == set(catalog.DRINKS)
 
 
 async def test_units_follow_home_assistant_until_chosen(

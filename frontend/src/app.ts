@@ -2,6 +2,7 @@
 
 import type { Hass, SwizzleData } from "./api";
 import type { Catalog } from "./model";
+import type { Readiness } from "./readiness";
 import type { Cookbook } from "./recipes";
 
 export interface App {
@@ -9,6 +10,8 @@ export interface App {
   data: SwizzleData;
   catalog: Catalog;
   book: Cookbook;
+  /** What can be made, and what to fetch or buy for it. */
+  ready: Readiness;
   /** False for a read-only user: the buttons that change things are left out. */
   canEdit: boolean;
   /**

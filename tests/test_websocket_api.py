@@ -8,7 +8,7 @@ from unittest.mock import MagicMock
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 
-from custom_components.swizzle import access
+from custom_components.swizzle import access, catalog
 from custom_components.swizzle.const import COLLECTIONS, DOMAIN
 
 
@@ -26,6 +26,8 @@ async def test_data_is_one_empty_bar_at_first(
     assert [bar["name"] for bar in result.pop("bars")] == ["Bar"]
     settings = result.pop("settings")
     assert (set(settings), settings["units"]) == ({"locations", "units"}, "ml")
+    matches = result.pop("matches")
+    assert len(matches["bars"]) == 1 and set(matches["drinks"]) == set(catalog.DRINKS)
     assert result == {
         **{name: [] for name in COLLECTIONS if name != "bars"},
         "access": {"read_only": False, "admin": True},
