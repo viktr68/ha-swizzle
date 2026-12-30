@@ -121,6 +121,48 @@
     },
     "photos_enough": {
       "message": "There is no room for more photos here"
+    },
+    "no_list": {
+      "message": "Pick a shopping list in Settings first"
+    },
+    "list_gone": {
+      "message": "The shopping list picked in Settings no longer exists in Home Assistant. Pick another one"
+    },
+    "list_silent": {
+      "message": "The shopping list isn't answering. Check it in Home Assistant"
+    },
+    "list_locked": {
+      "message": "Nothing can be added to the list picked in Settings. Pick another one"
+    },
+    "list_failed": {
+      "message": "Home Assistant couldn't add to the shopping list. Try again"
+    },
+    "drink_unknown": {
+      "message": "There is no drink called {name}"
+    },
+    "version_unknown": {
+      "message": "Say which version of {drink}: {list}"
+    },
+    "item_unknown": {
+      "message": "There is nothing called {name}"
+    },
+    "bar_unknown": {
+      "message": "There is no bar called {name}"
+    },
+    "bar_away": {
+      "message": "{bar} is put away"
+    },
+    "which_drink": {
+      "message": "{name} could be {list}. Say which"
+    },
+    "which_bar": {
+      "message": "Say which bar: {list}"
+    },
+    "which_item": {
+      "message": "{name} could be {list}. Say which"
+    },
+    "several_alike": {
+      "message": "There are several called {name} there. Use the id of the right one"
     }
   },
   "entity": {
@@ -140,6 +182,125 @@
       "out": {
         "name": "Out",
         "unit_of_measurement": "things"
+      }
+    }
+  },
+  "services": {
+    "what_can_i_make": {
+      "name": "What can I make",
+      "description": "Lists the drinks that can be made now, what can be served as it is, and the bottles there are. Only reads.",
+      "fields": {
+        "language": {
+          "name": "Language",
+          "description": "A language code such as en or sv. Home Assistant's language if left out."
+        }
+      }
+    },
+    "get_recipe": {
+      "name": "Get recipe",
+      "description": "Gives a drink's recipe: amounts, method, glass and garnish. Only reads.",
+      "fields": {
+        "drink": {
+          "name": "Drink",
+          "description": "The drink's name or id."
+        },
+        "version": {
+          "name": "Version",
+          "description": "The version's name or id. The house version if left out."
+        },
+        "language": {
+          "name": "Language",
+          "description": "A language code such as en or sv. Home Assistant's language if left out."
+        }
+      }
+    },
+    "log_pour": {
+      "name": "Log a drink",
+      "description": "Logs a drink that was made, or something that was served as it is. Fill in either the drink or the item.",
+      "fields": {
+        "drink": {
+          "name": "Drink",
+          "description": "The name or id of the drink that was made."
+        },
+        "version": {
+          "name": "Version",
+          "description": "The version's name or id. The house version if left out."
+        },
+        "item": {
+          "name": "Item",
+          "description": "The name or id of what was served as it is, such as a beer."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "The bar's name or id. Needed when it could have been at several."
+        },
+        "servings": {
+          "name": "Servings",
+          "description": "How many were made or served."
+        },
+        "serving": {
+          "name": "Glass or bottle",
+          "description": "For an item: whether it was a glass of it, or a whole bottle or can."
+        },
+        "for": {
+          "name": "For",
+          "description": "Who it was for."
+        },
+        "notes": {
+          "name": "Notes",
+          "description": "Anything to remember."
+        },
+        "rating": {
+          "name": "Rating",
+          "description": "Half a star to five stars. Only kept when a signed-in user runs the action, not from an automation."
+        },
+        "made_on": {
+          "name": "Date and time",
+          "description": "When it was made. Now if left out."
+        }
+      }
+    },
+    "set_item_status": {
+      "name": "Set item status",
+      "description": "Marks something in a bar as there, running low or out.",
+      "fields": {
+        "item": {
+          "name": "Item",
+          "description": "The name or id of the item, such as limes or a bottle's label."
+        },
+        "status": {
+          "name": "Status",
+          "description": "What to mark it as."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "The bar's name or id, or shared for what all bars share. Needed when it is in several."
+        }
+      }
+    },
+    "add_to_shopping_list": {
+      "name": "Add to shopping list",
+      "description": "Puts ingredients or bottles on the shopping list picked in Swizzle's settings. What is already on it isn't added again.",
+      "fields": {
+        "items": {
+          "name": "Items",
+          "description": "Names or ids of ingredients or bottles."
+        }
+      }
+    }
+  },
+  "selector": {
+    "serving": {
+      "options": {
+        "glass": "A glass",
+        "bottle": "A bottle or can"
+      }
+    },
+    "status": {
+      "options": {
+        "have": "In stock",
+        "low": "Running low",
+        "out": "Out"
       }
     }
   }

@@ -15,7 +15,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 
-from . import access, amounts, bars, catalog, photos, pour_logged, pours, recipes, records, scale, wants
+from . import access, amounts, bars, catalog, photos, pour_logged, pours, recipes, records, scale, shopping, wants
 from .const import COLLECTIONS, DOMAIN, SIGNAL_CHANGED, UNSENT
 from .messages import SwizzleError, send_error
 from .storage import SwizzleData
@@ -216,7 +216,7 @@ def _with_store(func: Callable[[SwizzleData, Connection, Msg], Any]) -> Callable
         try:
             result = func(store, connection, msg)
         except SwizzleError as err:
-            send_error(connection, msg["id"], err.key, err.key)
+            send_error(connection, msg["id"], err.key, err.key, **err.placeholders)
             return
         connection.send_result(msg["id"], result)
 
@@ -449,6 +449,28 @@ def ws_scale_read(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
 def ws_item_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None:
     """Take an item away altogether."""
     bars.delete_item(store.data, msg["item_id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/shopping/add",
+        vol.Optional("item_ids", default=list): vol.All([ID], vol.Length(max=100)),
+        vol.Optional("ingredient_ids", default=list): vol.All([ID], vol.Length(max=100)),
+    }
+)
+@websocket_api.async_response
+@access.shared
+async def ws_shopping_add(hass: HomeAssistant, connection: Connection, msg: Msg) -> None:
+    """Put things on the to-do list picked in Settings (SPEC §8a). Swizzle keeps nothing of it."""
+    if (store := _store(hass)) is None:
+        send_error(connection, msg["id"], "not_loaded", "not_loaded")
+        return
+    try:
+        done = await shopping.async_add_things(store, msg["item_ids"], msg["ingredient_ids"], connection.context(msg))
+    except SwizzleError as err:
+        send_error(connection, msg["id"], err.key, err.key, **err.placeholders)
+        return
+    connection.send_result(msg["id"], done)
 
 
 # --- The user's own ingredients, and places --------------------------------
@@ -815,6 +837,8 @@ def ws_photos_set(store: SwizzleData, connection: Connection, msg: Msg) -> None:
         vol.Optional("units"): vol.In(["ml", "cl", "oz"]),
         vol.Optional("weights"): vol.In(["g", "oz"]),
         vol.Optional("scale"): vol.Any(None, vol.All(str, vol.Match(r"^sensor\.[a-z0-9_]{1,200}$"))),
+        vol.Optional("shopping_list"): vol.Any(None, vol.All(str, vol.Match(r"^todo\.[a-z0-9_]{1,200}$"))),
+        vol.Optional("shopping_low"): bool,
         vol.Optional("glass_ml"): {vol.In(list(pours.GLASS_ML)): _above_zero(2000)},
     }
 )
@@ -824,7 +848,7 @@ def ws_photos_set(store: SwizzleData, connection: Connection, msg: Msg) -> None:
 def ws_settings_save(store: SwizzleData, connection: Connection, msg: Msg) -> None:
     """The household's choices."""
     settings = store.data["settings"]
-    settings.update(_fields(msg, "units", "weights", "scale"))
+    settings.update(_fields(msg, "units", "weights", "scale", "shopping_list", "shopping_low"))
     if "glass_ml" in msg:
         settings["glass_ml"] = {**settings.get("glass_ml", {}), **msg["glass_ml"]}
 
@@ -843,6 +867,7 @@ COMMANDS = (
     ws_item_amount,
     ws_scale_read,
     ws_item_delete,
+    ws_shopping_add,
     ws_ingredient_save,
     ws_ingredient_delete,
     ws_locations_save,

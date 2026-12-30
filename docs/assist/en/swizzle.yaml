@@ -1,0 +1,53 @@
+# Swizzle's sentences for Home Assistant's built-in voice assistant (English).
+#
+# Copy this file to <config>/custom_sentences/en/swizzle.yaml and restart
+# Home Assistant. AI agents don't need it: they get Swizzle's intents as tools.
+#
+# Swizzle answers from its own data; nothing here is sent anywhere.
+# Feel free to add your own ways of asking; keep the slot names (ingredient,
+# drink, thing, bar). A bar can also be said last: "... at the cellar".
+language: "en"
+intents:
+  SwizzleWhatCanIMake:
+    data:
+      - sentences:
+          - "what (drinks|cocktails) can (I|we) make [now|right now|tonight]"
+          - "(what|which) (drink|cocktail) can (I|we) make [now|right now|tonight]"
+          - "what can (I|we) (drink|mix) [now|right now|tonight]"
+          - "what can (I|we) make at the bar [now|right now|tonight]"
+          - "what (drinks|cocktails) can (I|we) make at {swizzle_bar:bar}"
+          - "what [drinks|cocktails] can (I|we) make with {swizzle_thing:ingredient}"
+  SwizzleHowToMake:
+    data:
+      - sentences:
+          - "how do (I|we|you) (make|mix) [a|an] {swizzle_drink:drink}"
+          - "how to (make|mix) [a|an] {swizzle_drink:drink}"
+          - "(what is|what's|give me|read [me]) the recipe for [a|an] {swizzle_drink:drink}"
+          - "what goes in[to] [a|an] {swizzle_drink:drink}"
+  SwizzleDoWeHave:
+    data:
+      - sentences:
+          - "do (I|we) have [any|some] {swizzle_thing:thing}"
+          - "(is there|are there|have we got) [any|some] {swizzle_thing:thing} [left] (in|at) the bar"
+          - "have we got [any|some] {swizzle_thing:thing}"
+          - "(what|which) {swizzle_thing:thing} do (I|we) have"
+  SwizzleOutOf:
+    data:
+      - sentences:
+          - "(we're|we are|we've|we have|I'm|I am) [all|run] out of {swizzle_thing:thing}"
+          - "(we|I) ran out of {swizzle_thing:thing}"
+          - "[the] {swizzle_thing:thing} (is|are) (out|finished|all gone)"
+          - "mark {swizzle_thing:thing} as out"
+  SwizzleMade:
+    data:
+      - sentences:
+          - "(I|we) [just] (made|mixed) (a|an) {swizzle_drink:drink}"
+          - "(I've|I have|we've|we have) [just] (made|mixed) (a|an) {swizzle_drink:drink}"
+          - "log (a|an) {swizzle_drink:drink}"
+lists:
+  swizzle_bar:
+    wildcard: true
+  swizzle_drink:
+    wildcard: true
+  swizzle_thing:
+    wildcard: true

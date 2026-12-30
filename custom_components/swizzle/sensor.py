@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import SwizzleConfigEntry, catalog
 from .const import DOMAIN, NAME, SIGNAL_CHANGED
 from .matching import READY, SHORT
+from .naming import Names
 from .storage import SwizzleData
 
 # How many purchases to name: the attribute is for a glance, the panel has them all.
@@ -57,17 +58,10 @@ class SwizzleSensor(SensorEntity):
     def _refresh(self) -> None:
         raise NotImplementedError
 
-    # --- Names, in Home Assistant's language ---
-
     @property
-    def _names(self) -> dict[str, Any]:
-        return catalog.names_for(self.hass.config.language)
-
-    def _drink(self, drink_id: str) -> str:
-        return self._names["drinks"].get(drink_id) or self._store.data["drinks"][drink_id]["name"]
-
-    def _ingredient(self, ingredient_id: str) -> str:
-        return self._names["ingredients"].get(ingredient_id) or self._store.data["ingredients"][ingredient_id]["name"]
+    def _names(self) -> Names:
+        """In Home Assistant's language."""
+        return Names(self._store.data, self.hass.config.language)
 
 
 class ReadySensor(SwizzleSensor):
@@ -88,7 +82,7 @@ class ReadySensor(SwizzleSensor):
                 {
                     "bar": self._store.data["bars"][bar_id]["name"],
                     "drinks": sorted(
-                        self._drink(drink_id) for drink_id, at in ready.items() if any(o["bar_id"] == bar_id for o in at)
+                        self._names.drink(drink_id) for drink_id, at in ready.items() if any(o["bar_id"] == bar_id for o in at)
                     ),
                 }
                 for bar_id in self._store.matches["bars"]
@@ -110,8 +104,8 @@ class OneShortSensor(SwizzleSensor):
         self._attr_extra_state_attributes = {
             "buy_next": [
                 {
-                    "buy": self._ingredient(one["ingredient_id"]),
-                    "drinks": sorted({self._drink(versions[vid]["drink_id"]) for vid in one["versions"]}),
+                    "buy": self._names.ingredient(one["ingredient_id"]),
+                    "drinks": sorted({self._names.drink(versions[vid]["drink_id"]) for vid in one["versions"]}),
                 }
                 for one in matches["buy_next"][:BEST_PURCHASES]
             ]
@@ -132,7 +126,7 @@ class ItemsSensor(SwizzleSensor):
         self._attr_extra_state_attributes = {
             "items": [
                 {
-                    "name": item["label"] or self._ingredient(item["ingredient_id"]),
+                    "name": self._names.item(item),
                     "bar": bars[item["bar_id"]]["name"] if item["bar_id"] else None,
                 }
                 for item in items

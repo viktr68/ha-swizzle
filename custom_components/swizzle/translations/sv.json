@@ -121,6 +121,48 @@
     },
     "photos_enough": {
       "message": "Det får inte plats fler foton här"
+    },
+    "no_list": {
+      "message": "Välj en inköpslista i Inställningar först"
+    },
+    "list_gone": {
+      "message": "Inköpslistan som är vald i Inställningar finns inte längre i Home Assistant. Välj en annan"
+    },
+    "list_silent": {
+      "message": "Inköpslistan svarar inte. Kontrollera den i Home Assistant"
+    },
+    "list_locked": {
+      "message": "Det går inte att lägga till något på listan som är vald i Inställningar. Välj en annan"
+    },
+    "list_failed": {
+      "message": "Home Assistant kunde inte lägga till på inköpslistan. Försök igen"
+    },
+    "drink_unknown": {
+      "message": "Det finns ingen drink som heter {name}"
+    },
+    "version_unknown": {
+      "message": "Ange vilken version av {drink}: {list}"
+    },
+    "item_unknown": {
+      "message": "Det finns inget som heter {name}"
+    },
+    "bar_unknown": {
+      "message": "Det finns ingen bar som heter {name}"
+    },
+    "bar_away": {
+      "message": "{bar} är undanställd"
+    },
+    "which_drink": {
+      "message": "{name} kan vara {list}. Ange vilken"
+    },
+    "which_bar": {
+      "message": "Ange vilken bar: {list}"
+    },
+    "which_item": {
+      "message": "{name} kan vara {list}. Ange vilket"
+    },
+    "several_alike": {
+      "message": "Det finns flera som heter {name} där. Använd id för den rätta"
     }
   },
   "entity": {
@@ -140,6 +182,125 @@
       "out": {
         "name": "Slut",
         "unit_of_measurement": "saker"
+      }
+    }
+  },
+  "services": {
+    "what_can_i_make": {
+      "name": "Vad kan jag göra",
+      "description": "Listar drinkarna som går att göra nu, det som kan serveras som det är och flaskorna som finns. Läser bara.",
+      "fields": {
+        "language": {
+          "name": "Språk",
+          "description": "En språkkod som en eller sv. Home Assistants språk om du inte anger något."
+        }
+      }
+    },
+    "get_recipe": {
+      "name": "Hämta recept",
+      "description": "Ger receptet på en drink: mängder, metod, glas och garnering. Läser bara.",
+      "fields": {
+        "drink": {
+          "name": "Drink",
+          "description": "Drinkens namn eller id."
+        },
+        "version": {
+          "name": "Version",
+          "description": "Versionens namn eller id. Husets version om du inte anger någon."
+        },
+        "language": {
+          "name": "Språk",
+          "description": "En språkkod som en eller sv. Home Assistants språk om du inte anger något."
+        }
+      }
+    },
+    "log_pour": {
+      "name": "Logga en drink",
+      "description": "Loggar en drink som gjordes, eller något som serverades som det är. Fyll i antingen drinken eller varan.",
+      "fields": {
+        "drink": {
+          "name": "Drink",
+          "description": "Namn eller id på drinken som gjordes."
+        },
+        "version": {
+          "name": "Version",
+          "description": "Versionens namn eller id. Husets version om du inte anger någon."
+        },
+        "item": {
+          "name": "Vara",
+          "description": "Namn eller id på det som serverades som det är, till exempel en öl."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Barens namn eller id. Behövs när det kan ha varit i flera."
+        },
+        "servings": {
+          "name": "Antal",
+          "description": "Hur många som gjordes eller serverades."
+        },
+        "serving": {
+          "name": "Glas eller flaska",
+          "description": "För en vara: om det var ett glas, eller en hel flaska eller burk."
+        },
+        "for": {
+          "name": "Till",
+          "description": "Vem den var till."
+        },
+        "notes": {
+          "name": "Anteckningar",
+          "description": "Något att komma ihåg."
+        },
+        "rating": {
+          "name": "Betyg",
+          "description": "En halv till fem stjärnor. Sparas bara när en inloggad användare kör åtgärden, inte från en automation."
+        },
+        "made_on": {
+          "name": "Datum och tid",
+          "description": "När den gjordes. Nu om du inte anger något."
+        }
+      }
+    },
+    "set_item_status": {
+      "name": "Ange status för en vara",
+      "description": "Markerar något i en bar som att det finns, börjar ta slut eller är slut.",
+      "fields": {
+        "item": {
+          "name": "Vara",
+          "description": "Varans namn eller id, till exempel lime eller det som står på flaskan."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Vad den ska markeras som."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Barens namn eller id, eller shared för det som alla barer delar. Behövs när varan finns i flera."
+        }
+      }
+    },
+    "add_to_shopping_list": {
+      "name": "Lägg till på inköpslistan",
+      "description": "Lägger till ingredienser eller flaskor på inköpslistan som är vald i Swizzles inställningar. Det som redan står där läggs inte till igen.",
+      "fields": {
+        "items": {
+          "name": "Varor",
+          "description": "Namn eller id på ingredienser eller flaskor."
+        }
+      }
+    }
+  },
+  "selector": {
+    "serving": {
+      "options": {
+        "glass": "Ett glas",
+        "bottle": "En flaska eller burk"
+      }
+    },
+    "status": {
+      "options": {
+        "have": "Finns",
+        "low": "Börjar ta slut",
+        "out": "Slut"
       }
     }
   }

@@ -14,5 +14,22 @@
         "default": "mdi:cart-outline"
       }
     }
+  },
+  "services": {
+    "what_can_i_make": {
+      "service": "mdi:glass-cocktail"
+    },
+    "get_recipe": {
+      "service": "mdi:book-open-variant"
+    },
+    "log_pour": {
+      "service": "mdi:notebook-edit-outline"
+    },
+    "set_item_status": {
+      "service": "mdi:bottle-wine-outline"
+    },
+    "add_to_shopping_list": {
+      "service": "mdi:cart-plus"
+    }
   }
 }
