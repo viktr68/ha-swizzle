@@ -455,6 +455,43 @@ async def test_the_whole_way_with_photos(hass, hass_client, admin, store, own_fo
     assert store.looks == {}
 
 
+def test_photos_of_versions_go_along(full) -> None:
+    own = next(iter(full["versions"].values()))
+    own["photo_ids"] = ["p1"]
+    full["version_overrides"]["negroni.classic"] = {"id": "negroni.classic", "photo_ids": ["p2"]}
+    full["photos"] |= {one: {"id": one} for one in ("p1", "p2")}
+    there = frozenset(full["photos"])
+    new, report, wanted = _merge(_fresh(), _backup(full), photo_ids=there)
+    assert (new["versions"], new["version_overrides"]) == (full["versions"], full["version_overrides"])
+    assert {"p1", "p2"} <= wanted and any("Negroni: Classic" == one for one in report["new"]["changes"]["names"])
+    assert _merge(full, _backup(full), photo_ids=there)[0] == full
+
+    # With another photo here, both are kept when the file's is taken.
+    here = deepcopy(full)
+    here["version_overrides"]["negroni.classic"]["photo_ids"] = ["mine"]
+    here["photos"]["mine"] = {"id": "mine"}
+    assert _merge(here, _backup(full), photo_ids=there)[0]["version_overrides"] == here["version_overrides"]
+    new, _, _ = _merge(here, _backup(full), photo_ids=there, theirs=True)
+    assert set(new["version_overrides"]["negroni.classic"]["photo_ids"]) == {"mine", "p2"}
+
+    # Without the photos nothing is left to say of a built-in version.
+    bare = outgoing._without_photos(_backup(full))
+    new, report, wanted = _merge(_fresh(), bare, photo_ids=frozenset())
+    assert (new["version_overrides"], new["versions"][own["id"]]["photo_ids"], wanted) == ({}, [], set())
+    new, report, _ = _merge(_fresh(), _backup(full), photo_ids=frozenset())
+    assert new["version_overrides"] == {} and report["photos"]["missing"] == len(full["photos"])
+
+    # A shared recipe has none, and what comes in by one starts without.
+    shared = _recipe(full, own["id"])
+    assert "photo" not in json.dumps(shared)
+    new, _ = incoming.add_recipe(_fresh(), filed.recipe(shared), None)
+    assert all(one["photo_ids"] == [] for one in new["versions"].values())
+
+    lost = _backup(full)
+    lost["data"]["version_overrides"]["nope.classic"] = {"id": "nope.classic", "photo_ids": ["p2"]}
+    assert _refused(lambda: filed.backup(lost)) == "import_damaged"
+
+
 async def test_settings_never_chosen_are_in_the_file_too(hass, hass_client, admin, store, own_folder) -> None:
     """They depend on Home Assistant, so where the file ends up they could be something else."""
     client = await hass_client()

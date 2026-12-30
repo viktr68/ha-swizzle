@@ -250,8 +250,9 @@ async def test_nothing_is_lost_from_a_store_of_phase_5(
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
-    added = {"items": {"not_first": False}, "ingredients": NEW_IN_7}
-    assert set(new) == set(old)
+    added = {"items": {"not_first": False}, "ingredients": NEW_IN_7, "versions": {"photo_ids": []}}
+    # The photos stay on what they were of: nothing goes over to a version.
+    assert set(new) == {*old, "version_overrides"} and new["version_overrides"] == {}
     for name, records in old.items():
         assert list(new[name]) == list(records), name
         if name in added:

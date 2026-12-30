@@ -130,6 +130,8 @@ export interface RawVersion extends VersionFields {
   id: string;
   drink_id: string;
   based_on: string | null;
+  /** Missing on a built-in one: those are in `version_overrides`. */
+  photo_ids?: string[];
   created_at?: string;
   created_by?: string | null;
 }
@@ -341,6 +343,7 @@ export interface SwizzleData {
   /** What the user changed on built-in ones. */
   ingredient_overrides: { id: string; glass?: string; density?: number; fresh_days?: number; substitutes?: string[] }[];
   drink_overrides: { id: string; house_version_id?: string; hidden?: boolean; photo_ids?: string[] }[];
+  version_overrides: { id: string; photo_ids?: string[] }[];
   settings: Settings;
   access: Access;
   wants: Want[];
@@ -417,7 +420,7 @@ export type Look = BackupLook | RecipeLook;
 export type Imported = { done: { photos_missing?: number; drink_id?: string; version_id?: string } } | { again: Look };
 
 /** What can have photos. */
-export type PhotosOf = "drink" | "item" | "pour";
+export type PhotosOf = "drink" | "version" | "item" | "pour";
 
 const ws =
   <R, A extends unknown[]>(command: string, message: (...args: A) => object) =>

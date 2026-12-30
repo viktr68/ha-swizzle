@@ -62,6 +62,8 @@ def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
             ingredient.setdefault("flavoured", False)
             ingredient.setdefault("fresh_days", None)
             ingredient.setdefault("substitutes", [])
+        for version in data["versions"].values():
+            version.setdefault("photo_ids", [])
     return data
 
 

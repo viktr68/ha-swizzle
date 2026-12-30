@@ -44,7 +44,7 @@ LARGEST_UNPACKED = 2 * 1024 * 1024 * 1024
 MOST_FILES = 50_000
 NAMED = 100  # how many of a sort are told by name
 
-# What is counted, and how it is told: the two sorts of changes to built-ins are one to the user.
+# What is counted, and how it is told: the changes to what is built in are one sort to the user.
 SORTS = {
     "bars": "bars",
     "items": "items",
@@ -52,6 +52,7 @@ SORTS = {
     "ingredient_overrides": "changes",
     "drinks": "drinks",
     "drink_overrides": "changes",
+    "version_overrides": "changes",
     "versions": "versions",
     "pours": "pours",
     "wants": "wants",
@@ -194,6 +195,9 @@ def merge(
                 record["photo_ids"] = [one for one in record["photo_ids"] if one not in gone]
             else:
                 gone = set()
+            if set(record) == {"id", "photo_ids"} and not record["photo_ids"]:
+                missing |= gone if record_id not in kept else set()
+                continue  # what was changed on something built in was only its photos, which aren't there
             if (ours := kept.get(record_id)) is None:
                 tell("new", collection, record)
                 kept[record_id] = record
@@ -250,6 +254,9 @@ def _name(names: Names, collection: str, record: Record) -> str | None:
         return names.ingredient(record["id"])
     if collection == "drink_overrides":
         return names.drink(record["id"])
+    if collection == "version_overrides":
+        version = catalog.VERSIONS[record["id"]]
+        return f"{names.drink(version['drink_id'])}: {names.version(version)}"
     if collection == "wants":
         return record["text"] or names.drink(record["drink_id"])
     return record.get("name")
@@ -331,7 +338,7 @@ def add_recipe(data: Data, given: Record, user_id: str | None) -> tuple[Data, Re
             None,
         )
         if same is None:
-            made = records.new({**{k: v for k, v in version.items() if k != "id"}, "drink_id": drink_id}, user_id)
+            made = records.new({**{k: v for k, v in version.items() if k != "id"}, "drink_id": drink_id, "photo_ids": []}, user_id)
             made["id"] = same = _id_for(version["id"], new["versions"])
             new["versions"][same] = made
             told.append({"name": version["name"], "new": True})

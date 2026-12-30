@@ -30,7 +30,7 @@ The first public release. Not published yet.
 - Made it differently this time? Write down what you changed, and save it as a new version if you liked it.
 - Favourites, and filters for them and for drinks you haven't made yet.
 - How much is left in a bottle, for those who want to know: type it, set it by eye on a drawing, or weigh it in grams or ounces, also with a scale in Home Assistant. Drinks you log lower it, and a drink that needs more than is left is shown as one short.
-- Photos of drinks and bottles. They are kept in Home Assistant's config folder and shown only to who is signed in.
+- Photos of drinks, of each version of a drink, and of bottles. A version without one shows the classic's, and says so. They are kept in Home Assistant's config folder and shown only to who is signed in.
 - Logging a drink ticks it off the Want to make list, and sends the event `swizzle_pour_logged`.
 - The shopping list: pick a to-do list in Settings, and add what is out, or what is worth buying next, with one tap. What is already on it isn't added twice.
 - Dashboard cards: Tonight as a list or as tiles, Bar status, and A drink. Each has a settings form and can be for one bar.

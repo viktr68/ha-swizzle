@@ -50,6 +50,7 @@ class DrinkView extends LitElement {
     const drink = book.drink(this.drinkId);
     if (!drink) return html`<div class="card"><p class="muted">${t("drinks.gone")}</p></div>`;
     const version = drink.versions.find((one) => one.id === this._version) ?? drink.house;
+    const borrowed = book.borrowed(version);
     const choice = ready.pick(rememberedBar());
     const found = ready.version(version.id, choice);
     const want = ready.want(drink.id);
@@ -92,7 +93,7 @@ class DrinkView extends LitElement {
             </div>`
           : nothing}
         ${canEdit || drink.photo_ids.length
-          ? html`<swizzle-photos .app=${this.app} .of=${"drink"} .idOf=${drink.id} .ids=${drink.photo_ids} .can=${canEdit}></swizzle-photos>`
+          ? html`<swizzle-photos .app=${this.app} .of=${"drink"} .idOf=${drink.id} .ids=${drink.photo_ids} .text=${t("photos.addToDrink")} .can=${canEdit}></swizzle-photos>`
           : nothing}
       </div>
 
@@ -111,6 +112,17 @@ class DrinkView extends LitElement {
           </div>
           ${glassBlock(version, book, 150)}
         </div>
+        ${canEdit || version.photo_ids.length || borrowed
+          ? html`<swizzle-photos
+              .app=${this.app}
+              .of=${"version"}
+              .idOf=${version.id}
+              .ids=${version.photo_ids}
+              .borrowed=${borrowed && { id: borrowed.id, text: borrowed.of ? t("photos.ofVersion", { name: borrowed.of.name }) : t("photos.ofDrink") }}
+              .text=${t("photos.addToVersion")}
+              .can=${canEdit}
+            ></swizzle-photos>`
+          : nothing}
         ${canEdit ? this.offerSwap(version, [...found.match.lines, ...found.match.garnish]) : nothing}
         <div class="actions main">
           <a class="button primary" href=${make} @click=${(ev: MouseEvent) => follow(ev, make)}><ha-icon icon="mdi:glass-cocktail"></ha-icon>${t("drinks.make")}</a>

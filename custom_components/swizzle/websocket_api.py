@@ -722,7 +722,7 @@ def ws_drink_favourite(store: SwizzleData, connection: Connection, msg: Msg) -> 
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/photos/set",
-        vol.Required("of"): vol.In(["drink", "item", "pour"]),
+        vol.Required("of"): vol.In(["drink", "version", "item", "pour"]),
         vol.Required("id_of"): ID,
         vol.Required("photo_ids"): vol.All([ID], vol.Length(max=100), vol.Unique()),
     }
@@ -731,7 +731,7 @@ def ws_drink_favourite(store: SwizzleData, connection: Connection, msg: Msg) -> 
 @access.own
 @_changes
 def ws_photos_set(store: SwizzleData, connection: Connection, msg: Msg) -> None:
-    """Which photos a drink, an item or a pour has. A read-only user has only their own pours."""
+    """Which photos a drink, a version, an item or a pour has. A read-only user has only their own pours."""
     settings, user = store.data["settings"], connection.user
     if msg["of"] == "pour":
         access.check_own(settings, user, records.get(store.data["pours"], msg["id_of"]))

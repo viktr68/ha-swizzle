@@ -49,6 +49,39 @@ test("the house version comes first: the one picked, else the first", () => {
   assert.equal(book({ drink_overrides: [{ id: "negroni", house_version_id: "gone" }] }).drink("negroni")!.house.name, "Classic");
 });
 
+test("a version without a photo borrows the classic's, else the drink's own", () => {
+  const versions = [mine("negroni")];
+  const drinks = (photo_ids: string[]) => [{ id: "negroni", photo_ids }];
+  const lent = (own: Partial<SwizzleData>, id = "mine") => {
+    const b = book({ versions, ...own });
+    const found = b.borrowed(b.version(id)!);
+    return found && [found.id, found.of?.id ?? null];
+  };
+  const classics = [{ id: "negroni.classic", photo_ids: ["c1", "c2"] }];
+  assert.equal(lent({}), undefined);
+  assert.deepEqual(lent({ version_overrides: classics, drink_overrides: drinks(["d1"]) }), ["c1", "negroni.classic"]);
+  // The classic is the built-in one, also when another is the house version.
+  assert.deepEqual(lent({ version_overrides: classics, drink_overrides: [{ id: "negroni", house_version_id: "mine" }] }), ["c1", "negroni.classic"]);
+  // Once the classic's photos are removed, the drink's own; the classic borrows that one too.
+  assert.deepEqual(lent({ version_overrides: [], drink_overrides: drinks(["d1"]) }), ["d1", null]);
+  assert.deepEqual(lent({ drink_overrides: drinks(["d1"]) }, "negroni.classic"), ["d1", null]);
+  // A photo of its own replaces the borrowed one, and without it that comes back.
+  assert.equal(lent({ versions: [mine("negroni", { photo_ids: ["m1"] })], version_overrides: classics }), undefined);
+  assert.deepEqual(lent({ versions: [mine("negroni", { photo_ids: [] })], version_overrides: classics }), ["c1", "negroni.classic"]);
+  assert.equal(lent({ version_overrides: classics }, "negroni.classic"), undefined);
+});
+
+test("in a drink of one's own the first version lends its photo, and is no less one's own", () => {
+  const own = { id: "own", name: "Porch", aliases: [], families: [], occasions: [], riff_of: null, house_version_id: "two", photo_ids: ["d1"] };
+  const of = (id: string, photo_ids: string[] = []) => mine("negroni", { id, name: id, drink_id: "own", based_on: null, photo_ids });
+  let b = book({ drinks: [own], versions: [of("one", ["p1"]), of("two")] });
+  assert.deepEqual([b.borrowed(b.version("two")!)?.id, b.borrowed(b.version("two")!)?.of?.id], ["p1", "one"]);
+  assert.equal(b.version("one")!.builtin, false);
+  // Deleted, the next one is the first.
+  b = book({ drinks: [own], versions: [of("two"), of("three")] });
+  assert.deepEqual(b.borrowed(b.version("three")!), { id: "d1", of: null });
+});
+
 test("a drink is found by its name, another name, or what is in it", () => {
   const b = book({ drink_overrides: [{ id: "sidecar", hidden: true }] });
   assert.equal(names(b.search("martini"))[0], "Dry Martini");

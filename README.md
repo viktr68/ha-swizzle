@@ -36,7 +36,7 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 - **Shopping**: what has run out, and which purchase would open up the most drinks. Pick a to-do list in Settings, and you can add things to it with one tap.
 - **Want to make**: drinks to try. Swizzle tells you when you can make one.
 - **Drinks**: search by name or ingredient. Each drink has one or more versions, with the glass drawn and the steps written out.
-- **Your own version**: change anything in a recipe and save it as a version of your own. The original stays, and Swizzle shows what differs.
+- **Your own version**: change anything in a recipe and save it as a version of your own. The original stays, and Swizzle shows what differs. Every version can have its own photos, the built-in ones too.
 - **Make**: the recipe in large type for a phone or tablet at the bar, for one or several drinks, in ml, cl or oz.
 - **Bar**: have, low or out for everything you keep at home, in one or more bars.
 - **Log**: tap Made it, and give the drink stars, a note and photos. Log a beer or a glass of wine too. Made it differently? Save it as a version.

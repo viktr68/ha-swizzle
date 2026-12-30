@@ -210,7 +210,8 @@ RECORDS: dict[str, vol.Schema] = {
         {**catalog.DRINK_DEFAULTS, "name": ..., "house_version_id": None}, {**DRINK_CHECKS, "house_version_id": _or_none(ID)}
     ),
     "drink_overrides": _override({"hidden": _flag, "house_version_id": _or_none(ID), "photo_ids": IDS}),
-    "versions": _record({**_VERSION, "drink_id": ...}, {**VERSION_CHECKS, "drink_id": ID}),
+    "versions": _record({**_VERSION, "drink_id": ..., "photo_ids": []}, {**VERSION_CHECKS, "drink_id": ID, "photo_ids": IDS}),
+    "version_overrides": _override({"photo_ids": IDS}),
     "pours": _record({**pours.POUR_DEFAULTS, "made_on": ...}, _POUR_CHECKS),
     "wants": _record(
         {"drink_id": None, "text": None, "note": None, "done_on": None},
@@ -343,6 +344,7 @@ def _hangs_together(data: Data) -> None:
         if not built_in.keys().isdisjoint(data[name]):
             raise SwizzleError("import_damaged")
     _known(data["drink_overrides"], catalog.DRINKS)
+    _known(data["version_overrides"], catalog.VERSIONS)
     pours_ = data["pours"].values()
     speaks_of = [one["drink_id"] for one in (*versions.values(), *data["wants"].values(), *pours_)]
     _known([*speaks_of, *(one["riff_of"] for one in drinks.values())], drinks, catalog.DRINKS)

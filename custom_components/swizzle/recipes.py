@@ -1,7 +1,7 @@
 """Drinks and the ways to make them (SPEC §4).
 
 Like `bars.py`: plain functions on the store's data. Built-in drinks and versions are read from
-`catalog.py` and never changed; what the user does to them is kept apart, in `drink_overrides`.
+`catalog.py` and never changed; what the user does to them is kept apart, in `drink_overrides` and `version_overrides`.
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ def add_drink(data: Data, values: Record, first: Record, user_id: str | None) ->
     checked = _checked(data, {**catalog.VERSION_DEFAULTS, **first, "based_on": None})
     made = records.new({**catalog.DRINK_DEFAULTS, "house_version_id": None, **values}, user_id)
     data["drinks"][made["id"]] = made
-    one = records.new({**checked, "drink_id": made["id"]}, user_id)
+    one = records.new({**checked, "drink_id": made["id"], "photo_ids": []}, user_id)
     data["versions"][one["id"]] = one
     return made
 
@@ -103,16 +103,20 @@ def _leave_the_log(data: Data, gone: Record) -> None:
             pour["changes"] = {"lines": gone["lines"], "garnish": gone["garnish"]}
 
 
-def _override(data: Data, drink_id: str, values: Record) -> Record:
-    """Keep what the user changed on a built-in drink, and nothing when it is back as it was."""
-    records.get(catalog.DRINKS, drink_id)
-    overrides = data["drink_overrides"]
-    kept = {k: v for k, v in {**overrides.get(drink_id, {}), **values}.items() if v}
+def _kept_apart(overrides: Record, record_id: str, values: Record) -> Record:
+    """Keep what the user changed on something built in, and nothing when it is back as it was."""
+    kept = {k: v for k, v in {**overrides.get(record_id, {}), **values}.items() if v}
     if set(kept) <= {"id"}:
-        overrides.pop(drink_id, None)
+        overrides.pop(record_id, None)
     else:
-        overrides[drink_id] = {"id": drink_id, **kept}
-    return {"id": drink_id, **kept}
+        overrides[record_id] = {"id": record_id, **kept}
+    return {"id": record_id, **kept}
+
+
+def _override(data: Data, drink_id: str, values: Record) -> Record:
+    """What the user changed on a built-in drink."""
+    records.get(catalog.DRINKS, drink_id)
+    return _kept_apart(data["drink_overrides"], drink_id, values)
 
 
 def hide_drink(data: Data, drink_id: str, hidden: bool) -> Record:
@@ -123,6 +127,12 @@ def hide_drink(data: Data, drink_id: str, hidden: bool) -> Record:
 def set_photos(data: Data, drink_id: str, photo_ids: list[str]) -> Record:
     """The user's own photos of a built-in drink."""
     return _override(data, drink_id, {"photo_ids": photo_ids})
+
+
+def set_version_photos(data: Data, version_id: str, photo_ids: list[str]) -> Record:
+    """The user's own photos of a built-in version. The recipe itself stays as it is."""
+    records.get(catalog.VERSIONS, version_id)
+    return _kept_apart(data["version_overrides"], version_id, {"photo_ids": photo_ids})
 
 
 def set_house_version(data: Data, version_id: str) -> Record:
@@ -182,7 +192,7 @@ def add_version(data: Data, drink_id: str, values: Record, user_id: str | None) 
     if (base := values.get("based_on")) is not None and version(data, base)["drink_id"] != drink_id:
         raise SwizzleError("not_found")
     checked = _checked(data, {**catalog.VERSION_DEFAULTS, **values})
-    made = records.new({**checked, "drink_id": drink_id}, user_id)
+    made = records.new({**checked, "drink_id": drink_id, "photo_ids": []}, user_id)
     data["versions"][made["id"]] = made
     return made
 
