@@ -14,6 +14,8 @@ import family from "./family.ts";
 import files from "./files.ts";
 import fresh from "./fresh.ts";
 import glassGroup from "./glassGroup.ts";
+import guest from "./guest.ts";
+import guestMenu from "./guestMenu.ts";
 import how from "./how.ts";
 import ice from "./ice.ts";
 import item from "./item.ts";
@@ -37,4 +39,4 @@ import unitName from "./unitName.ts";
 import unitOf from "./unitOf.ts";
 import want from "./want.ts";
 
-export const en = { access, add, amount, bar, card, common, diff, drinks, edit, empty, family, files, fresh, glassGroup, how, ice, item, kind, log, made, make, method, nav, occasion, photos, ready, recipe, served, settings, shopping, swap, tonight, unit, unitName, unitOf, want };
+export const en = { access, add, amount, bar, card, common, diff, drinks, edit, empty, family, files, fresh, glassGroup, guest, guestMenu, how, ice, item, kind, log, made, make, method, nav, occasion, photos, ready, recipe, served, settings, shopping, swap, tonight, unit, unitName, unitOf, want };

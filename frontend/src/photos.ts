@@ -31,7 +31,7 @@ async function prepared(file: File): Promise<Blob> {
 async function upload(hass: Hass, file: File): Promise<string> {
   const body = new FormData();
   body.append("file", await prepared(file), "photo");
-  const answer = await hass.fetchWithAuth!(URL_OF, { method: "POST", body });
+  const answer = await hass.fetchWithAuth(URL_OF, { method: "POST", body });
   if (answer.ok) return (await answer.json()).id;
   const said = await answer.json().catch(() => ({}));
   throw { message: answer.statusText, ...said, translation_domain: "swizzle", translation_key: said.translation_key ?? (answer.status === 413 ? "photo_too_big" : undefined) };

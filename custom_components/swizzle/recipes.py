@@ -41,6 +41,24 @@ def house_version(data: Data, drink_id: str) -> Record:
     return next((one for one in versions if one["id"] == chosen), versions[0])
 
 
+def photos_of(data: Data, kind: str, record: Record) -> list[str]:
+    """The photos of a drink or a version, also of a built-in one."""
+    return record.get("photo_ids") or data[f"{kind}_overrides"].get(record["id"], {}).get("photo_ids") or []
+
+
+def cover(data: Data, version_id: str) -> str | None:
+    """The one photo that stands for a drink in a list or a menu (SPEC §4): the drink's own, unless another
+    version than the house's is meant; then the version's, the classic's and the drink's. The same as
+    `Cookbook.cover` in frontend/src/recipes.ts."""
+    one = version(data, version_id)
+    of = drink(data, one["drink_id"])
+    whole = photos_of(data, "drink", of)
+    if whole and one["id"] == house_version(data, of["id"])["id"]:
+        return whole[0]
+    classic = versions_of(data, of["id"])[0]
+    return next(iter((*photos_of(data, "version", one), *photos_of(data, "version", classic), *whole)), None)
+
+
 # --- Drinks ----------------------------------------------------------------
 
 

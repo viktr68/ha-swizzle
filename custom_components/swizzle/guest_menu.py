@@ -1,0 +1,198 @@
+"""What Swizzle's guest page shows: the drinks, and what is served as it is (SPEC §7b). The page itself is
+`guest.py`.
+
+Guests get the fields listed here and nothing else. A new field on a drink or an item never reaches them
+by itself, and tests/test_guest_menu.py fails when an answer holds one that isn't on its list.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import voluptuous as vol
+
+from . import access, bars, catalog, menus, photos, recipes, strength
+from .guest import GuestError
+from .matching import GROUPS, WATER
+from .messages import send_error
+from .naming import Names
+from .records import Record
+from .storage import SwizzleData
+
+STORED = "guest_page"
+
+OPTIONS = vol.Schema(
+    {
+        # None is the first one in use, and is kept as that one.
+        vol.Optional("bar_id", default=None): vol.Any(None, str),
+        # None is whatever can be made there.
+        vol.Optional("menu_id", default=None): vol.Any(None, str),
+        vol.Optional("leave_out", default=list): vol.All([vol.In([*GROUPS, WATER])], vol.Unique()),
+        # What can no longer be made drops off instead of being marked.
+        vol.Optional("drop", default=False): bool,
+    }
+)
+
+
+class DrinkMenu:
+    """The `Product` of Swizzle's guest page."""
+
+    def __init__(self, store: SwizzleData) -> None:
+        self.store = store
+
+    # ----- the record ----------------------------------------------------------------
+
+    @property
+    def remote_allowed(self) -> bool:
+        return bool(self.store.data["settings"].get(access.GUEST_REMOTE))
+
+    def load(self) -> dict[str, Any] | None:
+        return self.store.data.get(STORED)
+
+    async def save(self, record: dict[str, Any] | None) -> None:
+        self.store.data[STORED] = record
+        self.store.async_changed()
+        await self.store.async_flush()
+
+    def options(self, values: dict[str, Any]) -> dict[str, Any]:
+        try:
+            options = OPTIONS(values)
+        except vol.Invalid as err:
+            raise GuestError("guest_options") from err
+        data = self.store.data
+        if options["bar_id"] is None:
+            options["bar_id"] = next(bar["id"] for bar in data["bars"].values() if not bar["away"])
+        if (bar := data["bars"].get(options["bar_id"])) is None:
+            raise GuestError("not_found")
+        if bar["away"]:
+            raise GuestError("bar_away", bar=bar["name"])
+        if options["menu_id"] is not None and options["menu_id"] not in data["menus"]:
+            raise GuestError("not_found")
+        return options
+
+    def refuse(self, connection: Any, msg_id: int, err: GuestError) -> None:
+        send_error(connection, msg_id, err.key, err.key, **err.params)
+
+    # ----- what guests see --------------------------------------------------------------
+
+    def _shown(self, options: dict[str, Any]) -> list[dict[str, Any]]:
+        found = menus.shown(self.store.data, self.store.matches, options["bar_id"], options["menu_id"])
+        out = options["leave_out"]
+        return [
+            one
+            for one in found
+            if one["group"] not in out
+            and not (WATER in out and one["version_id"] is None and one["item_id"] is None)
+            and (one["can"] or not options["drop"])
+        ]
+
+    def view(self, options: dict[str, Any], language: str | None) -> dict[str, Any]:
+        names = Names(self.store.data, language or self.store.hass.config.language)
+        menu = self.store.data["menus"].get(options["menu_id"])
+        return {
+            "title": menu["name"] if menu else names.table["guest_title"],
+            "entries": self._entries(options, names),
+        }
+
+    def _entries(self, options: dict[str, Any], names: Names) -> list[dict[str, Any]]:
+        entries = [self._entry(one, options["bar_id"], names) for one in self._shown(options)]
+        if options["menu_id"] is None:
+            # Nobody has put these in an order: by name, tap water last as before.
+            order = ["drink", *GROUPS]
+            entries.sort(key=lambda one: (order.index(one["group"]), one["id"] == WATER, one["name"].casefold()))
+        return entries
+
+    def _entry(self, one: dict[str, Any], bar_id: str, names: Names) -> dict[str, Any]:
+        data = self.store.data
+        # Every entry says the same things, so that none stands out by what it lacks.
+        entry: dict[str, Any] = {
+            **dict.fromkeys(("id", "name", "photo_id", "group", "glass", "glass_name", "abv", "producer", "style", "vintage")),
+            **{"alcohol": False, "ingredients": [], "families": [], "occasions": [], "unavailable": not one["can"]},
+            "group": one["group"],
+        }
+        if one["version_id"] is not None:
+            version = recipes.version(data, one["version_id"])
+            drink = recipes.drink(data, version["drink_id"])
+            entry |= {
+                "id": version["id"],
+                "name": names.drink(drink["id"]),
+                "photo_id": self._photo_id(one),
+                "glass": version["glass"],
+                "glass_name": names.glass(version),
+                "ingredients": self._ingredients(version, bar_id, names),
+                "abv": None if (percent := strength.of_drink(data, version)) is None else round(percent),
+                "alcohol": strength.has_alcohol(data, version),
+                "families": list(drink["families"]),
+                "occasions": list(drink["occasions"]),
+            }
+        elif one["item_id"] is not None:
+            item = data["items"][one["item_id"]]
+            glass, glass_name = self._glass_of(item, names)
+            percent = strength.of_item(data, item)
+            kind = bars.ingredient(data, item["ingredient_id"])["kind"]
+            style = names.ingredient(item["ingredient_id"])
+            entry |= {
+                "id": item["id"],
+                "name": names.item(item),
+                "photo_id": self._photo_id(one),
+                "glass": glass,
+                "glass_name": glass_name,
+                "abv": percent,
+                "alcohol": kind in strength.ALCOHOLIC if percent is None else percent >= strength.WITHOUT,
+                "producer": item["producer"],
+                "style": style if item["label"] else None,
+                "vintage": item["vintage"],
+            }
+        else:
+            glass = self._style_glass(WATER) or catalog.LISTS["kind_glass"].get("mixer")
+            entry |= {"id": WATER, "name": names.ingredient(WATER), "glass": glass, "glass_name": self._glass_name(glass, names)}
+        return entry
+
+    def _ingredients(self, version: Record, bar_id: str, names: Names) -> list[str]:
+        """What goes in, with what stands in for it, as it is written in a sentence. Not how much, nor
+        which bottle, nor what is said about it."""
+        match = self.store.matches["bars"][bar_id]["versions"][version["id"]]
+        found = []
+        for line, how in zip(version["lines"], match["lines"], strict=True):
+            one = how["use"] if how and how["how"] == "swap" else line["ingredient_id"]
+            found.append(names.inline(one, names.one(one)))
+        return list(dict.fromkeys(found))
+
+    def _glass_of(self, item: Record, names: Names) -> tuple[str | None, str | None]:
+        """What an item is served in: as it says itself, else its style, else its kind (SPEC §4b)."""
+        if item["glass"] == recipes.OTHER:
+            return recipes.OTHER, item["glass_text"]
+        kind = bars.ingredient(self.store.data, item["ingredient_id"])["kind"]
+        glass = item["glass"] or self._style_glass(item["ingredient_id"]) or catalog.LISTS["kind_glass"].get(kind)
+        return glass, self._glass_name(glass, names)
+
+    def _style_glass(self, ingredient_id: str) -> str | None:
+        """The nearest one up the tree, by what the household says before what is built in."""
+        data = self.store.data
+        for one in bars.line_up(data, ingredient_id):
+            glass = data["ingredient_overrides"].get(one, {}).get("glass") or bars.ingredient(data, one).get("glass")
+            if glass:
+                return glass
+        return None
+
+    @staticmethod
+    def _glass_name(glass: str | None, names: Names) -> str | None:
+        return names.table["glasses"].get(glass) if glass else None
+
+    def _photo_id(self, one: dict[str, Any]) -> str | None:
+        data = self.store.data
+        if one["version_id"] is not None:
+            photo_id = recipes.cover(data, one["version_id"])
+        else:
+            photo_id = next(iter(data["items"][one["item_id"]]["photo_ids"]), None) if one["item_id"] else None
+        return photo_id if photo_id in data["photos"] else None
+
+    def photo(self, options: dict[str, Any], photo_id: str) -> Path | None:
+        """The small picture of something, only while that is on the menu."""
+        if photo_id not in {self._photo_id(one) for one in self._shown(options)}:
+            return None
+        name = self.store.data["photos"][photo_id]["thumb"]
+        if not name or Path(name).name != name:
+            return None
+        return photos.directory(self.store.hass) / name

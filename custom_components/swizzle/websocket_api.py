@@ -32,6 +32,7 @@ from . import (
     scale,
     shopping,
     wants,
+    websocket_guest,
 )
 from .const import COLLECTIONS, DOMAIN, SIGNAL_CHANGED, UNSENT
 from .fields import (
@@ -839,6 +840,7 @@ def ws_photos_set(store: SwizzleData, connection: Connection, msg: Msg) -> None:
         vol.Optional("scale"): vol.Any(None, vol.All(str, vol.Match(r"^sensor\.[a-z0-9_]{1,200}$"))),
         vol.Optional("shopping_list"): vol.Any(None, vol.All(str, vol.Match(r"^todo\.[a-z0-9_]{1,200}$"))),
         vol.Optional("shopping_low"): bool,
+        vol.Optional(access.GUEST_REMOTE): bool,
         vol.Optional("glass_ml"): {vol.In(list(pours.GLASS_ML)): above_zero(2000)},
     }
 )
@@ -846,9 +848,11 @@ def ws_photos_set(store: SwizzleData, connection: Connection, msg: Msg) -> None:
 @access.shared
 @_changes
 def ws_settings_save(store: SwizzleData, connection: Connection, msg: Msg) -> None:
-    """The household's choices."""
+    """The household's choices. Whether guests may come in from outside is an admin's."""
     settings = store.data["settings"]
-    settings.update(_fields(msg, "units", "weights", "scale", "shopping_list", "shopping_low"))
+    if access.GUEST_REMOTE in msg:
+        access.check_admin(connection.user)
+    settings.update(_fields(msg, access.GUEST_REMOTE, "units", "weights", "scale", "shopping_list", "shopping_low"))
     if "glass_ml" in msg:
         settings["glass_ml"] = {**settings.get("glass_ml", {}), **msg["glass_ml"]}
 
@@ -973,3 +977,4 @@ def async_register(hass: HomeAssistant) -> None:
     """Register Swizzle's websocket commands once per HA run."""
     for command in COMMANDS:
         websocket_api.async_register_command(hass, command)
+    websocket_guest.async_register(hass)

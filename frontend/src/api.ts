@@ -4,7 +4,9 @@ export interface Hass {
   locale?: { language?: string };
   language?: string;
   callWS<T>(msg: Record<string, unknown>): Promise<T>;
-  fetchWithAuth?(path: string, init?: RequestInit): Promise<Response>;
+  fetchWithAuth(path: string, init?: RequestInit): Promise<Response>;
+  /** Where Home Assistant was opened, for a link that somebody else can follow. */
+  auth?: { data?: { hassUrl?: string } };
   states?: Record<string, { state: string; attributes: Record<string, unknown> }>;
   connection?: {
     subscribeMessage(callback: () => void, msg: Record<string, unknown>): Promise<() => void>;

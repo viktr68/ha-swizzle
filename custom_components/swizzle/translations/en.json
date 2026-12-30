@@ -199,6 +199,24 @@
     },
     "evening_backwards": {
       "message": "An evening can't end before it starts"
+    },
+    "guest_hours": {
+      "message": "A guest page lasts 3, 6, 12 or 24 hours"
+    },
+    "guest_remote_off": {
+      "message": "A guest page can use the remote address only once an admin has allowed it in Settings"
+    },
+    "guest_no_remote": {
+      "message": "Home Assistant has no remote address"
+    },
+    "guest_not_running": {
+      "message": "No guest page is running"
+    },
+    "guest_no_screen": {
+      "message": "No screen is showing that code. Codes last 10 minutes; type the one on the screen now"
+    },
+    "guest_options": {
+      "message": "Choose which bar the guest page is for"
     }
   },
   "entity": {

@@ -12,6 +12,8 @@ import family, { same as familySame } from "./family.ts";
 import files, { same as filesSame } from "./files.ts";
 import fresh, { same as freshSame } from "./fresh.ts";
 import glassGroup, { same as glassGroupSame } from "./glassGroup.ts";
+import guest, { same as guestSame } from "./guest.ts";
+import guestMenu, { same as guestMenuSame } from "./guestMenu.ts";
 import how, { same as howSame } from "./how.ts";
 import ice, { same as iceSame } from "./ice.ts";
 import item, { same as itemSame } from "./item.ts";
@@ -35,7 +37,7 @@ import unitName, { same as unitNameSame } from "./unitName.ts";
 import unitOf, { same as unitOfSame } from "./unitOf.ts";
 import want, { same as wantSame } from "./want.ts";
 
-export const sv = { access, add, amount, bar, card, common, diff, drinks, edit, empty, family, files, fresh, glassGroup, how, ice, item, kind, log, made, make, method, nav, occasion, photos, ready, recipe, served, settings, shopping, swap, tonight, unit, unitName, unitOf, want };
+export const sv = { access, add, amount, bar, card, common, diff, drinks, edit, empty, family, files, fresh, glassGroup, guest, guestMenu, how, ice, item, kind, log, made, make, method, nav, occasion, photos, ready, recipe, served, settings, shopping, swap, tonight, unit, unitName, unitOf, want };
 
 export const same: Record<string, string[]> = {
   access: accessSame,
@@ -52,6 +54,8 @@ export const same: Record<string, string[]> = {
   files: filesSame,
   fresh: freshSame,
   glassGroup: glassGroupSame,
+  guest: guestSame,
+  guestMenu: guestMenuSame,
   how: howSame,
   ice: iceSame,
   item: itemSame,
