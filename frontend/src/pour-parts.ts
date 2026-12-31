@@ -1,7 +1,7 @@
 // A pour in a list, and logging one: from a drink's page, the Make screen, an item and Tonight.
 
 import { css, html, nothing } from "lit";
-import { api, type Item, type Pour } from "./api";
+import { api, type Batch, type Item, type Pour } from "./api";
 import type { App } from "./app";
 import { showDate } from "./freshness.ts";
 import { t } from "./i18n/index.ts";
@@ -14,6 +14,9 @@ import type { Version } from "./recipes";
 import { starsOf } from "./stars";
 
 export const pourPath = (id: string): string => toPath("log", "pour", id);
+
+/** Whether it came from a bottle mixed ahead, also when that is thrown away since. */
+export const fromBatch = (pour: Pour): boolean => !!(pour.batch_id || pour.gone?.batch);
 
 /** Said with an undo, which takes it out of the log and puts back what it took. */
 export function logged({ hass, run, say }: App, pour: Pour, name: string) {
@@ -32,6 +35,16 @@ export async function logDrink(app: App, version: Version, choice: string, times
   if (!pour) return;
   go(pourPath(pour.id));
   logged(app, pour, book.drink(version.drink_id)!.name);
+}
+
+/** Poured from a bottle mixed ahead (SPEC §7d): so many drinks fewer in it, and what was added taken from the bar. */
+export async function logBatch(app: App, batch: Batch, choice: string, servings: number, name: string) {
+  const { hass, ready, run } = app;
+  const bar_id = batch.bar_id ?? ready.batch(batch, choice)?.bar.id ?? ready.used[0].id;
+  const pour = await run(api.logPour(hass, { bar_id, batch_id: batch.id, servings }));
+  if (!pour) return;
+  openPage(pourPath(pour.id));
+  logged(app, pour, name);
 }
 
 /** One tap: opened today, bought today, or a new one (SPEC §6b). `text` is what the button said. */
@@ -68,7 +81,7 @@ export function pourRow(app: App, pour: Pour, { dated = false, named = true } = 
     log.howMany(pour),
     several && pour.made_by ? t("drinks.by", { name: log.person(pour.made_by) }) : "",
     pour.for ? t("log.forWhom", { name: pour.for }) : "",
-    pour.changes ? t("log.changed") : "",
+    fromBatch(pour) ? t("batch.from") : pour.changes ? t("log.changed") : "",
   ].filter(Boolean);
   return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
     ${named || pour.photo_ids.length

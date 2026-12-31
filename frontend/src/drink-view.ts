@@ -4,6 +4,7 @@ import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { live } from "lit/directives/live.js";
 import { api, STATES } from "./api";
 import type { App } from "./app";
+import { batchLink, batchRow, inOrder } from "./batch-parts";
 import { define } from "./define";
 import "./delete-button";
 import { rememberedBar } from "./device.ts";
@@ -63,6 +64,7 @@ class DrinkView extends LitElement {
     const found = ready.version(version.id, choice);
     const have = canEdit ? found.bar.id : undefined;
     const want = ready.want(drink.id);
+    const batches = inOrder(data.batches.filter((one) => one.left && one.drink_id === drink.id));
     const riffOf = book.drink(drink.riff_of);
     const riffs = book.riffs(drink.id);
     const units = data.settings.units;
@@ -119,6 +121,8 @@ class DrinkView extends LitElement {
           : nothing}
       </div>
 
+      ${batches.length ? html`<div class="card list">${batches.map((one) => batchRow(this.app, one, choice))}</div>` : nothing}
+
       <div class="card">
         <div class="top">
           <div>
@@ -156,6 +160,7 @@ class DrinkView extends LitElement {
             : want
               ? wantMark()
               : nothing}
+          ${canEdit ? batchLink(version, book) : nothing}
           ${canEdit ? this.go("tweak", version.id, t("drinks.tweak")) : nothing}
           ${canEdit && version !== drink.house ? html`<button @click=${() => this.setHouse(version)}>${t("drinks.setHouse")}</button>` : nothing}
         </div>

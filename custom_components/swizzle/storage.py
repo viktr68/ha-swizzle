@@ -80,6 +80,10 @@ def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
     if old_minor_version < 12:
         for ingredient in data["ingredients"].values():
             ingredient.setdefault("photo_ids", [])
+    if old_minor_version < 14:
+        for pour in data["pours"].values():
+            pour.setdefault("batch_id", None)
+            pour.setdefault("batch_at", None)
     return data
 
 

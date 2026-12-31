@@ -18,7 +18,9 @@ from . import (
     access,
     amounts,
     bars,
+    batches,
     blinds,
+    bottling,
     catalog,
     evenings,
     fresh,
@@ -41,6 +43,7 @@ from . import (
 from .const import COLLECTIONS, DOMAIN, SIGNAL_CHANGED, SIGNAL_ORDERS, UNSENT
 from .fields import (
     ABV,
+    BATCH_FIELDS,
     BLIND_FIELDS,
     DRINK_FIELDS,
     EVENING_FIELDS,
@@ -51,6 +54,7 @@ from .fields import (
     LEFT,
     MENU_FIELDS,
     NAME,
+    PART_WATER,
     POUR_FIELDS,
     SCORES,
     SIZE,
@@ -904,6 +908,61 @@ def ws_blind_delete(store: SwizzleData, connection: Connection, msg: Msg) -> Non
     blinds.delete(store.data, msg["test_id"], connection.user.id, connection.user.is_admin)
 
 
+# --- Batches (SPEC §7d) -------------------------------------------------------
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/batch/make",
+        vol.Required("version_id"): ID,
+        vol.Required("bar_id"): ID,
+        vol.Required("drinks"): whole(1, bottling.MOST),
+        vol.Required("served"): vol.In(bottling.SERVED),
+        vol.Required("water"): PART_WATER,
+        vol.Optional("by_hand", default=list): vol.All([whole(0, 199)], vol.Unique()),
+        vol.Optional("size_ml"): vol.Any(None, SIZE),
+        vol.Optional("location"): vol.Any(None, ID),
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_batch_make(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """A bottle was mixed: what went in is taken from the bar, and it is not a pour."""
+    more = _fields(msg, "size_ml", "location")
+    said = (msg[key] for key in ("version_id", "bar_id", "drinks", "served", "water", "by_hand"))
+    return batches.make(store.data, *said, connection.user.id, dt_util.now(), **more)
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/batch/save", vol.Required("batch_id"): ID, **BATCH_FIELDS}
+)
+@callback
+@access.shared
+@_changes
+def ws_batch_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Correct how many are left, or where it stands."""
+    return batches.save(store.data, msg["batch_id"], _given(msg, BATCH_FIELDS))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/batch/undo", vol.Required("batch_id"): ID})
+@callback
+@access.shared
+@_changes
+def ws_batch_undo(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """It wasn't made after all: put back what it took."""
+    batches.undo(store.data, msg["batch_id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/batch/delete", vol.Required("batch_id"): ID})
+@callback
+@access.shared
+@_changes
+def ws_batch_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """Throw it away. Nothing comes back."""
+    batches.delete(store.data, msg["batch_id"])
+
+
 # --- The log, favourites and photos ------------------------------------------
 
 
@@ -912,6 +971,7 @@ def ws_blind_delete(store: SwizzleData, connection: Connection, msg: Msg) -> Non
         vol.Required("type"): f"{DOMAIN}/pour/log",
         vol.Required("bar_id"): ID,
         vol.Optional("item_id"): ID,
+        vol.Optional("batch_id"): ID,
         vol.Optional("rating"): stars,
         **POUR_FIELDS,
     }
@@ -920,8 +980,8 @@ def ws_blind_delete(store: SwizzleData, connection: Connection, msg: Msg) -> Non
 @access.own
 @_changes
 def ws_pour_log(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
-    """A drink was made, or something was served as it is. It is the caller's own."""
-    values = _given(msg, POUR_FIELDS) | _fields(msg, "bar_id", "item_id", "rating")
+    """A drink was made, also from a batch, or something was served as it is. It is the caller's own."""
+    values = _given(msg, POUR_FIELDS) | _fields(msg, "bar_id", "item_id", "batch_id", "rating")
     return pour_logged.async_log(store, values, connection.user.id, connection.user.name)
 
 
@@ -1154,6 +1214,10 @@ COMMANDS = (
     ws_blind_strike_out,
     ws_blind_reveal,
     ws_blind_delete,
+    ws_batch_make,
+    ws_batch_save,
+    ws_batch_undo,
+    ws_batch_delete,
     ws_pour_log,
     ws_pour_save,
     ws_pour_rate,

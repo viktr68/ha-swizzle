@@ -4,6 +4,7 @@ import access from "./access.ts";
 import add from "./add.ts";
 import amount from "./amount.ts";
 import bar from "./bar.ts";
+import batch from "./batch.ts";
 import blind from "./blind.ts";
 import card from "./card.ts";
 import common from "./common.ts";
@@ -51,4 +52,4 @@ import unitOf from "./unitOf.ts";
 import want from "./want.ts";
 import year from "./year.ts";
 
-export const en = { access, add, amount, bar, blind, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, ingredients, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, stats, swap, taste, tonight, tool, unit, unitName, unitOf, want, year };
+export const en = { access, add, amount, bar, batch, blind, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, ingredients, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, stats, swap, taste, tonight, tool, unit, unitName, unitOf, want, year };

@@ -4,6 +4,7 @@
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import type { Order } from "./api";
 import type { App } from "./app";
+import { batchRow, inOrder } from "./batch-parts";
 import "./buy-next";
 import { blindRow, toScore } from "./blind-parts";
 import { define } from "./define";
@@ -83,9 +84,12 @@ class TonightView extends LitElement {
     const found = book.search("", this._filters).map(({ drink }) => drink).filter((drink) => !like || like.has(drink.id));
     if (like) found.sort((a, b) => like.get(b.id)! - like.get(a.id)!);
     const ids = new Set(found.map((drink) => drink.id));
+    // What is in a bottle already comes before that, when what is added is there too (SPEC §7d).
+    const batches = inOrder(data.batches).filter((one) => ["ready", "swap"].includes(ready.batch(one, choice)?.match.state ?? "") && (!filtered || ids.has(one.drink_id ?? "")));
+    const mixed = new Set(batches.map((one) => one.drink_id));
     // What is wanted comes first.
     const inState = (state: string) => {
-      const some = found.filter((drink) => ready.drink(drink, choice).match.state === state);
+      const some = found.filter((drink) => !mixed.has(drink.id) && ready.drink(drink, choice).match.state === state);
       return [...some.filter((drink) => ready.want(drink.id)), ...some.filter((drink) => !ready.want(drink.id))];
     };
     const [now, swap, fetch] = [inState("ready"), inState("swap"), inState("fetch")];
@@ -135,9 +139,9 @@ class TonightView extends LitElement {
           : nothing}
       </div>
 
-      ${empty && !makeable.length ? nothing : html`<h2>${t("tonight.ready")}${now.length ? html` <span class="muted">${now.length}</span>` : nothing}</h2>`}
-      ${now.length
-        ? html`<div class="card list">${now.map((drink) => drinkRow(this.app, drink, choice, { quiet: true }))}</div>`
+      ${empty && !makeable.length && !batches.length ? nothing : html`<h2>${t("tonight.ready")}${now.length + batches.length ? html` <span class="muted">${now.length + batches.length}</span>` : nothing}</h2>`}
+      ${now.length || batches.length
+        ? html`<div class="card list">${batches.map((one) => batchRow(this.app, one, choice))}${now.map((drink) => drinkRow(this.app, drink, choice, { quiet: true }))}</div>`
         : empty
           ? nothing
           : html`<div class="card"><p class="muted">${t(filtered ? "tonight.noMatch" : "tonight.readyNone")}</p></div>`}

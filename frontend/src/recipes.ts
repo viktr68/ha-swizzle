@@ -374,8 +374,9 @@ export function differences(from: Version, to: Version, book: Cookbook, measure:
 // --- How strong it is ----------------------------------------------------
 
 /** How much water the ice adds, as a part of what goes in: the usual figures, not a measurement. */
-const DILUTION: Record<string, number> = { shake: 0.25, stir: 0.2, throw: 0.2, blend: 0.4, swizzle: 0.35, build: 0.1, muddle: 0.1, heat: 0 };
-const ALCOHOLIC = ["spirit", "liqueur", "fortified_wine", "wine", "beer_cider"];
+export const DILUTION: Record<string, number> = { shake: 0.25, stir: 0.2, throw: 0.2, blend: 0.4, swizzle: 0.35, build: 0.1, muddle: 0.1, heat: 0 };
+export const WITH_ICE = ["shake", "stir", "throw", "blend"];
+export const ALCOHOLIC = ["spirit", "liqueur", "fortified_wine", "wine", "beer_cider"];
 
 /** The estimated strength in %, or undefined when an ingredient's own isn't known. Of the drink itself: not of what is served beside it. */
 export function strength(version: Version, book: Cookbook): number | undefined {
@@ -391,7 +392,7 @@ export function strength(version: Version, book: Cookbook): number | undefined {
     alcohol += (ml * (abv ?? 0)) / 100;
   }
   if (!volume) return undefined;
-  const iced = version.ice !== "none" || ["shake", "stir", "throw", "blend"].includes(version.method);
+  const iced = version.ice !== "none" || WITH_ICE.includes(version.method);
   // What is topped up afterwards isn't shaken or stirred with the ice.
   const still = version.lines.filter((line) => !isTop(line, catalog) && line.how !== "beside").reduce((sum, line) => sum + roughMl(line), 0);
   return (100 * alcohol) / (volume + (iced ? still * DILUTION[version.method] : 0));

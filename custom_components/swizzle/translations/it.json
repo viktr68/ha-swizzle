@@ -238,6 +238,15 @@
     },
     "blind_enough": {
       "message": "In questa degustazione alla cieca non c'è posto per altri voti"
+    },
+    "batch_nothing": {
+      "message": "In questa ricetta non c'è niente da preparare in anticipo in bottiglia"
+    },
+    "batch_too_few": {
+      "message": "Nella bottiglia non restano così tanti drink"
+    },
+    "batch_poured": {
+      "message": "Da questa bottiglia è già stato versato qualcosa. Buttala via, invece"
     }
   },
   "entity": {

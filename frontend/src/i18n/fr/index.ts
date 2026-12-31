@@ -2,6 +2,7 @@ import access, { same as accessSame } from "./access.ts";
 import add, { same as addSame } from "./add.ts";
 import amount, { same as amountSame } from "./amount.ts";
 import bar, { same as barSame } from "./bar.ts";
+import batch, { same as batchSame } from "./batch.ts";
 import blind, { same as blindSame } from "./blind.ts";
 import card, { same as cardSame } from "./card.ts";
 import common, { same as commonSame } from "./common.ts";
@@ -49,13 +50,14 @@ import unitOf, { same as unitOfSame } from "./unitOf.ts";
 import want, { same as wantSame } from "./want.ts";
 import year, { same as yearSame } from "./year.ts";
 
-export const fr = { access, add, amount, bar, blind, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, ingredients, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, stats, swap, taste, tonight, tool, unit, unitName, unitOf, want, year };
+export const fr = { access, add, amount, bar, batch, blind, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, ingredients, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, stats, swap, taste, tonight, tool, unit, unitName, unitOf, want, year };
 
 export const same: Record<string, string[]> = {
   access: accessSame,
   add: addSame,
   amount: amountSame,
   bar: barSame,
+  batch: batchSame,
   blind: blindSame,
   card: cardSame,
   common: commonSame,

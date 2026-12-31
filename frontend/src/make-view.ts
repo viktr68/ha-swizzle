@@ -4,6 +4,7 @@
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { api, MEASURES, type Measure } from "./api";
 import type { App } from "./app";
+import { batchLink } from "./batch-parts";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
 import { stateLine, stateStyles } from "./drink-parts";
@@ -97,6 +98,7 @@ class MakeView extends LitElement {
       <div class="actions">
         <button class="primary made" ?disabled=${this._busy} @click=${() => this.made(version, choice)}><ha-icon icon="mdi:check"></ha-icon>${t("log.madeIt")}</button>
         ${canEdit ? html`<a class="button" href=${tweak} @click=${(ev: MouseEvent) => follow(ev, tweak, replacePage)}>${t("drinks.tweak")}</a>` : nothing}
+        ${canEdit && !this.orderId ? batchLink(version, book) : nothing}
       </div>
     `;
   }

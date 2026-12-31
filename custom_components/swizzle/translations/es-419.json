@@ -238,6 +238,15 @@
     },
     "blind_enough": {
       "message": "No caben más puntuaciones en esta cata a ciegas"
+    },
+    "batch_nothing": {
+      "message": "En esta receta no hay nada que preparar por adelantado en botella"
+    },
+    "batch_too_few": {
+      "message": "No quedan tantos cócteles en la botella"
+    },
+    "batch_poured": {
+      "message": "Ya se ha servido algo de esta botella. Tírala en su lugar"
     }
   },
   "entity": {

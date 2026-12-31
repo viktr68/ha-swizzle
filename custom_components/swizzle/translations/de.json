@@ -238,6 +238,15 @@
     },
     "blind_enough": {
       "message": "In diese Blindverkostung passen keine weiteren Bewertungen"
+    },
+    "batch_nothing": {
+      "message": "In diesem Rezept gibt es nichts, was sich in der Flasche vormischen lässt"
+    },
+    "batch_too_few": {
+      "message": "So viele Drinks sind nicht mehr in der Flasche"
+    },
+    "batch_poured": {
+      "message": "Aus dieser Flasche wurde schon ausgeschenkt. Wirf sie stattdessen weg"
     }
   },
   "entity": {

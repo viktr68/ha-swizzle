@@ -22,13 +22,17 @@ def async_log(store: SwizzleData, values: Record, user_id: str | None, user_name
     if pour["version_id"] is not None:
         told["drink"] = names.drink(pour["drink_id"])
         told["version"] = names.version(recipes.version(data, pour["version_id"]))
+    elif pour["batch_id"] is not None:
+        # From a bottle whose recipe was deleted since.
+        told["drink"] = names.drink(pour["drink_id"]) if pour["drink_id"] else pour["gone"].get("drink")
+        told["version"] = pour["gone"].get("version")
     else:
         told["item"] = names.item(data["items"][pour["item_id"]])
     store.hass.bus.async_fire(
         EVENT_POUR_LOGGED,
         {
             "pour_id": pour["id"],
-            **{key: pour[key] for key in ("drink_id", "version_id", "item_id", "serving", "servings", "bar_id", "made_on")},
+            **{key: pour[key] for key in ("drink_id", "version_id", "item_id", "batch_id", "serving", "servings", "bar_id", "made_on")},
             **told,
             "bar": data["bars"][pour["bar_id"]]["name"],
             "user_id": user_id,

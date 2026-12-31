@@ -238,6 +238,15 @@
     },
     "blind_enough": {
       "message": "No more scores fit in this blind test"
+    },
+    "batch_nothing": {
+      "message": "There is nothing in this recipe to mix ahead by the bottle"
+    },
+    "batch_too_few": {
+      "message": "There aren't that many drinks left in the bottle"
+    },
+    "batch_poured": {
+      "message": "Something was already poured from this bottle. Throw it away instead"
     }
   },
   "entity": {

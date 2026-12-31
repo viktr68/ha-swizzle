@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from math import ceil
 
-from . import amounts, bars, evenings, matching, recipes, records
+from . import amounts, bars, bottling, evenings, matching, recipes, records
 from .messages import SwizzleError
 from .records import Data, Record
 
@@ -33,6 +33,8 @@ POUR_DEFAULTS: Record = {
     "items_used": [],
     "photo_ids": [],
     "evening_id": None,  # the one that was on (SPEC §7c)
+    "batch_id": None,  # the bottle it was poured from (SPEC §7d)
+    "batch_at": None,  # what that said in `left_at` then
     "want_id": None,  # what it ticked off on the Want to make list
     "gone": None,  # what it was, when that is deleted
 }
@@ -58,8 +60,17 @@ def glass_ml(data: Data, item: Record) -> float:
 # --- What a pour takes, and gives back ----------------------------------------
 
 
+def _added(data: Data, pour: Record) -> list[Record] | None:
+    """What was added to one drink from a batch, also when that batch is gone. None: it wasn't from one."""
+    if pour["batch_id"] is not None:
+        return bottling.to_add_lines(data["batches"][pour["batch_id"]])
+    return (pour["gone"] or {}).get("batch")
+
+
 def _recipe(data: Data, pour: Record) -> tuple[list[Record], int]:
     """The lines as they were made, and how many drinks they make."""
+    if (added := _added(data, pour)) is not None:
+        return added, 1
     if pour["version_id"] is not None:
         version = recipes.version(data, pour["version_id"])
         serves = version["serves"]
@@ -104,6 +115,10 @@ def _day(pour: Record, now: datetime) -> str:
 
 def _take(data: Data, pour: Record, before: list[str], now: datetime) -> None:
     """Lower what the pour used, where that is kept track of."""
+    pour["items_used"] = _taken(data, pour, before, now)
+
+
+def _taken(data: Data, pour: Record, before: list[str], now: datetime) -> list[Record]:
     made_on = datetime.fromisoformat(pour["made_on"])
     day = _day(pour, now)
     used = []
@@ -121,15 +136,46 @@ def _take(data: Data, pour: Record, before: list[str], now: datetime) -> None:
             elif ml:
                 took = amounts.take(item, ml, day)
         used.append({"item_id": item_id, "ml": None if ml is None else round(ml, 2), "took": took})
-    pour["items_used"] = used
+    return used
 
 
-def _give_back(data: Data, pour: Record) -> list[str]:
-    """Undo what a pour took. Returns the items it used."""
+def take_for_batch(data: Data, batch: Record, now: datetime) -> list[Record]:
+    """Take what goes in the bottle, as if it were one round of all its drinks. Returns its `items_used`."""
+    lines = [batch["lines"][n] for n in batch["put"]]
+    made = {"changes": {"lines": lines, "garnish": []}, "gone": {"serves": batch["serves"]}}
+    return _taken(data, {**POUR_DEFAULTS, **made, "bar_id": batch["bar_id"], "made_on": utc(now), "servings": batch["drinks"]}, [], now)
+
+
+def give_back(data: Data, pour: Record) -> list[str]:
+    """Undo what a pour or a batch took. Returns the items it used."""
     for used in reversed(pour["items_used"]):
         if used["took"] and (item := data["items"].get(used["item_id"])):
             amounts.put_back(item, used["took"])
     return [used["item_id"] for used in pour["items_used"]]
+
+
+# --- From a batch (SPEC §7d) --------------------------------------------------
+
+
+def _of_batch(data: Data, batch: Record) -> Record:
+    """What a pour from a batch says it was: what is in the bottle, whatever became of its version since."""
+    changes = {key: batch[key] for key in ("lines", "garnish")}
+    gone = None
+    if batch["version_id"] is None:
+        gone = {**(batch["gone"] or {}), "serves": batch["serves"]}
+    of = {"version_id": batch["version_id"], "drink_id": batch["drink_id"], "changes": changes}
+    return {**of, "gone": gone, "batch_at": batch["left_at"]}
+
+
+def _pour_out(data: Data, pour: Record, servings: int) -> None:
+    """Lower the batch by so many drinks, or put them back in it. Not when somebody has said since how many
+    are left: whoever looked has seen what was poured."""
+    batch = data["batches"].get(pour["batch_id"])
+    if batch is None or not servings or pour["batch_at"] != batch["left_at"]:
+        return
+    if servings > batch["left"]:
+        raise SwizzleError("batch_too_few")
+    records.changed(batch, {"left": min(batch["drinks"], batch["left"] - servings)})
 
 
 # --- Logging and correcting ---------------------------------------------------
@@ -165,9 +211,11 @@ def _check(data: Data, pour: Record, now: datetime) -> None:
 
 
 def log(data: Data, values: Record, user_id: str | None, now: datetime) -> Record:
-    """Something was made, or served as it is."""
-    if (values.get("version_id") is None) == (values.get("item_id") is None):
+    """Something was made, or served as it is, or poured from a batch."""
+    if sum(values.get(key) is not None for key in ("version_id", "item_id", "batch_id")) != 1:
         raise SwizzleError("not_found")
+    if values.get("batch_id") is not None:
+        values = {**values, **_of_batch(data, records.get(data["batches"], values["batch_id"]))}
     rating = values.pop("rating", None)
     given = {"ratings": {} if rating is None or user_id is None else {user_id: rating}, "photo_ids": []}
     made = {**POUR_DEFAULTS, **values, **given, "made_on": values.get("made_on") or utc(now), "made_by": user_id}
@@ -176,6 +224,7 @@ def log(data: Data, values: Record, user_id: str | None, now: datetime) -> Recor
     _check(data, made, now)
     made["evening_id"] = evenings.at(data, made["bar_id"], made["made_on"])
     pour = records.new(made, user_id)
+    _pour_out(data, pour, pour["servings"])
     _take(data, pour, [], now)
     data["pours"][pour["id"]] = pour
     _tick(data, pour, now)
@@ -185,6 +234,9 @@ def log(data: Data, values: Record, user_id: str | None, now: datetime) -> Recor
 def save(data: Data, pour_id: str, values: Record, now: datetime) -> Record:
     """Correct a pour. What it took is put back and taken again when that makes a difference."""
     pour = records.get(data["pours"], pour_id)
+    if _added(data, pour) is not None:
+        # What was in the bottle, it was.
+        values = {key: value for key, value in values.items() if key not in ("version_id", "changes")}
     if pour["version_id"] is None:
         # Its recipe is gone, or it never had one: what was made is what it says itself.
         values = {key: value for key, value in values.items() if key != "version_id"}
@@ -194,13 +246,14 @@ def save(data: Data, pour_id: str, values: Record, now: datetime) -> Record:
         raise SwizzleError("not_found")
     corrected = {**pour, **values}
     _check(data, corrected, now)
+    _pour_out(data, pour, corrected["servings"] - pour["servings"])
     again = any(corrected[key] != pour[key] for key in MEASURES)
     records.changed(pour, {key: corrected[key] for key in (*MEASURES, *TOLD)})
     if pour["bar_id"] is not None:
         pour["evening_id"] = evenings.at(data, pour["bar_id"], pour["made_on"])
     # Where the bar or the bottle is gone, nobody can say what it would have taken there.
     if again and (pour["bar_id"] if not is_served(pour) else pour["item_id"]) is not None:
-        _take(data, pour, _give_back(data, pour), now)
+        _take(data, pour, give_back(data, pour), now)
     return pour
 
 
@@ -214,7 +267,8 @@ def rate(data: Data, pour_id: str, user_id: str, rating: float | None) -> Record
 def delete(data: Data, pour_id: str) -> None:
     """Take a pour out of the log, and put back what it took."""
     pour = records.get(data["pours"], pour_id)
-    _give_back(data, pour)
+    give_back(data, pour)
+    _pour_out(data, pour, -pour["servings"])
     del data["pours"][pour_id]
     _untick(data, pour)
 

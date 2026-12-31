@@ -136,11 +136,13 @@ def delete_bar(data: Data, bar_id: str) -> None:
         raise SwizzleError("last_bar")
     if any(item["bar_id"] == bar_id for item in data["items"].values()):
         raise SwizzleError("bar_has_items")
+    if any(batch["bar_id"] == bar_id and batch["left"] for batch in data["batches"].values()):
+        raise SwizzleError("bar_has_items")
     for one in (*data["pours"].values(), *data["evenings"].values()):
         if one["bar_id"] == bar_id:
             one["bar_id"] = None
             one["gone"] = {**(one["gone"] or {}), "bar": bar["name"]}
-    for one in (*data["menus"].values(), *data["blind_tests"].values()):
+    for one in (*data["menus"].values(), *data["blind_tests"].values(), *data["batches"].values()):
         if one["bar_id"] == bar_id:
             one["bar_id"] = None
     data["guest_pages"].pop(bar_id, None)
@@ -251,14 +253,18 @@ def recipe_lines(data: Data) -> Iterator[Record]:
 
 
 def _poured_lines(data: Data) -> Iterator[Record]:
-    """Every ingredient the log and the blind tests speak of: what was made another way, and what is gone
-    from the bar."""
+    """Every ingredient the log, the batches and the blind tests speak of: what was made another way, what is
+    in the bottle, and what is gone from the bar."""
+    for batch in data["batches"].values():
+        yield from batch["lines"]
+        yield from batch["garnish"]
     for pour in data["pours"].values():
         if changes := pour["changes"]:
             yield from changes["lines"]
             yield from changes["garnish"]
         if (pour["gone"] or {}).get("ingredient_id"):
             yield pour["gone"]
+        yield from (pour["gone"] or {}).get("batch") or ()
     for test in data["blind_tests"].values():
         for number in test["numbers"]:
             if (number["gone"] or {}).get("ingredient_id"):
@@ -509,9 +515,10 @@ def _replace_item(data: Data, item_id: str, by: str | None) -> None:
             pour["item_id"] = by
             if by is None:
                 pour["gone"] = {**(pour["gone"] or {}), **{key: gone[key] for key in SAME_THING}}
+    for one in (*data["pours"].values(), *data["batches"].values()):
         if by is None:
-            pour["items_used"] = [one for one in pour["items_used"] if one["item_id"] != item_id]
-        for used in pour["items_used"]:
+            one["items_used"] = [used for used in one["items_used"] if used["item_id"] != item_id]
+        for used in one["items_used"]:
             if used["item_id"] == item_id:
                 used["item_id"] = by
 
@@ -604,7 +611,8 @@ def move_item(
 
 
 def save_locations(data: Data, places: list[Record]) -> list[Record]:
-    """The household's short list of places. One taken off the list is taken off its items."""
+    """The household's short list of places. One taken off the list is taken off its items
+    and batches."""
     known = {place["id"] for place in data["settings"]["locations"]}
     if any(place.get("id") is not None and place["id"] not in known for place in places):
         raise SwizzleError("not_found")
@@ -614,8 +622,8 @@ def save_locations(data: Data, places: list[Record]) -> list[Record]:
     kept = {place["id"] for place in saved}
     if len(kept) != len(saved):
         raise SwizzleError("not_found")
-    for item in data["items"].values():
-        if item["location"] is not None and item["location"] not in kept:
-            records.changed(item, {"location": None})
+    for one in (*data["items"].values(), *data["batches"].values()):
+        if one["location"] is not None and one["location"] not in kept:
+            records.changed(one, {"location": None})
     data["settings"]["locations"] = saved
     return saved

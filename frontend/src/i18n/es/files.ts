@@ -33,6 +33,7 @@ export default {
   drinks: { one: "{count} cóctel", other: "{count} cócteles" },
   versions: { one: "{count} versión", other: "{count} versiones" },
   pours: { one: "{count} entrada en el registro", other: "{count} entradas en el registro" },
+  batches: { one: "{count} botella preparada con antelación", other: "{count} botellas preparadas con antelación" },
   wants: { one: "{count} en la lista Quiero probar", other: "{count} en la lista Quiero probar" },
   menus: { one: "{count} menú", other: "{count} menús" },
   evenings: { one: "{count} velada", other: "{count} veladas" },

@@ -6,6 +6,8 @@ import "./add-view";
 import { api, type Builtin, type Hass, type Order, type SwizzleData } from "./api";
 import type { App, NextStep } from "./app";
 import "./bar-view";
+import "./batch-form";
+import "./batch-view";
 import "./blind-form";
 import "./blind-view";
 import "./card-view";
@@ -290,6 +292,8 @@ class SwizzlePanel extends LitElement {
       if (page === "drink") return html`<swizzle-drink-view .app=${app} .drinkId=${id ?? ""}></swizzle-drink-view>`;
       if (page === "want") return html`<swizzle-want-view .app=${app}></swizzle-want-view>`;
       if (page === "make") return html`<swizzle-make-view .app=${app} .versionId=${id ?? ""} .orderId=${at ?? ""}></swizzle-make-view>`;
+      if (page === "mix" && app.canEdit) return html`<swizzle-batch-form .app=${app} .versionId=${id ?? ""}></swizzle-batch-form>`;
+      if (page === "batch") return html`<swizzle-batch-view .app=${app} .batchId=${id ?? ""}></swizzle-batch-view>`;
       if (page === "card") return html`<swizzle-card-view .app=${app} .versionId=${id ?? ""}></swizzle-card-view>`;
       if (isForm(page) && app.canEdit) return html`<swizzle-recipe-form .app=${app} .mode=${page} .recordId=${id ?? ""}></swizzle-recipe-form>`;
       return html`<swizzle-drinks-view .app=${app}></swizzle-drinks-view>`;

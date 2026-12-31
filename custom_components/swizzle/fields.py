@@ -8,7 +8,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from . import bars, blinds, catalog, menus, pours, recipes
+from . import bars, blinds, bottling, catalog, menus, pours, recipes
 
 
 def text(longest: int) -> Callable[[Any], str | None]:
@@ -172,6 +172,15 @@ POUR_FIELDS = {
         },
     ),
 }
+
+# How many are left in a batch, and where it stands (SPEC §7d).
+BATCH_FIELDS = {
+    vol.Optional("left"): whole(0, bottling.MOST),
+    vol.Optional("bar_id"): vol.Any(None, ID),
+    vol.Optional("location"): vol.Any(None, ID),
+    vol.Optional("notes"): text(5000),
+}
+PART_WATER = vol.Any(0, above_zero(bottling.MOST_WATER))
 
 MENU_FIELDS = {
     vol.Optional("name"): NAME,

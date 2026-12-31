@@ -238,6 +238,15 @@
     },
     "blind_enough": {
       "message": "Det får inte plats fler poäng i det här blindtestet"
+    },
+    "batch_nothing": {
+      "message": "Det finns inget i receptet att blanda i förväg på flaska"
+    },
+    "batch_too_few": {
+      "message": "Så många drinkar finns inte kvar i flaskan"
+    },
+    "batch_poured": {
+      "message": "Något har redan hällts upp ur flaskan. Släng den i stället"
     }
   },
   "entity": {

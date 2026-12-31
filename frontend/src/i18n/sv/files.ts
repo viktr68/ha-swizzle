@@ -33,6 +33,7 @@ export default {
   drinks: { one: "{count} drink", other: "{count} drinkar" },
   versions: { one: "{count} version", other: "{count} versioner" },
   pours: { one: "{count} rad i loggen", other: "{count} rader i loggen" },
+  batches: { one: "{count} flaska blandad i förväg", other: "{count} flaskor blandade i förväg" },
   wants: { one: "{count} på listan Vill göra", other: "{count} på listan Vill göra" },
   menus: { one: "{count} meny", other: "{count} menyer" },
   evenings: { one: "{count} kväll", other: "{count} kvällar" },
