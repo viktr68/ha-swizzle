@@ -57,7 +57,8 @@ class DrinkView extends LitElement {
     const drink = book.drink(this.drinkId);
     if (!drink) return html`<div class="card"><p class="muted">${t("drinks.gone")}</p></div>`;
     const version = drink.versions.find((one) => one.id === this._version) ?? drink.house;
-    const borrowed = book.borrowed(version);
+    const lead = book.lead(drink, version);
+    const ofDrink = lead?.own === "drink";
     const choice = ready.pick(rememberedBar());
     const found = ready.version(version.id, choice);
     const have = canEdit ? found.bar.id : undefined;
@@ -78,6 +79,18 @@ class DrinkView extends LitElement {
         ? html`<div class="card note"><p>${t("drinks.hiddenNote")}</p>${canEdit ? html`<button class="primary" @click=${() => this.hide(drink, false)}>${t("drinks.show")}</button>` : nothing}</div>`
         : nothing}
       <div class="card">
+        ${lead
+          ? html`<swizzle-photos
+              class="lead"
+              .app=${this.app}
+              .of=${ofDrink ? "drink" : "version"}
+              .idOf=${ofDrink ? drink.id : version.id}
+              .ids=${ofDrink ? drink.photo_ids : version.photo_ids}
+              .borrowed=${lead.borrowed && { id: lead.id, text: this.whose(lead.borrowed, version) }}
+              .large=${true}
+              .can=${canEdit}
+            ></swizzle-photos>`
+          : nothing}
         <div class="name">
           <h2>${drink.name}</h2>
           ${canEdit
@@ -101,8 +114,8 @@ class DrinkView extends LitElement {
               )}
             </div>`
           : nothing}
-        ${canEdit || drink.photo_ids.length
-          ? html`<swizzle-photos .app=${this.app} .of=${"drink"} .idOf=${drink.id} .ids=${drink.photo_ids} .text=${t("photos.addToDrink")} .can=${canEdit}></swizzle-photos>`
+        ${canEdit || drink.photo_ids.some((id) => id !== lead?.id)
+          ? html`<swizzle-photos .app=${this.app} .of=${"drink"} .idOf=${drink.id} .ids=${drink.photo_ids} .above=${lead?.id} .text=${t("photos.addToDrink")} .can=${canEdit}></swizzle-photos>`
           : nothing}
       </div>
 
@@ -123,13 +136,13 @@ class DrinkView extends LitElement {
               : nothing}
           </div>
         </div>
-        ${canEdit || version.photo_ids.length || borrowed
+        ${canEdit || version.photo_ids.some((id) => id !== lead?.id)
           ? html`<swizzle-photos
               .app=${this.app}
               .of=${"version"}
               .idOf=${version.id}
               .ids=${version.photo_ids}
-              .borrowed=${borrowed && { id: borrowed.id, text: this.whose(borrowed, version) }}
+              .above=${lead?.id}
               .text=${t("photos.addToVersion")}
               .can=${canEdit}
             ></swizzle-photos>`
@@ -348,6 +361,10 @@ class DrinkView extends LitElement {
       }
       swizzle-photos {
         margin-top: 12px;
+      }
+      swizzle-photos.lead {
+        display: block;
+        margin: 0 0 12px;
       }
       p {
         margin: 0 0 4px;

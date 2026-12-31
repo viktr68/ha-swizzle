@@ -41,6 +41,8 @@ export interface Borrowed {
   id: string;
   of: Version | null;
 }
+/** The large picture on a drink's page: one of the drink's or the version's own photos, else a borrowed one. */
+export type Lead = { id: string; own: "drink" | "version"; borrowed?: undefined } | { id: string; own?: undefined; borrowed: Borrowed };
 
 export interface Drink {
   id: string;
@@ -144,7 +146,14 @@ export class Cookbook {
   }
   /** The one photo for a drink in a list or a menu: of the drink as a whole, unless another version than the house's is meant. */
   cover(drink: Drink, version: Version = drink.house): string | undefined {
-    return (version === drink.house ? drink.photo_ids[0] : undefined) ?? this.photo(version);
+    return this.lead(drink, version)?.id;
+  }
+  /** `cover` large at the top of the drink's page, and whose photo it is. A borrowed one isn't removed from there. */
+  lead(drink: Drink, version: Version): Lead | undefined {
+    if (version === drink.house && drink.photo_ids.length) return { id: drink.photo_ids[0], own: "drink" };
+    if (version.photo_ids.length) return { id: version.photo_ids[0], own: "version" };
+    const borrowed = this.borrowed(version);
+    return borrowed && { id: borrowed.id, borrowed };
   }
   riffs(id: string): Drink[] {
     return this.drinks.filter((drink) => drink.riff_of === id && !drink.hidden);

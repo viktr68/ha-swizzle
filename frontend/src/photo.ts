@@ -29,7 +29,8 @@ class Photo extends LitElement {
   hass!: Hass;
   photoId = "";
   small = true;
-  /** Where it is wider than high: show the picture whole, and carry its plain backdrop on to the sides. */
+  /** Where it is wider than high: show a studio picture whole, and carry its plain backdrop on to the sides. A photo
+   *  keeps as much of its height as `--swizzle-photo-least` allows, and lies blurred behind itself. */
   sides = false;
   _src = "";
   private _of = "";
@@ -48,6 +49,8 @@ class Photo extends LitElement {
   }
   render() {
     if (!this._src) return nothing;
+    if (this.sides && !isStudio(this.photoId))
+      return html`<span class="behind" style=${`background-image: url("${this._src}")`}></span><img class="most" src=${this._src} alt="" />`;
     const side = (which: string) => html`<span class="side ${which}" style=${`background-image: url("${this._src}")`}></span>`;
     return html`${this.sides ? html`${side("left")}${side("right")}` : nothing}<img class=${this.sides ? "whole" : ""} src=${this._src} alt="" />`;
   }
@@ -73,6 +76,19 @@ class Photo extends LitElement {
       /* Into the backdrop beside it, so that its edge can't be seen. */
       -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
       mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+    img.most {
+      position: relative;
+      width: auto;
+      min-width: min(100%, var(--swizzle-photo-least, 100%));
+      max-width: 100%;
+      margin: 0 auto;
+    }
+    .behind {
+      position: absolute;
+      inset: -32px;
+      background: center / cover;
+      filter: blur(24px);
     }
     /* The picture's outermost strip, drawn out from its middle to beyond the edge. */
     .side {

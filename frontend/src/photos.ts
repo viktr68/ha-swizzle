@@ -47,6 +47,8 @@ class Photos extends LitElement {
     can: { attribute: false },
     text: { attribute: false },
     borrowed: { attribute: false },
+    large: { attribute: false },
+    above: { attribute: false },
     _busy: { state: true },
     _open: { state: true },
   };
@@ -58,8 +60,12 @@ class Photos extends LitElement {
   can = false;
   /** What the button says, where "Add a photo" alone doesn't tell of what. */
   text = "";
-  /** A photo of something else, shown while there is none here, and what to say of it. It isn't deleted from here. */
+  /** A photo of something else, for `large` while there is none here, and what to say of it. It isn't deleted from here. */
   borrowed?: { id: string; text: string };
+  /** Show just the first one, as wide as there is room for. */
+  large = false;
+  /** The one that is shown large somewhere else, and is left out here. */
+  above = "";
   _busy = false;
   /** The photo that is shown large. */
   _open = "";
@@ -67,27 +73,7 @@ class Photos extends LitElement {
   render() {
     const { hass } = this.app;
     return html`
-      <div class="strip">
-        ${this.ids.map(
-          (id, i) => html`<button class="photo" aria-label=${t("photos.open", { n: i + 1, all: this.ids.length })} @click=${() => this.open(id)}>
-            <swizzle-photo .hass=${hass} .photoId=${id}></swizzle-photo>
-          </button>`,
-        )}
-        ${!this.ids.length && this.borrowed
-          ? html`<div class="borrowed">
-              <button class="photo" aria-label=${t("photos.open", { n: 1, all: 1 })} @click=${() => this.open(this.borrowed!.id)}>
-                <swizzle-photo .hass=${hass} .photoId=${this.borrowed.id}></swizzle-photo>
-              </button>
-              <span class="muted">${this.borrowed.text}</span>
-            </div>`
-          : nothing}
-        ${this.can
-          ? html`<label class="button ${this._busy ? "busy" : ""}">
-              <ha-icon icon="mdi:camera-plus-outline"></ha-icon>${this._busy ? t("photos.adding") : this.text || t("photos.add")}
-              <input type="file" accept=${TYPES.join(",")} multiple ?disabled=${this._busy} @change=${this.add} />
-            </label>`
-          : nothing}
-      </div>
+      ${this.large ? this.lead() : this.strip()}
       <dialog aria-label=${t("photos.photo")} @close=${() => (this._open = "")} @click=${(ev: Event) => ev.target === ev.currentTarget && this.close()}>
         ${this._open
           ? html`<swizzle-photo class="large" .hass=${hass} .photoId=${this._open} .small=${false} @click=${this.close}></swizzle-photo>
@@ -98,6 +84,34 @@ class Photos extends LitElement {
           : nothing}
       </dialog>
     `;
+  }
+
+  private lead() {
+    const id = this.ids[0] ?? this.borrowed?.id;
+    return id
+      ? html`<button class="lead" aria-label=${t("photos.open", { n: 1, all: this.ids.length || 1 })} @click=${() => this.open(id)}>
+            <swizzle-photo .hass=${this.app.hass} .photoId=${id} .small=${false} .sides=${true}></swizzle-photo>
+          </button>
+          ${this.ids.length ? nothing : html`<p class="muted">${this.borrowed!.text}</p>`}`
+      : nothing;
+  }
+
+  private strip() {
+    return html`<div class="strip">
+      ${this.ids.map((id, i) =>
+        id === this.above
+          ? nothing
+          : html`<button class="photo" aria-label=${t("photos.open", { n: i + 1, all: this.ids.length })} @click=${() => this.open(id)}>
+              <swizzle-photo .hass=${this.app.hass} .photoId=${id}></swizzle-photo>
+            </button>`,
+      )}
+      ${this.can
+        ? html`<label class="button ${this._busy ? "busy" : ""}">
+            <ha-icon icon="mdi:camera-plus-outline"></ha-icon>${this._busy ? t("photos.adding") : this.text || t("photos.add")}
+            <input type="file" accept=${TYPES.join(",")} multiple ?disabled=${this._busy} @change=${this.add} />
+          </label>`
+        : nothing}
+    </div>`;
   }
 
   private get dialog(): HTMLDialogElement {
@@ -147,14 +161,22 @@ class Photos extends LitElement {
         border: 0;
         border-radius: 8px;
       }
-      .borrowed {
-        display: flex;
-        flex: 1 1 100%;
-        align-items: center;
-        gap: 12px;
+      button.lead {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
       }
-      .borrowed button {
-        flex: none;
+      /* As on the drink card: wide enough for a photo taken upright to keep its glass. */
+      .lead swizzle-photo {
+        height: auto;
+        aspect-ratio: 4 / 3;
+        max-height: 340px;
+        --swizzle-photo-least: 453px; /* so that where it is wider, no more of its height is cut off than here */
+      }
+      p {
+        margin: 6px 0 0;
       }
       swizzle-photo {
         width: 100%;
