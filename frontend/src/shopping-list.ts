@@ -1,9 +1,10 @@
 // Putting things on the household's own shopping list: a to-do list in Home Assistant (SPEC §8a).
-// Swizzle keeps no list of its own.
+// Swizzle keeps no list of its own. And having bought something.
 
 import { api, type Item, type Status } from "./api";
 import type { App } from "./app";
 import { t } from "./i18n/index.ts";
+import { itemName, stock } from "./model";
 
 /** Whether anything can be put on a list: one is picked, and this user may. */
 export const hasList = (app: App) => app.canEdit && app.data.settings.shopping_list !== null;
@@ -29,6 +30,12 @@ export async function addToList(app: App, wanted: Wanted): Promise<void> {
   if (kept) return app.say([done.added.length ? t("shopping.listedMany", { names: done.added.join(", ") }) : "", kept].filter(Boolean).join(". "));
   if (names.length > 1) app.say(t("shopping.listedMany", { names: names.join(", ") }));
   else if (name) app.say(t(done.added.length ? "shopping.listed" : "shopping.listedAlready", { name }));
+}
+
+/** Buying something is recorded by having it again (SPEC §8a). */
+export async function markBought({ hass, catalog, run, say }: App, item: Item): Promise<void> {
+  if (!(await run(api.buyItem(hass, item.id)))) return;
+  say(t("shopping.boughtOne", { name: itemName(item, catalog) }), () => run(api.saveItem(hass, item.id, stock(item))));
 }
 
 /** The button beside Undo, once something is marked as out. With a spare to open there is nothing to buy yet. */

@@ -140,6 +140,9 @@
     "list_failed": {
       "message": "Home Assistant couldn't add to the shopping list. Try again"
     },
+    "bought_changed": {
+      "message": "It has changed since, so this can't be undone. Set it in the Bar instead"
+    },
     "drink_unknown": {
       "message": "There is no drink called {name}"
     },

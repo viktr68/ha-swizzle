@@ -169,6 +169,10 @@ def ingredient(data: Data, ingredient_id: str) -> Record:
     return catalog.INGREDIENTS.get(ingredient_id) or records.get(data["ingredients"], ingredient_id)
 
 
+def is_ingredient(data: Data, ingredient_id: str) -> bool:
+    return ingredient_id in catalog.INGREDIENTS or ingredient_id in data["ingredients"]
+
+
 def line_up(data: Data, ingredient_id: str | None) -> list[str]:
     """An ingredient and everything above it in the tree."""
     line: list[str] = []
@@ -474,6 +478,15 @@ def set_status(data: Data, item_id: str, status: str, today: date) -> Record:
     return save_item(data, values, item_id, None)
 
 
+def buy(data: Data, item_id: str, today: date) -> Record:
+    """It was bought again. Beside a measured bottle that still has some in it, the new one is a spare: what is
+    left in the open one is no more than it was."""
+    item = records.get(data["items"], item_id)
+    if item["status"] != "out" and item["remaining_ml"]:
+        return save_item(data, {"status": "have", "spares": item["spares"] + 1}, item_id, None)
+    return set_status(data, item_id, "have", today)
+
+
 def open_spare(data: Data, item_id: str, today: date) -> Record:
     """The bottle in use is finished; the next one is opened."""
     item = records.get(data["items"], item_id)
@@ -529,6 +542,9 @@ def _replace_item(data: Data, item_id: str, by: str | None) -> None:
         for to in data["tag_links"].values():
             if to["id"] == item_id:
                 to["id"] = by
+        for entry in data["list_entries"].values():
+            entry["item_ids"] = list(dict.fromkeys(by if one == item_id else one for one in entry["item_ids"]))
+            entry["had"] = list(dict.fromkeys(by if one == item_id else one for one in entry["had"]))
     gone = data["items"].pop(item_id)
     in_blind_tests(data, "item_id", item_id, by, {key: gone[key] for key in SAME_THING})
     for pour in data["pours"].values():

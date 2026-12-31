@@ -18,6 +18,12 @@ export default {
   listed: "{name} staat op de boodschappenlijst",
   listedMany: "Op de boodschappenlijst: {names}",
   listedAlready: "{name} stond al op de boodschappenlijst",
+  ticked: "Afgevinkt op je lijst",
+  tickedBack: "Genoteerd als gekocht",
+  tickedNew: "Gekocht, maar nog in geen enkele bar",
+  tickedAdd: "Voeg toe",
+  tickedWhich: "Waar hoort het?",
+  tickedDismiss: "Niet vragen",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Dutch is intentionally the same as the English. */

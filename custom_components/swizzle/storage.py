@@ -11,7 +11,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
-from . import amounts, bars, evenings, fresh, matching, photos, pours
+from . import amounts, bars, bought, evenings, fresh, matching, photos, pours
 from .const import (
     COLLECTIONS,
     SIGNAL_CHANGED,
@@ -32,6 +32,7 @@ def empty_data() -> dict[str, Any]:
     data["favourites"] = {}  # by user: the ids of their drinks
     data["settings"] = {}
     data["tag_links"] = {}  # by the id of one of Home Assistant's tags: what it is on (tags.py)
+    data["list_entries"] = {}  # by id: what Swizzle put on the to-do list, while it is followed (bought.py)
     data["guest_pages"] = {}  # by bar: those that are on (guest.py); never sent, told or exported (SPEC §7b)
     return data
 
@@ -208,6 +209,8 @@ class SwizzleData:
             self._matches = None
         if self.data["tag_links"]:
             tidy(self.data)
+        if self.data["list_entries"]:
+            bought.tidy(self.data, dt_util.utcnow())
         # What was asked for goes with its page, however that ended.
         if self.orders.keep(self.data["guest_pages"]):
             self.async_orders_changed()
@@ -224,7 +227,9 @@ class SwizzleData:
     @callback
     def async_new_day(self) -> None:
         """Nothing was changed, but what is past its best may be another answer now."""
-        if evenings.close(self.data, dt_util.utcnow()):
+        now = dt_util.utcnow()
+        ended, forgot = evenings.close(self.data, now), bought.tidy(self.data, now)
+        if ended or forgot:
             self.async_changed()
         else:
             async_dispatcher_send(self.hass, SIGNAL_CHANGED)

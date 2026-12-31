@@ -36,7 +36,7 @@ export default {
   glass_beer: "Beer and cider",
   glass_soft: "Soft drinks, juice and water",
   shopping: "Shopping list",
-  shoppingHint: "Swizzle keeps no list of its own. Pick a to-do list in Home Assistant, and what runs out can be added to it.",
+  shoppingHint: "Swizzle keeps no list of its own. Pick a to-do list in Home Assistant, and what runs out can be added to it. Tick it off there, and Swizzle marks it as bought.",
   list: "To-do list",
   listNone: "Home Assistant has no to-do list that things can be added to. The Local to-do integration gives you one.",
   listGone: "This list no longer exists in Home Assistant. Pick another one.",

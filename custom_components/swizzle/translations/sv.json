@@ -140,6 +140,9 @@
     "list_failed": {
       "message": "Home Assistant kunde inte lägga till på inköpslistan. Försök igen"
     },
+    "bought_changed": {
+      "message": "Det har ändrats sedan dess, så det går inte att ångra. Ändra det i Bar i stället"
+    },
     "drink_unknown": {
       "message": "Det finns ingen drink som heter {name}"
     },

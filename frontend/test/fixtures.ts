@@ -42,6 +42,7 @@ export const dataWith = (own: Partial<SwizzleData>): SwizzleData => ({
   blind_tests: [],
   favourites: [],
   tag_links: {},
+  bought: [],
   weighing: {},
   fresh: {},
   matches: { bars: {}, drinks: {}, buy_next: [], out: [], batches: {} },

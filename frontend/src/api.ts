@@ -637,6 +637,17 @@ export type Year = { year: number; years: number[] } & (
     }
 );
 
+/** Something that was ticked off on the shopping list (SPEC §8a). One of the three says what about it. */
+export interface Bought {
+  id: string;
+  /** It is back in the bar, and that can be undone. */
+  item_id: string | null;
+  /** One of these was bought, and somebody has to say which. */
+  which: string[];
+  /** This was bought, and there is no item for it. */
+  ingredient_id: string | null;
+}
+
 export interface SwizzleData {
   bars: Bar[];
   items: Item[];
@@ -661,6 +672,8 @@ export interface SwizzleData {
   favourites: string[];
   /** By the id of the tag. */
   tag_links: Record<string, TagLink>;
+  /** The latest first. */
+  bought: Bought[];
   /** By item id. */
   weighing: Record<string, Weighing>;
   /** By item id; those with nothing to say are left out. */
@@ -751,6 +764,8 @@ export const api = {
   addItem: ws<Item, [Partial<ItemFields>]>("item/save", (values) => values),
   saveItem: ws<Item, [string, Partial<ItemFields>]>("item/save", (item_id, values) => ({ ...values, item_id })),
   setStatus: ws<Item, [string, Status]>("item/status", (item_id, status) => ({ item_id, status })),
+  /** Bought again: beside a measured bottle with some left, the new one is a spare. */
+  buyItem: ws<Item, [string]>("item/bought", (item_id) => ({ item_id })),
   /** One tap: opened today, or bought today, whichever its days are counted from. */
   begin: ws<Item, [string]>("item/begin", (item_id) => ({ item_id })),
   openSpare: ws<Item, [string]>("item/open_spare", (item_id) => ({ item_id })),
@@ -822,6 +837,8 @@ export const api = {
   setFavourite: ws<string[], [string, boolean]>("drink/favourite", (drink_id, on) => ({ drink_id, on })),
   setPhotos: ws<null, [PhotosOf, string, string[]]>("photos/set", (of, id_of, photo_ids) => ({ of, id_of, photo_ids })),
   addToList: ws<{ added: string[]; already: string[] }, [{ item_ids?: string[]; ingredient_ids?: string[]; amounts?: Record<string, string> }]>("shopping/add", (wanted) => wanted),
+  undoBought: ws<null, [string]>("shopping/undo", (entry_id) => ({ entry_id })),
+  dismissBought: ws<null, [string]>("shopping/dismiss", (entry_id) => ({ entry_id })),
   saveSettings: ws<null, [Partial<Omit<Settings, "locations" | "glass_ml">> & { guest_remote?: boolean; glass_ml?: Partial<Settings["glass_ml"]> }]>("settings/save", (values) => values),
   savePlaces: ws<Place[], [Partial<Place>[]]>("locations/save", (locations) => ({ locations })),
   users: ws<{ people: (Person & { admin: boolean })[]; read_only_users: string[] }, []>("access/users", () => ({})),

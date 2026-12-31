@@ -20,7 +20,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
-from . import access, bars, can_make, find, mean, pour_logged, pours, recipes, shopping, spoken, strength
+from . import access, bars, bought, can_make, find, mean, pour_logged, pours, recipes, shopping, spoken, strength
 from .const import DOMAIN
 from .messages import SwizzleError
 from .naming import Names
@@ -193,18 +193,23 @@ def set_item_status(call: Call) -> ServiceResponse:
 async def add_to_shopping_list(call: Call) -> ServiceResponse:
     """Put ingredients or bottles on the to-do list picked in Settings."""
     listing = Names(call.data, call.store.hass.config.language)
-    texts = []
+    texts: list[str] = []
+    what: dict[str, Record] = {}
     for said in call.get("items"):
         things = call.things(said)
         # Every one that is written the same way on the list is the same thing to buy.
-        wanted = {shopping.text_for(listing, item_id=one["id"]) for one in things.items([*call.data["bars"], None])}
+        items = things.items([*call.data["bars"], None])
+        wanted = {shopping.text_for(listing, item_id=one["id"]) for one in items}
         if things.only and (len(wanted) != 1 or not things.brand):
-            wanted = {things.brand or shopping.text_for(listing, ingredient_id=things.only)}
+            items, wanted = [], {things.brand or shopping.text_for(listing, ingredient_id=things.only)}
         if len(wanted) != 1:
             named = [call.names.ingredient(one) for one in things.ingredients] or sorted(wanted)
             raise SwizzleError("which_item", name=said, list=call.t.join(named, "or"))
         texts.extend(wanted)
-    return dict(await shopping.async_add(call.store, texts, call.call.context))
+        # A brand that no bar has isn't any bottle of its kind.
+        if items or not things.brand:
+            what[texts[-1]] = bought.what_for(call.data, [one["id"] for one in items], things.only)
+    return dict(await shopping.async_add(call.store, texts, call.call.context, what))
 
 
 # --- Registering them -------------------------------------------------------------

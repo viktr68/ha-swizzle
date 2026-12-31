@@ -37,7 +37,7 @@ export default {
   glass_beer: "Cerveza y sidra",
   glass_soft: "Refrescos, jugos y agua",
   shopping: "Lista de compras",
-  shoppingHint: "Swizzle no lleva una lista propia. Elige una lista de tareas pendientes de Home Assistant y podrás agregarle lo que se agote.",
+  shoppingHint: "Swizzle no lleva una lista propia. Elige una lista de tareas pendientes de Home Assistant y podrás agregarle lo que se agote. Márcalo ahí y Swizzle lo dará por comprado.",
   list: "Lista de tareas pendientes",
   listNone: "Home Assistant no tiene ninguna lista de tareas pendientes a la que se pueda agregar algo. La integración Tareas locales te da una.",
   listGone: "Esta lista ya no existe en Home Assistant. Elige otra.",

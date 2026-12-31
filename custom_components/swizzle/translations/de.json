@@ -140,6 +140,9 @@
     "list_failed": {
       "message": "Home Assistant konnte nichts auf die Einkaufsliste setzen. Versuche es erneut"
     },
+    "bought_changed": {
+      "message": "Das wurde seitdem geändert und lässt sich nicht mehr rückgängig machen. Ändere es unter Bar"
+    },
     "drink_unknown": {
       "message": "Es gibt keinen Drink namens {name}"
     },

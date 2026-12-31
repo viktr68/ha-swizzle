@@ -140,6 +140,9 @@
     "list_failed": {
       "message": "Home Assistant n'a pas pu faire l'ajout à la liste de courses. Réessayez"
     },
+    "bought_changed": {
+      "message": "Cela a changé depuis, l'annulation n'est plus possible. Modifiez-le dans Bar"
+    },
     "drink_unknown": {
       "message": "Aucun cocktail ne s'appelle {name}"
     },

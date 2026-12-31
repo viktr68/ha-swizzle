@@ -21,6 +21,7 @@ from . import (
     batches,
     blinds,
     bottling,
+    bought,
     catalog,
     collected,
     evenings,
@@ -154,6 +155,8 @@ async def ws_data(hass: HomeAssistant, connection: Connection, msg: Msg) -> None
             # Everybody has their own, and sees no one else's.
             "favourites": data["favourites"].get(viewer.id, []),
             "tag_links": data["tag_links"],
+            # What came of what was ticked off on the shopping list (SPEC §8a).
+            "bought": bought.for_panel(data),
             # Worked out from the rest, so it is never older or newer than that.
             "matches": store.matches,
             "weighing": store.weighing,
@@ -365,6 +368,17 @@ def ws_item_status(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
 
 
 @websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/item/bought", vol.Required("item_id"): ID}
+)
+@callback
+@access.shared
+@_changes
+def ws_item_bought(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """One tap in Shopping, as when it is ticked off on the list (SPEC §8a)."""
+    return bars.buy(store.data, msg["item_id"], dt_util.now().date())
+
+
+@websocket_api.websocket_command(
     {vol.Required("type"): f"{DOMAIN}/item/open_spare", vol.Required("item_id"): ID}
 )
 @callback
@@ -457,7 +471,7 @@ def ws_item_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None
 @websocket_api.async_response
 @access.shared
 async def ws_shopping_add(hass: HomeAssistant, connection: Connection, msg: Msg) -> None:
-    """Put things on the to-do list picked in Settings (SPEC §8a). Swizzle keeps nothing of it."""
+    """Put things on the to-do list picked in Settings (SPEC §8a), and follow what becomes of them there."""
     if (store := _store(hass)) is None:
         send_error(connection, msg["id"], "not_loaded", "not_loaded")
         return
@@ -467,6 +481,24 @@ async def ws_shopping_add(hass: HomeAssistant, connection: Connection, msg: Msg)
         send_error(connection, msg["id"], err.key, err.key, **err.placeholders)
         return
     connection.send_result(msg["id"], done)
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/shopping/undo", vol.Required("entry_id"): ID})
+@callback
+@access.shared
+@_changes
+def ws_shopping_undo(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """What was ticked off on the list wasn't bought after all."""
+    bought.undo(store.data, msg["entry_id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/shopping/dismiss", vol.Required("entry_id"): ID})
+@callback
+@access.shared
+@_changes
+def ws_shopping_dismiss(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """Don't ask any more about something that was ticked off."""
+    bought.dismiss(store.data, msg["entry_id"])
 
 
 # --- The user's own ingredients, and places --------------------------------
@@ -1326,6 +1358,7 @@ COMMANDS = (
     ws_bar_delete,
     ws_item_save,
     ws_item_status,
+    ws_item_bought,
     ws_item_open_spare,
     ws_item_begin,
     ws_item_move,
@@ -1333,6 +1366,8 @@ COMMANDS = (
     ws_scale_read,
     ws_item_delete,
     ws_shopping_add,
+    ws_shopping_undo,
+    ws_shopping_dismiss,
     ws_ingredient_save,
     ws_ingredient_delete,
     ws_locations_save,

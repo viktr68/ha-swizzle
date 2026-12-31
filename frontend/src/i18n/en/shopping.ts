@@ -17,4 +17,10 @@ export default {
   listed: "{name} is on the shopping list",
   listedMany: "On the shopping list: {names}",
   listedAlready: "{name} was already on the shopping list",
+  ticked: "Ticked off on your list",
+  tickedBack: "Marked as bought",
+  tickedNew: "Bought, but not in a bar yet",
+  tickedAdd: "Add it",
+  tickedWhich: "Where does it go?",
+  tickedDismiss: "Don't ask",
 };

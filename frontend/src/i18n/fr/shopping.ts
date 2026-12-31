@@ -18,6 +18,12 @@ export default {
   listed: "{name} est sur la liste de courses",
   listedMany: "Sur la liste de courses : {names}",
   listedAlready: "{name} était déjà sur la liste de courses",
+  ticked: "Coché sur votre liste",
+  tickedBack: "Noté comme acheté",
+  tickedNew: "Acheté, mais dans aucun bar pour l'instant",
+  tickedAdd: "Ajouter",
+  tickedWhich: "Où le ranger ?",
+  tickedDismiss: "Ne pas demander",
 } satisfies Translated<typeof en>;
 
 /** Keys whose French is intentionally the same as the English. */

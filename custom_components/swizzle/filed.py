@@ -345,7 +345,7 @@ SETTINGS = vol.Schema(
 )
 PEOPLE = vol.Schema({ID: _named})
 # What stays out of a file, and stays as it is when one is imported.
-OF_THIS_HOME = ("guest_pages", "tag_links")
+OF_THIS_HOME = ("guest_pages", "tag_links", "list_entries")
 
 
 # --- Reading one -----------------------------------------------------------------
@@ -404,8 +404,8 @@ def backup(raw: Record) -> tuple[Data, dict[str, str]]:
     given = raw.get("data")
     if not isinstance(given, dict):
         raise SwizzleError("import_damaged")
-    # A guest page has no business in a file, whoever wrote it there (SPEC §7b), nor have tags: they are
-    # those of another Home Assistant.
+    # A guest page has no business in a file, whoever wrote it there (SPEC §7b), nor have tags and
+    # the entries on a to-do list: they are those of another Home Assistant.
     old = {name: given[name] for name in empty_data() if name in given and name not in OF_THIS_HOME}
     if any(not isinstance(part, dict) for part in old.values()):
         raise SwizzleError("import_damaged")
