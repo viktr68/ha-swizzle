@@ -194,7 +194,7 @@ test("a welcome drink is an occasion, not a family: it has both, and a filter of
   for (const name of ["Bellini", "Glögg", "Virgin Bellini", "Door Opener"]) assert.ok(welcome.includes(name), name);
   assert.ok(!welcome.includes("Negroni") && !welcome.includes("Jägerbomb"));
   assert.deepEqual(b.drink("bellini")!.families, ["spritz"]);
-  assert.deepEqual(hits(b.search("", { occasion: "welcome", family: "non_alcoholic" })), ["Alcohol-free Glögg", "Fruit Punch", "Virgin Bellini", "Virgin Hugo"]);
+  assert.deepEqual(hits(b.search("", { occasion: "welcome", family: "non_alcoholic" })), ["Fruit Punch", "Virgin Bellini", "Virgin Glögg", "Virgin Hugo"]);
   assert.deepEqual(hits(b.search("", { occasion: "welcome", family: "shot" })), []);
   // Every occasion is a filter that finds something, and none finds everything.
   for (const one of b.lists.occasions) {

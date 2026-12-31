@@ -1471,7 +1471,7 @@
        {"ingredient_id": "strawberry", "amount": 8, "unit": "piece", "optional": true},
        {"ingredient_id": "mint", "amount": 4, "unit": "sprig", "optional": true}]}
   ]},
-  {"id": "virgin_glogg", "families": ["non_alcoholic", "hot"], "occasions": ["welcome", "winter"], "origins": ["SE"], "aliases": ["Chaufförsglögg", "Barnglögg", "Virgin Glögg"], "riff_of": "glogg", "versions": [
+  {"id": "virgin_glogg", "families": ["non_alcoholic", "hot"], "occasions": ["welcome", "winter"], "origins": ["SE"], "aliases": ["Chaufförsglögg", "Barnglögg", "Alcohol-free Glögg"], "riff_of": "glogg", "versions": [
     {"id": "virgin_glogg.classic", "name": "classic", "source": "common", "method": "heat", "glass": "heatproof", "ice": "none", "serves": 6,
      "lines": [
        {"ingredient_id": "blackcurrant_juice", "amount": 500, "unit": "ml"},
