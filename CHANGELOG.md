@@ -28,7 +28,7 @@ The first public release. Not published yet.
 - Shopping: what has run out, and which purchase would open up the most drinks.
 - Want to make: a list for the household of drinks to try, or a beer or wine by name. Swizzle marks a drink there when you can make it, and sends the event `swizzle_want_ready`.
 - Famous shots: 15 of them, layered, dropped into a glass, or served with a beer, a brine or salt and lime beside them.
-- Welcome drinks: 32 drinks are marked as one, with a filter for them in Tonight and Drinks. Mark your own drinks the same way.
+- Occasions: drinks are marked as welcome drinks, for before or after dinner, for brunch, for summer or for Christmas, with a filter in Tonight and Drinks. Mark your own drinks the same way. Guests who tap Help me choose on the guest page can ask for a welcome drink, or for something before or after dinner.
 - Drinks for many: a punch for a bowl, and glögg and mulled wine heated in a pot, with the amounts for the whole batch and how many it serves.
 - Sensors for drinks ready to make, drinks one purchase away, what is running low and what is out.
 - The Log: tap Made it on a drink or while you make it, or log a beer or a glass of wine from Tonight. Each one can have stars with halves from everyone at home, a note, who it was for, and photos. Correct or delete it, and what it took from the bar is put back.

@@ -26,6 +26,8 @@ export default {
   kind_creamy: "Iets romigs",
   kind_hot: "Iets warms",
   kind_welcome: "Een welkomstdrankje",
+  kind_before_dinner: "Iets vóór het eten",
+  kind_after_dinner: "Iets na het eten",
   kind_beer: "Een biertje",
   kind_wine: "Een glas wijn",
   kind_soft: "Een frisdrank",

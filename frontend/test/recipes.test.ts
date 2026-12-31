@@ -195,6 +195,12 @@ test("a welcome drink is an occasion, not a family: it has both, and a filter of
   assert.deepEqual(b.drink("bellini")!.families, ["spritz"]);
   assert.deepEqual(hits(b.search("", { occasion: "welcome", family: "non_alcoholic" })), ["Alcohol-free Glögg", "Fruit Punch", "Virgin Bellini", "Virgin Hugo"]);
   assert.deepEqual(hits(b.search("", { occasion: "welcome", family: "shot" })), []);
+  // Every occasion is a filter that finds something, and none finds everything.
+  for (const one of b.lists.occasions) {
+    const found = hits(b.search("", { occasion: one })).length;
+    assert.ok(found >= 5 && found < 50, `${one}: ${found}`);
+  }
+  assert.ok(hits(b.search("", { occasion: "brunch", family: "non_alcoholic" })).includes("Virgin Mary"));
   // A drink stored before occasions has none.
   const old = book({ drinks: [{ id: "old", name: "Old", aliases: [], families: [], riff_of: null } as never], versions: [mine("negroni", { drink_id: "old", based_on: null })] });
   assert.deepEqual(old.drink("old")!.occasions, []);

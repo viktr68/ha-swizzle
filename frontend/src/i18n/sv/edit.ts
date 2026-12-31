@@ -9,7 +9,7 @@ export default {
   name: "Namn",
   aliases: "Andra namn, med komma emellan",
   families: "Sorts drink",
-  occasions: "Serveras som",
+  occasions: "När den serveras",
   riffOf: "En variant på",
   versionName: "Versionens namn",
   versionHint: "t.ex. Mindre söt",

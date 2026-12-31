@@ -37,6 +37,7 @@ test("each question narrows the menu, and any can be skipped", () => {
   assert.deepEqual(ids(choose(MENU, { kind: "sour", alcohol: "with" }).list), ["sour"]);
   assert.deepEqual(ids(choose(MENU, { strength: "full" }).list), ["stirred", "whisky"]);
   assert.deepEqual(ids(choose(MENU, { kind: "welcome" }).list), ["spritz"]);
+  assert.deepEqual(ids(choose([...MENU, thing("late", { occasions: ["after_dinner"] })], { kind: "after_dinner" }).list), ["late"]);
   assert.deepEqual(ids(choose(MENU, { kind: "beer" }).list), ["beer"]);
   assert.deepEqual(ids(choose(MENU, { kind: "soft" }).list), ["virgin"]);
   assert.equal(choose(MENU, {}).list.length, 3);
@@ -91,6 +92,11 @@ test("every family can be asked for, but for those that say how or how much", ()
   const kinds = (family: string) => offered([thing("x", { families: [family] })]).kinds;
   const without = builtin.lists.families.filter((family) => !kinds(family).length);
   assert.deepEqual(without.sort(), ["non_alcoholic", "shot"]);
+});
+
+test("a guest can ask for a welcome drink, and for before and after dinner; the other occasions are the host's", () => {
+  const asked = builtin.lists.occasions.filter((one) => offered([thing("x", { occasions: [one] })]).kinds.length);
+  assert.deepEqual(asked, ["welcome", "before_dinner", "after_dinner"]);
 });
 
 test("strength and facts, as a guest reads them", () => {

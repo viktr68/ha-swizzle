@@ -2,4 +2,9 @@
 
 export default {
   welcome: "Welcome drinks",
+  before_dinner: "Before dinner",
+  after_dinner: "After dinner",
+  brunch: "Brunch",
+  summer: "Summer",
+  christmas: "Christmas",
 };

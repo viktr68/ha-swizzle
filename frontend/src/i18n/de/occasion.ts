@@ -3,7 +3,12 @@ import type { Translated } from "../types.ts";
 
 export default {
   welcome: "Willkommensdrinks",
+  before_dinner: "Vor dem Essen",
+  after_dinner: "Nach dem Essen",
+  brunch: "Brunch",
+  summer: "Sommer",
+  christmas: "Weihnachten",
 } satisfies Translated<typeof en>;
 
 /** Keys whose German is intentionally the same as the English. */
-export const same: string[] = [];
+export const same: string[] = ["brunch"];

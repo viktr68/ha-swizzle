@@ -151,7 +151,7 @@ export interface DrinkFields {
   name: string;
   aliases: string[];
   families: string[];
-  /** When it is served: "welcome" (SPEC §4). Not a family. */
+  /** When it is served: "welcome", "brunch"… (SPEC §4). Not a family. */
   occasions: string[];
   riff_of: string | null;
 }

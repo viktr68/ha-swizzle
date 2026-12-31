@@ -26,6 +26,8 @@ export default {
   kind_creamy: "Etwas Cremiges",
   kind_hot: "Etwas Heißes",
   kind_welcome: "Ein Willkommensdrink",
+  kind_before_dinner: "Etwas vor dem Essen",
+  kind_after_dinner: "Etwas nach dem Essen",
   kind_beer: "Ein Bier",
   kind_wine: "Ein Glas Wein",
   kind_soft: "Ein Softdrink",
