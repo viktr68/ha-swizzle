@@ -711,6 +711,7 @@ A household setting: **ml, cl or oz**, defaulting from HA's unit system (metric 
 - Between ml and cl nothing is rounded, since both are on the same measures. Nothing is ever rounded down to nothing.
 - With several servings, the amount is multiplied first and rounded after.
 - The Make screen has a switch for the moment, for following a recipe with the other kind of measure.
+- **The recipe form** (added 2026-12-31) opens in the household's unit, whatever the recipe was written in, with the same switch above the ingredients for all lines at once. Picking ml, cl or oz on one line converts that line; a number just typed stays as typed, since then it is the unit that is being put right. A line whose amount isn't typed over is saved as it was written, with its own unit, and is always converted from that. So a new version with another garnish doesn't change 20 ml to ¾ oz (22.5 ml), and switching back and forth changes nothing.
 - **Weights** (§6a) have a setting of their own: **grams or ounces**, also defaulting from HA's unit system. They are stored in grams. An ounce on a scale is a weight (28.35 g), not the fluid ounce of a recipe, so wherever a weight is shown or typed in ounces it says "oz (weight)".
 
 ---

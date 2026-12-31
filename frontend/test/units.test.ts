@@ -3,7 +3,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import type { Measure } from "../src/api.ts";
 import { setLanguageCode } from "../src/i18n/index.ts";
-import { parseAmount, roughMl, sameAmount, showNumber, shown } from "../src/units.ts";
+import { converted, entered, entry, parseAmount, roughMl, sameAmount, showNumber, shown, withUnit } from "../src/units.ts";
 import "./fixtures.ts";
 
 beforeEach(() => void setLanguageCode("en"));
@@ -80,4 +80,35 @@ test("what is typed as an amount", () => {
 
 test("a rough volume counts liquids only", () => {
   assert.deepEqual([roughMl({ amount: 2, unit: "oz" }), roughMl({ amount: 3, unit: "slice" }), roughMl({ amount: null, unit: "top_up" })], [60, 0, 60]);
+});
+
+test("a recipe form opens in the household's unit, and saves what isn't typed over as it was written", () => {
+  const line = entry({ amount: 20, unit: "ml" }, "oz");
+  assert.deepEqual([line.text, line.unit], ["¾", "oz"]);
+  assert.deepEqual(entered(line), { amount: 20, unit: "ml" });
+  const back = entry({ amount: 0.75, unit: "oz" }, "ml");
+  assert.deepEqual([parseAmount(back.text), back.unit], [22.5, "ml"]);
+  // Back and forth ends where it began.
+  assert.equal(converted(converted(line, "cl"), "ml").text, "20");
+  assert.deepEqual(entered(converted(converted(line, "cl"), "ml")), { amount: 20, unit: "ml" });
+  // Not measured: as it is.
+  assert.deepEqual(entered(entry({ amount: 2, unit: "dash" }, "oz")), { amount: 2, unit: "dash" });
+  assert.equal(entry({ amount: 2, unit: "dash" }, "oz").text, "2");
+  assert.deepEqual(entered(entry({ amount: null, unit: "top_up" }, "oz")), { amount: null, unit: "top_up" });
+});
+
+test("another unit converts a line, but not a number just typed", () => {
+  const line = withUnit(entry({ amount: 60, unit: "ml" }, "ml"), "oz");
+  assert.deepEqual([line.text, line.unit], ["2", "oz"]);
+  const typed = withUnit({ text: "1.5", unit: "ml" }, "oz");
+  assert.deepEqual(entered(typed), { amount: 1.5, unit: "oz" });
+  // The switch for the whole recipe does convert it.
+  assert.equal(parseAmount(converted(typed, "ml").text), 45);
+  // Nothing typed yet, or nothing that can be read: only the unit changes.
+  assert.deepEqual(converted({ text: "", unit: "ml" }, "oz"), { text: "", unit: "oz" });
+  assert.deepEqual(converted({ text: "1/", unit: "ml" }, "oz"), { text: "1/", unit: "oz" });
+  // To and from what isn't measured, the number stays.
+  assert.deepEqual(entered(withUnit(entry({ amount: 2, unit: "dash" }, "ml"), "ml")), { amount: 2, unit: "ml" });
+  assert.deepEqual(entered(withUnit(line, "dash")), { amount: 2, unit: "dash" });
+  assert.deepEqual(entered(withUnit(line, "top_up")), { amount: null, unit: "top_up" });
 });

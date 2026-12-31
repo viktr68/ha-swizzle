@@ -3,7 +3,7 @@
 
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { repeat } from "lit/directives/repeat.js";
-import { api, type DrinkFields, type Line, type Pour, type VersionFields } from "./api";
+import { api, MEASURES, type DrinkFields, type Line, type Measure, type Pour, type VersionFields } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import { openVersion } from "./drink-parts";
@@ -15,7 +15,7 @@ import { leavePage, replacePage, toPath } from "./nav";
 import { glassOptions } from "./recipe-parts";
 import { differences, lineName, OTHER, type Drink, type Version } from "./recipes";
 import { recipeStyles, shared } from "./styles";
-import { hasAmount, parseAmount, showNumber } from "./units";
+import { converted, entered, entry, hasAmount, parseAmount, withUnit, type Entry } from "./units";
 
 /** add: a new drink. tweak: a new version from the one given. version: change it. edit: the drink's own fields.
  * change: what was done differently one time, for a pour. keep: that as a new version. */
@@ -24,10 +24,9 @@ type Mode = (typeof MODES)[number];
 export const isForm = (page: string | undefined): page is Mode => MODES.includes(page as Mode);
 
 type Part = "lines" | "garnish";
-interface Draft extends Line {
+/** The unit is the one shown; the one to save can be another (`entered`). */
+interface Draft extends Omit<Line, "amount" | "unit">, Entry {
   key: number;
-  /** The amount as typed. */
-  text: string;
   /** Everything else about the line is shown. */
   open: boolean;
 }
@@ -42,6 +41,7 @@ class RecipeForm extends LitElement {
     _garnish: { state: true },
     _fields: { state: true },
     _drink: { state: true },
+    _measure: { state: true },
     _pick: { state: true },
     _query: { state: true },
     _own: { state: true },
@@ -54,6 +54,8 @@ class RecipeForm extends LitElement {
   _garnish: Draft[] = [];
   _fields!: Omit<VersionFields, Part>;
   _drink!: DrinkFields;
+  /** What the lines are shown in. For the moment: it isn't saved. */
+  _measure!: Measure;
   /** Which list the search for an ingredient is open in, and the line it is for when one is swapped. */
   _pick?: { part: Part; key?: number };
   _query = "";
@@ -76,7 +78,8 @@ class RecipeForm extends LitElement {
     if (!changed.has("mode") && !changed.has("recordId")) return;
     const { version, drink, pour } = this;
     const made = pour?.changes ?? version;
-    const draft = (line: Line): Draft => ({ ...line, key: nextKey++, text: line.amount === null ? "" : showNumber(line.amount, line.unit), open: false });
+    this._measure = this.app.data.settings.units;
+    const draft = ({ amount, unit, ...rest }: Line): Draft => ({ ...rest, ...entry({ amount, unit }, this._measure), key: nextKey++, open: false });
     this._lines = (made?.lines ?? []).map(draft);
     this._garnish = (made?.garnish ?? []).map(draft);
     this._fields = {
@@ -168,7 +171,12 @@ class RecipeForm extends LitElement {
     const changes = this.changes();
     return html`
       <div class="card">
-        <h3>${t("recipe.ingredients")}</h3>
+        <div class="top">
+          <h3>${t("recipe.ingredients")}</h3>
+          <div class="choices" role="group" aria-label=${t("recipe.measure")}>
+            ${MEASURES.map((unit) => html`<button type="button" aria-pressed=${unit === this._measure} @click=${() => this.measureIn(unit)}>${unit}</button>`)}
+          </div>
+        </div>
         ${this.rows("lines", this._lines)}
         <h3 class="next">${t("recipe.garnish")}</h3>
         ${this.rows("garnish", this._garnish)}
@@ -197,14 +205,14 @@ class RecipeForm extends LitElement {
 
   /** What differs so far from the version it starts from. */
   private changes(): string[] | undefined {
-    const { book, data } = this.app;
+    const { book } = this.app;
     const base = this.mode === "tweak" || this.pour ? this.version : book.version(this.version?.based_on ?? null);
-    return base && differences(base, { ...base, ...this.values() }, book, data.settings.units);
+    return base && differences(base, { ...base, ...this.values() }, book, this._measure);
   }
 
-  /** The version as it stands. An amount that can't be read yet counts as none. */
+  /** The version as it stands. */
   private values(): VersionFields {
-    const line = ({ key: _key, text, open: _open, ...rest }: Draft): Line => ({ ...rest, amount: hasAmount(rest.unit) ? (parseAmount(text) ?? null) : null, note: rest.note?.trim() || null });
+    const line = ({ key: _key, open: _open, text, unit, written, ...rest }: Draft): Line => ({ ...rest, ...entered({ text, unit, written }), note: rest.note?.trim() || null });
     return { ...this._fields, glass_text: this._fields.glass === OTHER ? this._fields.glass_text : null, lines: this._lines.map(line), garnish: this._garnish.map(line) };
   }
 
@@ -221,6 +229,15 @@ class RecipeForm extends LitElement {
     this.set(part, this.list(part).map((line) => (line.key === key ? { ...line, ...change } : line)));
   }
 
+  /** All the lines in another measure. */
+  private measureIn(measure: Measure) {
+    // `written` is named, since an entry without one has to clear it.
+    const line = (one: Draft): Draft => ({ ...one, written: undefined, ...converted(one, measure) });
+    this._measure = measure;
+    this._lines = this._lines.map(line);
+    this._garnish = this._garnish.map(line);
+  }
+
   private rows(part: Part, lines: Draft[]) {
     return html`${repeat(lines, (line) => line.key, (line, i) => this.row(part, line, i))}
       ${this._pick?.part === part && this._pick.key === undefined
@@ -234,6 +251,7 @@ class RecipeForm extends LitElement {
     const change = (values: Partial<Draft>) => this.change(part, line.key, values);
     // Bottles that this line could name: what it is, or anything below that in the tree.
     const bottles = data.items.filter((item) => item.id === line.item_id || catalog.line(item.ingredient_id).some((one) => one.id === line.ingredient_id));
+    // The unit is set with .selected: the attribute no longer counts once one was picked by hand, and the switch changes it too.
     return html`<div class="line">
       <div class="first">
         <button type="button" class="swap" aria-label=${t("edit.swap", { name })} @click=${() => this.openPicker({ part, key: line.key })}>${name}<ha-icon icon="mdi:swap-horizontal"></ha-icon></button>
@@ -247,11 +265,11 @@ class RecipeForm extends LitElement {
               @input=${(ev: Event) => {
                 const input = ev.target as HTMLInputElement;
                 input.setCustomValidity(!input.value.trim() || parseAmount(input.value) !== undefined ? "" : t("edit.badAmount"));
-                change({ text: input.value });
+                change({ text: input.value, written: undefined });
               }} />`
           : nothing}
-        <select aria-label=${`${t("edit.unit")}: ${name}`} @change=${(ev: Event) => change({ unit: (ev.target as HTMLSelectElement).value })}>
-          ${book.lists.units.map((unit) => html`<option value=${unit} ?selected=${unit === line.unit}>${t(`unitName.${unit}` as Key)}</option>`)}
+        <select aria-label=${`${t("edit.unit")}: ${name}`} @change=${(ev: Event) => change({ written: undefined, ...withUnit(line, (ev.target as HTMLSelectElement).value) })}>
+          ${book.lists.units.map((unit) => html`<option value=${unit} .selected=${unit === line.unit}>${t(`unitName.${unit}` as Key)}</option>`)}
         </select>
       </div>
       ${line.open
@@ -340,8 +358,8 @@ class RecipeForm extends LitElement {
       return;
     }
     const garnish = part === "garnish";
-    const unit = one.kind === "bitters" ? "dash" : one.kind === "fresh" ? (garnish ? "slice" : "piece") : one.kind === "pantry" ? "piece" : this.app.data.settings.units;
-    const line: Draft = { ingredient_id: one.id, amount: null, unit, how: null, optional: garnish, item_id: null, note: null, key: nextKey++, text: garnish ? "1" : "", open: false };
+    const unit = one.kind === "bitters" ? "dash" : one.kind === "fresh" ? (garnish ? "slice" : "piece") : one.kind === "pantry" ? "piece" : this._measure;
+    const line: Draft = { ingredient_id: one.id, unit, how: null, optional: garnish, item_id: null, note: null, key: nextKey++, text: garnish ? "1" : "", open: false };
     this.set(part, [...this.list(part), line]);
     void this.updateComplete.then(() => {
       const inputs = this.renderRoot.querySelectorAll<HTMLInputElement>("input.amount");
@@ -408,6 +426,16 @@ class RecipeForm extends LitElement {
       }
       .families {
         margin-top: 6px;
+      }
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .top h3 {
+        margin: 0;
       }
       .next {
         margin-top: 20px;

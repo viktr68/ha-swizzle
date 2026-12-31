@@ -17,7 +17,7 @@ The first public release. Not published yet.
 - Make: a recipe in large type, for 1 to 8 times the recipe, in ml, cl or oz.
 - You need: every recipe names the tools it takes, such as a shaker, a strainer, a muddler or a citrus press, on the drink's page and in Make. They are worked out from the recipe, so your own versions get them too.
 - 36 glasses, one for each drink and each style of beer and wine: each with a picture. Change it for a style or for one bottle.
-- A setting for ml, cl or oz.
+- A setting for ml, cl or oz. The form for a recipe opens in that unit too, whatever the recipe was written in, with a switch that converts all its lines.
 - An ingredient that a recipe uses can't be deleted.
 - Soft drinks and bottled water start out as served as they are, like beer and wine, and so does what you add under one of them.
 - Tonight: what you can make at the bar you stand at, what you can make if you fetch a bottle from another bar, and what is one purchase away. Beer, wine, and soft drinks and water have groups of their own. Filter by kind, occasion, spirit and strength, or let it surprise you.

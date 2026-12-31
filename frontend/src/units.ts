@@ -34,6 +34,37 @@ export function shown({ amount, unit }: Amount, to: Measure, times = 1): Amount 
   return { amount: clean((Math.max(1, Math.round(clean(ml / step))) * step) / ML[to]), unit: to };
 }
 
+// --- An amount in a form (SPEC §9) ---
+
+/** An amount being edited, as it stands in the form. */
+export interface Entry {
+  text: string;
+  unit: string;
+  /** What the text was converted from, and what is saved. None once a number is typed: then the text is the amount. */
+  written?: Amount;
+}
+
+/** The amount to save. One that can't be read yet counts as none. */
+export const entered = ({ text, unit, written }: Entry): Amount =>
+  !hasAmount(unit) ? { amount: null, unit } : (written ?? { amount: parseAmount(text) ?? null, unit });
+
+/** The same amount in another measure. What isn't measured, such as dashes, stays as it is. */
+export function converted(entry: Entry, to: Measure): Entry {
+  if (!isMeasure(entry.unit)) return entry;
+  const written = entered(entry);
+  if (written.amount === null) return { text: entry.text, unit: to };
+  const { amount, unit } = shown(written, to);
+  return { text: showNumber(amount!, unit), unit, written };
+}
+
+/** A line of a recipe as the form opens with it. */
+export const entry = ({ amount, unit }: Amount, to: Measure): Entry =>
+  converted({ text: amount === null ? "" : showNumber(amount, unit), unit, written: { amount, unit } }, to);
+
+/** Another unit picked for one line. A number just typed stays: then it is the unit that is put right. */
+export const withUnit = (one: Entry, unit: string): Entry =>
+  one.written && isMeasure(one.unit) && isMeasure(unit) ? converted(one, unit) : { text: one.text, unit };
+
 /** Roughly how many ml an amount is, for the estimated strength. Dry and solid things have none. */
 const ROUGHLY: Record<string, number> = { ...ML, dash: 1, drop: 0.05, barspoon: 5, tsp: 5, tbsp: 15, rinse: 2, top_up: 60 };
 export const roughMl = ({ amount, unit }: Amount): number => (hasAmount(unit) ? (amount ?? 0) : 1) * (ROUGHLY[unit] ?? 0);
