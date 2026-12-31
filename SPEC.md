@@ -1,7 +1,7 @@
 # Swizzle — spec
 
 **Swizzle: home bar, recipes and drink log for Home Assistant.**
-Status: v0.1 draft, 2026-12-29. Owner: viktr68. Phases 0 to 9 (§13), the skeleton, the Bar, the Drinks, matching, the log with amounts, Home Assistant (shopping list, actions, Assist, dashboard cards), freshness, swaps, read-only users and export and import, and menus, evenings, the guest page, print, More like this and all of Vitola's languages, guests' orders, blind tastings and the link to Vitola's guest page, stats, your taste, your year and labels, and the Ingredients page with pictures (§4c, §7), are built and not yet reviewed. Nothing is released; how to is in `docs/RELEASING.md`. No questions are open: the name and nine others in §12 were settled on 2026-12-29, and several bars in one home (Q11), weighing bottles (Q12), the guest page (Q6, changed), beer and wine served as they are (Q13, changing Q4), nine ideas from Vitola (Q14), glasses (Q15), every language Vitola has by 1.0 (Q9, firmed up) soft drinks and water served as they are (Q13, widened) and pictures of the ingredients with a page for them (Q16) on 2026-12-30. This file is still the thing to mark up.
+Status: v0.1 draft, 2026-12-29. Owner: viktr68. Phases 0 to 9 (§13), the skeleton, the Bar, the Drinks, matching, the log with amounts, Home Assistant (shopping list, actions, Assist, dashboard cards), freshness, swaps, read-only users and export and import, and menus, evenings, the guest page, print, More like this and all of Vitola's languages, guests' orders, blind tastings and the link to Vitola's guest page, stats, your taste, your year and labels, and the Ingredients page with pictures (§4c, §7), are built and not yet reviewed. Phase 10, the evening in Home Assistant (§8d), and Phase 11, batches (§7d), are written and not built. Nothing is released; how to is in `docs/RELEASING.md`. No questions are open: the name and nine others in §12 were settled on 2026-12-29, and several bars in one home (Q11), weighing bottles (Q12), the guest page (Q6, changed), beer and wine served as they are (Q13, changing Q4), nine ideas from Vitola (Q14), glasses (Q15), every language Vitola has by 1.0 (Q9, firmed up) soft drinks and water served as they are (Q13, widened) and pictures of the ingredients with a page for them (Q16) on 2026-12-30. This file is still the thing to mark up.
 
 ---
 
@@ -64,7 +64,8 @@ Same shape as Vitola, in its own repository.
 | Guest page | One page for each bar outside HA's login, each behind a random link that ends (§7b) | Off until a user starts it. The only thing Swizzle serves without a login, apart from the panel's own code files. Guests only look, unless the host lets them ask for a drink or score a blind test. |
 | Actions | `swizzle.what_can_i_make`, `swizzle.get_recipe`, `swizzle.log_pour`, `swizzle.set_item_status`, `swizzle.add_to_shopping_list` — all return response data (§8c) | So automations, scripts and voice can drive it. `suggest` and `add_item` were planned too and wait for a use: `what_can_i_make` already puts the best first, and nothing in §8b adds a new item by name. |
 | Assist | Intents (§8b), also offered to LLM agents as `swizzle__*` tools | The sentences are files the user copies, in `docs/assist/`: Home Assistant has no way for a custom integration to bring its own. |
-| Entities | §8 | |
+| Entities | §8; for each bar §8d (planned) | |
+| Triggers and conditions | `trigger.py` and `condition.py`, §8d (planned) | Swizzle's own, picked by name in the automation editor. |
 | Frontend | TypeScript + Lit, one JS file, registered with `panel_custom` | Follows the user's theme. |
 
 **Changing a built-in.** A built-in recipe is never edited in place. "Edit" on a built-in version makes a new version of the same drink, based on it (§4). A built-in ingredient can have its name (not built yet), freshness window, substitutes, density and glass overridden; the override is stored in user data and survives updates. A built-in drink or ingredient the user doesn't want is hidden, not deleted.
@@ -626,6 +627,55 @@ Settled while building it (Phase 9):
 - **What:** photos of what was made and of the evenings; the best rated; the one made most, without a figure, and only if it was made more than once; the viewer's own favourites that were made that year; the version that changed most; new drinks tried; and the evenings.
 - **The version that changed most** is, of those made up that year, the one with the most that differs from the version it is based on, or from the drink's first when that is gone. The changes are listed.
 
+### 7d. Batches and the freezer bottle (planned, Phase 11)
+
+Not built. A drink mixed ahead by the bottle: a Negroni for a party, a Martini that is poured straight from the freezer. **Make a batch** is a button on a drink's page and in Make, for the version looked at.
+
+**How much.** Either a bottle to fill (500, 700, 750 or 1000 ml, or a size typed in) or a number of drinks. The other one follows. A bottle is filled to 95 %, so there is room for what freezes. Every amount is the recipe's, multiplied first and rounded after (§9).
+
+**What goes in the bottle, and what waits**
+
+| What | Where |
+|---|---|
+| Spirits, liqueurs, fortified wine, still wine, bitters, syrups | In the bottle |
+| Juice and other fresh things that are poured | Waits: so much for each drink, when it is served. Can be put in the bottle by hand, and it then says to drink it the same day |
+| Egg, cream and milk | Always waits |
+| Whatever is fizzy, and a top up | Always waits |
+| Garnish, a rim, a rinse, what is served beside | Always waits |
+
+A drink with nothing for the bottle has no such button, nor has one that is blended or heated. A version for a bowl or a jug (`serves`) counts as that many drinks.
+
+**The water.** Ice cools a drink and thins it; from a bottle something else has to. How it is served decides:
+
+- **Straight from the bottle,** cold: the water goes in now. As much as Swizzle already reckons that the method adds (0.2 of what is stirred, 0.25 of what is shaken), of what is in the bottle. It can be changed, from none to 40 %.
+- **Over ice:** half of that.
+- **Shaken or stirred with ice as usual:** none.
+
+Bartenders' advice differs (10 to 25 % of the whole bottle, among Punch, Death & Co and others, read 2026-12-31), so the figure is called a starting point: taste it.
+
+**Will it freeze?** Worked out from the strength in the bottle, water included, for a freezer at about −18 °C:
+
+| In the bottle | It says |
+|---|---|
+| 35 % and up | Stays liquid in the freezer |
+| 25 to 35 % | May get icy: use less water, or keep it in the freezer's door |
+| Under 25 % | Keep it in the fridge |
+
+A mixture of water and alcohol begins to freeze at about −9 °C at 20 %, −15 °C at 30 % and −23 °C at 40 % (Engineering ToolBox). Sugar lowers it a little and isn't counted. With a strength that isn't known (§7) it says so, and gives no advice.
+
+**The bottle in the bar.** "I made it" takes what went in from the bottles whose amount is tracked, once, and puts the batch in the bar: which version, how many drinks are left, how big one is, when it was made, where it stands.
+
+- **It is a record of its own** (`batches`), not an item: it isn't an ingredient and never counts as one in matching.
+- **Tonight** shows the drink first among the ready ones, "in the freezer, 5 left", when what waits is at hand too.
+- **Made it, from the bottle** logs a pour like any other, with `batch_id`. It lowers the batch and what was added when serving, never the spirits a second time. Undoing the pour puts it back.
+- **Making the batch is not a pour:** it is in neither the log nor Stats.
+- **Empty** at none left, and gone from Tonight. The number can be corrected, and a batch can be thrown away, which gives nothing back.
+- **How long it keeps:** the shortest window (§6b) of what is in it, counted from the day it was made. That is on the careful side for something strong and frozen, and like the rest of §6b it warns and never blocks. Without any window there is none.
+- **Its version is changed or deleted** afterwards: the batch keeps what was in it, and its name.
+- It belongs to the household: a read-only user can log a drink from it and nothing else (§10). It is in a full backup (§11a). The guest page shows the drink as it would any other.
+
+**Left out:** clarified drinks, carbonating, and labels with a drawing of their own. A batch can have an ordinary label (§7c) later.
+
 ---
 
 ## 8. Home Assistant entities
@@ -700,6 +750,57 @@ It takes an optional `language` (else Home Assistant's) and returns `entries`, t
 | `swizzle.set_item_status` | `item`, `status` (`have`, `low`, `out`); `bar`, or `shared` | `item_id`, `name`, `status`, `bar_id`. It leaves the shopping list alone |
 | `swizzle.add_to_shopping_list` | `items`: names of things in the bar or of ingredients | `added`, `already` |
 
+### 8d. The evening in Home Assistant (planned, Phase 10)
+
+Not built. §8 tells Home Assistant about the stock. This tells it about the evening: that one is on, that a guest page is live, that somebody has asked for a drink. Everything here is there to be used and nothing has to be.
+
+**A device for each bar.** Beside the one for Swizzle there is one for each bar, with the bar's name, so it can be put in an area. The five sensors of §8 stay where they are. For each bar:
+
+- **Evening** (`switch`) — on while an evening is on there (§7c). Turning it on starts one with no name and no menu, which can be added in the panel; turning it off ends it. So a scene or a script can start an evening, and lights and music can follow one that was started in the panel. It doesn't start the guest page: that is outside the login, and stays something a person does in the panel. When it is on already, turning it on changes nothing.
+- **Guest page** (`binary_sensor`) — on while that bar's page is live. Never its address or its codes: anybody who can see the entity could then hand them on.
+- **Orders waiting** (`sensor`) — how many wait at that bar, and nothing else. What was asked for isn't in it, since every user of the home can read an entity and a read-only user doesn't see the queue (§7b).
+
+A bar that is put away has its entities unavailable until it is back; one that is deleted takes its device with it. They go by the bar's id, so renaming a bar keeps them.
+
+**Triggers.** Picked by name in the automation editor, in the household's language. All but the last can be narrowed to one bar.
+
+| Trigger | When | It tells |
+|---|---|---|
+| `swizzle.order_received` | A guest asked for something | `drink` or `item` with its id, or that it was a glass of tap water; `bar`. **Never the guest's name** |
+| `swizzle.drink_made` | A pour is logged; can be narrowed to one drink | The same as the event `swizzle_pour_logged` |
+| `swizzle.evening_started`, `swizzle.evening_ended` | An evening goes on or off now. Not for one that is put in afterwards or has its times corrected | `evening_id`, `name`, `bar` |
+| `swizzle.ran_out` | Something is out, as `sensor.swizzle_out` counts it: not while there is a spare | `item`, `ingredient`, `bar` (none when it is shared) |
+| `swizzle.close_to_best_before` | Something comes close to its last good day (§6b), once for each purchase or opening | `item`, `bar`, `until` |
+| `swizzle.want_ready` | A drink on the Want to make list can be made | The same as the event `swizzle_want_ready` |
+
+- **Settled first.** `ran_out` waits for ten quiet seconds, as `swizzle_want_ready` does, so a tap that is undone sets nothing off. An order is told at once.
+- **Not news.** What was so already when Home Assistant started sets nothing off.
+- **The two events stay** as they are, for automations that use them. There is no new event for an order.
+
+**Conditions**
+
+| Condition | True when |
+|---|---|
+| `swizzle.evening_is_on` | An evening is on, at the bar named or at any |
+| `swizzle.can_be_made` | The drink named can be made now, also with a swap, at the bar named or at any |
+| `swizzle.in_stock` | The ingredient or bottle named is at hand, by the rules of §5 |
+
+Drinks, things and bars are given by name or id and understood as in the actions (§8c). A name that fits nothing, or several things, is an error in the automation's trace, never a guess.
+
+**A notification for each order.** Off until it is set up in Settings, where the household picks which phones with the Home Assistant app get it. It names the drink and, with several bars in use, the bar, and has two buttons: **Made it** (**Served it** or **Done** where Tonight says so) and **Not this one**. They do what the same buttons on Tonight do (§7b).
+
+- **No guest's name in it.** A notification goes through Apple's or Google's servers and stays on the phone. The name is on Tonight, which a tap on the notification opens.
+- **Who made it** is the user the phone belongs to, and what that user may do is asked about as anywhere else (§10). A tap that comes without a user changes nothing, and the phone is told to use Tonight.
+- **The phone has to be unlocked** for the buttons, since they change the log.
+- **One order, one notification.** When it is settled, taken back or gone with its page, the notification is cleared on every phone. Apps that haven't been open lately may keep it: then a tap changes nothing, and says that somebody else was quicker or the page has ended.
+
+**To check when building**
+
+- Home Assistant calls the part for triggers and conditions young and says that it still changes often. Build it against the lowest version `hacs.json` allows *and* the newest, in CI. If the two differ too much, raise the lowest before the first release rather than carry both.
+- That a tapped button really says which user tapped it, on an iPhone and on Android. The app's documentation shows it in an example only. If it doesn't, the buttons are left out and the notification opens Tonight.
+
+**Left out, on purpose:** an entity for each bottle (a hundred that few would use), logging a pour from a scale by itself (lifting a bottle isn't pouring from it), and anything that counts drinks for each person (§1).
+
 ---
 
 ## 9. Units
@@ -727,6 +828,8 @@ Ratings and favourites are per user. A read-only user rates only their own pours
 **Picking them** (settled in Phase 6). Settings lists the home's users to an admin, with a switch for each; admins are listed without one, since an admin is never read-only. Only an admin gets that list or can change it, which the server checks: it is a kind of access of its own, `admin`, beside those above. A user who has been deleted from Home Assistant drops off the list. For a read-only user the panel says so once, on every screen where something would otherwise be changed, and leaves out what they can't do, instead of showing buttons that are refused.
 
 **Full backups** (§11) hold everybody's ratings, favourites and user ids, and importing one can change everything, so both are for admins only. Anybody can save a recipe as a file; a read-only user can't import one.
+
+**Entities and notifications** (planned, §8d) follow it too: a read-only user can't turn an evening on or off or settle an order. The test for a missing access mark covers the switch and the buttons.
 
 Guests on the guest page (§7b) are not HA users. They can only look, unless whoever starts the page lets them ask for a drink or score a blind test: an order changes nothing until somebody who may change what the household shares confirms it. Starting and ending the page changes what the household shares, so a read-only user can't.
 
@@ -781,7 +884,7 @@ Built in Phase 6. Two kinds of file, both JSON with `format` (`swizzle`), `kind`
 
 ## 12. Questions (all settled)
 
-None are open. On 2026-12-29 the maintainer chose the name (Q1) and accepted Q2 to Q10 as proposed. Q11 to Q17 came from the maintainer and were settled on 2026-12-30, when Q6 was also changed. The decision is in **bold**; what it was weighed against follows it.
+None are open. Q18 and Q19 were settled on 2026-12-31. On 2026-12-29 the maintainer chose the name (Q1) and accepted Q2 to Q10 as proposed. Q11 to Q17 came from the maintainer and were settled on 2026-12-30, when Q6 was also changed. The decision is in **bold**; what it was weighed against follows it.
 
 1. **Name.** Decided 2026-12-29: **Swizzle**, domain `swizzle`, repo `ha-swizzle`. A swizzle is a way of mixing and a family of drinks. No app or Home Assistant integration had the exact name when checked; the nearest is Swizzler, a recipe app on the App Store. (A web search, not a trademark check.)
 2. **How exact is the bar?** **Have / low / out by default, millilitres optional per bottle** (§6), against tracking volume everywhere.
@@ -800,6 +903,8 @@ None are open. On 2026-12-29 the maintainer chose the name (Q1) and accepted Q2 
 15. **Glasses.** Decided 2026-12-30: **every drink, beer and wine included, says what to serve it in, with a drawing** (§4b), against a name alone.
 16. **Pictures of ingredients.** Decided 2026-12-30: **a page for the ingredients, and a picture for each, shared by those that look alike** (§4c, §7), against icons alone, and against a picture for every single one.
 17. **Pictures of drinks.** Decided 2026-12-30: **a studio picture for each built-in drink, shown only where the household has no photo** (§4d), against the glass alone.
+18. **The evening in Home Assistant.** Decided 2026-12-31: **triggers and conditions of Swizzle's own, a switch and two sensors for each bar, and order notifications with buttons** (§8d), against leaving automations to the stock sensors and two events. Guests' names stay out of all of it.
+19. **Batches.** Decided 2026-12-31: **a drink can be mixed by the bottle, with the water the ice would have added and a word on whether it freezes, and the bottle is then in the bar** (§7d), against a calculator alone, which would leave the gin bottle fuller than it is.
 
 ---
 
@@ -819,5 +924,7 @@ None are open. On 2026-12-29 the maintainer chose the name (Q1) and accepted Q2 
 | 9 | Stats and your taste, your year, QR and NFC labels (§7c) | The figures match a log counted by hand; a label opens the right page on an iPhone and on Android |
 | After 9 | The Ingredients page, and pictures of the ingredients (§4c, §7) | Every ingredient has its page and its picture |
 | After 9 | Studio pictures of the built-in drinks (§4d) | Every built-in drink has its picture |
+| 10 | The evening in Home Assistant: triggers, conditions, entities for each bar, order notifications (§8d) | An automation made in the editor, without YAML, pulses a light when a guest asks for a drink; the order is settled from a phone's notification, on an iPhone and on Android; no guest's name is in any state, event, trace or notification |
+| 11 | Batches and the freezer bottle (§7d) | A 700 ml bottle of Negroni is worked out, made, poured from until it is empty and undone once, and the tracked bottles and the log are right at each step |
 
 Phases 1 to 3 are the product; if Tonight isn't trustworthy by the end of Phase 3, nothing after it matters.
