@@ -6,5 +6,5 @@ export default {
   after_dinner: "After dinner",
   brunch: "Brunch",
   summer: "Summer",
-  christmas: "Christmas",
+  winter: "Winter",
 };

@@ -7,7 +7,7 @@ export default {
   after_dinner: "Efter middagen",
   brunch: "Brunch",
   summer: "Sommar",
-  christmas: "Jul",
+  winter: "Vinter",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

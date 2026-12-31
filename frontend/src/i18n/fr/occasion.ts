@@ -7,7 +7,7 @@ export default {
   after_dinner: "Après le repas",
   brunch: "Brunch",
   summer: "Été",
-  christmas: "Noël",
+  winter: "Hiver",
 } satisfies Translated<typeof en>;
 
 /** Keys whose French is intentionally the same as the English. */

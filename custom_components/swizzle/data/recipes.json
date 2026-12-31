@@ -372,7 +372,7 @@
        {"ingredient_id": "cream", "amount": 30, "unit": "ml", "how": "float"}],
      "garnish": []}
   ]},
-  {"id": "irish_coffee", "families": ["hot", "creamy"], "occasions": ["after_dinner"], "versions": [
+  {"id": "irish_coffee", "families": ["hot", "creamy"], "occasions": ["after_dinner", "winter"], "versions": [
     {"id": "irish_coffee.classic", "name": "classic", "source": "iba", "method": "build", "glass": "heatproof", "ice": "none",
      "lines": [
        {"ingredient_id": "irish_whiskey", "amount": 50, "unit": "ml"},
@@ -923,7 +923,7 @@
      "garnish": [
        {"ingredient_id": "olive", "amount": 1, "unit": "piece", "optional": true}]}
   ]},
-  {"id": "eggnog", "families": ["flip", "creamy"], "occasions": ["christmas"], "versions": [
+  {"id": "eggnog", "families": ["flip", "creamy"], "occasions": ["winter"], "versions": [
     {"id": "eggnog.classic", "name": "classic", "source": "common", "method": "shake", "glass": "punch_cup", "ice": "none",
      "lines": [
        {"ingredient_id": "bourbon", "amount": 45, "unit": "ml"},
@@ -968,7 +968,7 @@
        {"ingredient_id": "honey_syrup", "amount": 22.5, "unit": "ml"}],
      "garnish": []}
   ]},
-  {"id": "hot_toddy", "families": ["hot"], "aliases": ["Hot Whiskey"], "versions": [
+  {"id": "hot_toddy", "families": ["hot"], "occasions": ["winter"], "aliases": ["Hot Whiskey"], "versions": [
     {"id": "hot_toddy.classic", "name": "classic", "source": "common", "method": "build", "glass": "heatproof", "ice": "none",
      "lines": [
        {"ingredient_id": "whiskey", "amount": 45, "unit": "ml"},
@@ -1278,7 +1278,7 @@
        {"ingredient_id": "orange", "amount": 0.5, "unit": "slice", "optional": true},
        {"ingredient_id": "olive", "amount": 1, "unit": "piece", "optional": true}]}
   ]},
-  {"id": "poinsettia", "families": ["spritz"], "occasions": ["welcome", "christmas"], "versions": [
+  {"id": "poinsettia", "families": ["spritz"], "occasions": ["welcome", "winter"], "versions": [
     {"id": "poinsettia.classic", "name": "classic", "source": "common", "method": "build", "glass": "flute", "ice": "none",
      "lines": [
        {"ingredient_id": "triple_sec", "amount": 15, "unit": "ml"},
@@ -1323,7 +1323,7 @@
      "garnish": [
        {"ingredient_id": "nutmeg", "amount": 1, "unit": "pinch", "optional": true}]}
   ]},
-  {"id": "mulled_wine", "families": ["hot"], "occasions": ["welcome", "christmas"], "aliases": ["Glühwein", "Vin Chaud"], "versions": [
+  {"id": "mulled_wine", "families": ["hot"], "occasions": ["welcome", "winter"], "aliases": ["Glühwein", "Vin Chaud"], "versions": [
     {"id": "mulled_wine.classic", "name": "classic", "source": "common", "method": "heat", "glass": "heatproof", "ice": "none", "serves": 5,
      "lines": [
        {"ingredient_id": "red_wine", "amount": 750, "unit": "ml"},
@@ -1334,7 +1334,7 @@
        {"ingredient_id": "star_anise", "amount": 2, "unit": "piece"}],
      "garnish": []}
   ]},
-  {"id": "glogg", "families": ["hot"], "occasions": ["welcome", "christmas"], "aliases": ["Glogg", "Swedish Mulled Wine", "Julglögg", "Vinglögg"], "riff_of": "mulled_wine", "versions": [
+  {"id": "glogg", "families": ["hot"], "occasions": ["welcome", "winter"], "aliases": ["Glogg", "Swedish Mulled Wine", "Julglögg", "Vinglögg"], "riff_of": "mulled_wine", "versions": [
     {"id": "glogg.classic", "name": "classic", "source": "common", "method": "heat", "glass": "heatproof", "ice": "none", "serves": 10,
      "lines": [
        {"ingredient_id": "red_wine", "amount": 750, "unit": "ml"},
@@ -1377,7 +1377,7 @@
      "garnish": [
        {"ingredient_id": "lime", "amount": 1, "unit": "wedge", "optional": true}]}
   ]},
-  {"id": "hot_ginger_and_lemon", "families": ["non_alcoholic", "hot"], "versions": [
+  {"id": "hot_ginger_and_lemon", "families": ["non_alcoholic", "hot"], "occasions": ["winter"], "versions": [
     {"id": "hot_ginger_and_lemon.classic", "name": "classic", "source": "common", "method": "build", "glass": "heatproof", "ice": "none",
      "lines": [
        {"ingredient_id": "ginger", "amount": 4, "unit": "slice", "how": "muddle"},
@@ -1462,7 +1462,7 @@
        {"ingredient_id": "strawberry", "amount": 8, "unit": "piece", "optional": true},
        {"ingredient_id": "mint", "amount": 4, "unit": "sprig", "optional": true}]}
   ]},
-  {"id": "virgin_glogg", "families": ["non_alcoholic", "hot"], "occasions": ["welcome", "christmas"], "aliases": ["Chaufförsglögg", "Barnglögg", "Virgin Glögg"], "riff_of": "glogg", "versions": [
+  {"id": "virgin_glogg", "families": ["non_alcoholic", "hot"], "occasions": ["welcome", "winter"], "aliases": ["Chaufförsglögg", "Barnglögg", "Virgin Glögg"], "riff_of": "glogg", "versions": [
     {"id": "virgin_glogg.classic", "name": "classic", "source": "common", "method": "heat", "glass": "heatproof", "ice": "none", "serves": 6,
      "lines": [
        {"ingredient_id": "blackcurrant_juice", "amount": 500, "unit": "ml"},

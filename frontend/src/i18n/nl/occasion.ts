@@ -7,8 +7,8 @@ export default {
   after_dinner: "Na het eten",
   brunch: "Brunch",
   summer: "Zomer",
-  christmas: "Kerst",
+  winter: "Winter",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Dutch is intentionally the same as the English. */
-export const same: string[] = ["brunch"];
+export const same: string[] = ["brunch", "winter"];

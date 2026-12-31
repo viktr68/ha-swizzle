@@ -7,7 +7,7 @@ export default {
   after_dinner: "Después de cenar",
   brunch: "Brunch",
   summer: "Verano",
-  christmas: "Navidad",
+  winter: "Invierno",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Spanish is intentionally the same as the English. */

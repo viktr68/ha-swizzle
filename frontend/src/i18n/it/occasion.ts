@@ -7,7 +7,7 @@ export default {
   after_dinner: "Dopo cena",
   brunch: "Brunch",
   summer: "Estate",
-  christmas: "Natale",
+  winter: "Inverno",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */

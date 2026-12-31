@@ -38,7 +38,7 @@ async def test_a_drink_of_ones_own(send) -> None:  # noqa: F811
     data = await _ok(send("data"))
     assert (data["drinks"][0]["name"], data["drinks"][0]["aliases"]) == ("Patio", ["P"])
     assert (data["drinks"][0]["families"], data["drinks"][0]["occasions"]) == (["sour"], ["welcome"])
-    for wrong in (["winter"], ["welcome", "welcome"], ["sour"]):
+    for wrong in (["christmas"], ["welcome", "welcome"], ["sour"]):
         reply = await send("drink/save", drink_id=made["id"], occasions=wrong)
         assert reply["error"]["code"] == "invalid_format"
     welcome = await _ok(send("drink/add", name="Door", occasions=["welcome"], version=VERSION))
