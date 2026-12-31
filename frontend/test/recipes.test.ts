@@ -7,7 +7,7 @@ import { below, BOX, outline, paths, SHAPES } from "../src/glasses.ts";
 import { en } from "../src/i18n/en/index.ts";
 import { setLanguageCode } from "../src/i18n/index.ts";
 import { Catalog } from "../src/model.ts";
-import { Cookbook, differences, lineText, steps, strength, strengthText, type Hit } from "../src/recipes.ts";
+import { Cookbook, differences, lineText, steps, strength, strengthText, tools, TOOLS, type Hit } from "../src/recipes.ts";
 import { builtin, dataWith } from "./fixtures.ts";
 
 beforeEach(() => void setLanguageCode("en"));
@@ -364,6 +364,34 @@ test("in Swedish the steps are Swedish", () => {
   setLanguageCode("sv");
   assert.deepEqual(how("negroni"), ["Häll gin, Campari och söt vermouth i glaset.", "Fyll glaset med is.", "Rör om försiktigt.", "Garnera med ½ skiva apelsin."]);
   assert.equal(how("sazerac").at(-1), "Garnera med 1 bit citronskal.");
+});
+
+test("the tools follow from how it is made", () => {
+  assert.deepEqual(Object.keys(en.tool).sort(), [...TOOLS].sort());
+  const need = (of: string, more?: Partial<RawVersion>) => {
+    const b = book(more ? { versions: [mine(of, more)] } : {});
+    return tools(b.version(more ? "mine" : `${of}.classic`)!, b).join(" ");
+  };
+  assert.equal(need("negroni"), "bar_measure bar_spoon");
+  assert.equal(need("dry_martini"), "bar_measure mixing_glass bar_spoon strainer peeler");
+  assert.equal(need("margarita"), "bar_measure citrus_press shaker strainer saucer");
+  assert.equal(need("pina_colada"), "bar_measure blender");
+  assert.equal(need("queens_park_swizzle"), "bar_measure citrus_press muddler swizzle_stick ice_crusher");
+  assert.equal(need("alexander"), "bar_measure shaker strainer grater");
+  // Egg white and herbs want a finer strainer; a sugar cube that was muddled doesn't.
+  assert.equal(need("whiskey_sour"), "bar_measure citrus_press shaker strainer fine_strainer");
+  assert.equal(need("south_side"), "bar_measure citrus_press shaker strainer fine_strainer");
+  assert.equal(need("sazerac"), "bar_measure muddler mixing_glass bar_spoon strainer peeler");
+  // A pot and a bowl are measured by the cup, and a pot is strained and ladled.
+  assert.equal(need("glogg"), "measuring_cup pot strainer ladle");
+  assert.equal(need("fruit_punch"), "measuring_cup citrus_press bowl");
+  // A float is poured over a spoon; a beer and a shot take a bar measure and nothing else.
+  assert.equal(need("b_52"), "bar_measure bar_spoon");
+  assert.equal(need("kopstootje"), "bar_measure");
+  // One's own version gets them too, and one with nothing to measure or do needs nothing.
+  assert.equal(need("negroni", { method: "stir", ice: "none" }), "bar_measure mixing_glass bar_spoon strainer");
+  assert.equal(need("negroni", { lines: [line("soda_water", null, { unit: "top_up" })], garnish: [] }), "");
+  for (const version of builtin.versions) assert.ok(tools(book().version(version.id)!, book()).length, version.id);
 });
 
 test("a line reads well inside a sentence", () => {

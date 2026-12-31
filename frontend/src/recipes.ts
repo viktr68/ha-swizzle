@@ -418,29 +418,14 @@ const WHOLE = ["piece", "slice", "wedge", "twist", "leaf", "sprig"];
 /** What goes in last: "top up", and anything with bubbles. */
 const isTop = (line: Line, catalog: Catalog): boolean => !line.how && (line.unit === "top_up" || (line.unit !== "rinse" && catalog.is(line.ingredient_id, "fizzy")));
 
-/** The steps, worked out from the method, the glass, the ice and the lines, so no recipe needs translating (SPEC §4). */
-export function steps(version: Version, book: Cookbook, measure: Measure, times = 1): string[] {
+/** A version's lines by what is done with them: the steps say it, and the tools follow from it. */
+function sorted(version: Version, book: Cookbook) {
   const { catalog } = book;
   const { method, ice, lines, garnish } = version;
-  const out: string[] = [];
-  const names = (some: Line[]) =>
-    listOf(
-      some.map((line) => {
-        const name = catalog.inline(line.ingredient_id, lineName({ ...line, unit: line.unit === "piece" ? "piece" : "ml" }, catalog, (line.amount ?? 1) * times));
-        return line.optional ? t("make.optional", { name }) : name;
-      }),
-    );
-  const say = (key: Key, some?: Line[]) => {
-    if (!some) out.push(t(key));
-    else if (some.length) out.push(t(key, { list: names(some) }));
-  };
-
   const heated = method === "heat";
   const inGlass = !["shake", "stir", "throw", "blend", "heat"].includes(method);
   // A batch built for a bowl or a jug, not in one glass.
   const bowl = method === "build" && version.serves > 1;
-  const warmed = version.glass === "heatproof" || version.glass === "coffee_mug";
-  const hot = warmed || heated || book.drink(version.drink_id)?.families.includes("hot");
   const kind = (line: Line) => catalog.get(line.ingredient_id)?.kind;
   let muddled = lines.filter((line) => line.how === "muddle" && method !== "blend");
   // Muddling with nothing marked: the fruit and herbs, and the dry sugar with them.
@@ -456,6 +441,33 @@ export function steps(version: Version, book: Cookbook, measure: Measure, times 
   let main = lines.filter((line) => ![...muddled, ...rinse, ...float, ...rim, ...drop, ...beside, ...top].includes(line));
   // With nothing under it, the first of what would be topped up is simply poured.
   if (inGlass && ice === "none" && !main.length && !muddled.length) [main, top] = [top.slice(0, 1), top.slice(1)];
+  // Whole spices, peel and slices give their taste slowly, and are not for the glass.
+  const steeped = heated && main.some((line) => WHOLE.includes(line.unit));
+  // A drink built in the glass from more than one thing is stirred there, unless it is only bubbles or is swizzled.
+  const stirred = inGlass && !bowl && method !== "swizzle" && main.length + muddled.length + top.length > 1 && main.length + muddled.length > 0;
+  return { heated, inGlass, bowl, muddled, rinse, float, rim, drop, beside, top, main, steeped, stirred };
+}
+
+/** The steps, worked out from the method, the glass, the ice and the lines, so no recipe needs translating (SPEC §4). */
+export function steps(version: Version, book: Cookbook, measure: Measure, times = 1): string[] {
+  const { catalog } = book;
+  const { method, ice, garnish } = version;
+  const out: string[] = [];
+  const names = (some: Line[]) =>
+    listOf(
+      some.map((line) => {
+        const name = catalog.inline(line.ingredient_id, lineName({ ...line, unit: line.unit === "piece" ? "piece" : "ml" }, catalog, (line.amount ?? 1) * times));
+        return line.optional ? t("make.optional", { name }) : name;
+      }),
+    );
+  const say = (key: Key, some?: Line[]) => {
+    if (!some) out.push(t(key));
+    else if (some.length) out.push(t(key, { list: names(some) }));
+  };
+
+  const { heated, inGlass, bowl, muddled, rinse, float, rim, drop, beside, top, main, steeped, stirred } = sorted(version, book);
+  const warmed = version.glass === "heatproof" || version.glass === "coffee_mug";
+  const hot = warmed || heated || book.drink(version.drink_id)?.families.includes("hot");
 
   if (warmed && !heated && !bowl) say("make.warm");
   else if (ice === "none" && !hot && !bowl) say("make.chill");
@@ -465,8 +477,7 @@ export function steps(version: Version, book: Cookbook, measure: Measure, times 
 
   if (heated) {
     say("make.heat", main);
-    // Whole spices, peel and slices give their taste slowly, and are not for the glass.
-    if (main.some((line) => WHOLE.includes(line.unit))) say("make.steep");
+    if (steeped) say("make.steep");
     say(version.serves > 1 ? "make.serveMany" : "make.pourOut");
   } else if (bowl) {
     say("make.bowl", main);
@@ -477,7 +488,7 @@ export function steps(version: Version, book: Cookbook, measure: Measure, times 
     if (method === "swizzle") say(ice === "crushed" || ice === "none" ? "make.swizzleCrushed" : "make.swizzle");
     else if (ice !== "none") say(`make.fill_${ice}` as Key);
     say("make.top", top);
-    if (method !== "swizzle" && main.length + muddled.length + top.length > 1 && main.length + muddled.length > 0) say("make.stirGently");
+    if (stirred) say("make.stirGently");
   } else {
     if (method === "shake" && main.some((line) => catalog.is(line.ingredient_id, "foams"))) {
       say("make.dryShake", main);
@@ -492,4 +503,64 @@ export function steps(version: Version, book: Cookbook, measure: Measure, times 
   const pieces = garnish.filter((line) => line.how !== "rim").map((line) => lineText(line, catalog, measure, times));
   if (pieces.length) out.push(t("make.garnish", { list: listOf(pieces) }));
   return out;
+}
+
+// --- What it takes -------------------------------------------------------
+
+/** The tools a recipe can ask for, in the order they are named. Each has a name in the language files (`tool`). */
+export const TOOLS = [
+  "bar_measure", "measuring_cup", "citrus_press", "muddler", "shaker", "mixing_glass", "blender", "pot", "bowl",
+  "bar_spoon", "swizzle_stick", "strainer", "fine_strainer", "ladle", "ice_crusher", "saucer", "peeler", "grater",
+] as const;
+export type Tool = (typeof TOOLS)[number];
+
+/** In a pot or a bowl, from how many ml a bar measure is too small. */
+const LARGE = 100;
+/** What is grated over a drink. */
+const GRATED = ["nutmeg"];
+
+/**
+ * The tools a version takes, worked out like the steps (SPEC §4, What you need). What every kitchen has, a knife
+ * or a teaspoon, isn't named.
+ */
+export function tools(version: Version, book: Cookbook): Tool[] {
+  const { catalog } = book;
+  const { method, ice, lines, garnish } = version;
+  const { heated, inGlass, bowl, muddled, float, rim, main, steeped, stirred } = sorted(version, book);
+  const all = [...lines, ...garnish];
+  const is = (line: Line, test: (one: Ingredient) => unknown) => catalog.line(line.ingredient_id).some(test);
+  const measured = all.filter((line) => isMeasure(line.unit));
+  const batch = heated || bowl;
+  const need = new Set<Tool>();
+  const add = (when: unknown, ...some: Tool[]) => {
+    if (when) for (const one of some) need.add(one);
+  };
+
+  add(measured.some((line) => !batch || roughMl(line) < LARGE), "bar_measure");
+  add(batch && measured.some((line) => roughMl(line) >= LARGE), "measuring_cup");
+  add(all.some((line) => is(line, (one) => one.made === "squeeze")), "citrus_press");
+  add(muddled.length && !heated, "muddler");
+  if (heated) {
+    add(true, "pot");
+    add(steeped, "strainer");
+    add(version.serves > 1, "ladle");
+  } else if (bowl) add(true, "bowl");
+  else if (inGlass) {
+    add(method === "swizzle", "swizzle_stick");
+    add(stirred, "bar_spoon");
+  } else if (method === "blend") add(true, "blender");
+  else {
+    add(method === "stir", "mixing_glass", "bar_spoon");
+    add(method !== "stir", "shaker");
+    add(true, "strainer");
+    // Bits of fruit and herbs, and the last of the foam, are caught by a finer one.
+    add([...muddled, ...main].some((line) => catalog.get(line.ingredient_id)?.kind === "fresh" || catalog.is(line.ingredient_id, "foams")), "fine_strainer");
+  }
+  add(float.length || all.some((line) => line.unit === "barspoon"), "bar_spoon");
+  // A swizzle is made on crushed ice whatever the glass is served with; a blender crushes its own.
+  add(method !== "blend" && !heated && (ice === "crushed" || (method === "swizzle" && ice === "none")), "ice_crusher");
+  add(rim.length, "saucer");
+  add(all.some((line) => line.unit === "twist"), "peeler");
+  add(all.some((line) => is(line, (one) => GRATED.includes(one.id))), "grater");
+  return TOOLS.filter((one) => need.has(one));
 }

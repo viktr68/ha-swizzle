@@ -10,7 +10,7 @@ import { stateLine, stateStyles } from "./drink-parts";
 import { t, type Key } from "./i18n/index.ts";
 import { picStyles } from "./ingredient-pic";
 import { follow, leavePage, replacePage, toPath } from "./nav";
-import { glassBlock, lineRows } from "./recipe-parts";
+import { glassBlock, lineRows, toolsBlock } from "./recipe-parts";
 import { logDrink, logged } from "./pour-parts";
 import { steps, strengthText, type Version } from "./recipes";
 import { recipeStyles, shared } from "./styles";
@@ -89,6 +89,7 @@ class MakeView extends LitElement {
           : nothing}
       </div>
       <div class="card">
+        ${toolsBlock(version, book)}
         <ol class="steps">${steps(version, book, measure, this._times).map((step) => html`<li>${step}</li>`)}</ol>
         ${version.notes ? html`<p class="notes">${version.notes}</p>` : nothing}
         <p class="muted">${strengthText(version, book)}</p>
@@ -229,6 +230,14 @@ class MakeView extends LitElement {
       }
       .steps li {
         padding: 6px 0;
+      }
+      .needs h4 {
+        margin-top: 0;
+        font-size: 16px;
+      }
+      .needs li {
+        padding: 4px 14px;
+        font-size: 18px;
       }
       .notes {
         font-size: 18px;

@@ -8,6 +8,7 @@ export default {
   garnish: "Garnering",
   ingredients: "Ingredienser",
   steps: "Så gör du",
+  tools: "Du behöver",
   notes: "Anteckningar",
   serves: "Räcker till",
   strength: "ungefär {percent} %, uppskattat",

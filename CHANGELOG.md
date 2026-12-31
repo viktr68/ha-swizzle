@@ -15,6 +15,7 @@ The first public release. Not published yet.
 - Drinks: 150 built-in recipes, 16 of them without alcohol, to search and follow, and your own next to them. A drink can have several versions, one of them the house version; a search finds each of them by name. Search for a brand or one of your bottles, such as Grand Marnier, to see what it can go in. Hide the built-in drinks you don't want.
 - Change a recipe and save it as a new version: the original stays, and the drink's page shows what differs. Two versions can be compared side by side.
 - Make: a recipe in large type, for 1 to 8 times the recipe, in ml, cl or oz.
+- You need: every recipe names the tools it takes, such as a shaker, a strainer, a muddler or a citrus press, on the drink's page and in Make. They are worked out from the recipe, so your own versions get them too.
 - 36 glasses, one for each drink and each style of beer and wine: each with a picture. Change it for a style or for one bottle.
 - A setting for ml, cl or oz.
 - An ingredient that a recipe uses can't be deleted.

@@ -17,7 +17,7 @@ import "./swap-form";
 import { showInLog } from "./log-view";
 import "./photos";
 import { logDrink, pastPours, pourStyles } from "./pour-parts";
-import { glassBlock, lineRows } from "./recipe-parts";
+import { glassBlock, lineRows, toolsBlock } from "./recipe-parts";
 import { align, amountText, differences, lineName, steps, strengthText, type Borrowed, type Drink, type Version } from "./recipes";
 import { isStudio } from "./studio.ts";
 import { recipeStyles, shared } from "./styles";
@@ -170,6 +170,7 @@ class DrinkView extends LitElement {
 
       <div class="card">
         <h3>${t("recipe.steps")}</h3>
+        ${toolsBlock(version, book)}
         <ol class="steps">${steps(version, book, units).map((step) => html`<li>${step}</li>`)}</ol>
         ${version.notes ? html`<h4>${t("recipe.notes")}</h4><p class="notes">${version.notes}</p>` : nothing}
         ${version.source || version.by

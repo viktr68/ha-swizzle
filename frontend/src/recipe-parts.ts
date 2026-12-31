@@ -7,7 +7,7 @@ import { t, type Key } from "./i18n/index.ts";
 import { ingredientPic } from "./ingredient-pic";
 import { follow, ingredientPath, toPath } from "./nav";
 import type { Readiness } from "./readiness";
-import { amountText, lineName, OTHER, type Cookbook, type Version } from "./recipes";
+import { amountText, lineName, OTHER, tools, type Cookbook, type Version } from "./recipes";
 import { shown } from "./units";
 import type { Line } from "./api";
 
@@ -59,6 +59,16 @@ export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times 
         ${found?.past ? html`<span class="atbar">${at!.ready.past(found.past)}</span>` : nothing}</span>
     </li>`;
   });
+}
+
+/** "You need", and the tools the version takes (SPEC §4). Nothing when it takes none: a beer with a shot beside it. */
+export function toolsBlock(version: Version, book: Cookbook) {
+  const names = tools(version, book).map((one) => t(`tool.${one}`));
+  if (!names.length) return nothing;
+  return html`<div class="needs">
+    <h4>${t("recipe.tools")}</h4>
+    <ul>${names.map((name) => html`<li>${name}</li>`)}</ul>
+  </div>`;
 }
 
 /** The glass, shown and named, with what to use when there is none at home. */

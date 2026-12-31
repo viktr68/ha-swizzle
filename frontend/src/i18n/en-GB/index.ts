@@ -6,6 +6,7 @@ import drinks from "./drinks.ts";
 import files from "./files.ts";
 import ingredients from "./ingredients.ts";
 import print from "./print.ts";
+import tool from "./tool.ts";
 import year from "./year.ts";
 
-export const enGB = { add, drinks, files, ingredients, print, year };
+export const enGB = { add, drinks, files, ingredients, print, tool, year };

@@ -43,6 +43,7 @@ import shopping from "./shopping.ts";
 import stats from "./stats.ts";
 import swap from "./swap.ts";
 import taste from "./taste.ts";
+import tool from "./tool.ts";
 import tonight from "./tonight.ts";
 import unit from "./unit.ts";
 import unitName from "./unitName.ts";
@@ -50,4 +51,4 @@ import unitOf from "./unitOf.ts";
 import want from "./want.ts";
 import year from "./year.ts";
 
-export const en = { access, add, amount, bar, blind, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, ingredients, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, stats, swap, taste, tonight, unit, unitName, unitOf, want, year };
+export const en = { access, add, amount, bar, blind, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, ingredients, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, stats, swap, taste, tonight, tool, unit, unitName, unitOf, want, year };

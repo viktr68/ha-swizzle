@@ -41,6 +41,7 @@ import shopping, { same as shoppingSame } from "./shopping.ts";
 import stats, { same as statsSame } from "./stats.ts";
 import swap, { same as swapSame } from "./swap.ts";
 import taste, { same as tasteSame } from "./taste.ts";
+import tool, { same as toolSame } from "./tool.ts";
 import tonight, { same as tonightSame } from "./tonight.ts";
 import unit, { same as unitSame } from "./unit.ts";
 import unitName, { same as unitNameSame } from "./unitName.ts";
@@ -48,7 +49,7 @@ import unitOf, { same as unitOfSame } from "./unitOf.ts";
 import want, { same as wantSame } from "./want.ts";
 import year, { same as yearSame } from "./year.ts";
 
-export const it = { access, add, amount, bar, blind, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, ingredients, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, stats, swap, taste, tonight, unit, unitName, unitOf, want, year };
+export const it = { access, add, amount, bar, blind, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, ingredients, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, stats, swap, taste, tonight, tool, unit, unitName, unitOf, want, year };
 
 export const same: Record<string, string[]> = {
   access: accessSame,
@@ -95,6 +96,7 @@ export const same: Record<string, string[]> = {
   swap: swapSame,
   taste: tasteSame,
   tonight: tonightSame,
+  tool: toolSame,
   unit: unitSame,
   unitName: unitNameSame,
   unitOf: unitOfSame,

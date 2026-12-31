@@ -8,6 +8,7 @@ export default {
   garnish: "Décoration",
   ingredients: "Ingrédients",
   steps: "Préparation",
+  tools: "Il vous faut",
   notes: "Remarques",
   serves: "Portions",
   strength: "environ {percent} %, estimation",

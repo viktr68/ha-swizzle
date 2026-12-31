@@ -8,6 +8,7 @@ export default {
   garnish: "Garnering",
   ingredients: "Ingrediënten",
   steps: "Zo maak je het",
+  tools: "Dit heb je nodig",
   notes: "Notities",
   serves: "Goed voor",
   strength: "ongeveer {percent}%, geschat",
