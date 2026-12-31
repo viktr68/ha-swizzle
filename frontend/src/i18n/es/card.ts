@@ -48,6 +48,17 @@ export default {
   versionHouse: "La versión de la casa",
   showIngredients: "Mostrar los ingredientes",
   showSteps: "Mostrar la preparación",
+  barTitle: "Estado del bar",
+  barTitleWrong: "Agotado o por agotarse",
+  onlyFree: "Solo sin alcohol",
+  onlyFavourites: "Solo los favoritos de quien tiene la sesión iniciada aquí",
+  pick: "Qué cóctel",
+  pickOwn: "Uno que elijas",
+  pickDay: "Uno nuevo cada día",
+  pickWeek: "Uno nuevo cada semana",
+  ofDay: "Cóctel del día",
+  ofWeek: "Cóctel de la semana",
+  collectionGone: "La colección de esta tarjeta ya no existe. Elige otra en la configuración de la tarjeta.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Spanish is intentionally the same as the English. */

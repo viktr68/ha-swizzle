@@ -48,6 +48,17 @@ export default {
   versionHouse: "Husets version",
   showIngredients: "Visa ingredienserna",
   showSteps: "Visa hur man gör",
+  barTitle: "Läget i baren",
+  barTitleWrong: "Slut eller lite kvar",
+  onlyFree: "Bara alkoholfritt",
+  onlyFavourites: "Bara favoriter för den som är inloggad här",
+  pick: "Vilken drink",
+  pickOwn: "En som du väljer",
+  pickDay: "En ny varje dag",
+  pickWeek: "En ny varje vecka",
+  ofDay: "Dagens drink",
+  ofWeek: "Veckans drink",
+  collectionGone: "Samlingen som kortet gällde finns inte längre. Välj en annan i kortets inställningar.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

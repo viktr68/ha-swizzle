@@ -48,6 +48,17 @@ export default {
   versionHouse: "La versione della casa",
   showIngredients: "Mostra gli ingredienti",
   showSteps: "Mostra la preparazione",
+  barTitle: "Stato del bar",
+  barTitleWrong: "Finito o quasi",
+  onlyFree: "Solo analcolici",
+  onlyFavourites: "Solo i preferiti di chi ha effettuato l'accesso qui",
+  pick: "Quale drink",
+  pickOwn: "Uno scelto da te",
+  pickDay: "Uno nuovo ogni giorno",
+  pickWeek: "Uno nuovo ogni settimana",
+  ofDay: "Drink del giorno",
+  ofWeek: "Drink della settimana",
+  collectionGone: "La raccolta di questa scheda non c'è più. Scegline un'altra nelle impostazioni della scheda.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */

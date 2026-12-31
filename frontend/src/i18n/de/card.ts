@@ -48,6 +48,17 @@ export default {
   versionHouse: "Die Hausversion",
   showIngredients: "Zutaten zeigen",
   showSteps: "Zubereitung zeigen",
+  barTitle: "Stand der Bar",
+  barTitleWrong: "Fehlt oder knapp",
+  onlyFree: "Nur alkoholfrei",
+  onlyFavourites: "Nur Favoriten der hier angemeldeten Person",
+  pick: "Welcher Drink",
+  pickOwn: "Einer, den du wählst",
+  pickDay: "Jeden Tag ein neuer",
+  pickWeek: "Jede Woche ein neuer",
+  ofDay: "Drink des Tages",
+  ofWeek: "Drink der Woche",
+  collectionGone: "Die Sammlung für diese Karte gibt es nicht mehr. Wähle in den Karteneinstellungen eine andere.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose German is intentionally the same as the English. */

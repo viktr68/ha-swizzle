@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Bar, Item } from "../src/api.ts";
-import { cut, on, placeOf, statusItems } from "../src/card-options.ts";
+import { cut, filterOf, on, periodOf, placeOf, statusItems, turnOf } from "../src/card-options.ts";
 import { ALL } from "../src/model.ts";
 import { dataWith } from "./fixtures.ts";
 
@@ -41,4 +41,34 @@ test("what is low or out is told for the card's bar, with what all bars share", 
 
 test("a part shows unless it is switched off", () => {
   assert.deepEqual([on(undefined), on(true), on(false)], [true, true, false]);
+});
+
+test("a card's filters are those of a search, and an unknown occasion filters nothing", () => {
+  const type = "custom:swizzle-tonight-card";
+  assert.deepEqual(filterOf({ type }, ["brunch"]), {});
+  assert.deepEqual(filterOf({ type, occasion: "brunch", collection: "c", alcohol_free: true, favourites: true }, ["brunch"]), { occasion: "brunch", collection: "c", family: "non_alcoholic", favourite: true });
+  assert.deepEqual(filterOf({ type, occasion: "lunch", alcohol_free: false }, ["brunch"]), {});
+});
+
+test("a day begins at midnight where the home is, and a week on Monday", () => {
+  const at = (text: string) => new Date(text);
+  assert.equal(periodOf("day", at("2027-01-01T04:59:00Z"), "America/New_York") + 1, periodOf("day", at("2027-01-01T05:00:00Z"), "America/New_York"));
+  // 2027-01-03 is a Sunday.
+  const week = (day: string) => periodOf("week", at(`${day}T12:00:00Z`), "UTC");
+  assert.equal(week("2027-01-03"), week("2026-12-28"));
+  assert.equal(week("2027-01-04"), week("2027-01-03") + 1);
+});
+
+test("the drink of the day is the same everywhere, never twice in a row, and everyone gets a turn", () => {
+  const ids = Array.from({ length: 12 }, (_, i) => `drink_${i}`);
+  const days = Array.from({ length: 400 }, (_, i) => 20800 + i);
+  const picked = days.map((day) => turnOf(ids, day));
+  assert.deepEqual(days.map((day) => turnOf([...ids].reverse(), day)), picked);
+  assert.ok(picked.every((one, i) => one !== picked[i - 1]));
+  assert.equal(new Set(picked).size, ids.length);
+  assert.equal(turnOf([], 1), undefined);
+  assert.equal(turnOf(["only"], 1), "only");
+  // One more to pick from seldom changes whose turn it is.
+  const changed = days.filter((day, i) => ![picked[i], "new"].includes(turnOf([...ids, "new"], day)));
+  assert.ok(changed.length < days.length / 10, `${changed.length}`);
 });

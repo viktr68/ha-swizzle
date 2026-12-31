@@ -4,15 +4,38 @@
 import { LitElement, css, html, nothing, type CSSResultGroup, type TemplateResult } from "lit";
 import { api, type Builtin, type Hass, type SwizzleData } from "./api";
 import type { App } from "./app";
-import { placeOf, type CardConfig } from "./card-options.ts";
+import { filterOf, placeOf, type CardConfig, type FilterConfig } from "./card-options.ts";
+import { collectionsOf, isGone } from "./collections.ts";
 import { errorText, language, setLanguage, t, type Key } from "./i18n/index.ts";
 import { ALL, Catalog } from "./model";
 import { follow } from "./nav";
-import { Readiness } from "./readiness";
-import { Cookbook } from "./recipes";
+import { Readiness, type Found } from "./readiness";
+import { Cookbook, type Drink, type Version } from "./recipes";
 
 /** What a card draws from. */
 export type Home = Pick<App, "data" | "catalog" | "book" | "ready">;
+
+/** A drink a card can show, in the version it is shown in. */
+export interface OnCard extends Found {
+  drink: Drink;
+  /** The version is a favourite of its own, not the best way to the drink. */
+  only?: Version;
+  can: boolean;
+}
+
+/** The drinks a card's filters leave, without what isn't for guests. Undefined: its collection was deleted. */
+export function drinksFor({ book, data, ready }: Home, config: FilterConfig, choice: string): OnCard[] | undefined {
+  if (isGone(config.collection ?? "", data)) return undefined;
+  return book
+    .search("", filterOf(config, book.lists.occasions))
+    .filter(({ drink }) => !drink.off_menu)
+    .map(({ drink, version: only }) => {
+      const bottle = ready.bottled(only ? { version_id: only.id } : { drink_id: drink.id }, choice);
+      const there = bottle && ready.batch(bottle.batch, bottle.bars[0].id);
+      const found = there ? { ...there, version: bottle.version, bars: bottle.bars } : only ? ready.version(only.id, choice) : ready.drink(drink, choice);
+      return { ...found, drink, only, can: !!there || ["ready", "swap"].includes(found.match.state) };
+    });
+}
 
 // --- One load and one subscription for all cards ---------------------------------
 
@@ -363,6 +386,18 @@ export abstract class SwizzleCardEditor<C extends CardConfig> extends OnHome<C> 
         ${all.map(([one, name]) => html`<option value=${one} ?selected=${one === value}>${name}</option>`)}
       </select>
     </label>`;
+  }
+
+  /** The fields of `FilterConfig`, for a card that has them. */
+  protected filters({ book, data }: Home) {
+    const key = (name: keyof FilterConfig) => name as keyof C & string;
+    const { collection } = this._config as FilterConfig;
+    return html`
+      ${this.select(key("occasion"), "drinks.occasion", [["", t("drinks.allOccasions")], ...book.lists.occasions.map((one): [string, string] => [one, t(`occasion.${one}` as Key)])])}
+      ${data.collections.length || collection ? this.select(key("collection"), "collections.one", [["", t("collections.any")], ...collectionsOf(data).map((one): [string, string] => [one.id, one.name])]) : nothing}
+      ${this.check(key("alcohol_free"), "card.onlyFree", false)}
+      ${this.check(key("favourites"), "card.onlyFavourites", false)}
+    `;
   }
 
   protected rows(key: keyof C & string) {

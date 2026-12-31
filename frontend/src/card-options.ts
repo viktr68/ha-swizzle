@@ -3,6 +3,7 @@
 
 import type { Item, SwizzleData } from "./api.ts";
 import { ALL, inUse } from "./model.ts";
+import type { Filter } from "./recipes.ts";
 
 export interface CardConfig {
   type: string;
@@ -10,7 +11,16 @@ export interface CardConfig {
   /** A bar's id. Not set: every bar in use. */
   bar?: string;
 }
-export interface TonightConfig extends CardConfig {
+/** Which drinks a card is about; nothing set: all of them. */
+export interface FilterConfig extends CardConfig {
+  occasion?: string;
+  /** One of the household's collections, by id. */
+  collection?: string;
+  alcohol_free?: boolean;
+  /** The viewer's own. */
+  favourites?: boolean;
+}
+export interface TonightConfig extends FilterConfig {
   view?: "list" | "tiles";
   /** At most this many drinks, then "and 9 more". */
   rows?: number;
@@ -33,7 +43,10 @@ export interface BarConfig extends CardConfig {
 export interface FirstConfig extends CardConfig {
   rows?: number;
 }
-export interface DrinkConfig extends CardConfig {
+export const PICKS = ["day", "week"] as const;
+export interface DrinkConfig extends FilterConfig {
+  /** A new one each day or week, in place of `drink`. */
+  pick?: (typeof PICKS)[number];
   drink?: string;
   /** Not set: the house version. */
   version?: string;
@@ -43,6 +56,56 @@ export interface DrinkConfig extends CardConfig {
 
 /** A part that shows unless it is switched off. */
 export const on = (value: boolean | undefined): boolean => value !== false;
+
+/** A card's settings as the filters of a search. An occasion there is no such thing as filters nothing. */
+export function filterOf({ occasion, collection, alcohol_free, favourites }: FilterConfig, occasions: string[]): Filter {
+  return {
+    ...(occasion && occasions.includes(occasion) && { occasion }),
+    ...(collection && { collection }),
+    ...(alcohol_free && { family: "non_alcoholic" }),
+    ...(favourites && { favourite: true }),
+  };
+}
+
+/** The number of the day, or of the week from Monday, where the home is. */
+export function periodOf(pick: (typeof PICKS)[number], now: Date, timeZone?: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(now);
+  const of = (type: string) => Number(parts.find((one) => one.type === type)!.value);
+  const day = Date.UTC(of("year"), of("month") - 1, of("day")) / 86400000;
+  // Day 0, in 1970, was a Thursday.
+  return pick === "day" ? day : Math.floor((day + 3) / 7);
+}
+
+/** Spreads what differs in one letter far apart (FNV-1a, stirred once more). */
+function chance(text: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
+  return (hash ^ (hash >>> 16)) >>> 0;
+}
+
+/** How far back the picks are followed, so that no two in a row are the same. */
+const BACK = 64;
+
+/**
+ * The one whose turn it is. It follows from the period and the ids alone, whatever their order, and one that comes
+ * or goes seldom changes whose turn it is.
+ */
+export function turnOf(ids: string[], period: number): string | undefined {
+  if (ids.length < 2) return ids[0];
+  let last = "";
+  for (let at = (Math.floor(period / BACK) - 1) * BACK; at <= period; at++) {
+    let [best, least] = ["", Infinity];
+    for (const id of ids) {
+      if (id === last) continue;
+      const one = chance(`${at}/${id}`);
+      if (one < least || (one === least && id < best)) [best, least] = [id, one];
+    }
+    last = best;
+  }
+  return last;
+}
 
 /** The bar a card is for: what to look at, or why there is nothing to show. */
 export type Place = { choice: string } | { away: string } | { gone: true };

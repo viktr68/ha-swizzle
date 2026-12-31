@@ -560,9 +560,9 @@ Non-alcoholic drinks are first-class: their own filter and family, not an aftert
 ### 7a. Dashboard cards
 
 - **Tonight** — what can be made now, as a list or tiles, and what is served as it is. This is the guest menu: on a wall tablet it is behind the tablet's HA login. Guests' own phones and TVs use the guest page (§7b).
-- **Bar status** — past its best, low and out; each can be left out in the card's settings.
+- **Bar status** — past its best, low and out; each can be left out in the card's settings. Each row has the picture of the bottle or the ingredient (§4c), except on a card so narrow that it would leave no room for the name.
 - **Use these first** (§7c) — what is close to its best-before day, and what to make with it.
-- **A drink** — one recipe, e.g. the house drink of the week. The house version unless another is picked.
+- **A drink** — one recipe, e.g. the house drink of the week. The house version unless another is picked. Or it picks one by itself, a new one each day or each week (below).
 - **A menu** — one saved menu, with what is makeable marked. It has the menu's order and `only_makeable`; what can't be made now is dimmed and says so, without saying what is missing, since guests see it. A menu that was deleted asks for another. Picking a menu that belongs to a bar (§4) in the card's settings picks that bar for the card too, unless it already has one of its own.
 
 With several bars, each card's settings say which bar it is for, so the tablet at each bar shows its own. If that bar is put away, the card says so; if it was deleted, it asks for another. Without a bar, a card is for every bar in use and says where each thing is.
@@ -571,6 +571,8 @@ With several bars, each card's settings say which bar it is for, so the tablet a
 - **They only show.** A tap opens the drink or the item in the panel, where §10 decides what the user can change. So a read-only user sees the same cards.
 - Tonight takes only what is ready without fetching anything, with or without a swap, which it names. A long list can be cut ("and 9 more", which opens Tonight), but never to leave out a single row. What is past its best isn't mentioned here, since the card is also the guests' menu; it is on the drink's card and in the panel.
 - What is marked "Not on the guest menu" (§7b) is left out of Tonight's card and the menu card.
+- **Tonight can be narrowed** (added 2026-12-31) to an occasion, a collection, what is without alcohol, and the viewer's own favourites, in any combination. So one dashboard can have a card for before dinner and one without alcohol. The title says which, except for a collection: guests aren't told that there are any (§4), so there the user writes a title. Favourites are those of the user who is signed in on that screen, and are versions (§10). What is served as it is goes by the same rule as in the Tonight tab: with a filter it is left out, except soft drinks when "without alcohol" is the only one. A collection that was deleted asks for another.
+- **A drink that picks by itself** (added 2026-12-31) takes one of those that can be made now, a bottled one included, at the card's bar, narrowed the same way as Tonight. When none of them can be made it shows one of them all the same, with what is missing. Nothing is stored: the pick follows from the date and what there is to pick from, so two screens with the same settings show the same drink. It changes at midnight where the home is, or on Mondays; before that only when the drink can no longer be made, or when what there is to pick from changes. It isn't the same twice in a row while there is another. What is marked "Not on the guest menu" is never picked.
 - All the cards on a page share one load of the data and follow changes together. One that finds no Swizzle says so.
 
 ### 7b. The guest page

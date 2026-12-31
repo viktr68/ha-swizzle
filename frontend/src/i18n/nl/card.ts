@@ -48,6 +48,17 @@ export default {
   versionHouse: "De huisversie",
   showIngredients: "Toon de ingrediënten",
   showSteps: "Toon hoe je het maakt",
+  barTitle: "Stand van de bar",
+  barTitleWrong: "Op of bijna op",
+  onlyFree: "Alleen alcoholvrij",
+  onlyFavourites: "Alleen favorieten van wie hier is ingelogd",
+  pick: "Welk drankje",
+  pickOwn: "Een dat je zelf kiest",
+  pickDay: "Elke dag een nieuw",
+  pickWeek: "Elke week een nieuw",
+  ofDay: "Drankje van de dag",
+  ofWeek: "Drankje van de week",
+  collectionGone: "De collectie van deze kaart bestaat niet meer. Kies een andere in de instellingen van de kaart.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Dutch is intentionally the same as the English. */

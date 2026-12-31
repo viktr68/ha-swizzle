@@ -94,11 +94,11 @@ A label on a bottle, a shelf or a bar opens its page in Swizzle when you scan it
 
 Five cards, ready in the card picker as soon as Swizzle is set up. There is no resource to add.
 
-- **Swizzle: Tonight**: what can be made now, as a list or as tiles. On a tablet by the bar it is a menu for your guests.
+- **Swizzle: Tonight**: what can be made now, as a list or as tiles. On a tablet by the bar it is a menu for your guests. Narrow it to an occasion, a collection, what is alcohol-free or your favorites, and have more than one.
 - **Swizzle: A menu**: one of your menus, with what can't be made right now dimmed.
 - **Swizzle: Bar status**: what is past its best, what is out and what is running low.
 - **Swizzle: Use these first**: what won't keep much longer, and what to make with it.
-- **Swizzle: A drink**: one recipe, such as the drink of the week.
+- **Swizzle: A drink**: one recipe that you pick, or a new one each day or week from what you can make.
 
 Each has a settings form. With several bars, pick which one the card is for.
 

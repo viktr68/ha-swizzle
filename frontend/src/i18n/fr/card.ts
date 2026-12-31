@@ -48,6 +48,17 @@ export default {
   versionHouse: "La version maison",
   showIngredients: "Afficher les ingrédients",
   showSteps: "Afficher la préparation",
+  barTitle: "État du bar",
+  barTitleWrong: "En rupture ou en stock bas",
+  onlyFree: "Seulement sans alcool",
+  onlyFavourites: "Seulement les favoris de la personne connectée ici",
+  pick: "Quel cocktail",
+  pickOwn: "Celui que vous choisissez",
+  pickDay: "Un nouveau chaque jour",
+  pickWeek: "Un nouveau chaque semaine",
+  ofDay: "Cocktail du jour",
+  ofWeek: "Cocktail de la semaine",
+  collectionGone: "La collection de cette carte n'existe plus. Choisissez-en une autre dans les paramètres de la carte.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose French is intentionally the same as the English. */

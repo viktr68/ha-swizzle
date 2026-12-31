@@ -1,15 +1,15 @@
 // The Tonight card (SPEC §7a): what can be made now, for the household or as the menu on a wall tablet.
 
 import { html, nothing } from "lit";
-import { listStyles, offer, SwizzleCard, SwizzleCardEditor, type Home } from "./card-base";
-import { cut, on, type TonightConfig } from "./card-options.ts";
+import { drinksFor, listStyles, offer, SwizzleCard, SwizzleCardEditor, type Home, type OnCard } from "./card-base";
+import { cut, filterOf, on, type TonightConfig } from "./card-options.ts";
 import { define } from "./define";
 import { IN_LIST } from "./glass-view";
-import { language, t } from "./i18n/index.ts";
+import { language, t, type Key } from "./i18n/index.ts";
 import { ALL } from "./model";
 import { follow, toPath } from "./nav";
 import { picture } from "./photo";
-import { listOf, type Drink } from "./recipes";
+import { listOf } from "./recipes";
 
 class TonightCard extends SwizzleCard<TonightConfig> {
   static getConfigElement = () => document.createElement("swizzle-tonight-card-editor");
@@ -24,38 +24,43 @@ class TonightCard extends SwizzleCard<TonightConfig> {
   }
 
   protected heading(home: Home, choice: string) {
-    const bar = this.at(home, choice);
-    return { title: bar ? `${t("nav.tonight")} · ${bar}` : t("nav.tonight"), path: toPath("tonight") };
+    const { occasion, family, favourite } = this.filter(home);
+    // Not the collection: guests aren't told of those.
+    const only = [occasion && t(`occasion.${occasion}` as Key), family && t("family.non_alcoholic"), favourite && t("drinks.favourites")];
+    return { title: [t("nav.tonight"), this.at(home, choice), ...only].filter(Boolean).join(" · "), path: toPath("tonight") };
+  }
+
+  private filter({ book }: Home) {
+    return filterOf(this._config!, book.lists.occasions);
   }
 
   protected body(home: Home, choice: string) {
-    const { book, ready } = home;
-    const drinks = book.drinks.filter((drink) => !drink.hidden && !drink.off_menu && (ready.bottled({ drink_id: drink.id }, choice) || ["ready", "swap"].includes(ready.drink(drink, choice).match.state)));
+    const drinks = drinksFor(home, this._config!, choice)?.filter((one) => one.can);
+    if (!drinks) return html`<p class="muted">${t("card.collectionGone")}</p>`;
     const { shown, more } = cut(drinks, this._config!.rows);
     const tiles = this._config!.view === "tiles";
-    const served = on(this._config!.show_served) ? ready.served(choice).map(({ group, items }) => ({ group, items: items.filter((one) => !one.fetch && !one.off) })).filter((one) => one.items.length) : [];
+    const filters = Object.keys(this.filter(home));
+    // The filters are about drinks; without alcohol, a soda fits too.
+    const fits = (group: string) => !filters.length || (group === "soft" && filters.join() === "family");
+    const served = on(this._config!.show_served) ? home.ready.served(choice).map(({ group, items }) => ({ group, items: items.filter((one) => fits(group) && !one.fetch && !one.off) })).filter((one) => one.items.length) : [];
     return html`
       ${shown.length
-        ? html`<div class=${tiles ? "tiles" : "rows"}>${shown.map((drink) => this.drink(home, drink, choice, tiles))}</div>`
-        : html`<p class="muted">${t("card.nothingReady")}</p>`}
+        ? html`<div class=${tiles ? "tiles" : "rows"}>${shown.map((one) => this.drink(home, one, choice, tiles))}</div>`
+        : html`<p class="muted">${t(filters.length ? "tonight.noMatch" : "card.nothingReady")}</p>`}
       ${this.more(more, toPath("tonight"))}
       ${served.map(({ group, items }) => html`<h3>${t(`served.${group}`)}</h3>
         <p>${items.map((one, i) => html`${i ? ", " : ""}${one.name}`)}</p>`)}
     `;
   }
 
-  private drink({ book, catalog, ready }: Home, drink: Drink, choice: string, tile: boolean) {
-    const bottle = ready.bottled({ drink_id: drink.id }, choice);
-    const found = ready.drink(drink, choice);
-    const { version, bars } = bottle ?? found;
-    const swaps = (bottle ? ready.batch(bottle.batch, bottle.bars[0].id)!.match : found.match).swaps;
+  private drink({ book, catalog, ready }: Home, { drink, version, only, match: { swaps }, bars }: OnCard, choice: string, tile: boolean) {
     const path = toPath("drinks", "drink", drink.id);
     const where = choice === ALL && ready.used.length > 1 ? listOf(bars.map((bar) => bar.name)) : "";
     const about = version.lines.map((line) => catalog.inline(line.ingredient_id)).join(", ");
     return html`<a class=${tile ? "tile" : "row"} href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
       ${picture(this.hass, book.cover(drink, version), version.glass, tile ? 240 : IN_LIST)}
       <span class="what">
-        <span>${drink.name}</span>
+        <span>${only && only !== drink.house ? ready.versionName(only) : drink.name}</span>
         <span class="muted">${about.charAt(0).toLocaleUpperCase(language()) + about.slice(1)}</span>
         ${swaps.length ? html`<span class="muted">${t("swap.with", { list: ready.swaps(swaps) })}</span>` : nothing}
         ${where ? html`<span class="muted">${where}</span>` : nothing}
@@ -70,8 +75,9 @@ class TonightCard extends SwizzleCard<TonightConfig> {
 }
 
 class TonightCardEditor extends SwizzleCardEditor<TonightConfig> {
-  protected fields() {
+  protected fields(home: Home) {
     return html`
+      ${this.filters(home)}
       ${this.select("view", "card.view", [["", t("card.viewList")], ["tiles", t("card.viewTiles")]])}
       ${this.rows("rows")}
       ${this.check("show_served", "card.showServed")}
