@@ -57,6 +57,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
+      - name: Make a virtual environment
+        # Home Assistant doesn't start outside one.
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
       - name: Install Home Assistant
         run: |
           if [ "${{ matrix.version }}" = lowest ]; then
