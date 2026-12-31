@@ -96,19 +96,23 @@ async def _check(hass: HomeAssistant) -> None:
     assert hass.states.get(SWITCH).state == "on"
     await in_the_end(lambda: lamp.told, [10])
 
+    # Quiet hours, from a minute ago until all of what follows is told.
+    for one, seconds in (("since", -60), ("soon", SETTLE + 8)):
+        when = (dt_util.now() + timedelta(seconds=seconds)).strftime("%Y-%m-%d %H:%M:%S")
+        await hass.services.async_call(
+            "input_datetime", "set_datetime", {"entity_id": f"input_datetime.{one}", "datetime": when}, blocking=True
+        )
     wants.add(store.data, {"drink_id": "negroni"}, None)
     gin = add("gin")
     for one in ("sweet_vermouth", "campari"):
         add(one)
     add("orange_juice", best_before=dt_util.now().date().isoformat())
     store.async_changed()
-    await now_ran("want_ready", "close_to_best_before", wait=SETTLE + 1)
-    await in_the_end(lambda: phone.got, [("You can make this now", "Negroni")])
-    phone.got.clear()
-    soon = (dt_util.now() + timedelta(seconds=2)).strftime("%Y-%m-%d %H:%M:%S")
-    await hass.services.async_call("input_datetime", "set_datetime", {"entity_id": "input_datetime.soon", "datetime": soon}, blocking=True)
-    evening = hass.states.get(SWITCH).name
-    await in_the_end(lambda: sorted(phone.got), [("Still on", evening), ("Use these first", "Orange juice")])
+    await asyncio.sleep(SETTLE + 2)
+    assert not phone.got
+    told = [("Still on", hass.states.get(SWITCH).name), ("Use these first", "Orange juice"), ("You can make this now", "Negroni")]
+    await in_the_end(lambda: sorted(phone.got), told)
+    await now_ran("want_ready", "close_to_best_before")
     phone.got.clear()
     fridge = next(one for one in store.data["settings"]["locations"] if one["name"] == "Fridge")
     hass.states.async_set("sensor.fridge", "25", {"device_class": "temperature", "unit_of_measurement": "°C"})

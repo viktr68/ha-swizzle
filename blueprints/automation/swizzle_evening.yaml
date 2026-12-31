@@ -5,6 +5,7 @@ blueprint:
     pick go back to how they were, and whatever else you choose is done.
   domain: automation
   author: viktr68
+  source_url: https://github.com/viktr68/ha-swizzle/blob/main/blueprints/automation/swizzle_evening.yaml
   homeassistant:
     min_version: 2026.11.0
   input:

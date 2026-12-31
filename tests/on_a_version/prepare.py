@@ -28,7 +28,8 @@ CONDITIONS = {
     "in_stock": {"item": "Gin", "bar": "Bar"},
 }
 LAMP, PHONE, EVENING = "light.lamp", "notify.blue", "switch.swizzle_bar_evening"
-SOON = "input_datetime.soon"  # `swizzle_check` sets it, so that nothing has to wait for an hour of the day
+# `swizzle_check` sets them, so that nothing has to wait for an hour of the day.
+SINCE, SOON = "input_datetime.since", "input_datetime.soon"
 # Each blueprint, with what is filled in. What has a default and isn't about waiting is left alone.
 BLUEPRINTS: dict[str, dict[str, Any]] = {
     "swizzle_order_light": {"lights": [LAMP], "times": 2, "bar": "Bar"},
@@ -38,10 +39,10 @@ BLUEPRINTS: dict[str, dict[str, Any]] = {
         "at_the_end": [{"event": "it_ran", "event_data": {"name": "blueprint_evening", "bar": ""}}],
         "bar": "Bar",
     },
-    "swizzle_use_first": {"phones": [PHONE], "time": SOON, "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]},
-    "swizzle_want_ready": {"phones": [PHONE]},
-    "swizzle_too_warm": {"phones": [PHONE], "how_long": {"seconds": 1}},
-    "swizzle_still_on": {"look_at": [EVENING], "phones": [PHONE], "time": SOON},
+    "swizzle_use_first": {"tell": [PHONE], "time": SOON, "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]},
+    "swizzle_want_ready": {"tell": [PHONE], "quiet_enabled": True, "quiet_start": SINCE, "quiet_end": SOON},
+    "swizzle_too_warm": {"tell": [PHONE], "how_long": {"seconds": 1}},
+    "swizzle_still_on": {"look_at": [EVENING], "tell": [PHONE], "time": SOON},
 }
 
 
@@ -65,7 +66,7 @@ def configuration(port: int) -> dict[str, Any]:
     ]
     return {
         "http": {"server_host": "127.0.0.1", "server_port": port},
-        "input_datetime": {"soon": {"has_date": True, "has_time": True}},
+        "input_datetime": {one: {"has_date": True, "has_time": True} for one in ("since", "soon")},
         "scene": [],
         "automation": automations,
         "swizzle_check": {},

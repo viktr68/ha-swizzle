@@ -17,6 +17,7 @@ from homeassistant.components.automation.helpers import async_get_blueprints
 from homeassistant.components.blueprint.importer import fetch_blueprint_from_url
 from homeassistant.components.blueprint.models import Blueprint
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.selector import selector
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util, yaml as yaml_util
@@ -33,10 +34,10 @@ FILES = {one.stem: one for one in (ROOT / "blueprints/automation").glob("*.yaml"
 REQUIRED = {
     "swizzle_order_light": {"lights"},
     "swizzle_evening": set(),
-    "swizzle_use_first": {"phones"},
-    "swizzle_want_ready": {"phones"},
-    "swizzle_too_warm": {"phones"},
-    "swizzle_still_on": {"look_at", "phones"},
+    "swizzle_use_first": {"tell"},
+    "swizzle_want_ready": {"tell"},
+    "swizzle_too_warm": {"tell"},
+    "swizzle_still_on": {"look_at", "tell"},
 }
 LAMP, BLUE, GREEN = "light.lamp", "notify.blue", "notify.green"
 EVENING = "switch.swizzle_bar_evening"
@@ -88,20 +89,28 @@ async def use(hass: HomeAssistant, folder, there) -> AsyncIterator[Callable[...,
     await hass.services.async_call("automation", "turn_off", {"entity_id": "automation.test"}, blocking=True)
 
 
-async def _settle(hass: HomeAssistant, store: Any) -> None:
+async def _done(hass: HomeAssistant, waits: bool = False) -> None:
+    """With `waits`, an automation is waiting for the morning: until all is done would be until then."""
+    if not waits:
+        return await hass.async_block_till_done()
+    for _ in range(100):
+        await asyncio.sleep(0)
+
+
+async def _settle(hass: HomeAssistant, store: Any, waits: bool = False) -> None:
     store.async_changed()
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=SETTLE + 1))
-    await hass.async_block_till_done()
+    await _done(hass, waits)
 
 
-async def _at(hass: HomeAssistant, freezer: Any, when: datetime) -> None:
+async def _at(hass: HomeAssistant, freezer: Any, when: datetime, waits: bool = False) -> None:
     """Through midnight, which is when Swizzle looks at the days."""
     # A second late, or a clock that stands still would be at the same moment twice.
     for one in (when.replace(hour=0, minute=0, second=1), when + timedelta(seconds=1)):
         if one > dt_util.utcnow():
             freezer.move_to(one)
             async_fire_time_changed(hass, one)
-            await hass.async_block_till_done()
+            await _done(hass, waits)
 
 
 async def _seconds(hass: HomeAssistant, count: int) -> None:
@@ -141,7 +150,8 @@ async def test_home_assistant_takes_every_one(hass, folder) -> None:
         assert {key for key, one in blueprint.inputs.items() if "default" not in one} == required, name
         assert blueprint.metadata["homeassistant"]["min_version"] == yaml_util.load_yaml(str(ROOT / "hacs.json"))["homeassistant"]
         assert blueprint.name.startswith("Swizzle: ") and blueprint.metadata["description"]
-        assert "source_url" not in blueprint.metadata  # Home Assistant writes it when it imports one
+        # So that one that was copied by hand can be imported again too.
+        assert blueprint.metadata["source_url"] == f"https://github.com/viktr68/ha-swizzle/blob/main/blueprints/automation/{name}.yaml"
         for key, one in blueprint.inputs.items():
             assert one["name"] and one["selector"], key
             if one.get("default"):
@@ -339,7 +349,7 @@ async def test_use_these_first(hass, store, add, there, use, freezer) -> None:
     freezer.move_to(FRIDAY)
     zone = dt_util.get_default_time_zone()
     at_four = datetime(2030, 3, 1, 16, tzinfo=zone)
-    await use("swizzle_use_first", phones=[BLUE, GREEN])
+    await use("swizzle_use_first", tell=[BLUE, GREEN])
     await _at(hass, freezer, at_four)
     assert not blue.got  # nothing is close to its day
     day = lambda days: (at_four.date() + timedelta(days=days)).isoformat()  # noqa: E731
@@ -368,7 +378,7 @@ async def test_use_these_first_on_chosen_days(hass, add, store, there, use, free
     zone = dt_util.get_default_time_zone()
     add("orange_juice", best_before="2030-03-04")
     await _settle(hass, store)
-    await use("swizzle_use_first", phones=[GREEN], days=["sat", "sun"], time="09:30:00", title="Ta detta först")
+    await use("swizzle_use_first", tell=[GREEN], days=["sat", "sun"], time="09:30:00", title="Ta detta först")
     for day in range(1, 4):
         await _at(hass, freezer, datetime(2030, 3, day, 9, 30, tzinfo=zone))
     assert green.got == [("Ta detta först", "Orange juice")] * 2 and not blue.got
@@ -376,7 +386,7 @@ async def test_use_these_first_on_chosen_days(hass, add, store, there, use, free
 
 async def test_a_drink_you_want(hass, store, add, there, use) -> None:
     _, blue, green = there
-    await use("swizzle_want_ready", phones=[BLUE, GREEN])
+    await use("swizzle_want_ready", tell=[BLUE, GREEN])
     for drink in ("negroni", "americano"):
         wants.add(store.data, {"drink_id": drink}, None)
     await _settle(hass, store)
@@ -391,7 +401,7 @@ async def test_a_drink_you_want(hass, store, add, there, use) -> None:
 async def test_a_drink_you_want_at_one_of_two_bars(hass, store, add, there, use) -> None:
     _, blue, _ = there
     patio = _another_bar(store)
-    await use("swizzle_want_ready", phones=[BLUE], title="Nu går det")
+    await use("swizzle_want_ready", tell=[BLUE], title="Nu går det")
     wants.add(store.data, {"drink_id": "negroni"}, None)
     await _settle(hass, store)
     for one in NEGRONI:
@@ -415,7 +425,7 @@ async def test_too_warm_for_a_while(hass, store, home, add, there, use, freezer)
         await hass.async_block_till_done()
 
     await it_is(5)
-    await use("swizzle_too_warm", phones=[BLUE])
+    await use("swizzle_too_warm", tell=[BLUE])
     assert hass.states.get("sensor.swizzle_too_warm").state == "0"
     await it_is(20)
     assert hass.states.get("sensor.swizzle_too_warm").state == "2"
@@ -432,6 +442,67 @@ async def test_too_warm_for_a_while(hass, store, home, add, there, use, freezer)
     assert len(blue.got) == 1
 
 
+async def test_one_without_titles_and_one_that_fails(hass, store, add, there, use) -> None:
+    _, blue, _ = there
+    speaker, broken = things.Phone("speaker", titles=False), things.Phone("broken")
+
+    async def fails(message: str, title: str | None = None) -> None:
+        raise HomeAssistantError("Not there")
+
+    broken.async_send_message = fails
+    await hass.data["notify"].async_add_entities([speaker, broken])
+    await use("swizzle_want_ready", tell=["notify.broken", "notify.gone", "notify.speaker", BLUE])
+    wants.add(store.data, {"drink_id": "negroni"}, None)
+    await _settle(hass, store)
+    for one in NEGRONI:
+        add(one)
+    await _settle(hass, store)
+    assert [message for _, message in speaker.got] == ["You can make this now: Negroni"]
+    assert blue.got == [("You can make this now", "Negroni")]
+
+
+@pytest.mark.parametrize("still", [True, False])
+async def test_a_drink_you_want_in_quiet_hours(hass, store, add, there, use, freezer, still) -> None:
+    _, blue, _ = there
+    zone = dt_util.get_default_time_zone()
+    freezer.move_to(datetime(2030, 3, 1, 23, tzinfo=zone))
+    await use("swizzle_want_ready", tell=[BLUE], quiet_enabled=True)
+    wants.add(store.data, {"drink_id": "negroni"}, None)
+    await _settle(hass, store)
+    ids = [add(one) for one in NEGRONI]
+    await _settle(hass, store, waits=True)
+    assert not blue.got
+    if not still:
+        bars.save_item(store.data, {"status": "out"}, ids[0], None)
+        await _settle(hass, store, waits=True)
+    await _at(hass, freezer, datetime(2030, 3, 2, 7, tzinfo=zone), waits=True)
+    assert blue.got == ([("You can make this now", "Negroni")] if still else [])
+
+
+@pytest.mark.parametrize("still", [True, False])
+async def test_too_warm_in_quiet_hours(hass, store, add, there, use, freezer, still) -> None:
+    _, blue, _ = there
+    zone = dt_util.get_default_time_zone()
+    freezer.move_to(datetime(2030, 3, 1, 23, tzinfo=zone))
+    places = store.data["settings"]["locations"]
+    bars.save_locations(store.data, [{**one, "sensor": "sensor.fridge"} if one["name"] == "Fridge" else one for one in places])
+    add("lager", label="Hop Garden", serve=True, location=next(one["id"] for one in places if one["name"] == "Fridge"))
+
+    async def it_is(degrees: int) -> None:
+        about = {"device_class": "temperature", "unit_of_measurement": "°C"}
+        hass.states.async_set("sensor.fridge", str(degrees), about, force_update=True)
+        store.async_changed()
+        await _done(hass, waits=True)
+
+    await use("swizzle_too_warm", tell=[BLUE], quiet_enabled=True, quiet_start="22:30:00", quiet_end="06:30:00")
+    await it_is(20)
+    await _at(hass, freezer, datetime(2030, 3, 1, 23, 40, tzinfo=zone), waits=True)
+    assert not blue.got
+    await it_is(20 if still else 5)
+    await _at(hass, freezer, datetime(2030, 3, 2, 6, 30, tzinfo=zone), waits=True)
+    assert blue.got == ([("Too warm", "Hop Garden (Fridge)")] if still else [])
+
+
 async def test_still_on_late(hass, store, there, use, freezer) -> None:
     _, blue, _ = there
     freezer.move_to(FRIDAY)
@@ -439,7 +510,7 @@ async def test_still_on_late(hass, store, there, use, freezer) -> None:
     _another_bar(store)
     await hass.async_block_till_done()
     page = "binary_sensor.swizzle_bar_guest_page"
-    await use("swizzle_still_on", look_at=[EVENING, page], phones=[BLUE])
+    await use("swizzle_still_on", look_at=[EVENING, page], tell=[BLUE])
     await _turn(hass, True, "patio")  # not one that was picked
     await _at(hass, freezer, datetime(2030, 3, 2, 1, tzinfo=zone))
     assert not blue.got

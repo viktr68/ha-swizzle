@@ -41,9 +41,8 @@ class Lamp(LightEntity):
 class Phone(NotifyEntity):
     """Keeps what it is sent."""
 
-    _attr_supported_features = NotifyEntityFeature.TITLE
-
-    def __init__(self, name: str) -> None:
+    def __init__(self, name: str, titles: bool = True) -> None:
+        self._attr_supported_features = NotifyEntityFeature.TITLE if titles else NotifyEntityFeature(0)
         self.entity_id, self._attr_name, self.got = f"notify.{name}", name, []
 
     async def async_send_message(self, message: str, title: str | None = None) -> None:

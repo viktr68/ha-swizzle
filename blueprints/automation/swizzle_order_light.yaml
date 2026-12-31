@@ -5,6 +5,7 @@ blueprint:
     Then they are as they were.
   domain: automation
   author: viktr68
+  source_url: https://github.com/viktr68/ha-swizzle/blob/main/blueprints/automation/swizzle_order_light.yaml
   homeassistant:
     min_version: 2026.11.0
   input:
