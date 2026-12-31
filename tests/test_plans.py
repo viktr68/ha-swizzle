@@ -347,9 +347,9 @@ async def test_how_much_is_said_on_the_list(hass, loaded_entry) -> None:
     store = loaded_entry.runtime_data.store
     store.data["settings"]["shopping_list"] = LIST
     plain = await with_list(hass, Groceries())
-    done = await shopping.async_add_things(store, [], ["lime", "gin", "mint"], Context(), {"lime": "8", "gin": "2 × 700 ml"})
+    done = await shopping.async_add_things(store, [], ["lime", "gin", "mint"], Context(), amounts={"lime": "8", "gin": "2 × 700 ml"})
     assert plain.texts == ["Limes (8)", "Gin (2 × 700 ml)", "Mint"] and done["added"] == ["Limes", "Gin", "Mint"]
-    assert (await shopping.async_add_things(store, [], ["lime"], Context(), {"lime": "5"}))["already"] == ["Limes"]
+    assert (await shopping.async_add_things(store, [], ["lime"], Context(), amounts={"lime": "5"}))["already"] == ["Limes"]
     assert (await shopping.async_add_things(store, [], ["lime"], Context()))["already"] == ["Limes"]
 
 
@@ -358,5 +358,5 @@ async def test_how_much_goes_in_the_description(hass, loaded_entry) -> None:
     store.data["settings"]["shopping_list"] = LIST
     features = TodoListEntityFeature.CREATE_TODO_ITEM | TodoListEntityFeature.SET_DESCRIPTION_ON_ITEM
     described = await with_list(hass, Described(features))
-    await shopping.async_add_things(store, [], ["lime", "mint"], Context(), {"lime": "8"})
+    await shopping.async_add_things(store, [], ["lime", "mint"], Context(), amounts={"lime": "8"})
     assert [(one.summary, one.description) for one in described.todo_items] == [("Limes", "8"), ("Mint", None)]

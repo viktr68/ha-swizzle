@@ -442,7 +442,7 @@ async def ws_shopping_add(hass: HomeAssistant, connection: Connection, msg: Msg)
         send_error(connection, msg["id"], "not_loaded", "not_loaded")
         return
     try:
-        done = await shopping.async_add_things(store, msg["item_ids"], msg["ingredient_ids"], connection.context(msg), msg["amounts"])
+        done = await shopping.async_add_things(store, msg["item_ids"], msg["ingredient_ids"], connection.context(msg), amounts=msg["amounts"])
     except SwizzleError as err:
         send_error(connection, msg["id"], err.key, err.key, **err.placeholders)
         return

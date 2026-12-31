@@ -72,7 +72,7 @@ async def _waiting(hass: HomeAssistant, entity_id: str, context: Context) -> set
 
 
 async def async_add(
-    store: SwizzleData, texts: list[str], context: Context, amounts: dict[str, str] | None = None
+    store: SwizzleData, texts: list[str], context: Context, *, amounts: dict[str, str] | None = None
 ) -> dict[str, list[str]]:
     """Put these on the list, each once: what is waiting there already stays as it is. `amounts`, by text, is how
     much to buy: it goes in the description, or after the text on a list that has none."""
@@ -97,7 +97,7 @@ async def async_add(
 
 
 async def async_add_things(
-    store: SwizzleData, item_ids: list[str], ingredient_ids: list[str], context: Context, amounts: dict[str, str] | None = None
+    store: SwizzleData, item_ids: list[str], ingredient_ids: list[str], context: Context, *, amounts: dict[str, str] | None = None
 ) -> dict[str, list[str]]:
     """The same for items at a bar, and for ingredients that no bar has. `amounts` is by id."""
     names = Names(store.data, store.hass.config.language)
@@ -109,4 +109,4 @@ async def async_add_things(
     texts = {one: text_for(names, item_id=one) for one in item_ids}
     texts |= {one: text_for(names, ingredient_id=one) for one in ingredient_ids}
     how_much = {text: amounts[one] for one, text in texts.items() if amounts and amounts.get(one)}
-    return await async_add(store, list(texts.values()), context, how_much)
+    return await async_add(store, list(texts.values()), context, amounts=how_much)
