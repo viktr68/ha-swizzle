@@ -18,7 +18,7 @@ from homeassistant.const import MATCH_ALL
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from custom_components.swizzle import bars, guest, menus, orders, outgoing
+from custom_components.swizzle import bars, batches, guest, menus, orders, outgoing
 from custom_components.swizzle.const import DOMAIN, EVENT_POUR_LOGGED, STORAGE_KEY
 
 from .pages import OnePage
@@ -458,3 +458,39 @@ async def test_the_panel_hears_of_an_order_and_reads_only_that(hass_ws_client, p
     await client.receive_json()
     await phone.order()
     assert (await client.receive_json())["event"] == {"orders": True}
+
+
+@pytest.fixture
+def bottle(store, ids) -> dict[str, Any]:
+    """The last of the gin went into a bottle of Negroni, two drinks of it."""
+    batch = batches.make(store.data, NEGRONI, ids["home"], 2, "ice", 0.05, [], U, dt_util.utcnow())
+    store.data["items"][ids["gin"]] |= {"status": "out", "remaining_ml": 0}
+    store.async_changed()
+    return batch
+
+
+async def test_a_drink_from_the_bottle_can_be_asked_for_and_is_poured_from_it(phone, host, store, ids, bottle) -> None:
+    order_id = await phone.order()
+    assert bottle["id"] not in json.dumps(await phone.data())  # which bottle is the household's business
+    pour = await host("order/made", order_id=order_id, batch_id=bottle["id"])
+    assert (pour["batch_id"], pour["version_id"], pour["servings"], bottle["left"]) == (bottle["id"], NEGRONI, 1, 1)
+    assert store.data["items"][ids["gin"]]["remaining_ml"] == 0
+    assert await phone.states() == ["ready"]
+    # The last one is poured for somebody else meanwhile: it is refused, and the order waits on.
+    second = await phone.order()
+    batches.save(store.data, bottle["id"], {"left": 0})
+    assert await host("order/made", order_id=second, batch_id=bottle["id"]) == "batch_too_few"
+    assert [one.id for one in store.orders.waiting()] == [second]
+    store.async_changed()
+    assert await phone.key(order=NEGRONI) == "order_out"
+
+
+async def test_only_a_bottle_of_what_was_asked_for(phone, host, store, ids, bottle) -> None:
+    beer = await phone.order(ids["beer"])
+    assert await host("order/made", order_id=beer, batch_id=bottle["id"]) == "not_found"
+    negroni = await phone.order()
+    assert await host("order/made", order_id=negroni, batch_id="nothing") == "not_found"
+    cellar = bars.save_bar(store.data, {"name": "Cellar"}, None, U)["id"]
+    batches.save(store.data, bottle["id"], {"bar_id": cellar})
+    assert await host("order/made", order_id=negroni, batch_id=bottle["id"]) == "not_found"
+    assert store.data["pours"] == {} and len(store.orders.waiting()) == 2

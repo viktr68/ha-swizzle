@@ -4,6 +4,7 @@
 import { css, html, nothing } from "lit";
 import { api, type Order } from "./api";
 import type { App } from "./app";
+import { bottleLine } from "./batch-parts";
 import { t } from "./i18n/index.ts";
 import { clock, entryOf, onMenu, type OnMenu } from "./menus";
 import { follow, toPath } from "./nav";
@@ -26,7 +27,7 @@ const thing = (app: App, { version_id, item_id, ingredient_id, bar_id }: Order):
 function made(app: App, order: Order, one: OnMenu | undefined) {
   const { hass, run } = app;
   void settle(order, async () => {
-    const pour = await run(api.orderMade(hass, order.id, one?.item && usualServing(app, one.item)));
+    const pour = await run(api.orderMade(hass, order.id, one?.item ? { serving: usualServing(app, one.item) } : one?.bottle && { batch_id: one.bottle.batch.id }));
     if (pour) logged(app, pour, one!.name);
   });
 }
@@ -36,13 +37,14 @@ function row(app: App, order: Order) {
   const one = thing(app, order);
   // Where it has to be made: at each bar somebody else may be looking at the same list.
   const bar = data.bars.length > 1 ? data.bars.find((some) => some.id === order.bar_id) : undefined;
-  // The recipe, opened for this order.
-  const path = one?.version ? toPath("drinks", "make", one.version.id, order.id) : "";
+  // The bottle it is in, or else the recipe, opened for this order.
+  const path = one?.bottle ? toPath("drinks", "batch", one.bottle.batch.id, order.id) : one?.version ? toPath("drinks", "make", one.version.id, order.id) : "";
   const inside = html`${one ? picture(hass, one.photo, one.glass, 56) : nothing}
     <span class="what">
       <span>${one?.name ?? t("orders.gone")}</span>
       ${order.name ? html`<span class="whom">${t("orders.forWhom", { name: order.name })}</span>` : nothing}
       ${bar ? html`<span class="where"><ha-icon .icon=${bar.icon}></ha-icon>${bar.name}</span>` : nothing}
+      ${one?.bottle ? bottleLine(app, one.bottle.batch) : nothing}
       <span class="muted">${t("orders.at", { time: clock(order.at) })}</span>
     </span>`;
   return html`<div class="order">

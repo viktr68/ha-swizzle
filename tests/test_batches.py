@@ -10,7 +10,20 @@ from typing import Any
 
 import pytest
 
-from custom_components.swizzle import bars, batches, catalog, filed, incoming, matching, outgoing, pours, recipes, stats
+from custom_components.swizzle import (
+    bars,
+    batches,
+    can_make,
+    catalog,
+    filed,
+    incoming,
+    matching,
+    menus,
+    outgoing,
+    pours,
+    recipes,
+    stats,
+)
 from custom_components.swizzle.messages import SwizzleError
 from custom_components.swizzle.storage import empty_data, upgrade
 
@@ -210,6 +223,40 @@ def test_whether_it_can_be_served(data, home) -> None:
     assert americano["id"] not in matching.matches(data, TODAY)["bars"][home]["batches"]
     # It is no ingredient: nothing else can be made from it.
     assert matching.matches(data, TODAY)["drinks"]["negroni"]["state"] == "short"
+
+
+def test_a_drink_is_there_while_there_is_some_in_the_bottle(data, home) -> None:
+    """For guests, the sensor, the actions and Assist, at the bar where it stands (SPEC §7d)."""
+    cellar = bars.save_bar(data, {"name": "Cellar"}, None, U)["id"]
+    menu = menus.save(data, {"name": "M", "entries": [{"version_id": "negroni.classic"}]}, None, U)["id"]
+    batch = _make(data, home)
+
+    def there() -> tuple[Any, ...]:
+        found = matching.matches(data, TODAY)
+        on_menu = [menus.shown(data, found, bar, menu)[0] for bar in (home, cellar)]
+        live = [[one["batch_id"] for one in menus.shown(data, found, bar, None) if one["version_id"]] for bar in (home, cellar)]
+        return [one["bar_id"] for one in can_make.places(found, "negroni")], [one["can"] for one in on_menu], live
+
+    assert there() == ([home], [True, False], [[batch["id"]], []])
+    batches.save(data, batch["id"], {"bar_id": None})  # shared
+    assert there() == ([home, cellar], [True, True], [[batch["id"]]] * 2)
+    batches.save(data, batch["id"], {"left": 0})
+    assert there() == ([], [False, False], [[], []])
+    # What is added when it is served isn't there.
+    _make(data, home, "americano.classic")
+    assert can_make.places(matching.matches(data, TODAY), "americano") == []
+
+
+def test_the_oldest_bottle_first_and_none_of_a_version_that_is_gone(data, home) -> None:
+    lines = [{"ingredient_id": one, "amount": 30} for one in ("gin", "campari")]
+    version = recipes.add_version(data, "negroni", {"name": "Mine", "glass": "rocks", "method": "stir", "lines": lines}, U)
+    mine, old, new = _make(data, home, version["id"]), _make(data, home), _make(data, home)
+    old["made_on"], new["made_on"], mine["made_on"] = "2026-12-01", "2026-12-20", "2026-11-01"
+    bottled = lambda: [one["batch_id"] for one in matching.matches(data, TODAY)["bars"][home]["bottled"]]  # noqa: E731
+    assert bottled() == [mine["id"], old["id"], new["id"]]
+    assert matching.bottle(matching.matches(data, TODAY), home, version_id="negroni.classic")["batch_id"] == old["id"]
+    recipes.delete_version(data, version["id"])
+    assert bottled() == [old["id"], new["id"]]
 
 
 def test_stats_count_the_pours_and_not_the_batch(data, home, bottles) -> None:

@@ -6,8 +6,9 @@ import pytest
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 
-from custom_components.swizzle import bars, recipes
+from custom_components.swizzle import bars, batches, recipes
 
 pytestmark = pytest.mark.usefixtures("checked_recipes")
 
@@ -97,3 +98,21 @@ async def test_ready_with_a_swap_says_which(hass: HomeAssistant, store) -> None:
     at = _state(hass, "ready").attributes["bars"][0]
     assert "Negroni" in at["drinks"]
     assert {"drink": "Negroni", "swaps": [{"for": "Campari", "use": "Aperol"}]} in at["with_a_swap"]
+
+
+async def test_a_bottle_counts_as_ready_and_not_as_one_short(hass: HomeAssistant, store) -> None:
+    """Mixed ahead (SPEC §7d): the gin is all in it."""
+    data = store.data
+    home = next(iter(data["bars"]))
+    for one in ("campari", "sweet_vermouth"):
+        bars.add_item(data, {"bar_id": home, "ingredient_id": one}, None)
+    store.async_changed()
+    await hass.async_block_till_done()
+    short = int(_state(hass, "one_short").state)
+    assert _state(hass, "ready").state == "0"
+    batches.make(data, "negroni.classic", home, 5, "ice", 0.05, [], None, dt_util.utcnow())
+    store.async_changed()
+    await hass.async_block_till_done()
+    ready = _state(hass, "ready")
+    assert (ready.state, ready.attributes["bars"]) == ("1", [{"bar": "Bar", "drinks": ["Negroni"], "with_a_swap": []}])
+    assert int(_state(hass, "one_short").state) == short - 1

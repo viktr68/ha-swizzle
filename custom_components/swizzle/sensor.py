@@ -73,9 +73,9 @@ class ReadySensor(SwizzleSensor):
 
     def _refresh(self) -> None:
         ready = {
-            drink_id: one["at"]
+            drink_id: at
             for drink_id, one in self._store.matches["drinks"].items()
-            if one["state"] in can_make.NOW and not one["hidden"]
+            if not one["hidden"] and (at := can_make.places(self._store.matches, drink_id))
         }
         names, matches = self._names, self._store.matches
 
@@ -84,7 +84,7 @@ class ReadySensor(SwizzleSensor):
                 {"drink": names.drink(drink_id), "swaps": swaps}
                 for drink_id, at in ready.items()
                 for one in at
-                if one["bar_id"] == bar_id and (swaps := can_make.swaps(names, matches, bar_id, one["version_id"]))
+                if one["bar_id"] == bar_id and (swaps := can_make.swaps(names, matches, one))
             ]
             return sorted(found, key=lambda one: one["drink"])
 
@@ -112,7 +112,8 @@ class OneShortSensor(SwizzleSensor):
     def _refresh(self) -> None:
         matches, versions = self._store.matches, {**catalog.VERSIONS, **self._store.data["versions"]}
         self._attr_native_value = sum(
-            one["state"] == SHORT and one["short"] == 1 and not one["hidden"] for one in matches["drinks"].values()
+            one["state"] == SHORT and one["short"] == 1 and not one["hidden"] and not can_make.places(matches, drink_id)
+            for drink_id, one in matches["drinks"].items()
         )
         self._attr_extra_state_attributes = {
             "buy_next": [

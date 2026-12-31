@@ -9,7 +9,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_call_later
 
 from . import catalog
-from .can_make import NOW
+from .can_make import places
 from .const import EVENT_WANT_READY, SIGNAL_CHANGED
 from .storage import SwizzleData
 
@@ -44,7 +44,7 @@ class WantReady:
         return stop
 
     def _now(self) -> set[str]:
-        return {drink_id for drink_id, one in self._store.matches["drinks"].items() if one["state"] in NOW}
+        return {drink_id for drink_id in self._store.matches["drinks"] if places(self._store.matches, drink_id)}
 
     @callback
     def _cancel(self) -> None:
@@ -74,7 +74,7 @@ class WantReady:
                     "drink": names.get(drink_id) or data["drinks"][drink_id]["name"],
                     "bars": [
                         {"bar_id": one["bar_id"], "bar": data["bars"][one["bar_id"]]["name"]}
-                        for one in matches["drinks"][drink_id]["at"]
+                        for one in places(matches, drink_id)
                     ],
                 },
             )

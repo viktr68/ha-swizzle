@@ -19,7 +19,7 @@ const NEGRONI = "negroni.classic";
 /** Every version at every bar as `found` says, by bar and version; ready when it says nothing. */
 function matches(found: Record<string, Record<string, Match>> = {}, more: Partial<Matches> = {}): Matches {
   const drinks = Object.fromEntries(builtin.drinks.map((drink) => [drink.id, builtin.versions.find((one) => one.drink_id === drink.id)!.id]));
-  const bars = Object.fromEntries(BARS.map(({ id }) => [id, { versions: Object.fromEntries(builtin.versions.map((one) => [one.id, found[id]?.[one.id] ?? match()])), drinks, served: [], first: [] }]));
+  const bars = Object.fromEntries(BARS.map(({ id }) => [id, { versions: Object.fromEntries(builtin.versions.map((one) => [one.id, found[id]?.[one.id] ?? match()])), drinks, served: [], first: [], bottled: [] }]));
   return { bars, drinks: {}, buy_next: [], out: [], ...more };
 }
 function ready(own: Partial<SwizzleData>) {

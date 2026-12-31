@@ -16,7 +16,7 @@ const item = (values: Partial<Item>) => ({ id: "ipa", ingredient_id: "ipa", bar_
 const home = (own: Partial<SwizzleData> = {}) => {
   const data = dataWith({
     bars: [{ id: "in", name: "In", icon: "", away: false, tools: [] } as unknown as Bar], items: [item({})],
-    matches: { bars: { in: { drinks: {}, versions: {}, served: [] } }, drinks: {}, buy_next: [], out: [] } as unknown as SwizzleData["matches"], ...own,
+    matches: { bars: { in: { drinks: {}, versions: {}, served: [], bottled: [] } }, drinks: {}, buy_next: [], out: [] } as unknown as SwizzleData["matches"], ...own,
   });
   const catalog = new Catalog(builtin, [], []);
   const book = new Cookbook(builtin, data, catalog);

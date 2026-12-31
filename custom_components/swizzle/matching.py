@@ -572,6 +572,23 @@ def _batches(stock: Stock, bar_id: str) -> dict[str, Record]:
     }
 
 
+def _bottled(data: Data, batches: dict[str, Record]) -> list[Record]:
+    """The batches one can be served from now, the oldest first. Not one whose version is deleted: there is
+    nothing to say about it to anybody who asks for a drink."""
+    can = [data["batches"][one] for one, found in batches.items() if found["state"] in (READY, SWAP)]
+    return [
+        {"batch_id": one["id"], "drink_id": one["drink_id"], "version_id": one["version_id"]}
+        for one in sorted(can, key=lambda one: one["made_on"])
+        if one["version_id"] is not None
+    ]
+
+
+def bottle(matches: Record, bar_id: str, **what: str) -> Record | None:
+    """The batch to pour a drink from at a bar, by `drink_id` or `version_id` (SPEC §7d)."""
+    (key, value), *_ = what.items()
+    return next((one for one in matches["bars"][bar_id]["bottled"] if one[key] == value), None)
+
+
 def matches(data: Data, today: date | None = None) -> Record:
     """Everything the panel and the sensors ask, for every bar in use.
 
@@ -579,7 +596,8 @@ def matches(data: Data, today: date | None = None) -> Record:
       house version on a tie), `served` (what is served as it is) and `first` (what to use first).
     - `drinks`: how ready each drink is at its best, and at which bars, with which version.
     - `buy_next`, and `out` (what is used up).
-    - `batches`: until when each batch keeps. Whether one can be served is in its bar's own `batches`.
+    - `batches`: until when each batch keeps. Whether one can be served is in its bar's own `batches`, and
+      those that can are in its `bottled`. `drinks` is about recipes alone: can_make.places knows both.
 
     A drink the user has hidden has its matches, for its own page, but is in none of the lists.
     """
@@ -605,7 +623,7 @@ def matches(data: Data, today: date | None = None) -> Record:
         batches = _batches(stock, bar_id)
         for one in (*found.values(), *batches.values()):
             del one["uses"]  # only for this, and far too much to send
-        by_bar[bar_id] = {"versions": found, "drinks": best, "served": _served(stock, bar_id), "first": first, "batches": batches}
+        by_bar[bar_id] = {"versions": found, "drinks": best, "served": _served(stock, bar_id), "first": first, "batches": batches, "bottled": _bottled(data, batches)}
 
     drinks: dict[str, Record] = {}
     for drink_id in of_drink:

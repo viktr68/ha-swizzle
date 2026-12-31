@@ -3,6 +3,7 @@
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { api, type Menu, type Need } from "./api";
 import type { App } from "./app";
+import { bottleLine } from "./batch-parts";
 import { define } from "./define";
 import "./delete-button";
 import { listStyles, stateLine, stateStyles } from "./drink-parts";
@@ -103,7 +104,9 @@ class MenuView extends LitElement {
   private thing(one: OnMenu, choice: string) {
     const path = one.drink ? toPath("drinks", "drink", one.drink.id) : one.item ? toPath("bar", "item", one.item.id) : "";
     const about = aboutOf(one, this.app.catalog);
-    const state = one.found
+    const state = one.bottle
+      ? bottleLine(this.app, one.bottle.batch)
+      : one.found
       ? stateLine(this.app, one.found, choice)
       : one.can
         ? html`<span class="state ready"><ha-icon icon=${one.fetch ? "mdi:walk" : "mdi:check-circle"}></ha-icon><span>${one.fetch ? t("menus.fetch", { bar: one.fetch.name }) : t("menus.there")}</span></span>`

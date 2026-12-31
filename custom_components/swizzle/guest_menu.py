@@ -235,7 +235,7 @@ class DrinkMenu:
                 "photo_id": self._photo_id(one),
                 "glass": version["glass"],
                 "glass_name": names.glass(version),
-                "ingredients": self._ingredients(version, bar_id, names),
+                "ingredients": self._ingredients(version, one["batch_id"], bar_id, names),
                 "abv": None if (percent := strength.of_drink(data, version)) is None else round(percent),
                 "alcohol": strength.has_alcohol(data, version),
                 "families": list(drink["families"]),
@@ -264,10 +264,19 @@ class DrinkMenu:
             entry |= {"id": WATER, "name": names.ingredient(WATER), "glass": glass, "glass_name": self._glass_name(glass, names)}
         return entry
 
-    def _ingredients(self, version: Record, bar_id: str, names: Names) -> list[str]:
+    def _ingredients(self, version: Record, batch_id: str | None, bar_id: str, names: Names) -> list[str]:
         """What goes in, with what stands in for it, as it is written in a sentence. Not how much, nor
         which bottle, nor what is said about it."""
-        match = self.store.matches["bars"][bar_id]["versions"][version["id"]]
+        at = self.store.matches["bars"][bar_id]
+        if batch_id is not None:
+            # What is in the bottle is in it, whatever became of the recipe or the bar since.
+            instead = {one["for"]: one["use"] for one in at["batches"][batch_id]["swaps"]}
+            batch = self.store.data["batches"][batch_id]
+            put = set(batch["put"])
+            asked = [(n in put, line["ingredient_id"]) for n, line in enumerate(batch["lines"])]
+            used = [one if inside else instead.get(one, one) for inside, one in asked]
+            return list(dict.fromkeys(names.inline(one, names.one(one)) for one in used))
+        match = at["versions"][version["id"]]
         found = []
         for line, how in zip(version["lines"], match["lines"], strict=True):
             one = how["use"] if how and how["how"] == "swap" else line["ingredient_id"]

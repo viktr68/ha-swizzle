@@ -24,6 +24,7 @@ OVER_ICE = "ice"
 USUAL = "usual"  # shaken or stirred with ice, as the recipe says
 SERVED = (STRAIGHT, OVER_ICE, USUAL)
 MOST_WATER = 0.4  # of what is in the bottle
+COLD = 0.2  # at the least, for what is poured cold: as for what is stirred
 
 FULL = 0.95  # so there is room for what freezes
 MOST = 200  # drinks
@@ -79,7 +80,9 @@ def water(version: Record, served: str) -> float:
     iced = version["ice"] != "none" or version["method"] in strength.WITH_ICE
     if served == USUAL or not iced:
         return 0
-    return strength.DILUTION[version["method"]] / (2 if served == OVER_ICE else 1)
+    usual = strength.DILUTION[version["method"]]
+    # What is built gets most of its water in the glass, from ice that isn't there when it is poured cold.
+    return usual / 2 if served == OVER_ICE else max(usual, COLD)
 
 
 def drinks_in(size_ml: float, each_ml: float) -> int:

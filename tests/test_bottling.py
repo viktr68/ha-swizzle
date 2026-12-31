@@ -43,11 +43,18 @@ def test_a_negroni_by_the_bottle() -> None:
     data, version = empty_data(), catalog.VERSIONS["negroni.classic"]
     put = bottling.goes_in(data, version)
     assert put == [0, 1, 2] and bottling.of_one(version, put) == 90
-    assert [bottling.water(version, served) for served in bottling.SERVED] == [0.1, 0.05, 0]
-    # 665 / 99, / 94.5 and / 90
-    assert [bottling.drinks_in(700, 90 * (1 + part)) for part in (0.1, 0.05, 0)] == [6, 7, 7]
+    assert [bottling.water(version, served) for served in bottling.SERVED] == [0.2, 0.05, 0]
+    # 665 / 108, / 94.5 and / 90
+    assert [bottling.drinks_in(700, 90 * (1 + part)) for part in (0.2, 0.05, 0)] == [6, 7, 7]
     assert bottling.percent(data, version, put, 0.05) == pytest.approx((40 + 24 + 16) / 3 / 1.05)
     assert bottling.keeps(data, version, put) == 60  # as long as an open vermouth
+
+
+def test_the_water_in_what_is_poured_cold() -> None:
+    """Built as if stirred; what gets more from its method keeps that; and without ice there is none."""
+    water = lambda method, ice="cubes": bottling.water({"method": method, "ice": ice}, "straight")  # noqa: E731
+    assert [water(one) for one in ("build", "muddle", "stir", "throw", "shake", "swizzle")] == [0.2, 0.2, 0.2, 0.2, 0.25, 0.35]
+    assert water("build", "none") == 0
 
 
 def test_what_waits() -> None:

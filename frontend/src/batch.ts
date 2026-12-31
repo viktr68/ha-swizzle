@@ -14,6 +14,8 @@ export type Recipe = Pick<Version, "lines" | "serves" | "method" | "ice">;
 export const SIZES = [500, 700, 750, 1000];
 export const SERVED: ServedHow[] = ["straight", "ice", "usual"];
 export const MOST_WATER = 0.4;
+/** At the least, for what is poured cold: as for what is stirred. */
+const COLD = 0.2;
 export const MOST_DRINKS = 200;
 /** How full a bottle gets, so there is room for what freezes. */
 const FULL = 0.95;
@@ -52,7 +54,8 @@ export const ofOne = ({ lines, serves }: Recipe, put: number[]): number => put.r
 /** How much water to begin with, as a part of what is in the bottle: what the ice would have added. */
 export function usualWater({ ice, method }: Recipe, served: ServedHow): number {
   if (served === "usual" || (ice === "none" && !WITH_ICE.includes(method))) return 0;
-  return DILUTION[method] / (served === "ice" ? 2 : 1);
+  // What is built gets most of its water in the glass, from ice that isn't there when it is poured cold.
+  return served === "ice" ? DILUTION[method] / 2 : Math.max(DILUTION[method], COLD);
 }
 
 /** How it is served, to begin with: shaken when something waits that has to be shaken with it, else as the recipe has it. */

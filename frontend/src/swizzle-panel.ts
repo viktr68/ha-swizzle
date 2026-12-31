@@ -299,7 +299,7 @@ class SwizzlePanel extends LitElement {
       if (page === "want") return html`<swizzle-want-view .app=${app}></swizzle-want-view>`;
       if (page === "make") return html`<swizzle-make-view .app=${app} .versionId=${id ?? ""} .orderId=${at ?? ""}></swizzle-make-view>`;
       if (page === "mix" && app.canEdit) return html`<swizzle-batch-form .app=${app} .versionId=${id ?? ""}></swizzle-batch-form>`;
-      if (page === "batch") return html`<swizzle-batch-view .app=${app} .batchId=${id ?? ""}></swizzle-batch-view>`;
+      if (page === "batch") return html`<swizzle-batch-view .app=${app} .batchId=${id ?? ""} .orderId=${at ?? ""}></swizzle-batch-view>`;
       if (page === "card") return html`<swizzle-card-view .app=${app} .versionId=${id ?? ""}></swizzle-card-view>`;
       if (isForm(page) && app.canEdit) return html`<swizzle-recipe-form .app=${app} .mode=${page} .recordId=${id ?? ""}></swizzle-recipe-form>`;
       return html`<swizzle-drinks-view .app=${app}></swizzle-drinks-view>`;

@@ -88,6 +88,16 @@ export class Readiness {
     return at.sort((a, b) => STATES.indexOf(a.match.state) - STATES.indexOf(b.match.state))[0];
   }
 
+  /** The bottle to pour a drink or a version from, at a bar or anywhere, and where that is. */
+  bottled(of: { drink_id: string } | { version_id: string }, choice: string): { batch: Batch; version: Version; bars: Bar[] } | undefined {
+    const at = (choice === ALL ? this.used : this.used.filter((bar) => bar.id === choice)).flatMap((bar) => {
+      const one = this.matches.bars[bar.id].bottled.find((some) => ("drink_id" in of ? some.drink_id === of.drink_id : some.version_id === of.version_id));
+      return one ? [{ one, bar }] : [];
+    });
+    const batch = at.length && this.data.batches.find((some) => some.id === at[0].one.batch_id);
+    return batch ? { batch, version: this.book.version(at[0].one.version_id)!, bars: at.map(({ bar }) => bar) } : undefined;
+  }
+
   /** What an item or a staple at another bar is called inside a sentence. */
   private thing({ ingredient_id, item_id }: { ingredient_id: string; item_id: string | null }): string {
     const item = this.data.items.find((one) => one.id === item_id);

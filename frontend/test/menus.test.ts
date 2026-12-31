@@ -13,7 +13,7 @@ import { builtin, dataWith } from "./fixtures.ts";
 const bar = (id: string, away = false) => ({ id, name: id.toUpperCase(), icon: "mdi:home", away, tools: [] }) as unknown as Bar;
 const item = (values: Partial<Item>) => ({ id: "ipa", ingredient_id: "ipa", bar_id: "in", status: "have", label: "Fog", producer: null, vintage: null, spares: 0, count: null, serve: true, off_menu: false, glass: null, photo_ids: [], ...values }) as Item;
 const house = (drink: string) => builtin.versions.find((one) => one.drink_id === drink)!.id;
-const matches = { bars: { in: { drinks: {}, versions: {}, served: [{ group: "soft", item_id: null, state: "ready", bar_id: null }] }, out: { drinks: {}, versions: {}, served: [] } }, drinks: {}, buy_next: [], out: [] } as unknown as SwizzleData["matches"];
+const matches = { bars: { in: { drinks: {}, versions: {}, served: [{ group: "soft", item_id: null, state: "ready", bar_id: null }], bottled: [] }, out: { drinks: {}, versions: {}, served: [], bottled: [] } }, drinks: {}, buy_next: [], out: [] } as unknown as SwizzleData["matches"];
 
 const home = (own: Partial<SwizzleData>) => {
   const data = dataWith({ bars: [bar("in"), bar("out"), bar("gone", true)], matches, ...own });
@@ -110,4 +110,15 @@ test("guests don't see what is off the menu, nor what can't be made when the men
   const names = (one: Menu) => guestGroups(at, one, "in").map(({ things }) => things.map(({ name }) => name));
   assert.deepEqual(names(all), [["Daiquiri", "Negroni"], ["Fog"]]);
   assert.deepEqual(names({ ...all, only_makeable: true }), [["Negroni"], ["Fog"]]);
+});
+
+test("a drink in a bottle can be had, whatever became of the spirits", () => {
+  const id = house("daiquiri");
+  const batch = { id: "b", drink_id: "daiquiri", version_id: id, left: 3 } as unknown as SwizzleData["batches"][number];
+  const bottled = [{ batch_id: "b", drink_id: "daiquiri", version_id: id }];
+  const at = home({ batches: [batch], matches: { ...matches, bars: { ...matches.bars, in: { ...matches.bars.in, bottled } } } });
+  const one = (choice: string) => menuGroups(at, menu(entryOf("version_id", id)), choice)[0].things[0];
+  assert.deepEqual([one("in").can, one("in").bottle?.batch.id, one("in").bottle?.bars.map((some) => some.id)], [true, "b", ["in"]]);
+  assert.equal(one("all").bottle?.batch.id, "b");
+  assert.deepEqual([one("out").can, one("out").bottle], [false, undefined]);
 });

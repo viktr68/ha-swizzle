@@ -57,7 +57,7 @@ class MenuCard extends SwizzleCard<MenuConfig> {
   private thing({ catalog, ready }: Home, one: OnMenu, choice: string, tile: boolean) {
     const about = on(this._config!.show_ingredients) ? aboutOf(one, catalog) : "";
     const several = choice === ALL && ready.used.length > 1;
-    const where = !one.can || !several ? "" : one.found ? listOf(one.found.bars.map((bar) => bar.name)) : (ready.used.find((bar) => bar.id === one.item?.bar_id)?.name ?? "");
+    const where = !one.can || !several ? "" : (one.bottle ?? one.found) ? listOf((one.bottle ?? one.found)!.bars.map((bar) => bar.name)) : (ready.used.find((bar) => bar.id === one.item?.bar_id)?.name ?? "");
     const path = one.drink ? toPath("drinks", "drink", one.drink.id) : one.item ? toPath("bar", "item", one.item.id) : "";
     const kind = `${tile ? "tile" : "row"}${one.can ? "" : " out"}`;
     const inside = html`${picture(this.hass, one.photo, one.glass, tile ? 240 : 48)}

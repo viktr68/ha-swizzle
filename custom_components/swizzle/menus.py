@@ -98,21 +98,23 @@ def _can(state: str | None) -> bool:
 
 def shown(data: Data, matches: Record, bar_id: str | None, menu_id: str | None) -> list[dict[str, Any]]:
     """What guests are shown at a bar, in the order they are shown it: of a menu, or of whatever can be
-    made there. Each is `{group, version_id, item_id, can}`; tap water has neither id."""
+    made there. Each is `{group, version_id, item_id, batch_id, can}`; tap water has none of the ids. With a
+    `batch_id` it is poured from a bottle that was mixed ahead (SPEC §7d), which goes before making it."""
     if (at := matches["bars"].get(bar_id)) is None:
         return []  # the bar is put away, or gone
     served = {one["item_id"]: one for one in at["served"]}
     found: list[dict[str, Any]] = []
 
     def add(group: str, can: bool, **ids: str | None) -> None:
-        found.append({"group": group, "version_id": None, "item_id": None, "can": can, **ids})
+        found.append({"group": group, "version_id": None, "item_id": None, "batch_id": None, "can": can, **ids})
 
     if menu_id is None:
         for drink_id in (*data["drinks"], *catalog.DRINKS):
-            version_id = at["drinks"][drink_id]
-            ready = at["versions"][version_id]["state"] in (matching.READY, matching.SWAP)
+            mixed = matching.bottle(matches, bar_id, drink_id=drink_id)
+            version_id = mixed["version_id"] if mixed else at["drinks"][drink_id]
+            ready = mixed or at["versions"][version_id]["state"] in (matching.READY, matching.SWAP)
             if ready and not matches["drinks"][drink_id]["hidden"] and not off_menu(data, "drink", drink_id):
-                add("drink", True, version_id=version_id)
+                add("drink", True, version_id=version_id, batch_id=mixed and mixed["batch_id"])
         for one in at["served"]:
             if one["state"] == matching.READY and not (one["item_id"] and off_menu(data, "item", one["item_id"])):
                 add(one["group"], True, item_id=one["item_id"])
@@ -120,7 +122,9 @@ def shown(data: Data, matches: Record, bar_id: str | None, menu_id: str | None) 
         for one in menu["entries"]:
             if (version_id := one["version_id"]) is not None:
                 if not off_menu(data, "drink", recipes.version(data, version_id)["drink_id"]):
-                    add("drink", _can(at["versions"][version_id]["state"]), version_id=version_id)
+                    mixed = matching.bottle(matches, bar_id, version_id=version_id)
+                    can = bool(mixed) or _can(at["versions"][version_id]["state"])
+                    add("drink", can, version_id=version_id, batch_id=mixed and mixed["batch_id"])
             elif (item_id := one["item_id"]) is not None:
                 if not off_menu(data, "item", item_id):
                     kind = bars.ingredient(data, data["items"][item_id]["ingredient_id"])["kind"]

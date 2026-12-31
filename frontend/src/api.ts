@@ -477,9 +477,15 @@ export interface Served {
   state: "ready" | "fetch";
   bar_id: string | null;
 }
+/** A batch that can be served now, the oldest first (SPEC §7d). */
+export interface Bottled {
+  batch_id: string;
+  drink_id: string;
+  version_id: string;
+}
 export interface Matches {
   /** By bar in use. `drinks`: each drink's most ready version there. */
-  bars: Record<string, { versions: Record<string, Match>; drinks: Record<string, string>; served: Served[]; first: UseFirst[]; batches: Record<string, Match> }>;
+  bars: Record<string, { versions: Record<string, Match>; drinks: Record<string, string>; served: Served[]; first: UseFirst[]; batches: Record<string, Match>; bottled: Bottled[] }>;
   /** Each drink at its best, and where. */
   drinks: Record<string, { state: State; short: number; hidden: boolean; at: { bar_id: string; version_id: string }[] }>;
   /** What one purchase would open up, the best first. `away`: only a bar that is put away has it. */
@@ -728,7 +734,7 @@ export const api = {
     return response.ok ? ((await response.json()) as Order[]) : [];
   },
   /** Made, or handed over: logged as any other, but tap water, which isn't. `serving` is for what is served as it is. */
-  orderMade: ws<Pour | null, [string, ("glass" | "bottle")?]>("order/made", (order_id, serving) => ({ order_id, ...(serving && { serving }) })),
+  orderMade: ws<Pour | null, [string, { serving?: "glass" | "bottle"; batch_id?: string }?]>("order/made", (order_id, how) => ({ order_id, ...how })),
   declineOrder: ws<null, [string]>("order/decline", (order_id) => ({ order_id })),
   startBlind: ws<BlindTest, [string | null, string, { version_id?: string; item_id?: string }[]]>("blind/start", (name, bar_id, numbers) => ({ name, bar_id, numbers })),
   scoreBlind: ws<null, [string, Scores]>("blind/score", (test_id, scores) => ({ test_id, scores })),

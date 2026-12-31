@@ -1,6 +1,6 @@
 // Menus and evenings (SPEC §4, §7, §7c): what is on a menu at a bar, and what so many drinks take. No drawing here.
 
-import type { Bar, Evening, Item, LineMatch, Menu, MenuEntry, Need, Pour, Served, SwizzleData } from "./api.ts";
+import type { Bar, Batch, Evening, Item, LineMatch, Menu, MenuEntry, Need, Pour, Served, SwizzleData } from "./api.ts";
 import { showDate } from "./freshness.ts";
 import { language, t, type Key } from "./i18n/index.ts";
 import { dayOf } from "./log.ts";
@@ -44,6 +44,8 @@ export interface OnMenu {
   drink?: Drink;
   version?: Version;
   found?: Found;
+  /** The bottle it is poured from, when it was mixed ahead (SPEC §7d), and where that is. */
+  bottle?: { batch: Batch; bars: Bar[] };
   /** Something served as it is, and the bar it has to be fetched from. */
   item?: Item;
   fetch?: Bar;
@@ -65,8 +67,9 @@ export function onMenu({ data, catalog, book, ready }: Home, entry: MenuEntry, c
   if (version) {
     const drink = book.drink(version.drink_id)!;
     const found = ready.version(version.id, choice);
+    const bottle = ready.bottled({ version_id: version.id }, choice);
     const name = version === drink.house ? drink.name : ready.versionName(version);
-    return { entry, key, group: "drink", name, glass: version.glass, photo: book.cover(drink, version), can: found.match.state !== "short", off: drink.off_menu, drink, version, found };
+    return { entry, key, group: "drink", name, glass: version.glass, photo: book.cover(drink, version), can: !!bottle || found.match.state !== "short", off: drink.off_menu, drink, version, found, bottle };
   }
   const item = data.items.find((one) => one.id === entry.item_id);
   if (item) {

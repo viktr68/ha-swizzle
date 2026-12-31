@@ -870,6 +870,7 @@ def ws_want_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None
         vol.Required("type"): f"{DOMAIN}/order/made",
         vol.Required("order_id"): ID,
         vol.Optional("serving"): vol.In(pours.SERVINGS),
+        vol.Optional("batch_id"): ID,
     }
 )
 @callback
@@ -877,10 +878,17 @@ def ws_want_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None
 @_with_store
 def ws_order_made(store: SwizzleData, connection: Connection, msg: Msg) -> Msg | None:
     """It was made, or handed over: logged as any other pour, without the guest's name. Tap water isn't
-    logged (SPEC §4a)."""
+    logged (SPEC §4a). With a `batch_id` it was poured from that bottle (SPEC §7d)."""
     order, pour = store.orders.get(msg["order_id"]), None
     if order.key != "ingredient_id":
-        values = {order.key: order.entry_id, "bar_id": order.bar_id, **_fields(msg, "serving")}
+        what = {order.key: order.entry_id}
+        if (batch_id := msg.get("batch_id")) is not None:
+            batch = records.get(store.data["batches"], batch_id)
+            # Of what was asked for, and standing where it was asked for.
+            if order.key != "version_id" or batch["version_id"] != order.entry_id or batch["bar_id"] not in (order.bar_id, None):
+                raise SwizzleError("not_found")
+            what = {"batch_id": batch_id}
+        values = {**what, "bar_id": order.bar_id, **_fields(msg, "serving")}
         pour = pour_logged.async_log(store, values, connection.user.id, connection.user.name)
         store.async_changed()
     store.orders.settle(order, orders.READY)

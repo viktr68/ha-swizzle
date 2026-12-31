@@ -28,6 +28,10 @@ export function whereLeft({ data }: Pick<App, "data">, batch: Batch): string {
   return [place, t("batch.left", { count: batch.left })].filter(Boolean).join(" · ");
 }
 
+/** The same, as the line that says how ready a drink is. */
+export const bottleLine = (app: Pick<App, "data">, batch: Batch) =>
+  html`<span class="state ready"><ha-icon icon="mdi:bottle-tonic-outline"></ha-icon><span>${whereLeft(app, batch)}</span></span>`;
+
 /** Until when it keeps, when that is past or close. */
 export function keepsLine({ ready }: Pick<App, "ready">, batch: Batch) {
   const { state, until } = ready.matches.batches[batch.id] ?? {};
@@ -47,7 +51,7 @@ export function batchRow(app: App, batch: Batch, choice: string) {
     ${picture(hass, drink && book.cover(drink, of), of?.glass ?? null, 56)}
     <span class="what">
       <span>${name}${version ? html` <span class="muted">${version}</span>` : nothing}</span>
-      <span class="state ready"><ha-icon icon="mdi:bottle-tonic-outline"></ha-icon><span>${whereLeft(app, batch)}</span></span>
+      ${bottleLine(app, batch)}
       ${lacks ? html`<span class="muted">${lacks}</span>` : nothing}
       ${keepsLine(app, batch)}
     </span>

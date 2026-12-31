@@ -1,7 +1,7 @@
 # Swizzle — spec
 
 **Swizzle: home bar, recipes and drink log for Home Assistant.**
-Status: v0.1 draft, 2026-12-29. Owner: viktr68. Phases 0 to 9 (§13), the skeleton, the Bar, the Drinks, matching, the log with amounts, Home Assistant (shopping list, actions, Assist, dashboard cards), freshness, swaps, read-only users and export and import, and menus, evenings, the guest page, print, More like this and all of Vitola's languages, guests' orders, blind tastings and the link to Vitola's guest page, stats, your taste, your year and labels, and the Ingredients page with pictures (§4c, §7), are built and not yet reviewed. Phase 10, the evening in Home Assistant (§8d), and Phase 11, batches (§7d), are written and not built. Nothing is released; how to is in `docs/RELEASING.md`. No questions are open: the name and nine others in §12 were settled on 2026-12-29, and several bars in one home (Q11), weighing bottles (Q12), the guest page (Q6, changed), beer and wine served as they are (Q13, changing Q4), nine ideas from Vitola (Q14), glasses (Q15), every language Vitola has by 1.0 (Q9, firmed up) soft drinks and water served as they are (Q13, widened) and pictures of the ingredients with a page for them (Q16) on 2026-12-30. This file is still the thing to mark up.
+Status: v0.1 draft, 2026-12-29. Owner: viktr68. Phases 0 to 9 (§13), the skeleton, the Bar, the Drinks, matching, the log with amounts, Home Assistant (shopping list, actions, Assist, dashboard cards), freshness, swaps, read-only users and export and import, and menus, evenings, the guest page, print, More like this and all of Vitola's languages, guests' orders, blind tastings and the link to Vitola's guest page, stats, your taste, your year and labels, and the Ingredients page with pictures (§4c, §7), are built and not yet reviewed. Phase 11, batches (§7d), and collections (§4) are built. Phase 10, the evening in Home Assistant (§8d), is written and not built. Nothing is released; how to is in `docs/RELEASING.md`. No questions are open: the name and nine others in §12 were settled on 2026-12-29, and several bars in one home (Q11), weighing bottles (Q12), the guest page (Q6, changed), beer and wine served as they are (Q13, changing Q4), nine ideas from Vitola (Q14), glasses (Q15), every language Vitola has by 1.0 (Q9, firmed up) soft drinks and water served as they are (Q13, widened) and pictures of the ingredients with a page for them (Q16) on 2026-12-30. This file is still the thing to mark up.
 
 ---
 
@@ -656,9 +656,9 @@ Settled while building it (Phase 9):
 - **What:** photos of what was made and of the evenings; the best rated; the one made most, without a figure, and only if it was made more than once; the viewer's own favourites that were made that year; the version that changed most; new drinks tried; and the evenings.
 - **The version that changed most** is, of those made up that year, the one with the most that differs from the version it is based on, or from the drink's first when that is gone. The changes are listed.
 
-### 7d. Batches and the freezer bottle (planned, Phase 11)
+### 7d. Batches and the freezer bottle (Phase 11)
 
-Not built. A drink mixed ahead by the bottle: a Negroni for a party, a Martini that is poured straight from the freezer. **Make a batch** is a button on a drink's page and in Make, for the version looked at.
+A drink mixed ahead by the bottle: a Negroni for a party, a Martini that is poured straight from the freezer. **Make a batch** is a button on a drink's page and in Make, for the version looked at.
 
 **How much.** Either a bottle to fill (500, 700, 750 or 1000 ml, or a size typed in) or a number of drinks. The other one follows. A bottle is filled to 95 %, so there is room for what freezes. Every amount is the recipe's, multiplied first and rounded after (§9).
 
@@ -672,12 +672,12 @@ Not built. A drink mixed ahead by the bottle: a Negroni for a party, a Martini t
 | Whatever is fizzy, and a top up | Always waits |
 | Garnish, a rim, a rinse, what is served beside | Always waits |
 
-A drink with nothing for the bottle has no such button, nor has one that is blended or heated. A version for a bowl or a jug (`serves`) counts as that many drinks.
+A drink with less than two things for the bottle has no such button, nor has one that is blended or heated. A version for a bowl or a jug (`serves`) counts as that many drinks.
 
 **The water.** Ice cools a drink and thins it; from a bottle something else has to. How it is served decides:
 
-- **Straight from the bottle,** cold: the water goes in now. As much as Swizzle already reckons that the method adds (0.2 of what is stirred, 0.25 of what is shaken), of what is in the bottle. It can be changed, from none to 40 %.
-- **Over ice:** half of that.
+- **Straight from the bottle,** cold: the water goes in now. As much as Swizzle already reckons that the method adds, of what is in the bottle: 20 % stirred or thrown, 25 % shaken, 35 % swizzled. What is built or muddled gets 20 % too, as if stirred: Swizzle's usual 10 % for those counts on ice in the glass, and here there is none. It can be changed, from none to 40 %.
+- **Over ice:** half of what the method adds, so 5 % for what is built. A recipe made without any ice gets no water.
 - **Shaken or stirred with ice as usual:** none.
 
 Bartenders' advice differs (10 to 25 % of the whole bottle, among Punch, Death & Co and others, read 2026-12-31), so the figure is called a starting point: taste it.
@@ -695,7 +695,7 @@ A mixture of water and alcohol begins to freeze at about −9 °C at 20 %, −15
 **The bottle in the bar.** "I made it" takes what went in from the bottles whose amount is tracked, once, and puts the batch in the bar: which version, how many drinks are left, how big one is, when it was made, where it stands.
 
 - **It is a record of its own** (`batches`), not an item: it isn't an ingredient and never counts as one in matching.
-- **Tonight** shows the drink first among the ready ones, "in the freezer, 5 left", when what waits is at hand too.
+- **Tonight** shows the drink first among the ready ones, "Freezer · 5 left", when what waits is at hand too.
 - **Made it, from the bottle** logs a pour like any other, with `batch_id`. It lowers the batch and what was added when serving, never the spirits a second time. Undoing the pour puts it back.
 - **Making the batch is not a pour:** it is in neither the log nor Stats.
 - **Empty** at none left, and gone from Tonight. The number can be corrected, and a batch can be thrown away, which gives nothing back.
@@ -703,13 +703,32 @@ A mixture of water and alcohol begins to freeze at about −9 °C at 20 %, −15
 - **Its version is changed or deleted** afterwards: the batch keeps what was in it, and its name.
 - It belongs to the household: a read-only user can log a drink from it and nothing else (§10). It is in a full backup (§11a). The guest page shows the drink as it would any other.
 
+**It counts as ready** (settled 2026-12-31). A drink with some left in a bottle can be had at the bar where the bottle stands, or at every bar when it is shared, as long as what is added when serving is there too.
+
+- So it is on the guest page and can be ordered, it is in `sensor.swizzle_ready`, in what can be made (the action and Assist) and on the cards, it sets off "a wanted drink is ready", and it isn't counted in `sensor.swizzle_one_short`.
+- **A guest's order** is poured from the bottle when there is one, before making it anew: the order opens the bottle's page and **Made it** lowers the batch, not the spirits. Guests aren't told that it is from a bottle. With several bottles of it, the oldest first.
+- A batch whose version was deleted counts for nothing here. It can still be poured from its own page.
+
+**Settled while building**
+
+- **Whole drinks.** A batch is a whole number of drinks. A bottle size gives as many as fit in 95 % of it, up to 200; a number of drinks says which bottle it fits.
+- **When there is a button.** At least two different ingredients, plain water not counted, must go in the bottle. A gin and tonic has none.
+- **What goes in.** Plain water in the recipe goes in the bottle. Juice, still mixers such as coffee, and sugar measured by volume can be put in by hand, and then it is for the same day. Sugar cubes, hot water, floats and dropped shots always wait. Optional lines wait; a spirit, liqueur, wine, bitters or syrup among them can be put in by hand.
+- **How it is served, to begin with:** as usual when something waits that is shaken or stirred with it; else straight when the drink is served without ice, and over ice when it isn't.
+- **Tonight** says "Freezer · 5 left", with the household's own word for the place. The drink isn't listed a second time below.
+- **Undo of "I made it"** gives everything back, but only while nothing has been poured. After throwing a batch away, its pours stay in the log.
+- **Correcting the number** makes earlier pours stop counting: undoing one of those no longer changes the batch.
+- **Bars.** A bar with a batch that isn't empty can't be deleted.
+- **Strength** goes by each ingredient's usual strength, not the one on the household's own bottle.
+- **Events** for a logged drink carry `batch_id`.
+
 **Left out:** clarified drinks, carbonating, and labels with a drawing of their own. A batch can have an ordinary label (§7c) later.
 
 ---
 
 ## 8. Home Assistant entities
 
-- `sensor.swizzle_ready` — drinks that can be made now, at one bar or more; the names, by bar, in an attribute (`drinks`), and which of them take a swap (`with_a_swap`: `drink`, and for each swap `for` and `use`). Beer, wine and the like are not counted.
+- `sensor.swizzle_ready` — drinks that can be made now, or poured from a bottle mixed ahead (§7d), at one bar or more; the names, by bar, in an attribute (`drinks`), and which of them take a swap (`with_a_swap`: `drink`, and for each swap `for` and `use`). Beer, wine and the like are not counted.
 - `sensor.swizzle_one_short` — drinks one purchase away; the best purchases in an attribute.
 - `sensor.swizzle_low` and `sensor.swizzle_out` — item counts over all bars, names and bars in attributes.
 - `sensor.swizzle_past_best` — items past their best (§6b); in attributes the `items`, and those `close` to it, each with its name, bar and last good day (`until`). At the bars in use.
@@ -816,7 +835,7 @@ A bar that is put away has its entities unavailable until it is back; one that i
 
 Drinks, things and bars are given by name or id and understood as in the actions (§8c). A name that fits nothing, or several things, is an error in the automation's trace, never a guess.
 
-**A notification for each order.** Off until it is set up in Settings, where the household picks which phones with the Home Assistant app get it. It names the drink and, with several bars in use, the bar, and has two buttons: **Made it** (**Served it** or **Done** where Tonight says so) and **Not this one**. They do what the same buttons on Tonight do (§7b).
+**A notification for each order.** Off until it is set up in Settings, where the household picks which phones with the Home Assistant app get it. It names the drink and, with several bars in use, the bar, and has two buttons: **Made it** (**Served it** or **Done** where Tonight says so) and **Not this one**. They do what the same buttons on Tonight do (§7b), so a drink that stands in a bottle is poured from it (§7d).
 
 - **No guest's name in it.** A notification goes through Apple's or Google's servers and stays on the phone. The name is on Tonight, which a tap on the notification opens.
 - **Who made it** is the user the phone belongs to, and what that user may do is asked about as anywhere else (§10). A tap that comes without a user changes nothing, and the phone is told to use Tonight.

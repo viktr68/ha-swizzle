@@ -12,7 +12,7 @@ from urllib.parse import quote
 
 from . import amounts, bars, catalog, recipes, strength
 from .const import PANEL_URL_PATH
-from .matching import READY, SWAP, WATER, on_hand
+from .matching import READY, SWAP, WATER, bottle, on_hand
 from .naming import Names
 from .records import Data, Record
 
@@ -68,27 +68,44 @@ def _abv(percent: float | None) -> float | int | None:
     return int(rounded) if rounded == int(rounded) else rounded
 
 
-def ready_drinks(data: Data, matches: Record, bar_id: str | None = None) -> list[tuple[str, str, list[str]]]:
-    """The drinks that can be made now: each with the version that is ready, and the bars it is ready at.
+def places(matches: Record, drink_id: str) -> list[Record]:
+    """Where a drink can be had now, and which version: made from its recipe, or poured from a bottle that was
+    mixed ahead (SPEC §7d), which has a `batch_id`."""
+    of = matches["drinks"][drink_id]
+    found = [{**one, "batch_id": None} for one in of["at"]] if of["state"] in NOW else []
+    there = {one["bar_id"] for one in found}
+    for bar_id in matches["bars"]:
+        if bar_id not in there and (one := bottle(matches, bar_id, drink_id=drink_id)):
+            found.append({"bar_id": bar_id, "version_id": one["version_id"], "batch_id": one["batch_id"]})
+    return found
+
+
+def swapped(matches: Record, place: Record) -> list[Record]:
+    """What stands in for what in a drink at one of its places."""
+    at = matches["bars"][place["bar_id"]]
+    return (at["batches"][place["batch_id"]] if place["batch_id"] else at["versions"][place["version_id"]])["swaps"]
+
+
+def ready_drinks(data: Data, matches: Record, bar_id: str | None = None) -> list[tuple[str, list[Record]]]:
+    """The drinks that can be had now, each with its places.
 
     The household's own come first, then the built-in ones in the order they ship, which begins with
     the classics. A drink that is hidden isn't one of them.
     """
     found = []
     for drink_id in (*data["drinks"], *catalog.DRINKS):
-        if (at := matches["drinks"].get(drink_id)) is None or at["hidden"] or at["state"] not in NOW:
+        if (at := matches["drinks"].get(drink_id)) is None or at["hidden"]:
             continue
-        there = [one for one in at["at"] if bar_id in (None, one["bar_id"])]
-        if there:
-            found.append((drink_id, there[0]["version_id"], [one["bar_id"] for one in there]))
+        if there := [one for one in places(matches, drink_id) if bar_id in (None, one["bar_id"])]:
+            found.append((drink_id, there))
     return found
 
 
-def swaps(names: Names, matches: Record, bar_id: str, version_id: str) -> list[dict[str, str]]:
+def swaps(names: Names, matches: Record, place: Record) -> list[dict[str, str]]:
     """What stands in for what in a drink that can be made with a swap, by name (SPEC §5)."""
     return [
         {"for": names.ingredient(one["for"]), "use": names.ingredient(one["use"])}
-        for one in matches["bars"][bar_id]["versions"][version_id]["swaps"]
+        for one in swapped(matches, place)
     ]
 
 
@@ -98,8 +115,8 @@ def entries(data: Data, matches: Record, language: str) -> list[dict[str, Any]]:
     names = Names(data, language)
     found: list[dict[str, Any]] = []
 
-    for drink_id, version_id, places in ready_drinks(data, matches):
-        version = recipes.version(data, version_id)
+    for drink_id, there in ready_drinks(data, matches):
+        version = recipes.version(data, there[0]["version_id"])
         percent = strength.of_drink(data, version)
         found.append(
             {
@@ -110,7 +127,7 @@ def entries(data: Data, matches: Record, language: str) -> list[dict[str, Any]]:
                 "abv": None if percent is None else round(percent),
                 "alcohol": strength.has_alcohol(data, version),
                 "path": path_to("drinks", "drink", drink_id),
-                "swaps": swaps(names, matches, places[0], version_id),
+                "swaps": swaps(names, matches, there[0]),
             }
         )
 

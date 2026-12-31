@@ -29,7 +29,7 @@ class TonightCard extends SwizzleCard<TonightConfig> {
 
   protected body(home: Home, choice: string) {
     const { book, ready } = home;
-    const drinks = book.drinks.filter((drink) => !drink.hidden && !drink.off_menu && ["ready", "swap"].includes(ready.drink(drink, choice).match.state));
+    const drinks = book.drinks.filter((drink) => !drink.hidden && !drink.off_menu && (ready.bottled({ drink_id: drink.id }, choice) || ["ready", "swap"].includes(ready.drink(drink, choice).match.state)));
     const { shown, more } = cut(drinks, this._config!.rows);
     const tiles = this._config!.view === "tiles";
     const served = on(this._config!.show_served) ? ready.served(choice).map(({ group, items }) => ({ group, items: items.filter((one) => !one.fetch && !one.off) })).filter((one) => one.items.length) : [];
@@ -44,7 +44,10 @@ class TonightCard extends SwizzleCard<TonightConfig> {
   }
 
   private drink({ book, catalog, ready }: Home, drink: Drink, choice: string, tile: boolean) {
-    const { version, bars, match } = ready.drink(drink, choice);
+    const bottle = ready.bottled({ drink_id: drink.id }, choice);
+    const found = ready.drink(drink, choice);
+    const { version, bars } = bottle ?? found;
+    const swaps = (bottle ? ready.batch(bottle.batch, bottle.bars[0].id)!.match : found.match).swaps;
     const path = toPath("drinks", "drink", drink.id);
     const where = choice === ALL && ready.used.length > 1 ? listOf(bars.map((bar) => bar.name)) : "";
     const about = version.lines.map((line) => catalog.inline(line.ingredient_id)).join(", ");
@@ -53,7 +56,7 @@ class TonightCard extends SwizzleCard<TonightConfig> {
       <span class="what">
         <span>${drink.name}</span>
         <span class="muted">${about.charAt(0).toLocaleUpperCase(language()) + about.slice(1)}</span>
-        ${match.swaps.length ? html`<span class="muted">${t("swap.with", { list: ready.swaps(match.swaps) })}</span>` : nothing}
+        ${swaps.length ? html`<span class="muted">${t("swap.with", { list: ready.swaps(swaps) })}</span>` : nothing}
         ${where ? html`<span class="muted">${where}</span>` : nothing}
       </span>
     </a>`;

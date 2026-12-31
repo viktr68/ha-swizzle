@@ -15,20 +15,22 @@ import { t, type Key } from "./i18n/index.ts";
 import { picStyles } from "./ingredient-pic";
 import { ALL } from "./model";
 import { follow, leavePage, toPath } from "./nav";
-import { logBatch } from "./pour-parts";
+import { logBatch, logged } from "./pour-parts";
 import { lineRows } from "./recipe-parts";
 import { recipeStyles, shared } from "./styles";
 
 class BatchView extends LitElement {
-  static properties = { app: { attribute: false }, batchId: { attribute: false }, _many: { state: true }, _busy: { state: true } };
+  static properties = { app: { attribute: false }, batchId: { attribute: false }, orderId: { attribute: false }, _many: { state: true }, _busy: { state: true } };
   app!: App;
   batchId = "";
+  /** Opened for something a guest asked for (SPEC §7b), which is then what was poured. */
+  orderId = "";
   /** How many are poured at once. */
   _many = 1;
   _busy = false;
 
   protected willUpdate(changed: PropertyValues) {
-    if (changed.has("batchId")) this._many = 1;
+    if (changed.has("batchId") || changed.has("orderId")) this._many = 1;
   }
 
   render() {
@@ -67,7 +69,7 @@ class BatchView extends LitElement {
                     <ul class="lines">${lineRows([...lines, ...garnish.map((line) => ({ ...line, optional: false }))], book, units, many, found && { ready, found: [...found.match.lines, ...found.match.garnish] }, pictured)}</ul>`
                 : nothing}
               ${found && of && !["ready", "swap"].includes(found.match.state) ? stateLine(this.app, { version: of, match: found.match, bar: found.bar, bars: [found.bar] }, found.bar.id) : nothing}
-              ${batch.left > 1
+              ${batch.left > 1 && !this.orderId
                 ? html`<div class="choices many" role="group" aria-label=${t("log.howManyDrinks")}>
                     ${[1, 2, 3, 4, 6, 8].filter((n) => n <= batch.left).map((n) => html`<button aria-pressed=${n === many} @click=${() => (this._many = n)}>×${n}</button>`)}
                   </div>`
@@ -85,7 +87,7 @@ class BatchView extends LitElement {
         </ul>
         <p class="advice"><ha-icon icon="mdi:snowflake"></ha-icon><span>${[freezer.strength, freezer.advice].filter(Boolean).join(" · ")}</span></p>
       </div>
-      ${canEdit ? this.edit(batch, name) : nothing}
+      ${canEdit && !this.orderId ? this.edit(batch, name) : nothing}
     `;
   }
 
@@ -120,7 +122,13 @@ class BatchView extends LitElement {
 
   private async pour(batch: Batch, choice: string, many: number, name: string) {
     this._busy = true;
-    await logBatch(this.app, batch, choice, many, name);
+    if (this.orderId) {
+      const { hass, run } = this.app;
+      const pour = await run(api.orderMade(hass, this.orderId, { batch_id: batch.id }));
+      if (pour) logged(this.app, pour, name);
+      // Back to the queue, as after making one.
+      leavePage("tonight");
+    } else await logBatch(this.app, batch, choice, many, name);
     this._busy = false;
   }
 
