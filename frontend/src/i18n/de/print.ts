@@ -26,6 +26,7 @@ export default {
   dark: "Dunkel",
   picture: "Bild",
   photo: "Foto",
+  studio: "Studiobild",
   drawn: "Zeichnung des Glases",
   also: "Auch zeigen",
   tickVersion: "Wie die Version heißt",

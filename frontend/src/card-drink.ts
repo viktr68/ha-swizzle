@@ -11,6 +11,7 @@ import { follow, toPath } from "./nav";
 import "./photo";
 import { glassBlock, lineRows } from "./recipe-parts";
 import { steps, strengthText, type Drink } from "./recipes";
+import { isStudio } from "./studio.ts";
 import { recipeStyles } from "./styles";
 
 class DrinkCard extends SwizzleCard<DrinkConfig> {
@@ -47,7 +48,7 @@ class DrinkCard extends SwizzleCard<DrinkConfig> {
     const strength = strengthText(version, book);
     const photo = book.photo(version);
     return html`
-      ${photo ? html`<swizzle-photo .hass=${this.hass} .photoId=${photo} .small=${false}></swizzle-photo>` : nothing}
+      ${photo ? html`<swizzle-photo .hass=${this.hass} .photoId=${photo} .small=${false} .sides=${isStudio(photo)}></swizzle-photo>` : nothing}
       <div class="top">
         <div class="about-it">
           ${drink.versions.length > 1 ? html`<div class="muted">${version.name}</div>` : nothing}

@@ -14,7 +14,7 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from custom_components.swizzle import bars, evenings, menus, outgoing, photos, pours, recipes, wants
+from custom_components.swizzle import bars, catalog, evenings, menus, outgoing, photos, pours, recipes, wants
 from custom_components.swizzle.const import DOMAIN
 
 from .pages import OnePage
@@ -327,6 +327,31 @@ async def test_the_picture_is_the_one_the_panel_shows(house) -> None:
     photos.put(data, "drink", "negroni", [], U)
     assert recipes.cover(data, "negroni.classic") == classic
     assert recipes.cover(data, "daiquiri.classic") is None
+
+
+async def test_a_studio_picture_goes_through_the_guest_address(house, page, visitor) -> None:
+    """SPEC §4d: where there is no photo, and only for what is in this view."""
+    await page.start({"menu_id": house["menu"]})
+    code = page.running()["code"]
+    pictures = {one["name"]: one["photo_id"] for one in (await _data(page, visitor))["entries"]}
+    # The household's photo wins, and a drink of its own has none.
+    assert pictures == {
+        "House drink": None, "Negroni": house["cover"], "Daiquiri": "studio-daiquiri", "Hop Garden": house["label"], "Water": None,
+    }  # fmt: skip
+    response = await visitor.get(f"{BASE}/{code}/photo/studio-daiquiri")
+    assert (response.status, response.content_type, response.headers["Cache-Control"]) == (200, "image/webp", "no-store")
+    assert await response.read() == (catalog.STUDIO_DIR / "daiquiri.webp").read_bytes()
+    # Others that are there: of a drink with a photo, and of one that isn't on the menu.
+    assert {"negroni", "mojito"} <= catalog.STUDIO_PICTURES
+    for photo_id in ("studio-negroni", "studio-mojito", "daiquiri", "studio-", "studio-daiquiri.webp"):
+        assert (await visitor.get(f"{BASE}/{code}/photo/{photo_id}")).status == 404, photo_id
+    # The way to the large one, which Home Assistant itself refuses in an address.
+    assert page.product.photo(page.running()["options"], "studio-../daiquiri") is None
+
+    photos.put(house["store"].data, "drink", "negroni", [], U)
+    assert (await visitor.get(f"{BASE}/{code}/photo/studio-negroni")).status == 200
+    await page.end()
+    assert (await visitor.get(f"{BASE}/{code}/photo/studio-daiquiri")).status == 404
 
 
 # ----- the card, exports and restores -----------------------------------------------------------------

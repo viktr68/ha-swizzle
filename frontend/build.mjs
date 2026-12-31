@@ -34,8 +34,8 @@ await Promise.all(
 // A language that was removed leaves no file behind.
 for (const file of readdirSync(`${outdir}languages`)) if (!(file.replace(/\.js$/, "") in hashes)) rmSync(`${outdir}languages/${file}`);
 
-// The pictures of the glasses and the ingredients lie beside the bundles. By their hash a browser knows a new one
-// from the one it kept; and one that isn't there (they come in batches, SPEC §4c) is never asked for.
+// The pictures of the glasses, the ingredients and the drinks lie beside the bundles. By their hash a browser knows a new one
+// from the one it kept; and one that isn't there (they come in batches, SPEC §4c, §4d) is never asked for.
 const picturesIn = (folder) => {
   const pictures = {};
   for (const file of existsSync(`${outdir}${folder}/small`) ? readdirSync(`${outdir}${folder}/small`).sort() : []) {
@@ -64,7 +64,7 @@ const bundles = {
   entryPoints: [`${here}src/swizzle-panel.ts`, `${here}src/swizzle-card.ts`],
   outdir,
   // In a fixed order, so the same source always builds the same bundle.
-  define: { __LANGUAGE_FILES__: JSON.stringify(Object.fromEntries(Object.entries(hashes).sort())), __GLASS_FILES__: picturesIn("glasses"), __INGREDIENT_FILES__: picturesIn("ingredients") },
+  define: { __LANGUAGE_FILES__: JSON.stringify(Object.fromEntries(Object.entries(hashes).sort())), __GLASS_FILES__: picturesIn("glasses"), __INGREDIENT_FILES__: picturesIn("ingredients"), __DRINK_FILES__: picturesIn("drinks") },
 };
 if (watch) for (const one of [bundles, guest]) await (await context(one)).watch();
 else await Promise.all([build(bundles), build(guest)]);

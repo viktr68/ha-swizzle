@@ -26,6 +26,7 @@ export default {
   dark: "Oscuro",
   picture: "Imagen",
   photo: "Foto",
+  studio: "Imagen de estudio",
   drawn: "Dibujo de la copa o vaso",
   also: "Mostrar también",
   tickVersion: "Cómo se llama la versión",

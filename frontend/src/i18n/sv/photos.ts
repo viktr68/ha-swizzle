@@ -7,6 +7,8 @@ export default {
   addToVersion: "Lägg till ett foto av den här versionen",
   ofVersion: "Fotot är av {name}. Den här versionen har inget eget.",
   ofDrink: "Fotot är av drinken. Den här versionen har inget eget.",
+  studio: "Bilden följer med Swizzle. Ett eget foto tar dess plats.",
+  studioOf: "Bilden är av {name} och följer med Swizzle. Den här versionen har inget eget foto.",
   delete: "Ta bort fotot",
   adding: "Lägger till…",
   open: "Öppna foto {n} av {all}",

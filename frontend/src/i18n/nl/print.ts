@@ -26,6 +26,7 @@ export default {
   dark: "Donker",
   picture: "Beeld",
   photo: "Foto",
+  studio: "Studiobeeld",
   drawn: "Tekening van het glas",
   also: "Toon ook",
   tickVersion: "Hoe de versie heet",

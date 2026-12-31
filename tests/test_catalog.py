@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from custom_components.swizzle import catalog
+from custom_components.swizzle import catalog, recipes
 
 
 def test_the_tree() -> None:
@@ -47,6 +47,23 @@ def test_every_ingredient_has_a_picture_name() -> None:
     for record in catalog.INGREDIENTS.values():
         if "picture" in record and record.get("parent_id"):
             assert named[record["parent_id"]] != record["picture"], record["id"]
+
+
+def test_the_studio_pictures(monkeypatch) -> None:
+    """SPEC §4d. That each is there in both sizes is for the panel's tests."""
+    names = {one["picture"] for one in catalog.DRINKS.values() if "picture" in one}
+    # It names another drink, that has its own: never one that names a third.
+    assert all("picture" not in catalog.DRINKS[name] for name in names)
+    assert all(one.get("picture") != one["id"] for one in catalog.DRINKS.values())
+    assert catalog.STUDIO_PICTURES
+    assert catalog.STUDIO_PICTURES <= {one.get("picture", one["id"]) for one in catalog.DRINKS.values()}
+
+    monkeypatch.setattr(catalog, "STUDIO_PICTURES", frozenset({"bloody_mary", "virgin_mojito"}))
+    monkeypatch.setitem(catalog.DRINKS, "virgin_mary", {**catalog.DRINKS["virgin_mary"], "picture": "bloody_mary"})
+    monkeypatch.setitem(catalog.DRINKS, "virgin_mojito", {**catalog.DRINKS["virgin_mojito"], "picture": "mojito"})
+    found = {one: recipes.studio_picture(one) for one in ("bloody_mary", "virgin_mary", "virgin_mojito", "negroni", "of the household")}
+    # The one it names, and nothing where that isn't there yet; nothing either for what isn't built in.
+    assert found == {"bloody_mary": "bloody_mary", "virgin_mary": "bloody_mary", "virgin_mojito": None, "negroni": None, "of the household": None}
 
 
 def test_what_is_made_from_what() -> None:

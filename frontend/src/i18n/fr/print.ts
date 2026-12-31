@@ -26,6 +26,7 @@ export default {
   dark: "Sombre",
   picture: "Image",
   photo: "Photo",
+  studio: "Image de studio",
   drawn: "Dessin du verre",
   also: "Afficher aussi",
   tickVersion: "Le nom de la version",

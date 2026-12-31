@@ -18,7 +18,8 @@ import { showInLog } from "./log-view";
 import "./photos";
 import { logDrink, pastPours, pourStyles } from "./pour-parts";
 import { glassBlock, lineRows } from "./recipe-parts";
-import { align, amountText, differences, lineName, steps, strengthText, type Drink, type Version } from "./recipes";
+import { align, amountText, differences, lineName, steps, strengthText, type Borrowed, type Drink, type Version } from "./recipes";
+import { isStudio } from "./studio.ts";
 import { recipeStyles, shared } from "./styles";
 import { shown } from "./units";
 import type { Line, LineMatch } from "./api";
@@ -42,6 +43,13 @@ class DrinkView extends LitElement {
     this._version = version.id;
     this._other = "";
     openVersion(version);
+  }
+
+  /** What to say of a picture that isn't this version's own photo. */
+  private whose({ id, of }: Borrowed, version: Version): string {
+    if (!of) return t("photos.ofDrink");
+    if (!isStudio(id)) return t("photos.ofVersion", { name: of.name });
+    return of === version ? t("photos.studio") : t("photos.studioOf", { name: of.name });
   }
 
   render() {
@@ -121,7 +129,7 @@ class DrinkView extends LitElement {
               .of=${"version"}
               .idOf=${version.id}
               .ids=${version.photo_ids}
-              .borrowed=${borrowed && { id: borrowed.id, text: borrowed.of ? t("photos.ofVersion", { name: borrowed.of.name }) : t("photos.ofDrink") }}
+              .borrowed=${borrowed && { id: borrowed.id, text: this.whose(borrowed, version) }}
               .text=${t("photos.addToVersion")}
               .can=${canEdit}
             ></swizzle-photos>`

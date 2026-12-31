@@ -7,6 +7,8 @@ export default {
   addToVersion: "Voeg een foto van deze versie toe",
   ofVersion: "Dit is een foto van {name}. Deze versie heeft er zelf geen.",
   ofDrink: "Dit is een foto van het drankje. Deze versie heeft er zelf geen.",
+  studio: "Deze afbeelding hoort bij Swizzle. Een eigen foto komt ervoor in de plaats.",
+  studioOf: "Deze afbeelding is van {name} en hoort bij Swizzle. Deze versie heeft zelf geen foto.",
   delete: "Verwijder de foto",
   adding: "Toevoegen…",
   open: "Open foto {n} van {all}",

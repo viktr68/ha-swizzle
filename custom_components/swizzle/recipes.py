@@ -59,6 +59,15 @@ def cover(data: Data, version_id: str) -> str | None:
     return next(iter((*photos_of(data, "version", one), *photos_of(data, "version", classic), *whole)), None)
 
 
+def studio_picture(drink_id: str) -> str | None:
+    """The name of a built-in drink's studio picture, where that is there: for when it has no `cover` (SPEC §4d).
+    The same as `studioOf` in frontend/src/studio.ts."""
+    if (one := catalog.DRINKS.get(drink_id)) is None:
+        return None
+    name = one.get("picture", drink_id)
+    return name if name in catalog.STUDIO_PICTURES else None
+
+
 # --- Drinks ----------------------------------------------------------------
 
 

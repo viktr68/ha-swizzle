@@ -5,7 +5,7 @@ import { html, nothing } from "lit";
 declare const __GLASS_FILES__: Record<string, string>;
 
 /** Up to this many CSS pixels, the small file is shown: the glass alone, cropped close so it can be made out. */
-const SMALL = 56;
+export const SMALL = 56;
 
 /** `side` in CSS pixels, at most. */
 export function showGlass(id: string | null, side: number) {

@@ -103,6 +103,10 @@ def _recipes() -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
 # A drink's first version is its house version until the user picks another.
 DRINKS, VERSIONS = _recipes()
 
+# The studio pictures of built-in drinks that there are so far, by name (SPEC §4d). These are the small ones.
+STUDIO_DIR = Path(__file__).parent / "frontend" / "drinks" / "small"
+STUDIO_PICTURES = frozenset(file.stem for file in STUDIO_DIR.glob("*.webp"))
+
 
 def names_for(language: str) -> dict[str, Any]:
     """The names in a Home Assistant language: exact, else its base, else English."""

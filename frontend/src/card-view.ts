@@ -8,6 +8,7 @@ import { imageStyles, ImageView } from "./image-view";
 import { photoUrl } from "./photo";
 import { drawRecipe, LOOKS, type CardContent, type Look } from "./recipe-card";
 import { amountText, lineName, steps, strengthText, type Version } from "./recipes";
+import { isStudio } from "./studio.ts";
 import { shared } from "./styles";
 import { shown } from "./units";
 import type { Hass, Line } from "./api";
@@ -87,6 +88,7 @@ class CardView extends ImageView {
       glass: version.glass,
       glassName: book.glassName(version.glass, version.glass_text),
       photo: null,
+      studio: false,
     };
   }
 
@@ -103,7 +105,7 @@ class CardView extends ImageView {
     const content = this.content(this.version!);
     const look = this._look;
     const id = this._photo && this.photoId;
-    if (id) content.photo = await loadPhoto(this.app.hass, id).catch(() => null);
+    if (id) [content.photo, content.studio] = [await loadPhoto(this.app.hass, id).catch(() => null), isStudio(id)];
     drawRecipe(canvas, content, look);
     return [content.name, content.version].filter(Boolean).join(" ");
   }
@@ -127,7 +129,7 @@ class CardView extends ImageView {
       <div class="card">
         <h2>${t("print.card")}</h2>
         ${choices(t("print.look"), LOOKS, this._look, (look) => t(`print.${look}`), (look) => (this._look = lastLook = look))}
-        ${this.photoId ? choices(t("print.picture"), [true, false], this._photo, (photo) => t(photo ? "print.photo" : "print.drawn"), (photo) => (this._photo = photo)) : nothing}
+        ${this.photoId ? choices(t("print.picture"), [true, false], this._photo, (photo) => t(!photo ? "print.drawn" : isStudio(this.photoId!) ? "print.studio" : "print.photo"), (photo) => (this._photo = photo)) : nothing}
         ${choices(t("make.times"), TIMES, this._times, (times) => `×${times}`, (times) => (this._times = times))}
         ${ticks.length
           ? html`<div class="field">${t("print.also")}</div>

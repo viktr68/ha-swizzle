@@ -160,6 +160,8 @@ export interface RawDrink extends Omit<DrinkFields, "name"> {
   /** Missing on a built-in one: that is in the language files. */
   name?: string | null;
   house_version_id?: string | null;
+  /** On a built-in one: the drink whose studio picture it has, when that isn't its own (SPEC §4d). */
+  picture?: string;
   photo_ids?: string[];
   off_menu?: boolean;
 }

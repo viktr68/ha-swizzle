@@ -168,13 +168,19 @@ New pictures of ingredients are square, and named after the `picture` in `data/i
 .venv/bin/python frontend/scripts/ingredient-pictures.py <folder with the pictures>
 ```
 
+New pictures of drinks work the same way, but are at least 720 px and named after the drink's `id` in `data/recipes.json`, such as `negroni.png`. A drink that looks just like another can name that one's id as its `picture` instead of having its own:
+
+```bash
+.venv/bin/python frontend/scripts/drink-pictures.py <folder with the pictures>
+```
+
 ## Related
 
 [Vitola](https://github.com/viktr68/ha-vitola), a cigar humidor and tasting journal for Home Assistant, is Swizzle's sibling. The two are separate integrations and share no code at run time. When both have a guest page on, Swizzle's can have a link to Vitola's.
 
 ## Pictures
 
-The pictures of the glasses and the ingredients were made with an AI image generator (Google Gemini) for Swizzle.
+The pictures of the glasses, the ingredients and the drinks were made with an AI image generator (Google Gemini) for Swizzle.
 
 ## License
 

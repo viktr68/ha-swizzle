@@ -26,6 +26,7 @@ export default {
   dark: "Mörkt",
   picture: "Bild",
   photo: "Foto",
+  studio: "Studiobild",
   drawn: "Teckning av glaset",
   also: "Visa också",
   tickVersion: "Vad versionen heter",

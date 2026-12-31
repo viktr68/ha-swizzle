@@ -42,6 +42,37 @@ export function fill(ctx: CanvasRenderingContext2D, img: ImageBitmap | HTMLImage
   ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
 }
 
+/** How many spots down its edge a backdrop's colour is taken at. */
+const BANDS = 8;
+
+/** Draw a square picture whole in a box that is wider, and carry its plain backdrop on to the sides. */
+export function showWhole(ctx: CanvasRenderingContext2D, img: ImageBitmap | HTMLImageElement, x: number, y: number, w: number, h: number): void {
+  const whole = document.createElement("canvas");
+  whole.width = whole.height = h;
+  const on = whole.getContext("2d", { willReadFrequently: true })!;
+  on.drawImage(img, 0, 0, h, h);
+  // Beside it: the colours of its outermost strip, evened out so that its grain leaves no streaks.
+  const [strip, high] = [Math.round(h * 0.03), Math.floor(h / BANDS)];
+  for (const [from, to] of [[0, x], [h - strip, x + w / 2]]) {
+    const down = ctx.createLinearGradient(0, y, 0, y + h);
+    for (let band = 0; band < BANDS; band++) {
+      const { data } = on.getImageData(from, band * high, strip, high);
+      const sums = [0, 0, 0];
+      for (let at = 0; at < data.length; at += 4) for (const c of [0, 1, 2]) sums[c] += data[at + c];
+      down.addColorStop((band + 0.5) / BANDS, `rgb(${sums.map((sum) => Math.round((sum * 4) / data.length)).join(" ")})`);
+    }
+    ctx.fillStyle = down;
+    ctx.fillRect(to, y, w / 2, h);
+  }
+  // The picture itself is faded into that, so that its edges can't be seen.
+  const fade = on.createLinearGradient(0, 0, h, 0);
+  for (const [at, colour] of [[0, "transparent"], [0.12, "#000"], [0.88, "#000"], [1, "transparent"]] as const) fade.addColorStop(at, colour);
+  on.globalCompositeOperation = "destination-in";
+  on.fillStyle = fade;
+  on.fillRect(0, 0, h, h);
+  ctx.drawImage(whole, x + (w - h) / 2, y);
+}
+
 /** Draw a glass standing at `bottom`, with its middle at `x`, to the scale at which the tallest is `height`. False: there is no drawing of it. */
 export function drawGlassAt(ctx: CanvasRenderingContext2D, id: string | null, x: number, bottom: number, height: number, ink: string, drink: string): boolean {
   const shape = SHAPES[id ?? ""];

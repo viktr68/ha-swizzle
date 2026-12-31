@@ -4,6 +4,7 @@
 import type { Builtin, Glass, Line, Lists, Measure, RawVersion, SwizzleData } from "./api.ts";
 import { language, nameOf, t, type Key } from "./i18n/index.ts";
 import { byName, closest, finder, itemName, type Brand, type Catalog, type Ingredient } from "./model.ts";
+import { studioOf } from "./studio.ts";
 import { hasAmount, isMeasure, roughMl, sameAmount, showNumber, shown, type Amount } from "./units.ts";
 
 export const OTHER = "other";
@@ -32,7 +33,10 @@ export interface Hit {
   version?: Version;
 }
 
-/** A photo shown where a version has none of its own, and what it is of: another version, or the whole drink. */
+/**
+ * A photo shown where a version has none of its own, and what it is of: another version, or the whole drink. The
+ * classic can have the drink's studio picture this way (SPEC §4d), and that is of itself.
+ */
 export interface Borrowed {
   id: string;
   of: Version | null;
@@ -50,6 +54,8 @@ export interface Drink {
   /** Left out of everything guests look at (SPEC §7b). */
   off_menu: boolean;
   photo_ids: string[];
+  /** Its studio picture, as the id of a photo: for when there is no photo (SPEC §4d). */
+  studio?: string;
   /** The house version first, then the built-in ones, then the household's, oldest first. */
   versions: Version[];
   house: Version;
@@ -109,6 +115,7 @@ export class Cookbook {
         hidden: override?.hidden ?? false,
         off_menu: (raw.name == null ? override?.off_menu : raw.off_menu) ?? false,
         photo_ids: (raw.name == null ? override?.photo_ids : raw.photo_ids) ?? [],
+        studio: raw.name == null ? studioOf(raw) : undefined,
         versions: [house, ...own.filter((version) => version !== house)],
         house,
         classic: own[0],
@@ -123,12 +130,13 @@ export class Cookbook {
   version(id: string | null): Version | undefined {
     return id ? this.versions.get(id) : undefined;
   }
-  /** What to show for a version without photos of its own (SPEC §4). */
+  /** What to show for a version without photos of its own (SPEC §4): a photo, and after those the studio picture. */
   borrowed(version: Version): Borrowed | undefined {
     const drink = this.byId.get(version.drink_id);
     if (!drink || version.photo_ids.length) return undefined;
     if (drink.classic.photo_ids.length) return { id: drink.classic.photo_ids[0], of: drink.classic };
-    return drink.photo_ids.length ? { id: drink.photo_ids[0], of: null } : undefined;
+    if (drink.photo_ids.length) return { id: drink.photo_ids[0], of: null };
+    return drink.studio ? { id: drink.studio, of: drink.classic } : undefined;
   }
   /** The photo to show for a version: its own, else the borrowed one. */
   photo(version: Version): string | undefined {

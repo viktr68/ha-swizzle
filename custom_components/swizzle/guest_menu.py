@@ -24,6 +24,8 @@ from .records import Record
 from .storage import SwizzleData
 
 STORED = "guest_pages"
+# Before the name of a studio picture (SPEC §4d), where a photo has its id. As in frontend/src/studio.ts.
+STUDIO = "studio-"
 
 OPTIONS = vol.Schema(
     {
@@ -296,15 +298,19 @@ class DrinkMenu:
     def _photo_id(self, one: dict[str, Any]) -> str | None:
         data = self.store.data
         if one["version_id"] is not None:
-            photo_id = recipes.cover(data, one["version_id"])
-        else:
-            photo_id = next(iter(data["items"][one["item_id"]]["photo_ids"]), None) if one["item_id"] else None
+            if (photo_id := recipes.cover(data, one["version_id"])) in data["photos"]:
+                return photo_id
+            name = recipes.studio_picture(recipes.version(data, one["version_id"])["drink_id"])
+            return f"{STUDIO}{name}" if name else None
+        photo_id = next(iter(data["items"][one["item_id"]]["photo_ids"]), None) if one["item_id"] else None
         return photo_id if photo_id in data["photos"] else None
 
     def photo(self, options: dict[str, Any], photo_id: str) -> Path | None:
         """The small picture of something, only while that is on the menu."""
         if photo_id not in {self._photo_id(one) for one in self._shown(options)}:
             return None
+        if photo_id.startswith(STUDIO):
+            return catalog.STUDIO_DIR / f"{photo_id.removeprefix(STUDIO)}.webp"
         name = self.store.data["photos"][photo_id]["thumb"]
         if not name or Path(name).name != name:
             return None

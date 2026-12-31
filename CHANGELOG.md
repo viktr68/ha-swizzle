@@ -11,6 +11,7 @@ The first public release. Not published yet.
 - Some 290 built-in ingredients, found by name or by a well-known name on the bottle, and your own next to them.
 - Ingredients: a page with all of them, linked from the Bar. Each has a page of its own, with what counts as it, whether it is at home and at which bar, and which drinks it can go in. Add your own there without putting it in a bar, change it, and give it photos.
 - Pictures of the ingredients, at each line of a recipe and wherever they are listed. One of your own that is not a kind of anything built in shows an icon until you add a photo.
+- Pictures of the built-in drinks, in the lists, on the cards, on the guest page and on recipe cards. The first ten are there and the rest follow; a drink without one shows its glass. Your own photo always goes first, and a drink you added has only your photos.
 - Drinks: 150 built-in recipes, 16 of them without alcohol, to search and follow, and your own next to them. A drink can have several versions, one of them the house version; a search finds each of them by name. Search for a brand or one of your bottles, such as Grand Marnier, to see what it can go in. Hide the built-in drinks you don't want.
 - Change a recipe and save it as a new version: the original stays, and the drink's page shows what differs. Two versions can be compared side by side.
 - Make: a recipe in large type, for 1 to 8 times the recipe, in ml, cl or oz.
@@ -33,7 +34,7 @@ The first public release. Not published yet.
 - Made it differently this time? Write down what you changed, and save it as a new version if you liked it.
 - Favourites, and filters for them and for drinks you haven't made yet.
 - How much is left in a bottle, for those who want to know: type it, set it by eye on a drawing, or weigh it in grams or ounces, also with a scale in Home Assistant. Drinks you log lower it, and a drink that needs more than is left is shown as missing something.
-- Photos of drinks, of each version of a drink, and of bottles. A version without one shows the classic's, and says so. In lists and on the dashboard cards the photo takes the place of the glass. They are kept in Home Assistant's config folder and shown only to who is signed in.
+- Photos of drinks, of each version of a drink, and of bottles. A version without one shows the classic's, and says so. In lists and on the dashboard cards the photo takes the place of the picture that came with Swizzle, or of the glass. They are kept in Home Assistant's config folder and shown only to who is signed in.
 - Logging a drink ticks it off the Want to make list, and sends the event `swizzle_pour_logged`.
 - The shopping list: pick a to-do list in Settings, and add what is out, or what is worth buying next, with one tap. What is already on it isn't added twice.
 - Dashboard cards: Tonight as a list or as tiles, A menu, Bar status, and A drink. Each has a settings form and can be for one bar.

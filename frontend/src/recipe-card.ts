@@ -1,6 +1,6 @@
 // One version of a drink as an image to send to a friend (SPEC §7c, Recipe card).
 
-import { drawGlassAt, drawToFit, fill, font, SANS, SERIF, wrapWords } from "./canvas.ts";
+import { drawGlassAt, drawToFit, fill, font, SANS, SERIF, showWhole, wrapWords } from "./canvas.ts";
 
 export const LOOKS = ["light", "dark"] as const;
 export type Look = (typeof LOOKS)[number];
@@ -22,6 +22,8 @@ export interface CardContent {
   glass: string | null;
   glassName: string;
   photo: ImageBitmap | HTMLImageElement | null;
+  /** The photo is a studio picture (SPEC §4d): it is shown whole. */
+  studio: boolean;
 }
 
 const COLOURS = {
@@ -68,7 +70,7 @@ export function drawRecipe(canvas: HTMLCanvasElement, card: CardContent, look: L
     };
 
     if (card.photo) {
-      fill(ctx, card.photo, 0, 0, WIDTH, 720);
+      (card.studio ? showWhole : fill)(ctx, card.photo, 0, 0, WIDTH, 720);
       y = 720 + 44;
     }
     // Without a photo the glass stands beside the name.

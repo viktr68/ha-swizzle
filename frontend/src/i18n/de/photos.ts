@@ -7,6 +7,8 @@ export default {
   addToVersion: "Foto dieser Version hinzufügen",
   ofVersion: "Dieses Foto zeigt: {name}. Diese Version hat kein eigenes.",
   ofDrink: "Dieses Foto zeigt den Drink. Diese Version hat kein eigenes.",
+  studio: "Dieses Bild ist bei Swizzle dabei. Ein eigenes Foto tritt an seine Stelle.",
+  studioOf: "Dieses Bild zeigt: {name}. Es ist bei Swizzle dabei. Diese Version hat kein eigenes Foto.",
   delete: "Foto löschen",
   adding: "Wird hinzugefügt…",
   open: "Foto {n} von {all} öffnen",

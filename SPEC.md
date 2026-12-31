@@ -113,7 +113,7 @@ The fields of an ingredient and an item are added with the phase that uses them 
 
 ### Drink
 
-`name`, `aliases`, `families` (from a fixed list: sour, stirred and strong, highball, fizz, spritz, tiki, flip, punch, frozen, creamy and coffee, hot, shot, non-alcoholic), `occasions` (from a fixed list of when a drink is served, which starts with one: welcome drink), `riff_of` (another drink: a Boulevardier is a riff on a Negroni, not a version of it), `house_version_id`, `photo_ids`, `tags` (free), `off_menu` (not on the guest menu, §7b), `builtin`, `hidden`, `archived`.
+`name`, `aliases`, `families` (from a fixed list: sour, stirred and strong, highball, fizz, spritz, tiki, flip, punch, frozen, creamy and coffee, hot, shot, non-alcoholic), `occasions` (from a fixed list of when a drink is served, which starts with one: welcome drink), `riff_of` (another drink: a Boulevardier is a riff on a Negroni, not a version of it), `house_version_id`, `picture` (the drink whose studio picture it has, when that isn't its own, §4d; built in only), `photo_ids`, `tags` (free), `off_menu` (not on the guest menu, §7b), `builtin`, `hidden`, `archived`.
 
 The families are stored as fixed keys: `sour`, `stirred_strong`, `highball`, `fizz`, `spritz`, `tiki`, `flip`, `punch`, `frozen`, `creamy`, `hot`, `shot`, `non_alcoholic`. More may be added. Those keys, and the ids of the built-in drinks and ingredients, never change once released: Vitola and the user's own data rely on them.
 
@@ -138,8 +138,8 @@ A **line**: `ingredient_id`, `amount`, `unit`, `how` (optional: muddle, float, r
 - **Deleting a version** others are based on: they are then based on what it was based on, so the differences still have something to compare with.
 - Versions are shared by the household. Each shows who made it.
 - **Photos of a version** (added 2026-12-30). Every version can have photos of its own, a built-in one too: the recipe stays read-only, and its photos are an override. They are apart from the drink's own photos, which are of the drink as a whole; nothing was moved when this came. A new version doesn't take over the photos of the one it is based on. A photo is removed the same way everywhere: tap it, then delete.
-- **A version without photos borrows one:** the first photo of the drink's **classic**, else the drink's own first photo, else none. The classic is the drink's built-in classic version, and for a drink without one its first version. That goes for the borrowed photo only: in a drink the user added, the first version is changed and deleted like any other, and only the built-in recipes are locked. A borrowed photo says what it is of, isn't stored on the version and can't be removed from there. Adding a photo to the version replaces it, and removing the version's last one brings it back.
-- **Where one picture stands for the whole drink**, it is the drink's own first photo, else the house version's, with the same fallback. Where a list or a card means another version than the house version, it is that version's, with the fallback. Lists, cards and the guest page (§7b) show it in the glass's place, and show the glass (§4b) where there is no photo. In Tonight what is served as it is shows the bottle's photo, and in the log a pour without a photo shows the one of what it is of. (Changed 2026-12-30; before that lists and cards always drew the glass.)
+- **A version without photos borrows one:** the first photo of the drink's **classic**, else the drink's own first photo, else none. The classic is the drink's built-in classic version, and for a drink without one its first version. That goes for the borrowed photo only: in a drink the user added, the first version is changed and deleted like any other, and only the built-in recipes are locked. A borrowed photo says what it is of, isn't stored on the version and can't be removed from there. Adding a photo to the version replaces it, and removing the version's last one brings it back. Where none of these is there, a built-in drink has its studio picture (§4d), which is the classic's.
+- **Where one picture stands for the whole drink**, it is the drink's own first photo, else the house version's, with the same fallback. Where a list or a card means another version than the house version, it is that version's, with the fallback. After all the photos comes the studio picture (§4d). Lists, cards and the guest page (§7b) show it in the glass's place, and show the glass (§4b) where there is neither. In Tonight what is served as it is shows the bottle's photo, and in the log a pour without a photo shows the one of what it is of. (Changed 2026-12-30; before that lists and cards always drew the glass.)
 
 ### Pour (a drink that was made)
 
@@ -246,6 +246,22 @@ Agreed on 2026-12-30: ingredients get pictures too, made the way those of the gl
 - **The household's own ingredients** have the picture of what they are closest to, which is what they stand under; one that stands under a kind alone has the kind's icon. The household can add photos to an ingredient of its own, and the first one goes before the shared picture, also for what stands under it. Built-in ingredients take no photos: they are read-only, and a bottle has photos of its own.
 - **Where they show:** on the Ingredients page and an ingredient's own page (§7); at each line of a drink, garnish included, on the drink's page and in Make; in the Bar's list, where a bottle's own photo goes first; in "Missing one ingredient" and "Buy next"; in Shopping; on an item's page; and where something is added to a bar. The name is always written beside it, so a screen reader is told nothing twice.
 - **Where they don't:** on the guest page, the dashboard cards, printed menus and recipe cards.
+
+### 4d. Studio pictures of drinks
+
+Agreed on 2026-12-30: the built-in drinks get pictures too, in the style of those of the ingredients (§4c). They are called studio pictures here, to tell them from the household's photos.
+
+- **One for each** of the 150 built-in drinks, showing its classic version in the glass of its recipe. Drinks that the household added have none.
+- **The household's own photos always win.** A studio picture only fills in where no photo is found and the glass would be shown. So the order is: the photos as in §4, with all their fallbacks; then the studio picture; then the glass.
+- **It is the classic's.** On the drink's page the classic shows it among its photos, and says that it came with Swizzle. Any other version, one of the household's or a second built-in one, borrows it and says that it is the classic's.
+- **It isn't stored,** in no record and no export, and can't be removed. Adding a photo takes its place, and removing the last photo brings it back.
+- **They come in batches of ten.** A drink without one looks as it did before, with its glass. Which files there are is written into the panel when it is built, and read by the server when it starts, so nothing is asked for that isn't there. Adding a batch is adding the files (`frontend/scripts/drink-pictures.py` makes both sizes and says which are missing) and building.
+- **The files** are `frontend/drinks/<drink id>.webp`, 720 px, with one of the same name in `small/`, 240 px and cropped closer to the glass. They are larger than those of the ingredients because they are shown larger: 720 px is the height of the picture on a recipe card, and about twice what the A drink card shows; 240 px is enough for a list on a phone and for the guest page. Measured on the first ten: 15 kB and 4 kB on average, so all 150 come to about 3 MB.
+- **Two drinks that look the same** can share one: `picture` on a built-in drink is the id of the drink whose picture it has. It then has no file of its own, and the other drink names none itself. No drink uses it yet.
+- **A test fails** when there is a file that no drink has, when one is missing in either size, and when a `picture` names a drink that isn't there or that has another's itself.
+- **Where they show:** wherever a photo that stands for the drink does: its page, the lists, Tonight, the log where a pour has no photo, menus, the dashboard cards, the guest page and its large layout, and recipe cards. The glass stays beside the recipe on the drink's page and on the A drink card. Printed menus keep their drawings of the glass.
+- **The whole glass is always in it.** Where the place is wider than it is high (the A drink card, a recipe card) a photo is cut to fit, but a studio picture is shown whole and its plain backdrop is carried on to the sides.
+- **Made with** an AI image generator, like the others: no brand, not taken from any shop or site, shipped with the integration.
 
 ---
 
@@ -481,7 +497,7 @@ Decided 2026-12-30. Each bar can have a guest page of its own, and they can be o
 #### What Swizzle shows
 
 - **Starting it.** Tonight → "Guest page" (and Settings). Pick a saved menu, or "whatever can be made", at which bar when there are several, and how long. The panel then shows the QR code, the link, "Open the large view", when it ends, and End.
-- **The menu.** One entry per drink: name, the picture that stands for the drink (§4, Version), or the drawing of its glass (§4b) when there is none, ingredients, glass, estimated strength, and whether it is non-alcoholic. Beer, wine and whatever else is served as it is (§4a) have groups of their own: name, producer, style, vintage, strength, glass, and the item's photo or the glass. Soft drinks and water are a group too: the name, and that it is without alcohol. The host can leave these groups out. It follows the bar: a drink that can no longer be made is marked or drops off, as the host chose when starting.
+- **The menu.** One entry per drink: name, the picture that stands for the drink (§4, Version; a studio picture, §4d, is one too), or the drawing of its glass (§4b) when there is none, ingredients, glass, estimated strength, and whether it is non-alcoholic. Beer, wine and whatever else is served as it is (§4a) have groups of their own: name, producer, style, vintage, strength, glass, and the item's photo or the glass. Soft drinks and water are a group too: the name, and that it is without alcohol. The host can leave these groups out. It follows the bar: a drink that can no longer be made is marked or drops off, as the host chose when starting.
 - **Not on the menu.** A drink, or an item served as it is, can be marked "Not on the guest menu": the good bottle being saved. It is then left out of everything guests look at, also when a saved menu has it: the guest page, the cards Tonight and A menu (§7a), and a printed menu (§7c). In the panel it is where it always was.
 - **The picker: "Help me choose".** Three questions, each skippable: with or without alcohol, how strong, and what kind (from the families of §4: sour, fizzy, stirred and strong…, a welcome drink (§4's occasions), or a beer, a wine or a soft drink). The answer is up to three drinks from the menu with one line of why. "Surprise me" picks one. It is worked out on the phone from the menu's data, and nothing is sent back.
 - **What guests never see.** The inventory (amounts, what is out or at which bar, and any label but those of what is served as it is and on the menu), the log and its photos, ratings, notes, who made a version, people, settings, or anything else in Home Assistant.
@@ -493,6 +509,7 @@ Settled while building it (Phase 7):
 - **`options`** are `bar_id` (always one bar, which is also what tells the pages apart), `menu_id` (none: whatever can be made), `leave_out` (any of `beer`, `wine`, `soft`, `other` and `water`) and `drop` (what can no longer be made drops off instead of being marked).
 - **Whatever can be made** is what Tonight has as ready or ready with a swap at that bar, and what is served as it is there. It is a list of what there is, so what runs out always drops off; marking it is for a saved menu, where the guest saw it before. A saved menu also takes what has to be fetched from another bar as something that can be made: the host put it there, and guests aren't told.
 - **Ingredients** are those of the version that would be made, by name and without amounts. With a swap (§5) the name is of what stands in, since that is what ends up in the glass. A named bottle in a recipe is told as its ingredient. The garnish and notes aren't told, nor is the version's name, which can be a person's.
+- **A studio picture** (§4d) goes through the guest address like a photo, as the small file, and only for a drink that is in that view. Its id there is `studio-` and the picture's name. The panel's own address for it isn't given to guests.
 - **Strength** is the estimate in whole percent for a drink, and what the label says for the rest.
 - **In the guest's language:** the built-in names are sent in the language the phone asks for. What the household named itself is as they wrote it.
 - **A household setting, `guest_remote`,** says whether the page may be reached from outside. Only an admin changes it. It is never in an export, and putting back a backup (§11a) ends every page that is on and turns this off.
@@ -568,7 +585,7 @@ Settled while building it (Phase 9):
 
 **Printed menu and recipe card.** A menu printed from the browser, or saved as an image, in a style or two: names, ingredients, glass, strength if wanted. A recipe card is one version as an image, to send to a friend. Drawn on the user's device; nothing is uploaded. Ratings, notes and names of people are left out unless ticked, each time.
 
-Settled while building it (Phase 7): two styles for a menu, *Classic* (centred, with serifs) and *Plain*. The title can be changed for the print, and ingredients, glass, strength and the drawing of the glass can each be on or off. The image is a page of A4 shape, longer when the menu is. The Home Assistant app on a phone can't print, so there the image is what is offered. A recipe card is light or dark, with the drink's picture or the drawing of its glass, and the amounts in the user's unit and for the servings picked. What can be ticked on it is the notes, where the recipe is from (which can be a person) and the rating; the version's name is there unless it is unticked, since it can be a person's too.
+Settled while building it (Phase 7): two styles for a menu, *Classic* (centred, with serifs) and *Plain*. The title can be changed for the print, and ingredients, glass, strength and the drawing of the glass can each be on or off. The image is a page of A4 shape, longer when the menu is. The Home Assistant app on a phone can't print, so there the image is what is offered. A recipe card is light or dark, with the drink's picture (its photo, or its studio picture, §4d) or the drawing of its glass, and the amounts in the user's unit and for the servings picked. What can be ticked on it is the notes, where the recipe is from (which can be a person) and the rating; the version's name is there unless it is unticked, since it can be a person's too.
 
 **QR and NFC labels.** A label for an item, a location or a bar. **Scanning only opens a page; it never changes anything.** An item's page has have / low / out as its first buttons, so marking a bottle is a scan and a tap; a bar's label opens Tonight for that bar. Labels hold an address and nothing secret, and need the usual Home Assistant login. NFC uses Home Assistant's own tags. Same encoder, sizes and link choices as Vitola's (its spec, §9f).
 
@@ -761,7 +778,7 @@ Built in Phase 6. Two kinds of file, both JSON with `format` (`swizzle`), `kind`
 
 ## 12. Questions (all settled)
 
-None are open. On 2026-12-29 the maintainer chose the name (Q1) and accepted Q2 to Q10 as proposed. Q11 to Q16 came from the maintainer and were settled on 2026-12-30, when Q6 was also changed. The decision is in **bold**; what it was weighed against follows it.
+None are open. On 2026-12-29 the maintainer chose the name (Q1) and accepted Q2 to Q10 as proposed. Q11 to Q17 came from the maintainer and were settled on 2026-12-30, when Q6 was also changed. The decision is in **bold**; what it was weighed against follows it.
 
 1. **Name.** Decided 2026-12-29: **Swizzle**, domain `swizzle`, repo `ha-swizzle`. A swizzle is a way of mixing and a family of drinks. No app or Home Assistant integration had the exact name when checked; the nearest is Swizzler, a recipe app on the App Store. (A web search, not a trademark check.)
 2. **How exact is the bar?** **Have / low / out by default, millilitres optional per bottle** (§6), against tracking volume everywhere.
@@ -779,6 +796,7 @@ None are open. On 2026-12-29 the maintainer chose the name (Q1) and accepted Q2 
 14. **Ideas from Vitola.** Decided 2026-12-30: **all nine in §7c**: use these first, more like this, want to make, evenings, stats and taste, printed menu and recipe card, labels, blind taste test, your year. Left out: prices and spending, recognising a bottle from a photo (needs AI), published ratings, and what only makes sense for cigars.
 15. **Glasses.** Decided 2026-12-30: **every drink, beer and wine included, says what to serve it in, with a drawing** (§4b), against a name alone.
 16. **Pictures of ingredients.** Decided 2026-12-30: **a page for the ingredients, and a picture for each, shared by those that look alike** (§4c, §7), against icons alone, and against a picture for every single one.
+17. **Pictures of drinks.** Decided 2026-12-30: **a studio picture for each built-in drink, shown only where the household has no photo** (§4d), against the glass alone.
 
 ---
 
@@ -797,5 +815,6 @@ None are open. On 2026-12-29 the maintainer chose the name (Q1) and accepted Q2 
 | 8 | Ordering from the guest page, the blind taste test, also on guests' phones, and the optional link to Vitola's (§7b, §7c) | An evening's orders come in, are made and logged, and leave no names behind |
 | 9 | Stats and your taste, your year, QR and NFC labels (§7c) | The figures match a log counted by hand; a label opens the right page on an iPhone and on Android |
 | After 9 | The Ingredients page, and pictures of the ingredients (§4c, §7) | Every ingredient has its page and its picture |
+| After 9 | Studio pictures of the built-in drinks (§4d) | Every built-in drink has its picture |
 
 Phases 1 to 3 are the product; if Tonight isn't trustworthy by the end of Phase 3, nothing after it matters.
