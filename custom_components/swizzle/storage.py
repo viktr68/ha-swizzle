@@ -29,7 +29,7 @@ SAVE_DELAY = 2  # seconds; batches bursts of edits into one write
 def empty_data() -> dict[str, Any]:
     """Return the shape of a fresh store."""
     data: dict[str, Any] = {name: {} for name in COLLECTIONS}
-    data["favourites"] = {}  # by user: the ids of their drinks
+    data["favourites"] = {}  # by user: the ids of versions of drinks
     data["settings"] = {}
     data["tag_links"] = {}  # by the id of one of Home Assistant's tags: what it is on (tags.py)
     data["list_entries"] = {}  # by id: what Swizzle put on the to-do list, while it is followed (bought.py)
@@ -98,6 +98,8 @@ def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
         for pour in data["pours"].values():
             pour.setdefault("batch_id", None)
             pour.setdefault("batch_at", None)
+    if old_minor_version < 18:
+        pours.favourites_by_version(data)
     return data
 
 

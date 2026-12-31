@@ -30,7 +30,7 @@ const pours: Pour[] = [
   { ...POUR, id: "lost", drink_id: null, made_on: "2026-12-26T18:00:00+00:00", gone: { drink: "Our sour", version: "Tart" } },
 ];
 const app = (own: Partial<SwizzleData> = {}) => {
-  const data = dataWith({ items: [item({})], pours, people: { me: "Kim", guest: "Lou" }, favourites: ["daiquiri"], ...own });
+  const data = dataWith({ items: [item({})], pours, people: { me: "Kim", guest: "Lou" }, favourites: ["daiquiri.classic"], ...own });
   const catalog = new Catalog(builtin, [], []);
   const book = new Cookbook(builtin, data, catalog);
   return { data, catalog, book, log: new Log(data, catalog, book) };
@@ -82,9 +82,23 @@ test("what was done differently is told as the difference from the recipe", () =
 test("the filters: favourites and not made yet", () => {
   const { book } = app();
   assert.deepEqual(book.search("", { favourite: true }).map(({ drink }) => drink.id), ["daiquiri"]);
+  assert.deepEqual(book.search("negroni", { favourite: true }), []);
   const unmade = book.search("", { unmade: true }).map(({ drink }) => drink.id);
   assert.equal(unmade.includes("negroni"), false);
   assert.equal(unmade.length, book.drinks.length - 1);
+});
+
+test("a version is a favourite by itself", () => {
+  const raw = (id: string, name: string) => ({ ...builtin.versions.find((one) => one.id === "negroni.classic")!, id, name, photo_ids: [], created_by: "me" });
+  const versions = [raw("mild", "Mild"), raw("dry", "Dry")] as SwizzleData["versions"];
+  const { book } = app({ versions, favourites: ["dry", "daiquiri.classic"] });
+  const found = (typed: string, filter = {}) => book.search(typed, { favourite: true, ...filter }).map(({ version }) => version?.id);
+  assert.deepEqual(found(""), ["daiquiri.classic", "dry"]);
+  assert.deepEqual(found("negroni"), ["dry"]);
+  assert.deepEqual(found("", { spirit: "gin" }), ["dry"]);
+  assert.deepEqual(book.favourites(book.drink("negroni")!).map((one) => one.name), ["Dry"]);
+  // The classic alone leaves the others out.
+  assert.deepEqual(app({ versions, favourites: ["negroni.classic"] }).book.search("", { favourite: true }).map(({ version }) => version?.id), ["negroni.classic"]);
 });
 
 test("a time goes into its field and back, by day on this device", () => {

@@ -39,8 +39,13 @@ def _started(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def _with_16(old: dict[str, Any]) -> dict[str, Any]:
-    """What minor version 16 adds to what was there, and nothing else (SPEC §6c)."""
+    """What minor version 16 adds to what was there, and nothing else (SPEC §6c). And 18: a favourite is a version."""
     new = deepcopy(old)
+    house = {one["drink_id"]: one["id"] for one in reversed([*new["versions"].values()])}
+    house |= {one: drink["house_version_id"] for one, drink in new["drink_overrides"].items() if drink.get("house_version_id")}
+    house |= {one: drink["house_version_id"] for one, drink in new["drinks"].items() if drink.get("house_version_id")}
+    for user_id, ids in new.get("favourites", {}).items():
+        new["favourites"][user_id] = [one if one in new["versions"] or "." in one else house.get(one, f"{one}.classic") for one in ids]
     for place in new["settings"]["locations"]:
         place["sensor"] = None
     for one in new["ingredients"].values():

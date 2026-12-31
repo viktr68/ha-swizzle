@@ -83,7 +83,7 @@ class YearView extends LitElement {
         : nothing}
       ${list(t("stats.best"), found.best.map((one) => drinkLine(app, one, ratedText(one))))}
       ${list(t("year.most"), found.most_made ? [drinkLine(app, found.most_made)] : [])}
-      ${list(t("year.favourites"), found.favourites.map((id) => drinkLine(app, { drink_id: id, name: null })))}
+      ${list(t("year.favourites"), found.favourites.flatMap((id) => this.favourite(id)))}
       ${changed
         ? html`<div class="card">
             <h2>${t("year.changed")}</h2>
@@ -95,6 +95,15 @@ class YearView extends LitElement {
       ${list(t("year.tried", { count: found.new.count }), found.new.drinks.map((one) => drinkLine(app, one)))}
       ${list(t("year.evenings", { count: evenings.length }), evenings.map((one) => eveningRow(app, one, { counted: false })))}
     `;
+  }
+
+  private favourite(id: string) {
+    const { app } = this;
+    const version = app.book.version(id);
+    const drink = version && app.book.drink(version.drink_id);
+    if (!drink) return [];
+    const about = drink.versions.length > 1 ? html`<span class="muted">${version.name}</span>` : nothing;
+    return [drinkLine(app, { drink_id: drink.id, name: null }, about, nothing, version)];
   }
 
   static styles = [

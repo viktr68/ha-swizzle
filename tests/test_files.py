@@ -129,12 +129,13 @@ def test_ratings_favourites_and_photos_are_only_added_to(full) -> None:
     item = next(one for one in full["items"].values() if one["photo_ids"])
     item["photo_ids"] = ["mine"]
     full["photos"]["mine"] = {"id": "mine"}
-    full["favourites"]["user-1"] = ["mojito"]
+    negroni = full["favourites"]["user-1"][0]
+    full["favourites"]["user-1"] = ["mojito.classic"]
     new, report, _ = _merge(full, doc, theirs=True)
     theirs = next(one for one in doc["data"]["pours"].values() if one["id"] == pour["id"])["ratings"]
     assert new["pours"][pour["id"]]["ratings"] == {**theirs, who: other, "me": 5}
     assert len(new["items"][item["id"]]["photo_ids"]) == 2 and "mine" in new["items"][item["id"]]["photo_ids"]
-    assert new["favourites"]["user-1"][0] == "mojito" and "negroni" in new["favourites"]["user-1"]
+    assert new["favourites"]["user-1"][0] == "mojito.classic" and negroni in new["favourites"]["user-1"]
     assert report["favourites"] == 2
 
 

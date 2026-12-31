@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from math import ceil
 
-from . import amounts, bars, bottling, evenings, matching, recipes, records
+from . import amounts, bars, bottling, catalog, evenings, matching, recipes, records
 from .messages import SwizzleError
 from .records import Data, Record
 
@@ -313,12 +313,29 @@ def _untick(data: Data, pour: Record) -> None:
 # --- Favourites ----------------------------------------------------------------
 
 
-def favourite(data: Data, drink_id: str, user_id: str, on: bool) -> list[str]:
-    """Mark a drink as one of somebody's favourites, or not any more. Favourites are per user (SPEC §10)."""
-    recipes.drink(data, drink_id)
-    mine = [one for one in data["favourites"].get(user_id, []) if one != drink_id]
-    data["favourites"][user_id] = [*mine, drink_id] if on else mine
+def favourite(data: Data, version_id: str, user_id: str, on: bool) -> list[str]:
+    """Mark a version as one of somebody's favourites, or not any more. Favourites are per user (SPEC §10)."""
+    recipes.version(data, version_id)
+    mine = [one for one in data["favourites"].get(user_id, []) if one != version_id]
+    data["favourites"][user_id] = [*mine, version_id] if on else mine
     return data["favourites"][user_id]
+
+
+def favourites_by_version(data: Data) -> None:
+    """Until minor version 17 a favourite was a drink. It becomes the house version, which is the one the lists
+    showed. A drink that is gone was no favourite any more; what is a version already stays."""
+    versions = {**catalog.VERSIONS, **data["versions"]}
+
+    def house(drink_id: str) -> str | None:
+        own = [version_id for version_id, one in versions.items() if one.get("drink_id") == drink_id]
+        kept = {**data["drinks"].get(drink_id, {}), **data["drink_overrides"].get(drink_id, {})}
+        return chosen if (chosen := kept.get("house_version_id")) in own else next(iter(own), None)
+
+    for user_id, ids in data["favourites"].items():
+        # A file that is imported is checked after this, so what isn't a list of ids is left for that.
+        if isinstance(ids, list) and all(isinstance(one, str) for one in ids):
+            now = [one if one in versions else house(one) for one in ids]
+            data["favourites"][user_id] = [one for one in dict.fromkeys(now) if one is not None]
 
 
 def utc(value: datetime) -> str:

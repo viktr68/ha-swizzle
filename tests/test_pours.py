@@ -295,11 +295,32 @@ def test_what_is_refused_leaves_no_trace(data, home, negroni_bar) -> None:
 
 
 def test_favourites(data) -> None:
-    pours.favourite(data, "negroni", U, True)
-    pours.favourite(data, "daiquiri", U, True)
-    pours.favourite(data, "negroni", "u2", True)
-    pours.favourite(data, "negroni", U, False)
-    assert data["favourites"] == {U: ["daiquiri"], "u2": ["negroni"]}
+    """A version is one by itself: the others of its drink aren't, and don't follow it (SPEC §10)."""
+    line = {"ingredient_id": "gin", "amount": 45}
+    mine = recipes.add_version(data, "negroni", {"name": "Mine", "glass": "rocks", "lines": [line]}, U)["id"]
+    pours.favourite(data, mine, U, True)
+    pours.favourite(data, "daiquiri.classic", U, True)
+    pours.favourite(data, "negroni.classic", "u2", True)
+    pours.favourite(data, mine, "u2", True)
+    pours.favourite(data, "negroni.classic", "u2", False)
+    assert data["favourites"] == {U: [mine, "daiquiri.classic"], "u2": [mine]}
+    with _refused("not_found"):
+        pours.favourite(data, "negroni", U, True)
+    recipes.set_house_version(data, mine)
+    assert data["favourites"]["u2"] == [mine]
+    recipes.delete_version(data, mine)
+    assert data["favourites"] == {U: ["daiquiri.classic"], "u2": []}
+
+
+def test_a_favourite_drink_becomes_its_house_version(data) -> None:
+    """What was stored until version 17, once and for all."""
+    line = {"ingredient_id": "gin", "amount": 45}
+    mine = recipes.add_version(data, "negroni", {"name": "Mine", "glass": "rocks", "lines": [line]}, U)["id"]
+    recipes.set_house_version(data, mine)
+    data["favourites"] = {U: ["negroni", "daiquiri", "deleted", mine], "u2": []}
+    for _ in range(2):
+        pours.favourites_by_version(data)
+        assert data["favourites"] == {U: [mine, "daiquiri.classic"], "u2": []}
 
 
 def test_a_glass_from_a_bowl_takes_its_share(data, home) -> None:

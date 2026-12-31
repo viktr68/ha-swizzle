@@ -266,7 +266,7 @@ def year(data: Data, which: int, user_id: str, now: datetime) -> Record:
         "best": _by_stars(drinks)[:5],
         # One made once is no more made than another.
         "most_made": most[0] if most and len(most[1]) > 1 else None,
-        "favourites": [drink["drink_id"] for drink, _ in drinks if drink["drink_id"] in mine],
+        "favourites": [one["version_id"] for one, _ in _together(made, _version) if one["version_id"] in mine],
         # The panel tells which of them is furthest from what it is based on (frontend/src/stats.ts).
         "versions": [one["id"] for one in data["versions"].values() if among(one["created_at"])],
         "evenings": [one["id"] for one in evenings],

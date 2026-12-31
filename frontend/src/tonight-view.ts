@@ -23,13 +23,16 @@ import { orderCard, orderStyles } from "./order-parts";
 import { picture } from "./photo";
 import { logServed, usualServing } from "./pour-parts";
 import type { OnOffer } from "./readiness";
-import type { Drink } from "./recipes";
+import type { Hit } from "./recipes";
 import { shared } from "./styles";
 import "./temperature";
 import { dismissFirst, firstRow, firstStyles } from "./use-first";
 
 /** Kept while a drink is open, so back returns to the same list. */
 const last: Filters = { ...NO_FILTERS };
+
+/** A drink, or one version of it when it is favourites that are shown (SPEC §10). */
+const idOf = ({ drink, version }: Hit) => version?.id ?? drink.id;
 
 class TonightView extends LitElement {
   static properties = { app: { attribute: false }, at: { attribute: false }, orders: { attribute: false }, _choice: { state: true }, _filters: { state: true }, _closed: { state: true }, _surprise: { state: true } };
@@ -41,7 +44,7 @@ class TonightView extends LitElement {
   _choice = rememberedBar();
   _filters = { ...last };
   _closed = rememberedClosed();
-  /** The drink picked by "Surprise me", by id. */
+  /** What was picked by "Surprise me", by `idOf`. */
   _surprise = "";
 
   protected willUpdate(changed: PropertyValues) {
@@ -75,9 +78,9 @@ class TonightView extends LitElement {
     rememberClosed(closed);
   }
 
-  private surprise(from: Drink[]) {
-    const others = from.length > 1 ? from.filter((drink) => drink.id !== this._surprise) : from;
-    this._surprise = others[Math.floor(Math.random() * others.length)].id;
+  private surprise(from: Hit[]) {
+    const others = from.length > 1 ? from.filter((one) => idOf(one) !== this._surprise) : from;
+    this._surprise = idOf(others[Math.floor(Math.random() * others.length)]);
   }
 
   render() {
@@ -85,21 +88,23 @@ class TonightView extends LitElement {
     const choice = ready.pick(this._choice);
     const filtered = Object.values(this._filters).some(Boolean);
     const like = likeFilter(this._filters.like, book);
-    const found = book.search("", this._filters).map(({ drink }) => drink).filter((drink) => !like || like.has(drink.id));
-    if (like) found.sort((a, b) => like.get(b.id)! - like.get(a.id)!);
-    const ids = new Set(found.map((drink) => drink.id));
+    const found = book.search("", this._filters).filter(({ drink }) => !like || like.has(drink.id));
+    if (like) found.sort((a, b) => like.get(b.drink.id)! - like.get(a.drink.id)!);
+    const ids = new Set(found.flatMap(({ drink, version }) => (version ? [version] : drink.versions).map((one) => one.id)));
+    const drinks = new Set(found.filter(({ version }) => !version).map(({ drink }) => drink.id));
     // What is in a bottle already comes before that, when what is added is there too (SPEC §7d).
-    const batches = inOrder(data.batches).filter((one) => ["ready", "swap"].includes(ready.batch(one, choice)?.match.state ?? "") && (!filtered || ids.has(one.drink_id ?? "")));
-    const mixed = new Set(batches.map((one) => one.drink_id));
+    const batches = inOrder(data.batches).filter((one) => ["ready", "swap"].includes(ready.batch(one, choice)?.match.state ?? "") && (!filtered || (one.version_id ? ids.has(one.version_id) : drinks.has(one.drink_id ?? ""))));
+    const mixed = new Set(batches.flatMap((one) => [one.drink_id, one.version_id]));
     // What is wanted comes first.
     const inState = (state: string) => {
-      const some = found.filter((drink) => !mixed.has(drink.id) && ready.drink(drink, choice).match.state === state);
-      return [...some.filter((drink) => ready.want(drink.id)), ...some.filter((drink) => !ready.want(drink.id))];
+      const some = found.filter((one) => !mixed.has(idOf(one)) && (one.version ? ready.version(one.version.id, choice) : ready.drink(one.drink, choice)).match.state === state);
+      return [...some.filter(({ drink }) => ready.want(drink.id)), ...some.filter(({ drink }) => !ready.want(drink.id))];
     };
     const [now, swap, fetch] = [inState("ready"), inState("swap"), inState("fetch")];
     const makeable = [...now, ...swap];
     const first = filtered ? [] : ready.first(choice);
-    const surprise = makeable.find((drink) => drink.id === this._surprise);
+    const surprise = makeable.find((one) => idOf(one) === this._surprise);
+    const row = ({ drink, version }: Hit, quiet = false) => drinkRow(this.app, drink, choice, { only: version, quiet });
     const wanted = data.wants.filter((want) => !want.done_on).length;
     const want = toPath("drinks", "want");
     // The filters are about drinks; without alcohol, a soda fits too.
@@ -139,7 +144,7 @@ class TonightView extends LitElement {
         ${surprise
           ? html`<div class="card list surprise">
               <h3>${t("tonight.how")}</h3>
-              ${drinkRow(this.app, surprise, choice, { quiet: true })}
+              ${row(surprise, true)}
               ${makeable.length > 1 ? html`<button @click=${() => this.surprise(makeable)}>${t("tonight.another")}</button>` : nothing}
             </div>`
           : nothing}
@@ -147,19 +152,19 @@ class TonightView extends LitElement {
 
       ${empty && !makeable.length && !batches.length ? nothing : html`<h2>${t("tonight.ready")}${now.length + batches.length ? html` <span class="muted">${now.length + batches.length}</span>` : nothing}</h2>`}
       ${now.length || batches.length
-        ? html`<div class="card list">${batches.map((one) => batchRow(this.app, one, choice))}${now.map((drink) => drinkRow(this.app, drink, choice, { quiet: true }))}</div>`
+        ? html`<div class="card list">${batches.map((one) => batchRow(this.app, one, choice))}${now.map((one) => row(one, true))}</div>`
         : empty
           ? nothing
           : html`<div class="card"><p class="muted">${t(filtered ? "tonight.noMatch" : "tonight.readyNone")}</p></div>`}
       ${swap.length
         ? html`<h2>${t("swap.title")} <span class="muted">${swap.length}</span></h2>
-            <div class="card list">${swap.map((drink) => drinkRow(this.app, drink, choice))}</div>`
+            <div class="card list">${swap.map((one) => row(one))}</div>`
         : nothing}
       ${fetch.length
         ? html`<h2>${t("tonight.fetch")} <span class="muted">${fetch.length}</span></h2>
-            <div class="card list">${fetch.map((drink) => drinkRow(this.app, drink, choice))}</div>`
+            <div class="card list">${fetch.map((one) => row(one))}</div>`
         : nothing}
-      ${ready.matches.buy_next.some((one) => one.versions.some((id) => ids.has(book.version(id)!.drink_id)))
+      ${ready.matches.buy_next.some((one) => one.versions.some((id) => ids.has(id)))
         ? html`<h2>${t("tonight.short")}</h2>
             <swizzle-buy-next .app=${this.app} .only=${filtered ? ids : undefined}></swizzle-buy-next>`
         : nothing}

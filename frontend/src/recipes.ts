@@ -29,7 +29,7 @@ export interface Filter {
   collection?: string;
 }
 
-/** What a search found: a drink, and which version of it when something was typed. */
+/** What a search found: a drink, and which version of it when something was typed or only favourites are asked for. */
 export interface Hit {
   drink: Drink;
   version?: Version;
@@ -161,6 +161,11 @@ export class Cookbook {
     return this.drinks.filter((drink) => drink.riff_of === id && !drink.hidden);
   }
 
+  /** The versions of a drink that are the viewer's favourites. */
+  favourites(drink: Drink): Version[] {
+    return drink.versions.filter((version) => this.data.favourites.includes(version.id));
+  }
+
   /** The spirits a drink is made on, in any of its versions, each as general as the tree goes. */
   spirits(drink: Pick<Drink, "versions">): Ingredient[] {
     const roots = drink.versions.flatMap((version) => version.lines.filter((line) => line.unit !== "rinse").map((line) => this.catalog.root(line.ingredient_id)));
@@ -198,31 +203,33 @@ export class Cookbook {
   /** The drinks that fit some filters, and whether one version does on what is in it. */
   private fitting({ family = "", occasion = "", spirit = "", strong = "", favourite = false, unmade = false, collection = "" }: Filter) {
     const collected = collection ? new Set(this.data.collections.find((one) => one.id === collection)?.drink_ids) : undefined;
+    const versionsOf = (drink: Drink) => (favourite ? this.favourites(drink) : drink.versions);
     const suits = (of: Pick<Drink, "versions">): boolean =>
       (!spirit || this.spirits(of).some((one) => one.id === spirit)) && (!strong || of.versions.some((version) => strongOrLight(version, this) === strong));
     const drinks = this.drinks.filter(
       (drink) =>
         !drink.hidden &&
-        (!favourite || this.data.favourites.includes(drink.id)) &&
+        (!favourite || versionsOf(drink).length > 0) &&
         (!unmade || !this.made.has(drink.id)) &&
         (!collected || collected.has(drink.id)) &&
         (!family || drink.families.includes(family)) &&
         (!occasion || drink.occasions.includes(occasion)) &&
-        suits(drink),
+        suits({ versions: versionsOf(drink) }),
     );
-    /** A drink's versions, the house version first. */
-    const versions = (drink: Drink): Version[] => [drink.house, ...drink.versions.filter((one) => one !== drink.house)].filter((one) => suits({ versions: [one] }));
+    /** A drink's versions that fit, the house version first. */
+    const versions = (drink: Drink): Version[] => versionsOf(drink).filter((one) => suits({ versions: [one] }));
     return { drinks, versions };
   }
 
   /**
    * Drinks for what was typed, by name, other name, a version's name or ingredient, and for the filters.
    * Each version that fits is one of its own, the house version first: a drink's name finds them all. With
-   * nothing typed, the drinks by name, and no version is meant.
+   * nothing typed, the drinks by name, and no version is meant, unless it is favourites that are asked for:
+   * those are versions (SPEC §10).
    */
   search(typed: string, filter: Filter = {}): Hit[] {
     const { drinks: fits, versions: suiting } = this.fitting(filter);
-    if (!typed.trim()) return fits.map((drink) => ({ drink }));
+    if (!typed.trim()) return fits.flatMap((drink): Hit[] => (filter.favourite ? suiting(drink).map((version) => ({ drink, version })) : [{ drink }]));
     const find = finder(typed);
     const classic = nameOf("versions", "classic");
     // By name first; by what is in it after that.

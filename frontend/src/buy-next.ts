@@ -18,14 +18,14 @@ const FIRST = 6;
 class BuyNext extends LitElement {
   static properties = { app: { attribute: false }, only: { attribute: false }, _all: { state: true } };
   app!: App;
-  /** The drinks to keep to, by id, when there is a filter. */
+  /** The versions to keep to, by id, when there is a filter. */
   only?: Set<string>;
   _all = false;
 
   render() {
     const { ready, book, canEdit, catalog, data, hass } = this.app;
     const found = ready.matches.buy_next
-      .map((one) => ({ ...one, versions: one.versions.map((id) => book.version(id)!).filter((version) => !this.only || this.only.has(version.drink_id))
+      .map((one) => ({ ...one, versions: one.versions.map((id) => book.version(id)!).filter((version) => !this.only || this.only.has(version.id))
         .sort((a, b) => ready.versionName(a).localeCompare(ready.versionName(b), language())) }))
       .filter((one) => one.versions.length);
     if (!found.length) return html`<div class="card"><p class="muted">${t("shopping.nextNone")}</p></div>`;

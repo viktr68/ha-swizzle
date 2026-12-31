@@ -677,7 +677,7 @@ export interface SwizzleData {
   evenings: Evening[];
   plans: Plan[];
   blind_tests: BlindTest[];
-  /** The viewer's own, by drink id. */
+  /** The viewer's own, by the id of a version. */
   favourites: string[];
   /** By the id of the tag. */
   tag_links: Record<string, TagLink>;
@@ -843,7 +843,7 @@ export const api = {
   strikeOut: ws<null, [string, string]>("blind/strike_out", (test_id, guest_id) => ({ test_id, guest_id })),
   revealBlind: ws<BlindTest, [string]>("blind/reveal", (test_id) => ({ test_id })),
   deleteBlind: ws<null, [string]>("blind/delete", (test_id) => ({ test_id })),
-  setFavourite: ws<string[], [string, boolean]>("drink/favourite", (drink_id, on) => ({ drink_id, on })),
+  setFavourite: ws<string[], [string, boolean]>("version/favourite", (version_id, on) => ({ version_id, on })),
   setPhotos: ws<null, [PhotosOf, string, string[]]>("photos/set", (of, id_of, photo_ids) => ({ of, id_of, photo_ids })),
   addToList: ws<{ added: string[]; already: string[] }, [{ item_ids?: string[]; ingredient_ids?: string[]; amounts?: Record<string, string> }]>("shopping/add", (wanted) => wanted),
   undoBought: ws<null, [string]>("shopping/undo", (entry_id) => ({ entry_id })),

@@ -114,6 +114,7 @@ def delete_drink(data: Data, drink_id: str) -> None:
     name = records.get(data["drinks"], drink_id)["name"]
     for one in versions_of(data, drink_id):
         _leave_the_log(data, one)
+        _no_favourite(data, one["id"])
         on_menus(data, "version_id", one["id"], None)
         in_blind_tests(data, "version_id", one["id"], None, {"version": one["name"]})
     in_blind_tests(data, "drink_id", drink_id, None, {"drink": name})
@@ -145,6 +146,12 @@ def _leave_the_log(data: Data, gone: Record) -> None:
         pour["gone"] = {**(pour["gone"] or {}), "version": gone["name"], "serves": gone["serves"]}
         if pour["changes"] is None:
             pour["changes"] = {"lines": gone["lines"], "garnish": gone["garnish"]}
+
+
+def _no_favourite(data: Data, version_id: str) -> None:
+    """It goes from everybody's favourites, and nothing takes its place there."""
+    for user_id, ids in data["favourites"].items():
+        data["favourites"][user_id] = [one for one in ids if one != version_id]
 
 
 def _kept_apart(overrides: Record, record_id: str, values: Record) -> Record:
@@ -266,6 +273,7 @@ def delete_version(data: Data, version_id: str) -> None:
         if other["based_on"] == version_id:
             other["based_on"] = own["based_on"]
     _leave_the_log(data, own)
+    _no_favourite(data, version_id)
     del data["versions"][version_id]
     if drink_id in catalog.DRINKS:
         if data["drink_overrides"].get(drink_id, {}).get("house_version_id") == version_id:

@@ -510,8 +510,7 @@ def _hangs_together(data: Data) -> None:
         rows = [*test["scores"].values(), *(one["scores"] for one in test["guests"])]
         if any(len(row) != len(test["numbers"]) for row in rows) or not all(map(_is_a_number, test["numbers"])):
             raise SwizzleError("import_damaged")
-    everything = {*drinks, *catalog.DRINKS}
-    data["favourites"] = {who: [one for one in ids if one in everything] for who, ids in data["favourites"].items()}
+    data["favourites"] = {who: [one for one in ids if one in of] for who, ids in data["favourites"].items()}
 
 
 # --- A recipe -----------------------------------------------------------------------

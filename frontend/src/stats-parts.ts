@@ -3,9 +3,11 @@
 import { css, html, nothing } from "lit";
 import type { DrinkRef, Rated } from "./api";
 import type { App } from "./app";
+import { openVersion } from "./drink-parts";
 import { t } from "./i18n/index.ts";
 import { follow, toPath } from "./nav";
 import { picture } from "./photo";
+import type { Version } from "./recipes";
 import { drinkName, starsText } from "./stats";
 import { starsOf } from "./stars";
 
@@ -13,15 +15,19 @@ import { starsOf } from "./stars";
 export const ratedText = ({ stars, pours }: Rated) =>
   html`<span class="muted rated">${starsOf(stars)}<span>${starsText(stars)} · ${t("stats.from", { count: pours })}</span></span>`;
 
-/** A drink in a list, with a line under its name. One that was deleted leads nowhere. */
-export function drinkLine(app: App, one: DrinkRef, about: unknown = nothing, end: unknown = nothing) {
+/** A drink in a list, with a line under its name. One that was deleted leads nowhere. `version`: the one it is about, which it opens. */
+export function drinkLine(app: App, one: DrinkRef, about: unknown = nothing, end: unknown = nothing, version?: Version) {
   const { book, hass } = app;
   const drink = book.drink(one.drink_id);
-  const inside = html`${picture(hass, drink && book.cover(drink), drink?.house.glass ?? null, 56)}
+  const inside = html`${picture(hass, drink && book.cover(drink, version), (version ?? drink?.house)?.glass ?? null, 56)}
     <span class="what"><span>${drinkName(one, book)}</span>${about}</span>${end}`;
   if (!drink) return html`<div class="row">${inside}</div>`;
   const path = toPath("drinks", "drink", drink.id);
-  return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${inside}</a>`;
+  const go = (ev: MouseEvent) => {
+    if (version) openVersion(version);
+    follow(ev, path);
+  };
+  return html`<a class="row" href=${path} @click=${go}>${inside}</a>`;
 }
 
 /** Bars from one line, the longest as wide as there is room for. The figure is written after each. */

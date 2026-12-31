@@ -243,7 +243,7 @@ def merge(
     marked = 0
     for one, ids in given["favourites"].items():
         mine = new["favourites"].get(one, [])
-        more = [drink_id for drink_id in ids if drink_id not in mine]
+        more = [version_id for version_id in ids if version_id not in mine]
         marked += len(more)
         if more:
             new["favourites"][one] = [*mine, *more]

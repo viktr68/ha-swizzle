@@ -127,7 +127,7 @@ async def test_a_read_only_user_logs_and_rates_their_own_and_nothing_else(admin,
     for command, values in (
         ("item/amount", {"item_id": item["id"], "remaining_ml": 5}),
         ("ingredient/density", {"ingredient_id": "gin", "density": 1}),
-        ("drink/favourite", {"drink_id": "negroni", "on": True}),
+        ("version/favourite", {"version_id": "negroni.classic", "on": True}),
         ("settings/save", {"weights": "oz"}),
         ("photos/set", {"of": "drink", "id_of": "negroni", "photo_ids": []}),
         ("photos/set", {"of": "item", "id_of": item["id"], "photo_ids": []}),
@@ -141,11 +141,11 @@ async def test_a_read_only_user_logs_and_rates_their_own_and_nothing_else(admin,
 
 
 async def test_favourites_are_seen_by_their_owner_only(hass, hass_ws_client, admin, store) -> None:
-    assert await _ok(admin("drink/favourite", drink_id="negroni", on=True)) == ["negroni"]
+    assert await _ok(admin("version/favourite", version_id="negroni.classic", on=True)) == ["negroni.classic"]
     member = await hass.auth.async_create_user("Member")
     refresh = await hass.auth.async_create_refresh_token(member, "https://example.com/app")
     other = _sender(await hass_ws_client(hass, hass.auth.async_create_access_token(refresh)))
-    assert (await _ok(admin("data")))["favourites"] == ["negroni"]
+    assert (await _ok(admin("data")))["favourites"] == ["negroni.classic"]
     assert (await _ok(other("data")))["favourites"] == []
 
 

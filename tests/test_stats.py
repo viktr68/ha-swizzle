@@ -165,7 +165,7 @@ def test_a_year_looked_back_at(data, home, log) -> None:
     early = evenings.save(data, {"bar_id": home, "started_at": _at("2026-05-02", "18:00"), "ended_at": _at("2026-05-02", "19:00")}, None, ME, NOW)
     evenings.save(data, {"bar_id": home, "started_at": _at("2025-12-31", "22:00"), "ended_at": _at("2026-01-01", "02:00")}, None, ME, NOW)
     early["photo_ids"], late["photo_ids"] = ["a", "b"], ["e"]
-    data["favourites"] = {ME: ["negroni", "sidecar"], YOU: ["dry_martini"]}
+    data["favourites"] = {ME: ["negroni.classic", "sidecar.classic"], YOU: ["dry_martini.classic"]}
     line = {"ingredient_id": "gin", "amount": 4, "unit": "cl"}
     made = [recipes.add_version(data, "negroni", {"name": str(at), "glass": "rocks", "lines": [line]}, ME) for at in range(3)]
     for version, moment in zip(made, (_at("2026-12-31", "23:59"), _at("2025-12-31", "23:59"), _at("2027-01-01", "00:00")), strict=True):
@@ -181,7 +181,7 @@ def test_a_year_looked_back_at(data, home, log) -> None:
     assert _drinks(found["best"], "stars")[0] == ("aperol_spritz", 5)
     # The Dry martini three times (4, 5 and 6) and so the Negroni (2, 9 and 10), which was the later one.
     assert found["most_made"] == {"drink_id": "negroni", "name": None}
-    assert found["favourites"] == ["negroni"]
+    assert found["favourites"] == ["negroni.classic"]
     assert found["versions"] == [made[0]["id"]]
     assert found["evenings"] == [early["id"], late["id"]]
     assert found["photos"] == ["a", "b", "d", "e"]

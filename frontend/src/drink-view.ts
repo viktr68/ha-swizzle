@@ -76,7 +76,7 @@ class DrinkView extends LitElement {
     const units = data.settings.units;
     const base = book.version(version.based_on);
     const changes = base ? differences(base, version, book, units) : [];
-    const favourite = data.favourites.includes(drink.id);
+    const favourite = data.favourites.includes(version.id);
     const make = toPath("drinks", "make", version.id);
     // Not the name it already has here: a Glühwein is "also called" that only in English.
     const also = drink.aliases.filter((alias) => alias.localeCompare(drink.name, undefined, { sensitivity: "base" }) !== 0);
@@ -99,16 +99,7 @@ class DrinkView extends LitElement {
               .can=${canEdit}
             ></swizzle-photos>`
           : nothing}
-        <div class="name">
-          <h2>${drink.name}</h2>
-          ${canEdit
-            ? html`<button class="heart" aria-label=${t("drinks.favourite")} aria-pressed=${favourite} @click=${() => this.app.run(api.setFavourite(this.app.hass, drink.id, !favourite))}>
-                <ha-icon icon=${favourite ? "mdi:heart" : "mdi:heart-outline"}></ha-icon>
-              </button>`
-            : favourite
-              ? html`<ha-icon icon="mdi:heart"></ha-icon>`
-              : nothing}
-        </div>
+        <h2>${drink.name}</h2>
         <p class="muted">${[...drink.families.map((one) => t(`family.${one}` as Key)), ...drink.occasions.map((one) => t(`occasion.${one}` as Key))].join(" · ")}</p>
         ${also.length ? html`<p class="muted">${t("drinks.alsoCalled", { names: also.join(", ") })}</p>` : nothing}
         ${riffOf ? html`<p class="muted">${t("drinks.riffOf")} ${this.link(riffOf)}</p>` : nothing}
@@ -118,7 +109,7 @@ class DrinkView extends LitElement {
           ? html`<div class="choices versions" role="group" aria-label=${t("drinks.which")}>
               ${drink.versions.map(
                 (one) => html`<button aria-pressed=${one === version} @click=${() => this.pick(one)}>
-                  ${one === drink.house ? html`<ha-icon icon="mdi:home"></ha-icon>` : nothing}${one.name}
+                  ${one === drink.house ? html`<ha-icon icon="mdi:home"></ha-icon>` : nothing}${one.name}${data.favourites.includes(one.id) ? html`<ha-icon icon="mdi:heart" role="img" aria-label=${t("drinks.favourite")}></ha-icon>` : nothing}
                 </button>`,
               )}
             </div>`
@@ -133,7 +124,16 @@ class DrinkView extends LitElement {
       <div class="card">
         <div class="top">
           <div>
-            <h3>${version.name}${drink.versions.length > 1 && version === drink.house ? html` <span class="about">${t("drinks.house")}</span>` : nothing}</h3>
+            <div class="name">
+              <h3>${version.name}${drink.versions.length > 1 && version === drink.house ? html` <span class="about">${t("drinks.house")}</span>` : nothing}</h3>
+              ${canEdit
+                ? html`<button class="heart" aria-label=${`${t("drinks.favourite")}${colon()} ${version.name}`} aria-pressed=${favourite} @click=${() => this.app.run(api.setFavourite(this.app.hass, version.id, !favourite))}>
+                    <ha-icon icon=${favourite ? "mdi:heart" : "mdi:heart-outline"}></ha-icon>
+                  </button>`
+                : favourite
+                  ? html`<ha-icon icon="mdi:heart" role="img" aria-label=${t("drinks.favourite")}></ha-icon>`
+                  : nothing}
+            </div>
             <p class="muted">${facts.filter(Boolean).join(" · ")}</p>
             ${stateLine(this.app, found, choice)}
             ${pastLine(this.app, found)}
@@ -393,7 +393,7 @@ class DrinkView extends LitElement {
         align-items: flex-start;
         gap: 8px;
       }
-      .name h2 {
+      .name h3 {
         flex: 1;
         min-width: 0;
       }

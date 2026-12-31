@@ -3,7 +3,7 @@
 import { css, html, nothing } from "lit";
 import type { App } from "./app";
 import { collectionsOf } from "./collections.ts";
-import { language, t, type Key } from "./i18n/index.ts";
+import { colon, language, t, type Key } from "./i18n/index.ts";
 import { ALL, byName } from "./model";
 import { follow, toPath } from "./nav";
 import { picture } from "./photo";
@@ -72,13 +72,16 @@ export const openedVersion = (drinkId: string): string => open.get(drinkId) ?? "
 
 /** `only`: the row is for this version, under its own name, and opens it. `why`: a line of its own, on why it is there. `quiet`: leave out "Ready" under a heading that says so. `mark`: whether to say it is on the list. */
 export function drinkRow(app: App, drink: Drink, choice: string, { only, quiet = false, mark = true, why = "" }: { only?: Version; quiet?: boolean; mark?: boolean; why?: string } = {}) {
-  const { book, catalog, data, hass, ready } = app;
+  const { book, catalog, hass, ready } = app;
   const found = only ? ready.version(only.id, choice) : ready.drink(drink, choice);
   const { version, match } = found;
   const path = toPath("drinks", "drink", drink.id);
   const about = version.lines.map((line) => catalog.inline(line.ingredient_id)).join(", ");
   const silent = quiet && match.state === "ready" && !(choice === ALL && ready.used.length > 1);
   const other = version !== drink.house;
+  const hearts = only ? book.favourites(drink).filter((one) => one === only) : book.favourites(drink);
+  // Which one it is, unless it is what the row shows.
+  const which = hearts.some((one) => one !== version) ? `${colon()} ${hearts.map((one) => one.name).join(", ")}` : "";
   const go = (ev: MouseEvent) => {
     if (only) openVersion(only);
     follow(ev, path);
@@ -94,7 +97,7 @@ export function drinkRow(app: App, drink: Drink, choice: string, { only, quiet =
       ${drink.versions.length > 1 && !(only && other) ? html`<span class="muted">${t("drinks.versions", { count: drink.versions.length })}</span>` : nothing}
       ${silent ? nothing : stateLine(app, found, choice)}
       ${pastLine(app, found)}
-      ${data.favourites.includes(drink.id) ? html`<span class="state want"><ha-icon icon="mdi:heart"></ha-icon><span>${t("drinks.favourite")}</span></span>` : nothing}
+      ${hearts.length ? html`<span class="state want"><ha-icon icon="mdi:heart"></ha-icon><span>${t("drinks.favourite")}${which}</span></span>` : nothing}
       ${mark && ready.want(drink.id) ? wantMark() : nothing}
     </span>
   </a>`;

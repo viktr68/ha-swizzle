@@ -1218,17 +1218,17 @@ def ws_pour_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): f"{DOMAIN}/drink/favourite",
-        vol.Required("drink_id"): ID,
+        vol.Required("type"): f"{DOMAIN}/version/favourite",
+        vol.Required("version_id"): ID,
         vol.Required("on"): bool,
     }
 )
 @callback
 @access.shared
 @_changes
-def ws_drink_favourite(store: SwizzleData, connection: Connection, msg: Msg) -> list[str]:
+def ws_version_favourite(store: SwizzleData, connection: Connection, msg: Msg) -> list[str]:
     """One of the caller's own favourites. Not for a read-only user (SPEC §10)."""
-    return pours.favourite(store.data, msg["drink_id"], connection.user.id, msg["on"])
+    return pours.favourite(store.data, msg["version_id"], connection.user.id, msg["on"])
 
 
 @websocket_api.websocket_command(
@@ -1428,7 +1428,7 @@ COMMANDS = (
     ws_pour_save,
     ws_pour_rate,
     ws_pour_delete,
-    ws_drink_favourite,
+    ws_version_favourite,
     ws_photos_set,
     ws_settings_save,
     ws_phones,
