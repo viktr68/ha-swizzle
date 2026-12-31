@@ -99,6 +99,8 @@ def test_whole_fruit(data, home) -> None:
     [limes] = found["buy"]
     # The peel is that of the same limes.
     assert (limes["ingredient_id"], limes["count"], limes["size_ml"], limes["ml"], limes["left_count"]) == ("lime", 8, None, None, None)
+    # They are squeezed all the same.
+    assert found["make"] == [{"ingredient_id": "lime_juice", "ml": 200}]
     item = _add(data, home, "lime", count=3)
     [limes] = planning.plan(data, [(sour, 8)], home)["buy"]
     assert (limes["count"], limes["left_count"]) == (5, 3)

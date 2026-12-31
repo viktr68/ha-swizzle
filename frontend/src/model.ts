@@ -227,6 +227,12 @@ export class Catalog {
     return this.line(id).some((one) => one[what]);
   }
 
+  /** Whether it is a kind of beer, wine or soft drink: something that starts out served as it is (SPEC §4a), as plans.py has it. */
+  served(id: string): boolean {
+    const line = this.line(id);
+    return line.find((one) => one.serve != null)?.serve ?? ["fortified_wine", "wine", "beer_cider"].includes(line[0]?.kind);
+  }
+
   /** How many days it keeps (SPEC §6b), as fresh.py has it. Null: it just keeps, or nobody has said. */
   keeps(id: string): number | null {
     return this.nearestDays(this.line(id));

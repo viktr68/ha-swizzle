@@ -5,27 +5,25 @@ import { api, type Menu, type MenuEntry } from "./api";
 import type { App } from "./app";
 import { drinksIn } from "./collections.ts";
 import { define } from "./define";
-import { listStyles, NO_FILTERS } from "./drink-parts";
+import { listStyles } from "./drink-parts";
 import { t } from "./i18n/index.ts";
-import { entryKey, entryOf, onMenu, WATER, type OnMenu } from "./menus";
-import { ALL, closest, finder } from "./model";
+import { entryKey, entryOf, onMenu, type OnMenu } from "./menus";
+import { ALL } from "./model";
 import { leavePage, replacePage, toPath } from "./nav";
 import { picture } from "./photo";
+import "./picker";
 import { shared } from "./styles";
 
 const NEW = "new";
-/** How many are offered while typing. */
-const MOST = 12;
 
 class MenuForm extends LitElement {
-  static properties = { app: { attribute: false }, menuId: { attribute: false }, from: { attribute: false }, _entries: { state: true }, _query: { state: true }, _busy: { state: true } };
+  static properties = { app: { attribute: false }, menuId: { attribute: false }, from: { attribute: false }, _entries: { state: true }, _busy: { state: true } };
   app!: App;
   /** "new" for one that isn't there yet. */
   menuId = "";
   /** The collection a new one is made from, by id. */
   from = "";
   _entries: MenuEntry[] = [];
-  _query = "";
   _busy = false;
 
   private get menu(): Menu | undefined {
@@ -70,8 +68,7 @@ class MenuForm extends LitElement {
         ${this._entries.length ? things.map((one, index) => (one ? this.row(one, index) : nothing)) : html`<p class="muted none">${t("menus.empty")}</p>`}
       </div>
       <div class="card">
-        <input type="search" autocomplete="off" aria-label=${t("menus.search")} placeholder=${t("menus.search")} .value=${this._query} @input=${(ev: Event) => (this._query = (ev.target as HTMLInputElement).value)} />
-        ${this.found()}
+        <swizzle-picker .app=${this.app} .has=${new Set(this._entries.map(entryKey))} @picked=${(ev: CustomEvent<MenuEntry>) => (this._entries = [...this._entries, ev.detail])}></swizzle-picker>
       </div>
       <div class="actions save">
         <button class="primary" form="menu" ?disabled=${this._busy}>${t("common.save")}</button>
@@ -99,42 +96,6 @@ class MenuForm extends LitElement {
         <button type="button" class="icon" ?disabled=${index === this._entries.length - 1} aria-label=${t("menus.down", { name })} @click=${() => this.move(index, 1)}><ha-icon icon="mdi:arrow-down"></ha-icon></button>
         <button type="button" class="icon" aria-label=${t("menus.remove", { name })} @click=${() => (this._entries = this._entries.filter((_, i) => i !== index))}><ha-icon icon="mdi:close"></ha-icon></button>
       </span>
-    </div>`;
-  }
-
-  /** Drinks, what is served as it is, and tap water, by what is typed. */
-  private found() {
-    const typed = this._query.trim();
-    if (!typed) return nothing;
-    const { book, catalog, data } = this.app;
-    const has = new Set(this._entries.map(entryKey));
-    const versions = book.search(typed, NO_FILTERS).flatMap(({ version }) => (version && !has.has(version.id) ? version : []));
-    const find = finder(typed);
-    const seen = new Set<string>();
-    const items = data.items
-      .filter((item) => item.serve && !has.has(item.id))
-      .flatMap((item) => {
-        const one = onMenu(this.app, entryOf("item_id", item.id), ALL)!;
-        const rank = closest(find, [one.name, catalog.name(item.ingredient_id), item.producer ?? ""]);
-        // The same beer at two bars is one thing to a guest.
-        const what = JSON.stringify([item.ingredient_id, one.name, item.producer]);
-        if (rank === undefined || seen.has(what)) return [];
-        seen.add(what);
-        return [{ one, rank }];
-      })
-      .sort((a, b) => a.rank - b.rank)
-      .map(({ one }) => one);
-    const water = !has.has(WATER) && find(t("served.tapWater")) !== undefined ? [onMenu(this.app, entryOf("ingredient_id", WATER), ALL)!] : [];
-    const all = [...versions.slice(0, MOST).map((version) => onMenu(this.app, entryOf("version_id", version.id), ALL)!), ...items, ...water].slice(0, MOST + items.length);
-    if (!all.length) return html`<p class="muted">${t("menus.noMatch")}</p>`;
-    return html`<div class="found">
-      ${all.map(
-        (one) => html`<div class="row">
-          ${picture(this.app.hass, one.photo, one.glass, 40)}
-          <span class="what"><span>${one.name}</span>${one.item?.label ? html`<span class="muted">${catalog.name(one.item.ingredient_id)}</span>` : nothing}</span>
-          <button type="button" class="icon" aria-label=${t("menus.addOne", { name: one.name })} @click=${() => (this._entries = [...this._entries, one.entry])}><ha-icon icon="mdi:plus"></ha-icon></button>
-        </div>`,
-      )}
     </div>`;
   }
 
@@ -193,9 +154,6 @@ class MenuForm extends LitElement {
       }
       .list .row {
         padding-inline-end: 4px;
-      }
-      .found {
-        margin: 8px -16px -8px;
       }
       .save {
         margin-bottom: 12px;

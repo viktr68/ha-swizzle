@@ -33,6 +33,8 @@ import "./menu-view";
 import "./menus-view";
 import { Catalog } from "./model";
 import { fromPath, isModified, leavePage, navigate, pageOf, TABS, toPath, type Tab } from "./nav";
+import "./plan-form";
+import "./plan-view";
 import "./pour-view";
 import "./print-view";
 import { Readiness } from "./readiness";
@@ -278,7 +280,7 @@ class SwizzlePanel extends LitElement {
     next?.run();
   }
 
-  private renderTab(tab: Tab, [page, id, at]: string[]) {
+  private renderTab(tab: Tab, [page, id, at, more]: string[]) {
     if (tab === "tonight") return html`<swizzle-tonight-view .app=${this.app} .at=${page === "at" ? (id ?? "") : ""} .orders=${this._orders}></swizzle-tonight-view>`;
     if (tab === "shopping") return html`<swizzle-shopping-view .app=${this.app}></swizzle-shopping-view>`;
     if (tab === "bar") {
@@ -298,7 +300,7 @@ class SwizzlePanel extends LitElement {
       if (page === "collection-edit" && app.canEdit) return html`<swizzle-collection-form .app=${app} .collectionId=${id ?? ""} .first=${at ?? ""}></swizzle-collection-form>`;
       if (page === "want") return html`<swizzle-want-view .app=${app}></swizzle-want-view>`;
       if (page === "make") return html`<swizzle-make-view .app=${app} .versionId=${id ?? ""} .orderId=${at ?? ""}></swizzle-make-view>`;
-      if (page === "mix" && app.canEdit) return html`<swizzle-batch-form .app=${app} .versionId=${id ?? ""}></swizzle-batch-form>`;
+      if (page === "mix" && app.canEdit) return html`<swizzle-batch-form .app=${app} .versionId=${id ?? ""} .drinks=${at ?? ""} .barId=${more ?? ""}></swizzle-batch-form>`;
       if (page === "batch") return html`<swizzle-batch-view .app=${app} .batchId=${id ?? ""} .orderId=${at ?? ""}></swizzle-batch-view>`;
       if (page === "card") return html`<swizzle-card-view .app=${app} .versionId=${id ?? ""}></swizzle-card-view>`;
       if (isForm(page) && app.canEdit) return html`<swizzle-recipe-form .app=${app} .mode=${page} .recordId=${id ?? ""}></swizzle-recipe-form>`;
@@ -317,6 +319,8 @@ class SwizzlePanel extends LitElement {
     const app = this.app;
     if (page === "menu") return html`<swizzle-menu-view .app=${app} .menuId=${id ?? ""}></swizzle-menu-view>`;
     if (page === "print") return html`<swizzle-print-view .app=${app} .menuId=${id ?? ""}></swizzle-print-view>`;
+    if (page === "plan") return html`<swizzle-plan-view .app=${app} .planId=${id ?? ""}></swizzle-plan-view>`;
+    if (page === "plan-edit" && app.canEdit) return html`<swizzle-plan-form .app=${app} .planId=${id ?? ""} .from=${at ?? ""}></swizzle-plan-form>`;
     if (page === "evening") return html`<swizzle-evening-view .app=${app} .eveningId=${id ?? ""}></swizzle-evening-view>`;
     if (page === "edit" && app.canEdit) return html`<swizzle-menu-form .app=${app} .menuId=${id ?? ""} .from=${at ?? ""}></swizzle-menu-form>`;
     if (page === "evening-edit" && app.canEdit) return html`<swizzle-evening-form .app=${app} .eveningId=${id ?? ""}></swizzle-evening-form>`;

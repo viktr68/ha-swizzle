@@ -1,0 +1,45 @@
+import type en from "../en/plan.ts";
+import type { Translated } from "../types.ts";
+
+export default {
+  prepare: "Préparer une soirée",
+  title: "En préparation",
+  hint: "Choisissez ce qui sera servi et voyez quoi acheter. Vous commencez la soirée quand les invités arrivent.",
+  when: "Quand",
+  guests: { one: "{count} invité", other: "{count} invités" },
+  served: "Ce qui sera servi",
+  none: "Rien n'est encore choisi.",
+  search: "Ajouter quelque chose à boire",
+  anyKind: "N'importe lequel",
+  fromMenu: "Reprendre une carte",
+  pickMenu: "Choisir une carte",
+  fromMenuHint: "Ce qui est sur la carte est ajouté ici. La carte elle-même ne change pas.",
+  save: "Enregistrer et voir quoi acheter",
+  onMenu: "Sur la carte des invités",
+  onMenuOne: "Sur la carte des invités : {name}",
+  onMenuHint: "Le nombre indique combien de chaque : un par invité tant que vous ne le changez pas. Les invités voient ce qui est sur leur carte, et peuvent le demander si la page des invités accepte les commandes. Vous seul servez le reste.",
+  hostOnly: "Servi seulement par l'hôte",
+  alsoServed: "Servi aussi, mais pas sur la carte",
+  start: "Commencer la soirée",
+  startSure: "La commencer maintenant ?",
+  barGone: "{name} n'existe plus. Modifiez la soirée et choisissez un autre bar pour voir quoi acheter.",
+  buyNone: "Vous avez tout.",
+  left: "{amount} à la maison",
+  low: "bientôt fini, peut-être pas assez",
+  muchIce: "si vous n'en avez pas autant",
+  add: { one: "Ajouter {count} article à la liste de courses", other: "Ajouter {count} articles à la liste de courses" },
+  noList: "Choisissez une liste de tâches dans les réglages pour y ajouter tout cela d'un geste.",
+  already: "Déjà dessus, avec la quantité d'avant : {names}",
+  bottled: "Déjà en bouteille",
+  ahead: "Ce qui peut se faire à l'avance",
+  batch: "Préparer en bouteille : {name}",
+  ice: "Glace",
+  about: "environ {amount}",
+  onTheDay: "Le jour même",
+  thereHint: "Quand personne ne suit ce qu'il reste, vérifiez qu'il y en a assez.",
+  past: "il aura passé son meilleur moment",
+  for: "pour {list}",
+} satisfies Translated<typeof en>;
+
+/** Keys whose French is intentionally the same as the English. */
+export const same: string[] = [];

@@ -14,6 +14,8 @@ export const offersList = (app: App, status: Status) => hasList(app) && (status 
 export interface Wanted {
   item_ids?: string[];
   ingredient_ids?: string[];
+  /** How much of it, as it is to be written there, by id. */
+  amounts?: Record<string, string>;
 }
 
 /** Add it, and say how that went. */
@@ -22,6 +24,9 @@ export async function addToList(app: App, wanted: Wanted): Promise<void> {
   if (!done) return;
   const names = [...done.added, ...done.already];
   const [name] = names;
+  // What was there keeps the amount it had: that may be too little now.
+  const kept = wanted.amounts && done.already.length ? t("plan.already", { names: done.already.join(", ") }) : "";
+  if (kept) return app.say([done.added.length ? t("shopping.listedMany", { names: done.added.join(", ") }) : "", kept].filter(Boolean).join(". "));
   if (names.length > 1) app.say(t("shopping.listedMany", { names: names.join(", ") }));
   else if (name) app.say(t(done.added.length ? "shopping.listed" : "shopping.listedAlready", { name }));
 }

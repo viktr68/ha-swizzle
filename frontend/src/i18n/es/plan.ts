@@ -1,0 +1,45 @@
+import type en from "../en/plan.ts";
+import type { Translated } from "../types.ts";
+
+export default {
+  prepare: "Preparar una velada",
+  title: "Preparadas",
+  hint: "Elige lo que se va a servir y mira qué hay que comprar. Inicias la velada cuando lleguen los invitados.",
+  when: "Cuándo",
+  guests: { one: "{count} invitado", other: "{count} invitados" },
+  served: "Qué se va a servir",
+  none: "Aún no elegiste nada.",
+  search: "Agrega algo de beber",
+  anyKind: "Cualquiera",
+  fromMenu: "Tomarlo de un menú",
+  pickMenu: "Elige un menú",
+  fromMenuHint: "Lo que hay en el menú se agrega aquí. El menú en sí no cambia.",
+  save: "Guardar y ver qué comprar",
+  onMenu: "En el menú de los invitados",
+  onMenuOne: "En el menú de los invitados: {name}",
+  onMenuHint: "El número es la cantidad de cada cosa: una por invitado hasta que lo cambies. Los invitados ven lo que está en su menú y pueden pedirlo si la página de invitados acepta pedidos. Lo demás solo lo sirves tú.",
+  hostOnly: "Solo lo sirve el anfitrión",
+  alsoServed: "También se sirve, pero no está en el menú",
+  start: "Iniciar la velada",
+  startSure: "¿Iniciarla ahora?",
+  barGone: "{name} ya no existe. Edita la velada y elige otro bar para ver qué comprar.",
+  buyNone: "Tienes todo.",
+  left: "en casa: {amount}",
+  low: "queda poco, puede que no alcance",
+  muchIce: "si no tienes tanto",
+  add: { one: "Agregar {count} cosa a la lista de compras", other: "Agregar {count} cosas a la lista de compras" },
+  noList: "Elige una lista de tareas en Ajustes y podrás agregar esto con un toque.",
+  already: "Ya estaba, con la cantidad de antes: {names}",
+  bottled: "Ya en una botella",
+  ahead: "Qué se puede hacer antes",
+  batch: "Preparar en botella: {name}",
+  ice: "Hielo",
+  about: "unos {amount}",
+  onTheDay: "El mismo día",
+  thereHint: "Si nadie lleva la cuenta de cuánto queda, comprueba que alcance.",
+  past: "para entonces ya pasó su mejor momento",
+  for: "para {list}",
+} satisfies Translated<typeof en>;
+
+/** Keys whose Spanish is intentionally the same as the English. */
+export const same: string[] = [];

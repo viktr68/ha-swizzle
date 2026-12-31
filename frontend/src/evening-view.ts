@@ -8,7 +8,8 @@ import "./delete-button";
 import { listStyles } from "./drink-parts";
 import { openGuestPage } from "./guest-view";
 import { t } from "./i18n/index.ts";
-import { eveningBar, eveningMenu, eveningName, eveningTime, isOn, poursOf } from "./menus";
+import { eveningBar, eveningMenu, eveningName, eveningTime, isOn, onMenu, poursOf, type OnMenu } from "./menus";
+import { ALL } from "./model";
 import { follow, leavePage, toPath } from "./nav";
 import "./photos";
 import { pourRow, pourStyles } from "./pour-parts";
@@ -28,6 +29,7 @@ class EveningView extends LitElement {
     const menu = eveningMenu(evening, data);
     const pours = poursOf(evening, log.pours);
     const rated = log.rated(pours);
+    const serves = evening.serves.flatMap((entry) => onMenu(this.app, entry, ALL) ?? []);
     const to = menu ? toPath("menus", "menu", menu.id) : "";
     const edit = toPath("menus", "evening-edit", evening.id);
     return html`
@@ -35,6 +37,7 @@ class EveningView extends LitElement {
         <h2>${eveningName(evening)}</h2>
         <p class="muted">${[eveningTime(evening), data.bars.length > 1 ? eveningBar(evening, data) : ""].filter(Boolean).join(" · ")}</p>
         ${menu ? html`<p><a href=${to} @click=${(ev: MouseEvent) => follow(ev, to)}>${menu.name}</a></p>` : evening.gone?.menu ? html`<p class="muted">${evening.gone.menu}</p>` : nothing}
+        ${serves.length ? html`<p>${t("plan.alsoServed")}: ${serves.map((one, i) => html`${i ? ", " : ""}${this.link(one)}`)}</p>` : nothing}
         ${evening.notes ? html`<p class="notes">${evening.notes}</p>` : nothing}
         ${canEdit
           ? html`<div class="actions">
@@ -62,6 +65,11 @@ class EveningView extends LitElement {
           </div>`
         : nothing}
     `;
+  }
+
+  private link(one: OnMenu) {
+    const path = one.drink ? toPath("drinks", "drink", one.drink.id) : one.item ? toPath("bar", "item", one.item.id) : "";
+    return path ? html`<a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${one.name}</a>` : one.name;
   }
 
   private async end(evening: Evening) {

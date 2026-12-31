@@ -1,7 +1,7 @@
 # Swizzle — spec
 
 **Swizzle: home bar, recipes and drink log for Home Assistant.**
-Status: v0.1 draft, 2026-12-29. Owner: viktr68. Phases 0 to 9 (§13), the skeleton, the Bar, the Drinks, matching, the log with amounts, Home Assistant (shopping list, actions, Assist, dashboard cards), freshness, swaps, read-only users and export and import, and menus, evenings, the guest page, print, More like this and all of Vitola's languages, guests' orders, blind tastings and the link to Vitola's guest page, stats, your taste, your year and labels, and the Ingredients page with pictures (§4c, §7), are built and not yet reviewed. Phase 11, batches (§7d), and collections (§4) are built. Phase 10, the evening in Home Assistant (§8d), is written and not built. Nothing is released; how to is in `docs/RELEASING.md`. No questions are open: the name and nine others in §12 were settled on 2026-12-29, and several bars in one home (Q11), weighing bottles (Q12), the guest page (Q6, changed), beer and wine served as they are (Q13, changing Q4), nine ideas from Vitola (Q14), glasses (Q15), every language Vitola has by 1.0 (Q9, firmed up) soft drinks and water served as they are (Q13, widened) and pictures of the ingredients with a page for them (Q16) on 2026-12-30. This file is still the thing to mark up.
+Status: v0.1 draft, 2026-12-29. Owner: viktr68. Phases 0 to 9 (§13), the skeleton, the Bar, the Drinks, matching, the log with amounts, Home Assistant (shopping list, actions, Assist, dashboard cards), freshness, swaps, read-only users and export and import, and menus, evenings, the guest page, print, More like this and all of Vitola's languages, guests' orders, blind tastings and the link to Vitola's guest page, stats, your taste, your year and labels, and the Ingredients page with pictures (§4c, §7), are built and not yet reviewed. Phase 11, batches (§7d), collections (§4) and preparing an evening (§7e) are built. Phase 10, the evening in Home Assistant (§8d), is written and not built. Nothing is released; how to is in `docs/RELEASING.md`. No questions are open: the name and nine others in §12 were settled on 2026-12-29, and several bars in one home (Q11), weighing bottles (Q12), the guest page (Q6, changed), beer and wine served as they are (Q13, changing Q4), nine ideas from Vitola (Q14), glasses (Q15), every language Vitola has by 1.0 (Q9, firmed up) soft drinks and water served as they are (Q13, widened) and pictures of the ingredients with a page for them (Q16) on 2026-12-30. This file is still the thing to mark up.
 
 ---
 
@@ -740,6 +740,8 @@ Pick what will be served, and get the list of what to buy. (Added 2026-12-31.)
 
 **Served by the host, asked for by guests, or both** is that one switch. On, which is how it starts: guests see it, and can ask for it on a guest page that takes orders (§7b). Off: only the host serves it, such as a welcome drink handed out at the door, and guests aren't told of it. The host can always serve everything, so there is no third choice. Whether guests may order at all is still chosen when the guest page is started.
 
+How many of each and that switch are on the evening's own page, and are saved as they are changed.
+
 **Taken from a menu** means copied: from then on neither changes the other.
 
 **What to buy.** Worked out anew each time it is opened, for the bar as it is then, and never stored.
@@ -752,7 +754,7 @@ Pick what will be served, and get the list of what to buy. (Added 2026-12-31.)
 - **Garnish** is on the list too, and says that it can be left out.
 - **Ice** gets a weight: about 150 g for each drink that is shaken or stirred, 150 g in each glass with ice and 250 g with crushed ice. It is taken to be at home like any staple, so from a kilo and up it is on the list without being ticked.
 - **Running low,** for something whose amount nobody keeps track of, is on the list too, unticked.
-- **Each row can be ticked or not,** and says which drinks it is for. One tap puts the ticked ones on the shopping list, each with its amount (§8a).
+- **Each row can be ticked or not,** and says which drinks it is for. One tap puts the ticked ones on the shopping list, each with its amount (§8a). What was on the list already keeps the amount it had, and Swizzle says so.
 - **Below it** is what is at another bar, what is in a bottle already, and what there is. Of what isn't kept track of Swizzle can't say whether there is enough, so it says how much it takes. What will be past its best by that day (§6b) is marked.
 
 **What can be done ahead.** Drinks that can be mixed by the bottle (§7d) when there are four or more of them, with a link that has the number filled in; the syrups to make; the ice. And for the day itself, the juice to squeeze.

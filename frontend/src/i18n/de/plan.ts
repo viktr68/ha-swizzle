@@ -1,0 +1,45 @@
+import type en from "../en/plan.ts";
+import type { Translated } from "../types.ts";
+
+export default {
+  prepare: "Abend vorbereiten",
+  title: "Vorbereitet",
+  hint: "Wähle, was es geben soll, und sieh, was zu kaufen ist. Du startest den Abend, wenn die Gäste kommen.",
+  when: "Wann",
+  guests: { one: "{count} Gast", other: "{count} Gäste" },
+  served: "Was es gibt",
+  none: "Noch ist nichts ausgewählt.",
+  search: "Etwas zu trinken hinzufügen",
+  anyKind: "Egal welche Sorte",
+  fromMenu: "Von einer Karte übernehmen",
+  pickMenu: "Karte wählen",
+  fromMenuHint: "Was auf der Karte steht, kommt hier dazu. Die Karte selbst bleibt, wie sie ist.",
+  save: "Speichern und Einkauf ansehen",
+  onMenu: "Auf der Karte der Gäste",
+  onMenuOne: "Auf der Karte der Gäste: {name}",
+  onMenuHint: "Die Zahl sagt, wie viele es davon gibt: einen pro Gast, bis du sie änderst. Gäste sehen, was auf ihrer Karte steht, und können darum bitten, wenn die Gästeseite Bestellungen annimmt. Den Rest servierst nur du.",
+  hostOnly: "Nur vom Gastgeber serviert",
+  alsoServed: "Gibt es auch, steht aber nicht auf der Karte",
+  start: "Diesen Abend starten",
+  startSure: "Jetzt starten?",
+  barGone: "{name} gibt es nicht mehr. Bearbeite den Abend und wähle eine andere Bar, um zu sehen, was zu kaufen ist.",
+  buyNone: "Es ist alles da.",
+  left: "{amount} vorhanden",
+  low: "geht zur Neige, reicht vielleicht nicht",
+  muchIce: "falls du nicht so viel hast",
+  add: { one: "{count} Eintrag auf die Einkaufsliste", other: "{count} Einträge auf die Einkaufsliste" },
+  noList: "Wähle in den Einstellungen eine To-do-Liste, dann kommt das hier mit einem Tippen darauf.",
+  already: "Schon darauf, mit der alten Menge: {names}",
+  bottled: "Schon in der Flasche",
+  ahead: "Was sich vorbereiten lässt",
+  batch: "Auf Vorrat mixen: {name}",
+  ice: "Eis",
+  about: "etwa {amount}",
+  onTheDay: "Am Tag selbst",
+  thereHint: "Wo niemand festhält, wie viel noch da ist, sieh nach, ob es reicht.",
+  past: "bis dahin über seine beste Zeit",
+  for: "für {list}",
+} satisfies Translated<typeof en>;
+
+/** Keys whose German is intentionally the same as the English. */
+export const same: string[] = [];

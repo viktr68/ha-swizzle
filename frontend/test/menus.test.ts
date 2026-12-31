@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import type { Bar, Evening, Item, Menu, Need, Pour, SwizzleData } from "../src/api.ts";
 import { setLanguageCode } from "../src/i18n/index.ts";
 import { dayOf, toField } from "../src/log.ts";
-import { entryOf, eveningName, eveningsOf, eveningTime, guestGroups, haveOf, isOn, menuGroups, needText, poursOf, toBuy } from "../src/menus.ts";
+import { entryOf, eveningName, eveningsOf, eveningTime, guestGroups, haveOf, isOn, menuGroups, needText, poursOf } from "../src/menus.ts";
 import { Catalog } from "../src/model.ts";
 import { Readiness } from "../src/readiness.ts";
 import { Cookbook } from "../src/recipes.ts";
@@ -57,7 +57,7 @@ test("what is off the guest menu is there for the household and not for guests",
   assert.deepEqual(menuGroups(at, all, "in", true).flatMap(({ things }) => things.map((one) => one.name)), ["Daiquiri"]);
 });
 
-const need = (values: Partial<Need>): Need => ({ ingredient_id: "gin", item_id: null, ml: null, units: {}, optional: false, state: null, ...values });
+const need = (values: Partial<Need>): Need => ({ ingredient_id: "gin", item_id: null, ml: null, units: {}, optional: false, state: null, past: false, ...values });
 
 test("what so many drinks take is said in the household's own measure", () => {
   setLanguageCode("en");
@@ -69,7 +69,7 @@ test("what so many drinks take is said in the household's own measure", () => {
   assert.equal(needText(need({}), ml), "");
 });
 
-test("what has to be bought is only what isn't at any bar, once each", () => {
+test("what there is, is at another bar, or has to be bought", () => {
   const fetch = [{ ingredient_id: "gin", item_id: "g", bar_id: "out" }];
   assert.equal(haveOf(null), "there");
   assert.equal(haveOf({ how: "there", past: ["g"] }), "there");
@@ -77,15 +77,13 @@ test("what has to be bought is only what isn't at any bar, once each", () => {
   assert.equal(haveOf({ how: "swap", use: "rum", item_id: null, made: null, fetch: [] }), "there");
   assert.equal(haveOf({ how: "not_enough", item_id: "g", left: 100, buy: "gin" }), "little");
   assert.equal(haveOf({ how: "missing", buy: "gin" }), "buy");
-  const some = [need({ state: { how: "missing", buy: "gin" } }), need({ state: { how: "not_enough", item_id: "g", left: 1, buy: "gin" } }), need({ optional: true, state: { how: "missing", buy: "mint" } }), need({})];
-  assert.deepEqual(toBuy(some), ["gin"]);
 });
 
 test("an evening is on until it is ended or a day has passed, and is called by its date without a name", () => {
   setLanguageCode("en");
   const now = Date.now();
   const ago = (hours: number) => new Date(now - hours * 3600_000).toISOString();
-  const evening = (values: Partial<Evening>): Evening => ({ id: "e", name: null, bar_id: "in", menu_id: null, started_at: ago(2), ended_at: null, notes: null, photo_ids: [], created_by: null, gone: null, ...values });
+  const evening = (values: Partial<Evening>): Evening => ({ id: "e", name: null, bar_id: "in", menu_id: null, started_at: ago(2), ended_at: null, notes: null, photo_ids: [], serves: [], created_by: null, gone: null, ...values });
   assert.equal(isOn(evening({})), true);
   assert.equal(isOn(evening({ started_at: ago(25) })), false);
   assert.equal(isOn(evening({ ended_at: ago(1) })), false);

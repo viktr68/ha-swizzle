@@ -62,6 +62,7 @@ class _Ask:
     first: str | None = None  # the item it is had from
     made_ml: float | None = None  # how much of it is made from something else
     fruit: str | None = None  # the whole fruit there are too few of
+    making: tuple[str, float] | None = None  # what is made for it at home, and how much, also when that is from what is bought
 
 
 @dataclass
@@ -254,6 +255,11 @@ class _Plan:
             one.add(ask)
             return one
 
+        for ask in asks:
+            if ask.way is not None and ask.way.made and ask.made_ml:
+                ask.making = (ask.way.made, ask.made_ml)
+            elif ask.way is None and ask.short and self.stock.purchase(ask.line["ingredient_id"], self.bar_id) != ask.line["ingredient_id"]:
+                ask.making = (ask.line["ingredient_id"], ask.short)
         for fruit, (need, some) in self.whole(asks).items():
             need = ceil(round(need, 3))
             here = self.counted(fruit, (self.bar_id, None))
@@ -444,8 +450,8 @@ def _more_ice(asks: list[_Ask], ice: float) -> list[Record]:
 def _make(asks: list[_Ask]) -> list[Record]:
     made: dict[str, float] = {}
     for one in asks:
-        if one.way and one.way.made and one.made_ml:
-            made[one.way.made] = made.get(one.way.made, 0) + one.made_ml
+        if one.making:
+            made[one.making[0]] = made.get(one.making[0], 0) + one.making[1]
     return [{"ingredient_id": one, "ml": round(ml, 2)} for one, ml in made.items()]
 
 
