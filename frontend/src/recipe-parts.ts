@@ -51,7 +51,7 @@ export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times 
     const name = lineName(line, book.catalog, amount.amount);
     const path = ingredientPath(line.ingredient_id);
     const pic = pictured ? ingredientPic(pictured.hass, book.catalog, line.ingredient_id, pictured.side) : nothing;
-    return html`<li>
+    return html`<li class=${pictured ? "pictured" : ""}>
       ${pictured?.links ? html`<a class="tap" href=${path} aria-hidden="true" tabindex="-1" @click=${(ev: MouseEvent) => follow(ev, path)}>${pic}</a>` : pic}
       <span class="amount">${amountText(amount)}</span>
       <span class="what">${pictured?.links ? html`<a class="ingredient" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${name}</a>` : name}${about.length ? html` <span class="about">${about.join(" · ")}</span>` : nothing}

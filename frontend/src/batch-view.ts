@@ -83,7 +83,7 @@ class BatchView extends LitElement {
         <h3>${t("batch.inBottle")}</h3>
         <ul class="lines">
           ${lineRows(batch.put.map((i) => ({ ...batch.lines[i], optional: false })), book, units, batch.drinks / batch.serves, undefined, pictured)}
-          ${batch.water ? html`<li><span class="nopic"></span><span class="amount">${mlText((batch.ml * batch.drinks * batch.water) / (1 + batch.water), units)}</span><span class="what">${t("batch.addWater")}</span></li>` : nothing}
+          ${batch.water ? html`<li class="pictured"><span class="nopic"></span><span class="amount">${mlText((batch.ml * batch.drinks * batch.water) / (1 + batch.water), units)}</span><span class="what">${t("batch.addWater")}</span></li>` : nothing}
         </ul>
         <swizzle-freezer-advice .app=${this.app} .place=${batch.location} .abv=${strengthIn(batch, batch.put, batch.water, catalog)}></swizzle-freezer-advice>
       </div>
@@ -192,9 +192,6 @@ class BatchView extends LitElement {
       .state,
       .actions {
         margin-top: 12px;
-      }
-      .lines li {
-        align-items: center;
       }
       .nopic {
         flex: none;

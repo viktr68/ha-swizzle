@@ -424,7 +424,7 @@ var g={alexander:"9abd17a4",amaretto_sour:"fd4095e9",americano:"bad31e3b",aperol
     height: 100%;
     border-radius: 0;
   }
-`;function Us(n,e,t){let i=A("bar","new",n,...t?[t]:[]);return b`<a class="pill" href=${i} aria-label=${`${u("ready.haveIt")}: ${e}`} @click=${s=>P(s,i)}>${u("ready.haveIt")}</a>`}function yt(n,e,t,i=1,s,r){return n.map((a,l)=>{let o=s?.found[l],h=Ne(a,t,i),d=[a.how?u(`how.${a.how}`):"",e.bottle(a),a.note,a.optional?u("recipe.optional"):""].filter(Boolean),c=Re(a,e.catalog,h.amount),_=pi(a.ingredient_id),k=r?Ei(r.hass,e.catalog,a.ingredient_id,r.side):y;return b`<li>
+`;function Us(n,e,t){let i=A("bar","new",n,...t?[t]:[]);return b`<a class="pill" href=${i} aria-label=${`${u("ready.haveIt")}: ${e}`} @click=${s=>P(s,i)}>${u("ready.haveIt")}</a>`}function yt(n,e,t,i=1,s,r){return n.map((a,l)=>{let o=s?.found[l],h=Ne(a,t,i),d=[a.how?u(`how.${a.how}`):"",e.bottle(a),a.note,a.optional?u("recipe.optional"):""].filter(Boolean),c=Re(a,e.catalog,h.amount),_=pi(a.ingredient_id),k=r?Ei(r.hass,e.catalog,a.ingredient_id,r.side):y;return b`<li class=${r?"pictured":""}>
       ${r?.links?b`<a class="tap" href=${_} aria-hidden="true" tabindex="-1" @click=${$=>P($,_)}>${k}</a>`:k}
       <span class="amount">${ie(h)}</span>
       <span class="what">${r?.links?b`<a class="ingredient" href=${_} @click=${$=>P($,_)}>${c}</a>`:c}${d.length?b` <span class="about">${d.join(" \xB7 ")}</span>`:y}
@@ -645,13 +645,26 @@ var g={alexander:"9abd17a4",amaretto_sour:"fd4095e9",americano:"bad31e3b",aperol
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  /* The amount and the name stand beside the middle of the picture, with what is missing after the name and the rest below it. */
+  .lines .pictured {
+    align-items: flex-start;
+  }
+  .lines .pictured .amount,
+  .lines .pictured .what {
+    padding-top: calc((var(--side, 36px) - 1lh) / 2);
+  }
   .lines .atbar {
     display: block;
     font-size: 14px;
     color: var(--secondary-text-color);
   }
+  .lines .what .pill {
+    display: block;
+    width: fit-content;
+  }
   .lines .atbar.missing,
   .lines .atbar.not_enough {
+    display: inline-block;
     color: var(--error-color, #db4437);
   }
   .steps {

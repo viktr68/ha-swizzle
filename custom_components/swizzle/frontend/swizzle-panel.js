@@ -247,13 +247,26 @@ var $={alexander:"9abd17a4",amaretto_sour:"fd4095e9",americano:"bad31e3b",aperol
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  /* The amount and the name stand beside the middle of the picture, with what is missing after the name and the rest below it. */
+  .lines .pictured {
+    align-items: flex-start;
+  }
+  .lines .pictured .amount,
+  .lines .pictured .what {
+    padding-top: calc((var(--side, 36px) - 1lh) / 2);
+  }
   .lines .atbar {
     display: block;
     font-size: 14px;
     color: var(--secondary-text-color);
   }
+  .lines .what .pill {
+    display: block;
+    width: fit-content;
+  }
   .lines .atbar.missing,
   .lines .atbar.not_enough {
+    display: inline-block;
     color: var(--error-color, #db4437);
   }
   .steps {
@@ -1083,7 +1096,7 @@ body { margin: 0; padding: ${Bs}mm; background: #fff; color: #000; font-family: 
     `]}};P("swizzle-bar-view",Ca);var Fe={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},ii=n=>(...i)=>({_$litDirective$:n,values:i}),bt=class{constructor(i){}get _$AU(){return this._$AM._$AU}_$AT(i,e,t){this._$Ct=i,this._$AM=e,this._$Ci=t}_$AS(i,e){return this.update(i,e)}update(i,e){return this.render(...e)}};var{I:Qh}=Ll,xp=n=>n;var zp=n=>n.strings===void 0,Sp=()=>document.createComment(""),si=(n,i,e)=>{let t=n._$AA.parentNode,s=i===void 0?n._$AB:i._$AA;if(e===void 0){let a=t.insertBefore(Sp(),s),o=t.insertBefore(Sp(),s);e=new Qh(a,o,n,n.options)}else{let a=e._$AB.nextSibling,o=e._$AM,l=o!==n;if(l){let p;e._$AQ?.(n),e._$AM=n,e._$AP!==void 0&&(p=n._$AU)!==o._$AU&&e._$AP(p)}if(a!==s||l){let p=e._$AA;for(;p!==a;){let c=xp(p).nextSibling;xp(t).insertBefore(p,s),p=c}}}return e},vt=(n,i,e=n)=>(n._$AI(i,e),n),Zh={},Zs=(n,i=Zh)=>n._$AH=i,Ep=n=>n._$AH,Xs=n=>{n._$AR(),n._$AA.remove()};var ye=ii(class extends bt{constructor(n){if(super(n),n.type!==Fe.PROPERTY&&n.type!==Fe.ATTRIBUTE&&n.type!==Fe.BOOLEAN_ATTRIBUTE)throw Error("The `live` directive is not allowed on child or event bindings");if(!zp(n))throw Error("`live` bindings can only contain a single expression")}render(n){return n}update(n,[i]){if(i===he||i===u)return i;let e=n.element,t=n.name;if(n.type===Fe.PROPERTY){if(i===e[t])return he}else if(n.type===Fe.BOOLEAN_ATTRIBUTE){if(!!i===e.hasAttribute(t))return he}else if(n.type===Fe.ATTRIBUTE&&e.getAttribute(t)===i+"")return he;return Zs(n),i}});function en(n,i){return d`${["mixed","beer","wine"].map(e=>d`<optgroup label=${r(`glassGroup.${e}`)}>
         ${n.lists.glasses.filter(t=>t.group===e).map(t=>d`<option value=${t.id} ?selected=${t.id===i}>${n.glassName(t.id)}</option>`)}
       </optgroup>`)}
-    <option value=${Ne} ?selected=${i===Ne}>${r("recipe.other")}</option>`}function Ba(n,i,e){let t=E("bar","new",n,...e?[e]:[]);return d`<a class="pill" href=${t} aria-label=${`${r("ready.haveIt")}: ${i}`} @click=${s=>L(s,t)}>${r("ready.haveIt")}</a>`}function Se(n,i,e,t=1,s,a){return n.map((o,l)=>{let p=s?.found[l],c=De(o,e,t),h=[o.how?r(`how.${o.how}`):"",i.bottle(o),o.note,o.optional?r("recipe.optional"):""].filter(Boolean),m=xe(o,i.catalog,c.amount),g=Te(o.ingredient_id),f=a?ve(a.hass,i.catalog,o.ingredient_id,a.side):u;return d`<li>
+    <option value=${Ne} ?selected=${i===Ne}>${r("recipe.other")}</option>`}function Ba(n,i,e){let t=E("bar","new",n,...e?[e]:[]);return d`<a class="pill" href=${t} aria-label=${`${r("ready.haveIt")}: ${i}`} @click=${s=>L(s,t)}>${r("ready.haveIt")}</a>`}function Se(n,i,e,t=1,s,a){return n.map((o,l)=>{let p=s?.found[l],c=De(o,e,t),h=[o.how?r(`how.${o.how}`):"",i.bottle(o),o.note,o.optional?r("recipe.optional"):""].filter(Boolean),m=xe(o,i.catalog,c.amount),g=Te(o.ingredient_id),f=a?ve(a.hass,i.catalog,o.ingredient_id,a.side):u;return d`<li class=${a?"pictured":""}>
       ${a?.links?d`<a class="tap" href=${g} aria-hidden="true" tabindex="-1" @click=${b=>L(b,g)}>${f}</a>`:f}
       <span class="amount">${J(c)}</span>
       <span class="what">${a?.links?d`<a class="ingredient" href=${g} @click=${b=>L(b,g)}>${m}</a>`:m}${h.length?d` <span class="about">${h.join(" \xB7 ")}</span>`:u}
@@ -1130,7 +1143,7 @@ body { margin: 0; padding: ${Bs}mm; background: #fff; color: #000; font-family: 
             <h3>${r("batch.inBottle")}</h3>
             <ul class="lines">
               ${Se(g.map(R=>({...l.lines[R],optional:!1})),e,c,N,void 0,oe)}
-              ${b?d`<li><span class="nopic"></span><span class="amount">${je(v*b*x,c)}</span><span class="what">${r("batch.addWater")}</span></li>`:u}
+              ${b?d`<li class="pictured"><span class="nopic"></span><span class="amount">${je(v*b*x,c)}</span><span class="what">${r("batch.addWater")}</span></li>`:u}
             </ul>
             ${q.length?d`<p class="warn">${r("batch.short",{list:ae(q.map(({id:R,left:Q})=>r("batch.shortOne",{name:t.inline(R),left:je(Q,c)})))})}</p>`:u}
             ${K?d`<p class="warn">${r("batch.sameDay")}</p>`:u}
@@ -1187,9 +1200,6 @@ body { margin: 0; padding: ${Bs}mm; background: #fff; color: #000; font-family: 
       .check {
         margin: 8px 0 0;
       }
-      .lines li {
-        align-items: center;
-      }
       .nopic {
         flex: none;
         width: 36px;
@@ -1230,7 +1240,7 @@ body { margin: 0; padding: ${Bs}mm; background: #fff; color: #000; font-family: 
         <h3>${r("batch.inBottle")}</h3>
         <ul class="lines">
           ${Se(p.put.map(q=>({...p.lines[q],optional:!1})),e,v,p.drinks/p.serves,void 0,j)}
-          ${p.water?d`<li><span class="nopic"></span><span class="amount">${je(p.ml*p.drinks*p.water/(1+p.water),v)}</span><span class="what">${r("batch.addWater")}</span></li>`:u}
+          ${p.water?d`<li class="pictured"><span class="nopic"></span><span class="amount">${je(p.ml*p.drinks*p.water/(1+p.water),v)}</span><span class="what">${r("batch.addWater")}</span></li>`:u}
         </ul>
         <swizzle-freezer-advice .app=${this.app} .place=${p.location} .abv=${Es(p,p.put,p.water,s)}></swizzle-freezer-advice>
       </div>
@@ -1282,9 +1292,6 @@ body { margin: 0; padding: ${Bs}mm; background: #fff; color: #000; font-family: 
       .state,
       .actions {
         margin-top: 12px;
-      }
-      .lines li {
-        align-items: center;
       }
       .nopic {
         flex: none;
@@ -1956,9 +1963,6 @@ body { margin: 0; padding: ${Bs}mm; background: #fff; color: #000; font-family: 
             </tbody>
           </table>`:u}
     </div>`}async toggleWant(e){let{hass:t,run:s,say:a,ready:o}=this.app,l=o.want(e.id);(l?await s(k.deleteWant(t,l.id)):await s(k.addWant(t,{drink_id:e.id})))!==void 0&&a(r(l?"want.removed":"want.added",{name:e.name}))}async setHouse(e){let{hass:t,run:s,say:a}=this.app;await s(k.setHouse(t,e.id))!==void 0&&a(r("drinks.houseSet",{name:e.name}))}async offMenu(e,t){let{hass:s,run:a,say:o}=this.app;await a(k.setOffMenu(s,e.id,t))!==void 0&&o(r(t?"menus.isOff":"menus.isOnAgain",{name:e.name}))}async hide(e,t){let{hass:s,run:a,say:o}=this.app;await a(k.hideDrink(s,e.id,t))===void 0||!t||(o(r("drinks.isHidden",{name:e.name}),()=>a(k.hideDrink(s,e.id,!1))),W("drinks"))}async deleteVersion(e){let{hass:t,run:s,say:a}=this.app;await s(k.deleteVersion(t,e.id))!==void 0&&(this._version="",Ud(this.drinkId),a(r("drinks.versionDeleted",{name:e.name})))}async deleteDrink(e){let{hass:t,run:s,say:a}=this.app;await s(k.deleteDrink(t,e.id))!==void 0&&(a(r("drinks.versionDeleted",{name:e.name})),W("drinks"))}static{this.styles=[I,Le,G,se,gt,ie,z`
-      .lines li {
-        align-items: center;
-      }
       .lines .ingredient {
         color: inherit;
         text-decoration: underline;
@@ -3144,6 +3148,9 @@ body { margin: 0; padding: ${Bs}mm; background: #fff; color: #000; font-family: 
         display: flex;
         gap: 12px;
       }
+      .lines {
+        --side: 48px;
+      }
       .top .lines {
         flex: 1;
         min-width: 0;
@@ -3208,6 +3215,15 @@ body { margin: 0; padding: ${Bs}mm; background: #fff; color: #000; font-family: 
         .glassblock img {
           width: 112px;
           height: 112px;
+        }
+      }
+      @media (max-width: 699px) {
+        .lines .pictured {
+          align-items: center;
+        }
+        .lines .pictured .amount,
+        .lines .pictured .what {
+          padding-top: 0;
         }
       }
       @media (min-width: 700px) {

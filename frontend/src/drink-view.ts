@@ -380,9 +380,6 @@ class DrinkView extends LitElement {
     pourStyles,
     picStyles,
     css`
-      .lines li {
-        align-items: center;
-      }
       .lines .ingredient {
         color: inherit;
         text-decoration: underline;

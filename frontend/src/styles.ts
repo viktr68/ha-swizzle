@@ -214,13 +214,26 @@ export const recipeStyles = css`
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  /* The amount and the name stand beside the middle of the picture, with what is missing after the name and the rest below it. */
+  .lines .pictured {
+    align-items: flex-start;
+  }
+  .lines .pictured .amount,
+  .lines .pictured .what {
+    padding-top: calc((var(--side, 36px) - 1lh) / 2);
+  }
   .lines .atbar {
     display: block;
     font-size: 14px;
     color: var(--secondary-text-color);
   }
+  .lines .what .pill {
+    display: block;
+    width: fit-content;
+  }
   .lines .atbar.missing,
   .lines .atbar.not_enough {
+    display: inline-block;
     color: var(--error-color, #db4437);
   }
   .steps {

@@ -192,6 +192,9 @@ class MakeView extends LitElement {
         display: flex;
         gap: 12px;
       }
+      .lines {
+        --side: 48px;
+      }
       .top .lines {
         flex: 1;
         min-width: 0;
@@ -256,6 +259,15 @@ class MakeView extends LitElement {
         .glassblock img {
           width: 112px;
           height: 112px;
+        }
+      }
+      @media (max-width: 699px) {
+        .lines .pictured {
+          align-items: center;
+        }
+        .lines .pictured .amount,
+        .lines .pictured .what {
+          padding-top: 0;
         }
       }
       @media (min-width: 700px) {

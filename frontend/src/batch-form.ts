@@ -123,7 +123,7 @@ class BatchForm extends LitElement {
             <h3>${t("batch.inBottle")}</h3>
             <ul class="lines">
               ${lineRows(put.map((i) => ({ ...version.lines[i], optional: false })), book, units, times, undefined, pictured)}
-              ${water ? html`<li><span class="nopic"></span><span class="amount">${mlText(pure * water * drinks, units)}</span><span class="what">${t("batch.addWater")}</span></li>` : nothing}
+              ${water ? html`<li class="pictured"><span class="nopic"></span><span class="amount">${mlText(pure * water * drinks, units)}</span><span class="what">${t("batch.addWater")}</span></li>` : nothing}
             </ul>
             ${short.length ? html`<p class="warn">${t("batch.short", { list: listOf(short.map(({ id, left }) => t("batch.shortOne", { name: catalog.inline(id), left: mlText(left, units) }))) })}</p>` : nothing}
             ${wants ? html`<p class="warn">${t("batch.sameDay")}</p>` : nothing}
@@ -211,9 +211,6 @@ class BatchForm extends LitElement {
       }
       .check {
         margin: 8px 0 0;
-      }
-      .lines li {
-        align-items: center;
       }
       .nopic {
         flex: none;
