@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Batch, Item, Line } from "../src/api.ts";
-import { bottleFor, canBatch, drinksIn, freezerText, goesIn, inFreezer, mlText, ofOne, SERVED, SIZES, strengthIn, toAdd, tooLittle, usualServed, usualWater, where } from "../src/batch.ts";
+import { bottleFor, canBatch, drinksIn, forTheDay, freezerText, goesIn, inFreezer, mlText, ofOne, SERVED, SIZES, strengthIn, toAdd, tooLittle, usualServed, usualWater, where } from "../src/batch.ts";
 import { Catalog } from "../src/model.ts";
 import { Cookbook } from "../src/recipes.ts";
 import { builtin, dataWith } from "./fixtures.ts";
@@ -12,6 +12,7 @@ const book = new Cookbook(builtin, dataWith({}), catalog);
 const line = (ingredient_id: string, more: Partial<Line> = {}): Line => ({ ingredient_id, amount: 30, unit: "ml", how: null, optional: false, item_id: null, note: null, ...more });
 
 interface Sums {
+  hand: number[];
   where: string[];
   one: number;
   water: Record<string, number>;
@@ -27,7 +28,8 @@ test("the server and the panel do the same sums", () => {
   assert.deepEqual(can.sort(), Object.keys(expected).sort());
   for (const [id, sums] of Object.entries(expected)) {
     const version = book.version(id)!;
-    const put = goesIn(version, catalog);
+    assert.deepEqual(forTheDay(version, catalog), sums.hand, id);
+    const put = goesIn(version, catalog, sums.hand);
     const one = ofOne(version, put);
     assert.deepEqual(version.lines.map((each) => where(each, catalog)), sums.where, id);
     assert.ok(Math.abs(one - sums.one) < 0.001, id);
@@ -58,6 +60,17 @@ test("a sour is shaken from the bottle, a Negroni goes over ice and a Martini co
   // With the lemon in it, nothing is left to shake it with.
   const lemon = book.version("whiskey_sour.classic")!.lines.findIndex((one) => one.ingredient_id === "lemon_juice");
   assert.notEqual(served("whiskey_sour.classic", [lemon]), "usual");
+});
+
+test("a jug for the same day begins with the juice in it, over ice", () => {
+  const mary = book.version("bloody_mary.classic")!;
+  const put = goesIn(mary, catalog, forTheDay(mary, catalog));
+  assert.equal(put.length, mary.lines.length);
+  assert.equal(usualServed(mary, put, catalog), "ice");
+  // Nothing in it has alcohol: no strength is said, but the fridge is.
+  const { strength, advice } = freezerText(0);
+  assert.equal(strength, "");
+  assert.match(advice, /fridge/);
 });
 
 test("a number of drinks says which bottle", () => {

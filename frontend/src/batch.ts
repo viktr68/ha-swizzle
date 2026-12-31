@@ -9,7 +9,7 @@ import { ALCOHOLIC, amountText, DILUTION, WITH_ICE, type Cookbook, type Version 
 import { fromMl, roughMl } from "./units.ts";
 
 /** What the sums need of a recipe: a version has it, and so has a batch. */
-export type Recipe = Pick<Version, "lines" | "serves" | "method" | "ice">;
+export type Recipe = Pick<Version, "lines" | "serves" | "method" | "ice"> & { glass?: string | null };
 
 /** The bottles to pick from, in ml. */
 export const SIZES = [500, 700, 750, 1000];
@@ -23,18 +23,26 @@ const FULL = 0.95;
 
 const FRESH = ["juice", "mixer", "fresh", "pantry"];
 const WATER = "water";
+const HOT_GLASS = "heatproof";
+/** Salt and pepper: they season the whole bottle as well, and don't go off. */
+const pinch = (kind: string, line: Line): boolean => kind === "pantry" && line.unit === "pinch";
+
+const measured = ({ unit }: Line): boolean => !["top_up", "rinse"].includes(unit) && roughMl({ amount: 1, unit }) > 0;
 
 /** Whether a line goes in the bottle, waits, or waits unless somebody puts it in. */
 export function where(line: Line, catalog: Catalog): "in" | "may" | "waits" {
-  const measured = !["top_up", "rinse"].includes(line.unit) && roughMl({ amount: 1, unit: line.unit }) > 0;
-  if ((line.how && line.how !== "muddle") || !measured || catalog.is(line.ingredient_id, "fizzy")) return "waits";
   const kind = catalog.get(line.ingredient_id)?.kind ?? "";
+  if (!line.how && pinch(kind, line)) return "may";
+  if ((line.how && line.how !== "muddle") || !measured(line) || catalog.is(line.ingredient_id, "fizzy")) return "waits";
   if (ALCOHOLIC.includes(kind) || ["bitters", "syrup"].includes(kind) || line.ingredient_id === WATER) return line.optional ? "may" : "in";
   return FRESH.includes(kind) ? "may" : "waits";
 }
 
 /** Whether a bottle with this in it is for the same day. */
-export const sameDay = (line: Line, catalog: Catalog): boolean => FRESH.includes(catalog.get(line.ingredient_id)?.kind ?? "");
+export function sameDay(line: Line, catalog: Catalog): boolean {
+  const kind = catalog.get(line.ingredient_id)?.kind ?? "";
+  return FRESH.includes(kind) && !pinch(kind, line);
+}
 
 /** Which lines go in the bottle, by their place in the recipe. */
 export const goesIn = (recipe: Recipe, catalog: Catalog, byHand: number[] = []): number[] =>
@@ -43,11 +51,30 @@ export const goesIn = (recipe: Recipe, catalog: Catalog, byHand: number[] = []):
     return place === "in" || (place === "may" && byHand.includes(i)) ? [i] : [];
   });
 
-/** Whether there is anything to mix ahead: two things or more, since one alone has a bottle already. */
-export function canBatch(recipe: Recipe, catalog: Catalog): boolean {
-  if (["blend", "heat"].includes(recipe.method)) return false;
-  return new Set(goesIn(recipe, catalog).map((i) => recipe.lines[i].ingredient_id).filter((id) => id !== WATER)).size > 1;
+const mixed = (recipe: Recipe): boolean => !["blend", "heat"].includes(recipe.method);
+/** Two things or more that are measured, since one alone has a bottle already. */
+const two = ({ lines }: Recipe, put: number[]): boolean =>
+  new Set(put.map((i) => lines[i]).filter((line) => measured(line) && line.ingredient_id !== WATER).map((line) => line.ingredient_id)).size > 1;
+/** Whether there is anything to mix days ahead, without what is fresh. */
+const canKeep = (recipe: Recipe, catalog: Catalog): boolean => mixed(recipe) && two(recipe, goesIn(recipe, catalog));
+
+/** What is put in by hand to begin with, for a drink that is only worth mixing ahead with what is fresh in it: a jug
+ * for the same day, such as a Bloody Mary. Empty for any other drink. */
+export function forTheDay(recipe: Recipe, catalog: Catalog): number[] {
+  if (!mixed(recipe) || recipe.glass === HOT_GLASS || canKeep(recipe, catalog)) return [];
+  const lines = recipe.lines.map((line, i) => ({ line, i, place: where(line, catalog) })).filter(({ line }) => !line.optional);
+  const waits = lines.filter(({ place }) => place === "waits");
+  // What is pressed in the glass makes the drink.
+  if (waits.some(({ line }) => line.how === "muddle")) return [];
+  const hand = lines.filter(({ place }) => place === "may").map(({ i }) => i);
+  const put = goesIn(recipe, catalog, hand);
+  const ml = (of: Line[]) => of.reduce((sum, line) => sum + roughMl(line), 0);
+  // With more fizz than anything else there is little to win.
+  return two(recipe, put) && ml(put.map((i) => recipe.lines[i])) >= ml(waits.map(({ line }) => line)) ? hand : [];
 }
+
+/** Whether there is anything to mix ahead, to keep or for the same day. */
+export const canBatch = (recipe: Recipe, catalog: Catalog): boolean => canKeep(recipe, catalog) || forTheDay(recipe, catalog).length > 0;
 
 /** How many ml of one drink are in the bottle, before the water. */
 export const ofOne = ({ lines, serves }: Recipe, put: number[]): number => put.reduce((sum, i) => sum + roughMl(lines[i]), 0) / serves;
@@ -121,7 +148,7 @@ export function freezerText(abv: number | undefined, real?: { at: number; unit: 
   if (real && real.at >= 0) real = undefined;
   const what = inFreezer(abv, real?.at);
   const advice = real ? t(`batch.${what}At` as Key, { temperature: degrees(real.at, real.unit) }) : t(`batch.${what}` as Key);
-  return { strength: t("batch.strength", { percent: Math.round(abv) }), advice };
+  return { strength: Math.round(abv) ? t("batch.strength", { percent: Math.round(abv) }) : "", advice };
 }
 
 /** What is added for one drink from a batch: the lines that aren't in the bottle, for one. */

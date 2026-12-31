@@ -349,3 +349,16 @@ async def test_who_may_do_what(hass, hass_ws_client, hass_admin_user, store) -> 
     assert (await admin("batch/delete", batch_id=made["id"]))["success"] and store.data["batches"] == {}
     log = {"version_id": "negroni.classic", "batch_id": "gone"}
     assert (await admin("pour/log", bar_id=home, **log))["error"]["translation_key"] == "not_found"
+
+
+def test_a_jug_of_bloody_mary_is_for_the_same_day(data, home) -> None:
+    """The juice, the salt and the pepper are in it, and nothing in it is asked for again."""
+    items = [_add(data, home, "vodka", 700), _add(data, home, "tomato_juice", 1000, size_ml=1000)]
+    mary = "bloody_mary.classic"
+    with _refused("batch_nothing"):  # everything was taken out again
+        _make(data, home, "virgin_mary.classic")
+    batch = _make(data, home, mary, 5, water=0.1, by_hand=range(1, 7))
+    assert _left(items) == [700 - 5 * 45, 1000 - 5 * 90]
+    assert (batch["put"], batch["ml"]) == (list(range(7)), 169.4)
+    _pour(data, home, batch, 2)
+    assert batch["left"] == 3 and _left(items) == [475, 550]

@@ -19,11 +19,13 @@ def _sums(version: dict[str, Any]) -> dict[str, Any] | None:
     data = empty_data()
     if not bottling.can(data, version):
         return None
-    put = bottling.goes_in(data, version)
+    hand = bottling.for_the_day(data, version)
+    put = bottling.goes_in(data, version, hand)
     one = bottling.of_one(version, put)
     water = {served: bottling.water(version, served) for served in bottling.SERVED}
     abv = bottling.percent(data, version, put, water["straight"])
     return {
+        "hand": hand,
         "where": [bottling.where(data, line) for line in version["lines"]],
         "one": round(one, 4),
         "water": water,
@@ -77,8 +79,27 @@ def test_what_waits() -> None:
 
 def test_which_drinks_have_no_batch() -> None:
     data = empty_data()
-    for one in ("gin_and_tonic.classic", "mulled_wine.classic", "pina_colada.classic", "b_52.classic"):
-        assert not bottling.can(data, catalog.VERSIONS[one]), one
+    # Fizz alone, heated, blended, in layers; then mostly fizz, pressed in the glass, and hot.
+    for one in ("gin_and_tonic", "mulled_wine", "pina_colada", "b_52", "moscow_mule", "michelada", "mojito", "mint_julep", "caipirinha", "irish_coffee", "hot_toddy"):
+        assert not bottling.can(data, catalog.VERSIONS[f"{one}.classic"]), one
+
+
+def test_a_jug_for_the_same_day() -> None:
+    """A Bloody Mary is only worth mixing ahead with the juice in it, so it begins with that."""
+    data, mary = empty_data(), catalog.VERSIONS["bloody_mary.classic"]
+    assert bottling.can(data, mary) and not bottling.can_keep(data, mary)
+    hand = bottling.for_the_day(data, mary)
+    put = bottling.goes_in(data, mary, hand)
+    assert put == list(range(len(mary["lines"])))  # salt and pepper too
+    assert bottling.of_one(mary, put) == 45 + 90 + 15 + 2 + 2
+    assert bottling.keeps(data, mary, put) == 0
+    # One that keeps begins without what is fresh, and a pinch of salt doesn't go off.
+    assert bottling.for_the_day(data, catalog.VERSIONS["whiskey_sour.classic"]) == []
+    salt = next(n for n, line in enumerate(mary["lines"]) if line["ingredient_id"] == "celery_salt")
+    assert bottling.keeps(data, mary, [0, salt]) is None
+    # Without the juice there is only the vodka.
+    alone = {**mary, "lines": [line for line in mary["lines"] if line["ingredient_id"] in ("vodka", "celery_salt")]}
+    assert not bottling.can(data, alone)
 
 
 def test_a_bowl_is_so_many_drinks() -> None:

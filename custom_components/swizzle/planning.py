@@ -394,7 +394,7 @@ def plan(
         if left:
             ask(version, left / version["serves"], version_id)
             ice += _ice(version, left)
-            if left >= BATCH_FROM and bottling.can(data, version):
+            if left >= BATCH_FROM and bottling.can_keep(data, version):
                 ahead.append({"version_id": version_id, "servings": min(left, bottling.MOST)})
     for key, one, servings in served:
         if one == matching.WATER:

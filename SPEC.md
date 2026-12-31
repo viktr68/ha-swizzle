@@ -751,9 +751,19 @@ A drink mixed ahead by the bottle: a Negroni for a party, a Martini that is pour
 | Juice and other fresh things that are poured | Waits: so much for each drink, when it is served. Can be put in the bottle by hand, and it then says to drink it the same day |
 | Egg, cream and milk | Always waits |
 | Whatever is fizzy, and a top up | Always waits |
+| A pinch of salt or pepper | Waits, and can be put in by hand. It doesn't go off |
 | Garnish, a rim, a rinse, what is served beside | Always waits |
 
-A drink with less than two things for the bottle has no such button, nor has one that is blended or heated. A version for a bowl or a jug (`serves`) counts as that many drinks.
+**A jug for the same day** (added 2026-12-31). A Bloody Mary or a Screwdriver has one thing that keeps and is mostly juice, and is still good to mix a few hours ahead. Such a drink begins with everything that can be put in by hand already in, salt and pepper too, says to drink it the same day, and each can be taken out again. It is one when, all this together:
+
+- it has less than two things that keep, but two or more with what is put in by hand;
+- that is at least half of the drink, so not a Moscow Mule, which is mostly ginger beer;
+- nothing that waits is muddled in the glass, so not a Mojito;
+- it isn't served hot, in a heatproof glass.
+
+What can be done ahead of an evening (§7e) names only the drinks that keep, since it may be days before.
+
+A drink with less than two things for the bottle, either way, has no such button, nor has one that is blended or heated. A version for a bowl or a jug (`serves`) counts as that many drinks.
 
 **The water.** Ice cools a drink and thins it; from a bottle something else has to. How it is served decides:
 
@@ -795,7 +805,7 @@ A mixture of water and alcohol begins to freeze at about −9 °C at 20 %, −15
 **Settled while building**
 
 - **Whole drinks.** A batch is a whole number of drinks. A bottle size gives as many as fit in 95 % of it, up to 200; a number of drinks says which bottle it fits. The bottle to fill is in the household's unit, ounces too, as everything else on the page is (changed 2026-12-31).
-- **When there is a button.** At least two different ingredients, plain water not counted, must go in the bottle. A gin and tonic has none.
+- **When there is a button.** At least two different ingredients, plain water and pinches not counted, must go in the bottle, to keep or for the same day. A gin and tonic has none.
 - **What goes in.** Plain water in the recipe goes in the bottle. Juice, still mixers such as coffee, and sugar measured by volume can be put in by hand, and then it is for the same day. Sugar cubes, hot water, floats and dropped shots always wait. Optional lines wait; a spirit, liqueur, wine, bitters or syrup among them can be put in by hand.
 - **How it is served, to begin with:** as usual when something waits that is shaken or stirred with it; else straight when the drink is served without ice, and over ice when it isn't.
 - **Tonight** says "Freezer · 5 left", with the household's own word for the place. The drink isn't listed a second time below.
@@ -839,7 +849,7 @@ How many of each and that switch are on the evening's own page, and are saved as
 - **Each row can be ticked or not,** and says which drinks it is for. One tap puts the ticked ones on the shopping list, each with its amount (§8a). What was on the list already keeps the amount it had, and Swizzle says so.
 - **Below it** is what is at another bar, what is in a bottle already, and what there is. Of what isn't kept track of Swizzle can't say whether there is enough, so it says how much it takes. What will be past its best by that day (§6b) is marked.
 
-**What can be done ahead.** Drinks that can be mixed by the bottle (§7d) when there are four or more of them, with a link that has the number filled in; the syrups to make; the ice. And for the day itself, the juice to squeeze.
+**What can be done ahead.** Drinks that can be mixed by the bottle and keep (§7d) when there are four or more of them, with a link that has the number filled in; the syrups to make; the ice. And for the day itself, the juice to squeeze.
 
 **Starting it** begins an ordinary evening (§7c) now, at its bar, with its name and notes, and the prepared one is gone. What is on the guests' menu becomes the evening's menu: a saved menu that has just that is used, else one is made with the evening's name, or its date. A kind of beer, wine or soft drink becomes what the bar has of it, however many that is; what there is none of is left out of the menu. What only the host serves, and what was left out, is kept with the evening (`serves`) and shown on its page. When an evening is on at that bar already, it says so and nothing changes. The guest page is started from the evening's page, as before.
 

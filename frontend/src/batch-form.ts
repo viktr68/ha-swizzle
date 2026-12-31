@@ -4,7 +4,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { live } from "lit/directives/live.js";
 import { api, type ServedHow } from "./api";
 import type { App } from "./app";
-import { bottleFor, canBatch, drinksIn, goesIn, mlText, MOST_DRINKS, MOST_WATER, ofOne, percentText, sameDay, SERVED, SIZES, strengthIn, tooLittle, usualServed, usualWater, where } from "./batch.ts";
+import { bottleFor, canBatch, drinksIn, forTheDay, goesIn, mlText, MOST_DRINKS, MOST_WATER, ofOne, percentText, sameDay, SERVED, SIZES, strengthIn, tooLittle, usualServed, usualWater, where } from "./batch.ts";
 import { batchPath } from "./batch-parts";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
@@ -35,15 +35,14 @@ class BatchForm extends LitElement {
   /** Undefined until picked: then as the recipe has it. */
   _served?: ServedHow;
   _water?: number;
-  _hand: number[] = [];
+  _hand?: number[];
   _bar = "";
   _place = "";
   _busy = false;
 
   protected willUpdate(changed: PropertyValues) {
     if (!["versionId", "drinks", "barId"].some((one) => changed.has(one))) return;
-    this._served = this._water = undefined;
-    this._hand = [];
+    this._served = this._water = this._hand = undefined;
     this._bar = this.barId;
     if (!this.drinks) return;
     this._by = "drinks";
@@ -53,7 +52,8 @@ class BatchForm extends LitElement {
   /** Everything worked out from what is picked. */
   private sums(version: Version) {
     const { catalog, data, ready } = this.app;
-    const put = goesIn(version, catalog, this._hand);
+    const hand = this._hand ?? forTheDay(version, catalog);
+    const put = goesIn(version, catalog, hand);
     const served = this._served ?? usualServed(version, put, catalog);
     const water = this._water ?? usualWater(version, served);
     const pure = ofOne(version, put);
@@ -61,9 +61,9 @@ class BatchForm extends LitElement {
     const typed = this._own === undefined ? undefined : toMl(parseAmount(this._own) ?? 0, data.settings.units);
     const size = typed ?? this._size;
     const asked = Math.floor(Number(this._drinks)) || 0;
-    const drinks = this._by === "size" ? drinksIn(size, each) : asked >= 1 && asked <= MOST_DRINKS ? asked : 0;
+    const drinks = this._by === "size" ? drinksIn(size, each) : each && asked >= 1 && asked <= MOST_DRINKS ? asked : 0;
     const bar = this._bar || ready.version(version.id, ready.pick(rememberedBar())).bar.id;
-    return { put, served, water, pure, each, size, drinks, bar, total: drinks * each, bottle: this._by === "size" ? size : bottleFor(drinks * each) };
+    return { hand, put, served, water, pure, each, size, drinks, bar, total: drinks * each, bottle: this._by === "size" ? size : bottleFor(drinks * each) };
   }
 
   render() {
@@ -74,7 +74,7 @@ class BatchForm extends LitElement {
     if (!canBatch(version, catalog)) return html`<div class="card"><p class="muted">${t("batch.nothing")}</p></div>`;
     const units = data.settings.units;
     const sums = this.sums(version);
-    const { put, served, water, pure, drinks, total, bottle, bar } = sums;
+    const { hand, put, served, water, pure, drinks, total, bottle, bar } = sums;
     const times = drinks / version.serves;
     const may = version.lines.flatMap((line, i) => (where(line, catalog) === "may" ? [{ line, i }] : []));
     const waits = version.lines.filter((_, i) => !put.includes(i));
@@ -99,7 +99,7 @@ class BatchForm extends LitElement {
           : html`<label class="small">${t("log.howManyDrinks")}<input type="number" min="1" max=${MOST_DRINKS} step="1" .value=${live(this._drinks)} @input=${(ev: Event) => (this._drinks = (ev.target as HTMLInputElement).value)} /></label>`}
         <p class="total" role="status">${drinks
           ? html`<strong>${t("log.drinks", { count: drinks })}</strong> · ${water ? t("batch.total", { amount: mlText(total, units) }) : mlText(total, units)}${this._by === "drinks" ? ` · ${bottle ? t("batch.bottle", { size: mlText(bottle, units) }) : t("batch.bottles")}` : ""}`
-          : t(this._by === "size" ? "batch.tooSmall" : "batch.fromTo", { most: MOST_DRINKS })}</p>
+          : t(!pure ? "batch.nothing" : this._by === "size" ? "batch.tooSmall" : "batch.fromTo", { most: MOST_DRINKS })}</p>
       </div>
 
       <div class="card">
@@ -113,7 +113,7 @@ class BatchForm extends LitElement {
         </label>
         ${may.length
           ? html`<h4>${t("batch.byHand")}</h4>
-              ${may.map(({ line, i }) => html`<label class="check"><input type="checkbox" .checked=${live(this._hand.includes(i))} @change=${(ev: Event) => this.byHand(i, (ev.target as HTMLInputElement).checked)} />
+              ${may.map(({ line, i }) => html`<label class="check"><input type="checkbox" .checked=${live(hand.includes(i))} @change=${(ev: Event) => this.byHand(hand, i, (ev.target as HTMLInputElement).checked)} />
                 <span>${lineName(line, catalog)}${sameDay(line, catalog) ? html`<span class="hint">${t("batch.byHandHint")}</span>` : nothing}</span></label>`)}`
           : nothing}
       </div>
@@ -159,15 +159,15 @@ class BatchForm extends LitElement {
     `;
   }
 
-  private byHand(i: number, put: boolean) {
-    this._hand = put ? [...this._hand, i] : this._hand.filter((one) => one !== i);
+  private byHand(hand: number[], i: number, put: boolean) {
+    this._hand = put ? [...hand, i] : hand.filter((one) => one !== i);
   }
 
-  private async make(version: Version, name: string, { drinks, served, water, bottle, bar }: ReturnType<BatchForm["sums"]>) {
+  private async make(version: Version, name: string, { hand, drinks, served, water, bottle, bar }: ReturnType<BatchForm["sums"]>) {
     if (this._busy) return;
     const { hass, run, say } = this.app;
     this._busy = true;
-    const batch = await run(api.makeBatch(hass, { version_id: version.id, bar_id: bar, drinks, served, water, by_hand: this._hand, size_ml: bottle ?? null, location: this._place || null }));
+    const batch = await run(api.makeBatch(hass, { version_id: version.id, bar_id: bar, drinks, served, water, by_hand: hand, size_ml: bottle ?? null, location: this._place || null }));
     this._busy = false;
     if (!batch) return;
     replacePage(batchPath(batch.id));

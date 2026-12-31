@@ -61,6 +61,8 @@ def make(
     put = bottling.goes_in(data, version, by_hand)
     if not set(by_hand) <= set(put):
         raise SwizzleError("not_found")
+    if not bottling.of_one(version, put):
+        raise SwizzleError("batch_nothing")
     batch = records.new(
         {
             **BATCH_DEFAULTS,

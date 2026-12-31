@@ -37,23 +37,32 @@ _NOT_MIXED = frozenset({"blend", "heat"})
 _KEEPS_IN = strength.ALCOHOLIC | {"bitters", "syrup"}
 _FRESH = frozenset({"juice", "mixer", "fresh", "pantry"})
 WATER = "water"
+_HOT_GLASS = "heatproof"
 
 
 def where(data: Data, line: Record) -> str:
     """Whether a line goes in the bottle, waits, or waits unless somebody puts it in."""
+    kind = bars.ingredient(data, line["ingredient_id"])["kind"]
+    if line["how"] is None and _pinch(kind, line):
+        return MAY
     if line["how"] not in (None, "muddle") or line["unit"] not in amounts.ML or line["unit"] == "rinse":
         return WAITS
     if bars.inherited(data, line["ingredient_id"], "fizzy"):
         return WAITS
-    kind = bars.ingredient(data, line["ingredient_id"])["kind"]
     if kind in _KEEPS_IN or line["ingredient_id"] == WATER:
         return MAY if line["optional"] else IN
     return MAY if kind in _FRESH else WAITS
 
 
+def _pinch(kind: str, line: Record) -> bool:
+    """Salt and pepper: they season the whole bottle as well, and don't go off."""
+    return kind == "pantry" and line["unit"] == "pinch"
+
+
 def same_day(data: Data, line: Record) -> bool:
     """Whether a bottle with this in it is for the same day."""
-    return bars.ingredient(data, line["ingredient_id"])["kind"] in _FRESH
+    kind = bars.ingredient(data, line["ingredient_id"])["kind"]
+    return kind in _FRESH and not _pinch(kind, line)
 
 
 def goes_in(data: Data, version: Record, by_hand: Collection[int] = ()) -> list[int]:
@@ -62,12 +71,35 @@ def goes_in(data: Data, version: Record, by_hand: Collection[int] = ()) -> list[
     return [n for n, place in enumerate(places) if place == IN or (place == MAY and n in by_hand)]
 
 
+def _two(version: Record, put: Collection[int]) -> bool:
+    """Two things or more that are measured, since one alone has a bottle already."""
+    lines = [version["lines"][n] for n in put]
+    return len({line["ingredient_id"] for line in lines if line["unit"] in amounts.ML} - {WATER}) > 1
+
+
+def can_keep(data: Data, version: Record) -> bool:
+    """Whether there is anything to mix days ahead, without what is fresh."""
+    return version["method"] not in _NOT_MIXED and _two(version, goes_in(data, version))
+
+
+def for_the_day(data: Data, version: Record) -> list[int]:
+    """What is put in by hand to begin with, for a drink that is only worth mixing ahead with what is fresh in
+    it: a jug for the same day, such as a Bloody Mary. Empty for any other drink."""
+    if version["method"] in _NOT_MIXED or version["glass"] == _HOT_GLASS or can_keep(data, version):
+        return []
+    lines = [(n, line, where(data, line)) for n, line in enumerate(version["lines"]) if not line["optional"]]
+    if any(line["how"] == "muddle" and place == WAITS for _, line, place in lines):
+        return []  # what is pressed in the glass makes the drink
+    hand = [n for n, _, place in lines if place == MAY]
+    put = goes_in(data, version, hand)
+    waits = sum(amounts.poured(line, 1) or 0 for _, line, place in lines if place == WAITS)
+    # With more fizz than anything else there is little to win.
+    return hand if _two(version, put) and sum(amounts.poured(version["lines"][n], 1) or 0 for n in put) >= waits else []
+
+
 def can(data: Data, version: Record) -> bool:
-    """Whether there is anything to mix ahead: two things or more, since one alone has a bottle already."""
-    if version["method"] in _NOT_MIXED:
-        return False
-    lines = [version["lines"][n] for n in goes_in(data, version)]
-    return len({line["ingredient_id"] for line in lines} - {WATER}) > 1
+    """Whether there is anything to mix ahead, to keep or for the same day."""
+    return can_keep(data, version) or bool(for_the_day(data, version))
 
 
 def of_one(version: Record, put: Collection[int]) -> float:
