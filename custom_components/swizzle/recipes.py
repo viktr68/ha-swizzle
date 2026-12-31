@@ -46,6 +46,12 @@ def photos_of(data: Data, kind: str, record: Record) -> list[str]:
     return record.get("photo_ids") or data[f"{kind}_overrides"].get(record["id"], {}).get("photo_ids") or []
 
 
+def occasions_of(data: Data, drink_id: str) -> list[str]:
+    """When a drink is served: for a built-in one what the household says, else what it came with (SPEC §4)."""
+    changed = data["drink_overrides"].get(drink_id, {}).get("occasions")
+    return drink(data, drink_id)["occasions"] if changed is None else changed
+
+
 def cover(data: Data, version_id: str) -> str | None:
     """The one photo that stands for a drink in a list or a menu (SPEC §4): the drink's own, unless another
     version than the house's is meant; then the version's, the classic's and the drink's. The same as
@@ -136,8 +142,9 @@ def _leave_the_log(data: Data, gone: Record) -> None:
 
 
 def _kept_apart(overrides: Record, record_id: str, values: Record) -> Record:
-    """Keep what the user changed on something built in, and nothing when it is back as it was."""
-    kept = {k: v for k, v in {**overrides.get(record_id, {}), **values}.items() if v}
+    """Keep what the user changed on something built in, and nothing when it is back as it was. Having no
+    occasions is a change too, on a drink that came with some."""
+    kept = {k: v for k, v in {**overrides.get(record_id, {}), **values}.items() if v or (k == "occasions" and v is not None)}
     if set(kept) <= {"id"}:
         overrides.pop(record_id, None)
     else:
@@ -154,6 +161,13 @@ def set_override(data: Data, drink_id: str, values: Record) -> Record:
 def hide_drink(data: Data, drink_id: str, hidden: bool) -> Record:
     """Hide a built-in drink the household doesn't want, or show it again."""
     return set_override(data, drink_id, {"hidden": hidden})
+
+
+def set_occasions(data: Data, drink_id: str, occasions: list[str]) -> Record:
+    """When the household serves a built-in drink. The recipe itself stays as it is."""
+    said = [one for one in catalog.LISTS["occasions"] if one in occasions]
+    same = said == records.get(catalog.DRINKS, drink_id)["occasions"]
+    return set_override(data, drink_id, {"occasions": None if same else said})
 
 
 def set_photos(data: Data, drink_id: str, photo_ids: list[str]) -> Record:

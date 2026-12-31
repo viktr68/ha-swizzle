@@ -277,6 +277,8 @@ def test_menus_and_evenings_go_along(full) -> None:
     pour = pours.log(full, {"bar_id": bar, "version_id": "negroni.classic", "made_on": (NOW - timedelta(hours=1)).isoformat()}, "user-1", NOW)
     assert pour["evening_id"] == evening["id"]
     menus.set_off_menu(full, "daiquiri", True)
+    recipes.set_occasions(full, "negroni", ["winter"])
+    recipes.set_occasions(full, "bellini", [])
     doc = _backup(full)
     new, report, _ = _merge(_fresh(), doc)
     assert [new[name] for name in ("menus", "evenings", "pours", "drink_overrides")] == [

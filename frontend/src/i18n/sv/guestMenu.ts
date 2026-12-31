@@ -26,6 +26,8 @@ export default {
   kind_creamy: "Något krämigt",
   kind_hot: "Något varmt",
   kind_welcome: "En välkomstdrink",
+  kind_before_dinner: "Något före middagen",
+  kind_after_dinner: "Något efter middagen",
   kind_beer: "En öl",
   kind_wine: "Ett glas vin",
   kind_soft: "Något alkoholfritt",

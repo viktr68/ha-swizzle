@@ -26,6 +26,8 @@ export default {
   kind_creamy: "Qualcosa di cremoso",
   kind_hot: "Qualcosa di caldo",
   kind_welcome: "Un drink di benvenuto",
+  kind_before_dinner: "Qualcosa prima di cena",
+  kind_after_dinner: "Qualcosa dopo cena",
   kind_beer: "Una birra",
   kind_wine: "Un bicchiere di vino",
   kind_soft: "Una bibita",

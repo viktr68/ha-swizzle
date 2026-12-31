@@ -239,7 +239,7 @@ class DrinkMenu:
                 "abv": None if (percent := strength.of_drink(data, version)) is None else round(percent),
                 "alcohol": strength.has_alcohol(data, version),
                 "families": list(drink["families"]),
-                "occasions": list(drink["occasions"]),
+                "occasions": list(recipes.occasions_of(data, drink["id"])),
             }
         elif one["item_id"] is not None:
             item = data["items"][one["item_id"]]

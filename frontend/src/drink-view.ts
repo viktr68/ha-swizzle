@@ -188,6 +188,7 @@ class DrinkView extends LitElement {
 
       ${canEdit
         ? html`<div class="card">
+            ${drink.builtin ? this.occasions(drink) : nothing}
             <label class="check">
               <input type="checkbox" .checked=${live(drink.off_menu)} @change=${(ev: Event) => this.offMenu(drink, (ev.target as HTMLInputElement).checked)} />
               <span>${t("menus.offMenu")}<span class="hint">${t("menus.offMenuHint")}</span></span>
@@ -207,6 +208,24 @@ class DrinkView extends LitElement {
           </div>`
         : nothing}
     `;
+  }
+
+  /** When the household serves a built-in drink. On one of their own it is in the form. */
+  private occasions(drink: Drink) {
+    const { book, hass, run } = this.app;
+    const put = async (occasions: string[]) => {
+      this._busy = true; // the next tap starts from what this one saved
+      await run(api.setOccasions(hass, drink.id, occasions));
+      this._busy = false;
+    };
+    return html`<div class="field">${t("edit.occasions")}
+      <div class="choices occasions" role="group" aria-label=${t("edit.occasions")}>
+        ${book.lists.occasions.map((one) => {
+          const on = drink.occasions.includes(one);
+          return html`<button type="button" aria-pressed=${on} ?disabled=${this._busy} @click=${() => put(on ? drink.occasions.filter((other) => other !== one) : [...drink.occasions, one])}>${t(`occasion.${one}` as Key)}</button>`;
+        })}
+      </div>
+    </div>`;
   }
 
   /** What is ready comes first; among those, what is most like it. */
@@ -335,6 +354,9 @@ class DrinkView extends LitElement {
         text-decoration: underline;
         text-decoration-color: var(--divider-color);
         text-underline-offset: 3px;
+      }
+      .occasions {
+        margin-top: 6px;
       }
       .alike h3 {
         margin: 0;

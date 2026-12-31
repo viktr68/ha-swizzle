@@ -23,6 +23,8 @@ export default {
   kind_creamy: "Something creamy",
   kind_hot: "Something hot",
   kind_welcome: "A welcome drink",
+  kind_before_dinner: "Something before dinner",
+  kind_after_dinner: "Something after dinner",
   kind_beer: "A beer",
   kind_wine: "A glass of wine",
   kind_soft: "A soft drink",

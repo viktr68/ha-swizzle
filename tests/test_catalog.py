@@ -167,7 +167,7 @@ def test_the_recipes() -> None:
 def test_the_fixed_keys_stay() -> None:
     """Keys that the user's data and other integrations rely on (SPEC §4): added to, never changed."""
     lists = catalog.LISTS
-    assert lists["occasions"] == ["welcome"]
+    assert lists["occasions"] == ["welcome", "before_dinner", "after_dinner", "brunch", "summer", "winter"]
     assert lists["families"][-2:] == ["shot", "non_alcoholic"]
     assert lists["methods"] == ["shake", "stir", "build", "blend", "muddle", "swizzle", "throw", "heat"]
     assert lists["hows"] == ["muddle", "float", "rim", "drop", "beside"]
@@ -186,6 +186,30 @@ def test_shots_and_welcome_drinks() -> None:
     assert sum("non_alcoholic" in drinks[one]["families"] for one in welcome) == 4
     # Buck's Fizz is a way to make a Mimosa, not a drink of its own.
     assert "bucks_fizz" not in drinks and catalog.VERSIONS["mimosa.bucks_fizz"]["drink_id"] == "mimosa"
+
+
+def test_every_occasion_has_its_drinks() -> None:
+    """A filter for each, so each has drinks, and no family says the same (SPEC §4)."""
+    drinks = catalog.DRINKS.values()
+    known = catalog.LISTS["occasions"]
+    assert {one for d in drinks for one in d["occasions"]} == set(known)
+    for drink in drinks:
+        assert drink["occasions"] == [one for one in known if one in drink["occasions"]], drink["id"]
+    marked = {one: {d["id"] for d in drinks if one in d["occasions"]} for one in known}
+    assert {one: len(ids) for one, ids in marked.items()} == {
+        "welcome": 32, "before_dinner": 24, "after_dinner": 11, "brunch": 9, "summer": 23, "winter": 8
+    }  # fmt: skip
+    for family in catalog.LISTS["families"]:
+        assert {d["id"] for d in drinks if family in d["families"]} not in marked.values()
+    assert not marked["before_dinner"] & marked["after_dinner"]
+    # Without alcohol it is still for the same occasion.
+    for one, drink_id, virgin in (
+        ("before_dinner", "hugo_spritz", "virgin_hugo"),
+        ("brunch", "bloody_mary", "virgin_mary"),
+        ("summer", "pina_colada", "virgin_pina_colada"),
+        ("winter", "glogg", "virgin_glogg"),
+    ):
+        assert {drink_id, virgin} <= marked[one]
 
 
 def test_a_bowl_or_a_pot_serves_more_than_one() -> None:

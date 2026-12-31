@@ -9,7 +9,7 @@ export default {
   name: "Nom",
   aliases: "Autres noms, séparés par des virgules",
   families: "Type de cocktail",
-  occasions: "Servi comme",
+  occasions: "Quand le servir",
   riffOf: "Variante du cocktail",
   versionName: "Nom de cette version",
   versionHint: "p. ex. Moins sucré",

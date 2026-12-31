@@ -156,6 +156,30 @@ def test_the_house_version(data, builtin) -> None:
     assert data["drink_overrides"] == {}
 
 
+def test_when_a_built_in_drink_is_served(data) -> None:
+    built_in = catalog.DRINKS["irish_coffee"]["occasions"]
+    assert built_in == ["after_dinner", "winter"] == recipes.occasions_of(data, "irish_coffee")
+    # Kept in the order of the list, beside what else was changed.
+    recipes.hide_drink(data, "irish_coffee", True)
+    recipes.set_occasions(data, "irish_coffee", ["winter", "brunch"])
+    assert data["drink_overrides"]["irish_coffee"] == {"id": "irish_coffee", "hidden": True, "occasions": ["brunch", "winter"]}
+    assert recipes.occasions_of(data, "irish_coffee") == ["brunch", "winter"]
+    # For nothing at all is an answer too, and another change leaves it be.
+    recipes.set_occasions(data, "irish_coffee", [])
+    recipes.hide_drink(data, "irish_coffee", False)
+    assert data["drink_overrides"] == {"irish_coffee": {"id": "irish_coffee", "occasions": []}}
+    assert recipes.occasions_of(data, "irish_coffee") == []
+    # Back as it was: nothing is kept, and what is built in was never touched.
+    recipes.set_occasions(data, "irish_coffee", ["winter", "after_dinner"])
+    assert data["drink_overrides"] == {}
+    assert catalog.DRINKS["irish_coffee"]["occasions"] is built_in and built_in == ["after_dinner", "winter"]
+    # The user's own say it themselves.
+    own = _drink(data)["id"]
+    assert recipes.occasions_of(data, own) == []
+    with _refused("not_found"):
+        recipes.set_occasions(data, own, ["winter"])
+
+
 def test_hiding_a_built_in_drink(data) -> None:
     mine = recipes.add_version(data, "negroni", _version(), "u1")
     recipes.set_house_version(data, mine["id"])

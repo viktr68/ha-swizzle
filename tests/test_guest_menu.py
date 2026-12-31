@@ -244,6 +244,14 @@ async def test_not_on_the_guest_menu(house, page, visitor) -> None:
         assert (await visitor.get(f"{BASE}/{code}/photo/{photo_id}")).status == 404
 
 
+async def test_guests_go_by_what_the_household_says_of_a_drink(house, page) -> None:
+    await page.start({"menu_id": house["menu"]})
+    negroni = lambda: next(one for one in _view(page) if one["name"] == "Negroni")["occasions"]  # noqa: E731
+    assert negroni() == ["before_dinner"]
+    recipes.set_occasions(house["store"].data, "negroni", ["after_dinner"])
+    assert negroni() == ["after_dinner"]
+
+
 async def test_a_deleted_menu_leaves_an_empty_page(house, page, visitor) -> None:
     data = house["store"].data
     await page.start({"menu_id": house["menu"]})

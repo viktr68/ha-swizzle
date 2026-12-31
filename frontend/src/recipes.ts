@@ -111,7 +111,7 @@ export class Cookbook {
         name: raw.name ?? nameOf("drinks", raw.id),
         aliases: raw.aliases,
         families: raw.families,
-        occasions: raw.occasions ?? [],
+        occasions: (raw.name == null ? override?.occasions : undefined) ?? raw.occasions ?? [],
         riff_of: raw.riff_of,
         builtin: raw.name == null,
         hidden: override?.hidden ?? false,

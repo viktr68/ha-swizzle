@@ -607,6 +607,21 @@ def ws_drink_hide(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
 
 
 @websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/drink/occasions",
+        vol.Required("drink_id"): ID,
+        vol.Required("occasions"): DRINK_FIELDS["occasions"],
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_drink_occasions(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Say when a built-in drink is served."""
+    return recipes.set_occasions(store.data, msg["drink_id"], msg["occasions"])
+
+
+@websocket_api.websocket_command(
     {vol.Required("type"): f"{DOMAIN}/drink/house", vol.Required("version_id"): ID}
 )
 @callback
@@ -1131,6 +1146,7 @@ COMMANDS = (
     ws_drink_save,
     ws_drink_delete,
     ws_drink_hide,
+    ws_drink_occasions,
     ws_drink_house,
     ws_version_add,
     ws_version_save,

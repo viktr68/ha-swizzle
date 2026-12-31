@@ -38,16 +38,26 @@ async def test_a_drink_of_ones_own(send) -> None:  # noqa: F811
     data = await _ok(send("data"))
     assert (data["drinks"][0]["name"], data["drinks"][0]["aliases"]) == ("Patio", ["P"])
     assert (data["drinks"][0]["families"], data["drinks"][0]["occasions"]) == (["sour"], ["welcome"])
-    for wrong in (["brunch"], ["welcome", "welcome"], ["sour"]):
+    for wrong in (["christmas"], ["welcome", "welcome"], ["sour"]):
         reply = await send("drink/save", drink_id=made["id"], occasions=wrong)
         assert reply["error"]["code"] == "invalid_format"
     welcome = await _ok(send("drink/add", name="Door", occasions=["welcome"], version=VERSION))
     assert welcome["occasions"] == ["welcome"]
+    several = await _ok(send("drink/save", drink_id=welcome["id"], occasions=["summer", "after_dinner"]))
+    assert several["occasions"] == ["summer", "after_dinner"]
     await _ok(send("drink/delete", drink_id=welcome["id"]))
     assert data["versions"][0]["drink_id"] == made["id"]
     await _ok(send("drink/delete", drink_id=made["id"]))
     data = await _ok(send("data"))
     assert data["drinks"] == data["versions"] == []
+
+
+async def test_the_occasions_of_a_built_in_drink(send) -> None:  # noqa: F811
+    await _ok(send("drink/occasions", drink_id="negroni", occasions=["winter"]))
+    assert (await _ok(send("data")))["drink_overrides"] == [{"id": "negroni", "occasions": ["winter"]}]
+    assert not (await send("drink/occasions", drink_id="negroni", occasions=["christmas"]))["success"]
+    await _ok(send("drink/occasions", drink_id="negroni", occasions=["before_dinner"]))
+    assert (await _ok(send("data")))["drink_overrides"] == []
 
 
 async def test_hiding_glasses_and_units(send) -> None:  # noqa: F811

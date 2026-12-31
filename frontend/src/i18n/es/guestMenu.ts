@@ -26,6 +26,8 @@ export default {
   kind_creamy: "Algo cremoso",
   kind_hot: "Algo caliente",
   kind_welcome: "Un cóctel de bienvenida",
+  kind_before_dinner: "Algo para antes de cenar",
+  kind_after_dinner: "Algo para después de cenar",
   kind_beer: "Una cerveza",
   kind_wine: "Una copa de vino",
   kind_soft: "Algo sin alcohol",

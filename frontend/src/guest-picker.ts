@@ -41,7 +41,9 @@ const FAMILIES: Record<string, string[]> = {
   creamy: ["creamy", "flip"],
   hot: ["hot"],
 };
-export const KINDS = ["sour", "fizzy", "strong", "fruity", "creamy", "hot", "welcome", "beer", "wine", "soft", "other"] as const;
+export const KINDS = ["sour", "fizzy", "strong", "fruity", "creamy", "hot", "welcome", "before_dinner", "after_dinner", "beer", "wine", "soft", "other"] as const;
+/** The occasions a guest can ask for. The others are the host's to think of, when the menu is made. */
+const OCCASIONS = ["welcome", "before_dinner", "after_dinner"];
 export type Kind = (typeof KINDS)[number];
 
 const SHOWN = 3;
@@ -54,7 +56,7 @@ const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
 /** Whether an entry is of a kind. */
 export function isKind(entry: MenuEntry, kind: string): boolean {
-  if (kind === "welcome") return entry.occasions.indexOf("welcome") >= 0;
+  if (OCCASIONS.indexOf(kind) >= 0) return entry.occasions.indexOf(kind) >= 0;
   // One made without alcohol is a soft drink too, to somebody who asks for one.
   if (kind === "soft") return entry.group === "soft" || !entry.alcohol;
   if (entry.group !== "drink") return entry.group === kind;
