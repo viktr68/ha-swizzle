@@ -9,6 +9,9 @@ import "./bar-view";
 import "./blind-form";
 import "./blind-view";
 import "./card-view";
+import "./collection-form";
+import "./collection-view";
+import "./collections-view";
 import { define } from "./define";
 import { errorText, language, setLanguage, t } from "./i18n/index.ts";
 import "./drink-view";
@@ -288,6 +291,9 @@ class SwizzlePanel extends LitElement {
     if (tab === "drinks") {
       const app = this.app;
       if (page === "drink") return html`<swizzle-drink-view .app=${app} .drinkId=${id ?? ""}></swizzle-drink-view>`;
+      if (page === "collections") return html`<swizzle-collections-view .app=${app}></swizzle-collections-view>`;
+      if (page === "collection") return html`<swizzle-collection-view .app=${app} .collectionId=${id ?? ""}></swizzle-collection-view>`;
+      if (page === "collection-edit" && app.canEdit) return html`<swizzle-collection-form .app=${app} .collectionId=${id ?? ""} .first=${at ?? ""}></swizzle-collection-form>`;
       if (page === "want") return html`<swizzle-want-view .app=${app}></swizzle-want-view>`;
       if (page === "make") return html`<swizzle-make-view .app=${app} .versionId=${id ?? ""} .orderId=${at ?? ""}></swizzle-make-view>`;
       if (page === "card") return html`<swizzle-card-view .app=${app} .versionId=${id ?? ""}></swizzle-card-view>`;
@@ -308,7 +314,7 @@ class SwizzlePanel extends LitElement {
     if (page === "menu") return html`<swizzle-menu-view .app=${app} .menuId=${id ?? ""}></swizzle-menu-view>`;
     if (page === "print") return html`<swizzle-print-view .app=${app} .menuId=${id ?? ""}></swizzle-print-view>`;
     if (page === "evening") return html`<swizzle-evening-view .app=${app} .eveningId=${id ?? ""}></swizzle-evening-view>`;
-    if (page === "edit" && app.canEdit) return html`<swizzle-menu-form .app=${app} .menuId=${id ?? ""}></swizzle-menu-form>`;
+    if (page === "edit" && app.canEdit) return html`<swizzle-menu-form .app=${app} .menuId=${id ?? ""} .from=${at ?? ""}></swizzle-menu-form>`;
     if (page === "evening-edit" && app.canEdit) return html`<swizzle-evening-form .app=${app} .eveningId=${id ?? ""}></swizzle-evening-form>`;
     if (page === "blind" && id === "new" && app.canEdit) return html`<swizzle-blind-form .app=${app}></swizzle-blind-form>`;
     if (page === "blind") return html`<swizzle-blind-view .app=${app} .testId=${id ?? ""}></swizzle-blind-view>`;

@@ -57,7 +57,7 @@ Same shape as Vitola, in its own repository.
 
 | Layer | What | Notes |
 |---|---|---|
-| User data | `helpers.storage.Store` JSON at `.storage/swizzle.data`, schema-versioned with migrations | Bars, items, the user's drinks and versions, pours, menus, the Want to make list, evenings, blind tests, settings, what each of Home Assistant's tags is on (§7c), and the guest pages while they are on. |
+| User data | `helpers.storage.Store` JSON at `.storage/swizzle.data`, schema-versioned with migrations | Bars, items, the user's drinks and versions, pours, menus, collections, the Want to make list, evenings, blind tests, settings, what each of Home Assistant's tags is on (§7c), and the guest pages while they are on. |
 | Built-in data | JSON files shipped inside the integration: ingredients and recipes | **Read-only and separate from user data**, so a release can add or correct recipes without touching anything the user wrote. Built-in records have fixed ids. The names of built-in drinks, versions, sources and glasses are translated like the ingredients' names. |
 | Photos | `/config/swizzle/photos/<uuid>.jpg` + thumbnails, served by an auth-required view with signed paths | Never under `www/`. JPEG, PNG or WebP of at most 15 MB goes in; it is checked by its content, made at most 2048 px (480 px for the thumbnail), re-encoded as JPEG, and EXIF is removed. A photo belongs to one drink, version, item, pour, evening or ingredient of the household's own, at most 20 on each. Those of a built-in drink or version are kept in user data, as an override. It is deleted when nothing refers to it any more; an upload that was never put anywhere, after a day. One exception to the login: the guest page serves the photos of what is on its menu through its own view, while its link lives (§7b). |
 | API for the panel | Websocket commands `swizzle/*` | Any HA user; an admin can make chosen users read-only (§10). |
@@ -194,6 +194,16 @@ Settled while building it (Phase 7):
 - **What can be on it** doesn't depend on its bar: a bottle at another bar is something to fetch, as before.
 - **A bar that is put away** stays the menu's, and until it is back the menu starts like one without a bar. **When the bar is deleted** the menu stays and is for any bar. It doesn't keep the bar's name as a pour and an evening do: those say where something was, a menu where it is to be.
 - With one bar in use nothing of this is shown.
+
+### Collection (the household's own group of drinks)
+
+`name`, `note` (optional), `drink_ids` (ordered). Such as "Christmas" or "Dad's favourites". (Added 2026-12-31.)
+
+- **It holds drinks,** built in or the household's own: not versions, and not bottles. A drink is in a collection once and can be in several. A collection can be empty; one without a name can't be saved.
+- **It is the household's,** shared by all as recipes are. Favourites are the viewer's own (§10); a collection is how the household says the same with a name.
+- **It is not a menu.** It isn't for a bar or an evening, and guests are never shown one, nor told that there are any. **Make a menu from this** opens the form for a new menu with the collection's name and the house versions of its drinks, in its order. Nothing is kept until that is saved, and from then on the two have nothing to do with each other.
+- **The order** is the household's own, and a drink that is added goes last. It is the order on the collection's page; as a filter, a collection only says which drinks are shown.
+- **What goes:** deleting a drink takes it out of every collection. Deleting a collection deletes no drink. A hidden drink stays in it and isn't shown or counted; when it is shown again it is back in its place.
 
 ### Blind test
 
@@ -443,6 +453,10 @@ Built in Phase 6. Nothing here stops anybody from using anything (Q8).
 - **Shopping** — for all bars together: what is out, at which bar, and whether another bar has it, with a button for having bought it, plus "buy next" (§5): what would open up the most. Once a list is picked (§8a), each row of both can be added to it.
 - **Log** — pours, newest first; filter by drink, by what was served as it is, person, rating (the average of a pour's ratings, or not rated by the viewer). A pour has a page of its own for stars, photos, notes and corrections, and logging a drink opens it. What is served as it is can also be logged from its row in Tonight, a bottle or can of beer and a glass of anything else, without leaving the list. At the top are the links to Stats and, in December, to Your year (§7c).
 - **Want to make** and **Stats** — §7c.
+- **Collections** (added 2026-12-31, §4) — the list of them, each with how many of its drinks can be made now. Pages below Drinks rather than a tab, for the reason Ingredients is one below Bar; Drinks links to it.
+  **A collection's page:** its note, its drinks in their order, each with its state at the bar picked in Tonight, which can be changed there, and a search that adds a drink. Buttons: Edit (its name, its note, the order, and taking drinks out), Make a menu from this, Delete.
+  **On a drink's page** are the collections it is in, and a button that puts it in one, takes it out, or starts a new one with it.
+  **As a filter** it is beside the others in Tonight and Drinks, once there is a collection.
 - **Menus** — build a menu, for one bar or any (§4); print it (§7c); see what it needs that the bar picked lacks; scale it for a number of guests. The same screen has the evenings and the blind tests (§7c).
   **For guests:** a number of guests gives one of each drink for everybody, and the number of each can be changed. Swizzle then adds up what all of it takes, with drinks that share a bottle sharing what is left in it, and says for each ingredient how much is needed, and whether it is there, there but too little, at another bar, or has to be bought. What has to be bought can go on the shopping list (§8a). Whether there is enough can only be said of what is kept track of (§6). A version for a bowl or a jug (`serves`) counts as that many. The numbers aren't kept.
 - **Settings** — labels (§7c), the guest page (§7b), units, the shopping list entity and whether running low is offered to it too, the scale (§6a), bars, locations, a link to the household's own ingredients (they were changed here before they had pages) and the swaps it allows (§5), read-only users (§10), export and import (§11a).
@@ -834,7 +848,7 @@ A household setting: **ml, cl or oz**, defaulting from HA's unit system (metric 
 
 ## 10. Who can edit
 
-Vitola's rule, carried over: an admin can make chosen HA users read-only. A read-only user sees everything and can log their own pours and rate them; they can score a blind test, but not set one up; they can't change bars, items, ingredients, recipes, menus, the Want to make list, evenings or settings. Enforced in one place on the server, with a test that fails when a new write command forgets to declare its access.
+Vitola's rule, carried over: an admin can make chosen HA users read-only. A read-only user sees everything and can log their own pours and rate them; they can score a blind test, but not set one up; they can't change bars, items, ingredients, recipes, menus, collections, the Want to make list, evenings or settings. Enforced in one place on the server, with a test that fails when a new write command forgets to declare its access.
 
 Ratings and favourites are per user. A read-only user rates only their own pours, and marks no favourites (settled in Phase 4: "log and rate their own pours and nothing else"). Their pours lower bottles and tick off the Want to make list like anyone's, since that is what happened. Everybody else can correct any pour, but gives only their own rating. Recipes, versions and every bar are the household's: there are no private bars.
 
@@ -888,6 +902,7 @@ Built in Phase 6. Two kinds of file, both JSON with `format` (`swizzle`), `kind`
 - **Read-only users** can be added by a backup, never let loose by one: those in the file who are users here stay or become read-only.
 - **People.** When the file has users that this Home Assistant doesn't, the panel names them, and the admin can say who each one is here. Their pours, ratings and favourites then belong to that user. Left alone, they stay under the old id, as those of a user who was deleted do. Where both have rated the same pour, the rating that is here stays.
 - **The Want to make list** has a drink once: one that is on it here already isn't added again.
+- **Collections** (§4) come along like menus. When one is here but says something else and the file's is taken, the drinks that are only in the one here stay in it, after the file's.
 - **Photos** come along with what is added. Each is checked and made anew as an upload is (§3). A photo that is missing from the file is left out, and the panel says how many.
 - **Pours that are imported take nothing** from any bottle: that was done where they were logged.
 - **Older files** go through the same upgrade steps as the store. **Newer ones are refused**, and the panel says to update Swizzle. A file that isn't Swizzle's, is damaged, or speaks of things that aren't in it is refused whole.
@@ -939,6 +954,7 @@ None are open. Q18 and Q19 were settled on 2026-12-31. On 2026-12-29 the maintai
 | 9 | Stats and your taste, your year, QR and NFC labels (§7c) | The figures match a log counted by hand; a label opens the right page on an iPhone and on Android |
 | After 9 | The Ingredients page, and pictures of the ingredients (§4c, §7) | Every ingredient has its page and its picture |
 | After 9 | Studio pictures of the built-in drinks (§4d) | Every built-in drink has its picture |
+| After 9 | Collections (§4, §7) | One can be made, filled, put in order, filtered by, made into a menu and deleted |
 | 10 | The evening in Home Assistant: triggers, conditions, entities for each bar, order notifications (§8d) | An automation made in the editor, without YAML, pulses a light when a guest asks for a drink; the order is settled from a phone's notification, on an iPhone and on Android; no guest's name is in any state, event, trace or notification |
 | 11 | Batches and the freezer bottle (§7d) | A 700 ml bottle of Negroni is worked out, made, poured from until it is empty and undone once, and the tracked bottles and the log are right at each step |
 

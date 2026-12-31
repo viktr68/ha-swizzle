@@ -4,6 +4,7 @@ import amount, { same as amountSame } from "./amount.ts";
 import bar, { same as barSame } from "./bar.ts";
 import blind, { same as blindSame } from "./blind.ts";
 import card, { same as cardSame } from "./card.ts";
+import collections, { same as collectionsSame } from "./collections.ts";
 import common, { same as commonSame } from "./common.ts";
 import diff, { same as diffSame } from "./diff.ts";
 import drinks, { same as drinksSame } from "./drinks.ts";
@@ -49,7 +50,7 @@ import unitOf, { same as unitOfSame } from "./unitOf.ts";
 import want, { same as wantSame } from "./want.ts";
 import year, { same as yearSame } from "./year.ts";
 
-export const de = { access, add, amount, bar, blind, card, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, ingredients, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, stats, swap, taste, tonight, tool, unit, unitName, unitOf, want, year };
+export const de = { access, add, amount, bar, blind, card, collections, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, ingredients, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, print, ready, recipe, served, settings, shopping, stats, swap, taste, tonight, tool, unit, unitName, unitOf, want, year };
 
 export const same: Record<string, string[]> = {
   access: accessSame,
@@ -58,6 +59,7 @@ export const same: Record<string, string[]> = {
   bar: barSame,
   blind: blindSame,
   card: cardSame,
+  collections: collectionsSame,
   common: commonSame,
   diff: diffSame,
   drinks: drinksSame,

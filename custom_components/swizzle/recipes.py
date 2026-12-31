@@ -123,6 +123,8 @@ def delete_drink(data: Data, drink_id: str) -> None:
             pour["gone"] = {**(pour["gone"] or {}), "drink": name}
     del data["drinks"][drink_id]
     data["wants"] = {k: w for k, w in data["wants"].items() if w["drink_id"] != drink_id}
+    for collection in data["collections"].values():
+        collection["drink_ids"] = [one for one in collection["drink_ids"] if one != drink_id]
     data["versions"] = {k: v for k, v in data["versions"].items() if v["drink_id"] != drink_id}
     for other in data["drinks"].values():
         if other["riff_of"] == drink_id:

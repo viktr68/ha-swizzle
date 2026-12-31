@@ -6,6 +6,7 @@ import type { Order } from "./api";
 import type { App } from "./app";
 import "./buy-next";
 import { blindRow, toScore } from "./blind-parts";
+import { isGone } from "./collections.ts";
 import { define } from "./define";
 import { rememberBar, rememberClosed, rememberedBar, rememberedClosed } from "./device.ts";
 import { drinkRow, filterFields, listStyles, NO_FILTERS, stateStyles, type Filters } from "./drink-parts";
@@ -42,6 +43,7 @@ class TonightView extends LitElement {
 
   protected willUpdate(changed: PropertyValues) {
     if (changed.has("at") && this.scanned && !this.scanned.away) this.pick(this.at);
+    if (isGone(this._filters.collection, this.app.data)) this.filter({ collection: "" });
   }
   /** Shown as if it was picked here, and from then on Tonight is Tonight. */
   protected updated() {
@@ -95,7 +97,7 @@ class TonightView extends LitElement {
     const wanted = data.wants.filter((want) => !want.done_on).length;
     const want = toPath("drinks", "want");
     // The filters are about drinks; without alcohol, a soda fits too.
-    const served = ready.served(choice).filter(({ group }) => !filtered || (group === "soft" && this._filters.family === "non_alcoholic" && !this._filters.spirit && !this._filters.favourite && !this._filters.unmade && !like && this._filters.strong !== "strong"));
+    const served = ready.served(choice).filter(({ group }) => !filtered || (group === "soft" && this._filters.family === "non_alcoholic" && !this._filters.spirit && !this._filters.favourite && !this._filters.unmade && !this._filters.collection && !like && this._filters.strong !== "strong"));
     const tests = toScore(data);
     const evenings = eveningsOf(data).filter((one) => isOn(one) && (choice === ALL || one.bar_id === choice));
     const empty = !data.items.some((item) => !data.bars.find((bar) => bar.id === item.bar_id)?.away);

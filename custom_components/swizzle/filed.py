@@ -13,7 +13,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from . import bars, blinds, catalog, evenings, menus, pours, recipes
+from . import bars, blinds, catalog, collected, evenings, menus, pours, recipes
 from .const import COLLECTIONS, STORAGE_MINOR_VERSION, STORAGE_VERSION
 from .fields import ABV, GLASS, GRAMS, KEEPS, LEFT, SIZE, above_zero, amount, day, moment, stars, whole
 from .messages import SwizzleError
@@ -245,6 +245,10 @@ RECORDS: dict[str, vol.Schema] = {
             "notes": _words,
         },
     ),
+    "collections": _record(
+        {**collected.COLLECTION_DEFAULTS, "name": ...},
+        {"name": _named, "note": _words, "drink_ids": vol.All(IDS, vol.Unique())},
+    ),
     "evenings": _record(
         {**evenings.EVENING_DEFAULTS, "started_at": ...},
         {
@@ -425,6 +429,7 @@ def _hangs_together(data: Data) -> None:
     _known(data["version_overrides"], catalog.VERSIONS)
     pours_ = data["pours"].values()
     speaks_of = [one["drink_id"] for one in (*versions.values(), *data["wants"].values(), *pours_, *numbers)]
+    speaks_of += [drink_id for one in data["collections"].values() for drink_id in one["drink_ids"]]
     _known([*speaks_of, *(one["riff_of"] for one in drinks.values())], drinks, catalog.DRINKS)
     of = {**{one: v["drink_id"] for one, v in catalog.VERSIONS.items()}, **{one: v["drink_id"] for one, v in versions.items()}}
     _known((one["version_id"] for one in (*pours_, *numbers)), of)

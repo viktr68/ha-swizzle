@@ -2,6 +2,7 @@
 
 import { css, html, nothing } from "lit";
 import type { App } from "./app";
+import { collectionsOf } from "./collections.ts";
 import { language, t, type Key } from "./i18n/index.ts";
 import { ALL, byName } from "./model";
 import { follow, toPath } from "./nav";
@@ -16,17 +17,19 @@ export interface Filters {
   strong: string;
   favourite: boolean;
   unmade: boolean;
+  /** One of the household's collections, by id. */
+  collection: string;
   /** Another drink's id: those that are like it. Only in Tonight. */
   like: string;
 }
-export const NO_FILTERS: Filters = { family: "", occasion: "", spirit: "", strong: "", favourite: false, unmade: false, like: "" };
+export const NO_FILTERS: Filters = { family: "", occasion: "", spirit: "", strong: "", favourite: false, unmade: false, collection: "", like: "" };
 
-export function filterFields({ book }: App, { family, occasion, spirit, strong, favourite, unmade, like }: Filters, set: (change: Partial<Filters>) => void, { alike = false } = {}) {
+export function filterFields({ book, data }: App, { family, occasion, spirit, strong, favourite, unmade, collection, like }: Filters, set: (change: Partial<Filters>) => void, { alike = false } = {}) {
   const shown = book.drinks.filter((drink) => !drink.hidden);
   const spirits = [...new Set(shown.flatMap((drink) => book.spirits(drink)))].sort(byName);
   const families = book.lists.families.filter((one) => shown.some((drink) => drink.families.includes(one)));
   const occasions = book.lists.occasions.filter((one) => shown.some((drink) => drink.occasions.includes(one)));
-  const field = (key: "family" | "occasion" | "spirit" | "strong" | "like", label: string, any: string, chosen: string, options: [string, string][]) =>
+  const field = (key: "family" | "occasion" | "spirit" | "strong" | "collection" | "like", label: string, any: string, chosen: string, options: [string, string][]) =>
     html`<select aria-label=${label} @change=${(ev: Event) => set({ [key]: (ev.target as HTMLSelectElement).value })}>
       <option value="" ?selected=${!chosen}>${any}</option>
       ${options.map(([value, name]) => html`<option value=${value} ?selected=${value === chosen}>${name}</option>`)}
@@ -36,6 +39,7 @@ export function filterFields({ book }: App, { family, occasion, spirit, strong, 
     ${field("occasion", t("drinks.occasion"), t("drinks.allOccasions"), occasion, occasions.map((one) => [one, t(`occasion.${one}` as Key)]))}
     ${field("spirit", t("drinks.spirit"), t("drinks.allSpirits"), spirit, spirits.map((one) => [one.id, one.name]))}
     ${field("strong", t("ready.strength"), t("ready.anyStrength"), strong, [["light", t("ready.light", { percent: STRONG })], ["strong", t("ready.strong", { percent: STRONG })]])}
+    ${data.collections.length ? field("collection", t("collections.one"), t("collections.any"), collection, collectionsOf(data).map((one) => [one.id, one.name])) : nothing}
     ${alike ? field("like", t("like.filter"), t("like.any"), like, shown.map((one) => [one.id, one.id === like ? t("like.like", { name: one.name }) : one.name])) : nothing}
   </div>
   <div class="choices more">

@@ -35,6 +35,7 @@ export default {
   pours: { one: "{count} rad i loggen", other: "{count} rader i loggen" },
   wants: { one: "{count} på listan Vill göra", other: "{count} på listan Vill göra" },
   menus: { one: "{count} meny", other: "{count} menyer" },
+  collections: { one: "{count} samling", other: "{count} samlingar" },
   evenings: { one: "{count} kväll", other: "{count} kvällar" },
   blind_tests: { one: "{count} blindtest", other: "{count} blindtester" },
   places: "Platser: {names}",

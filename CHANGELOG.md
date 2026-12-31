@@ -48,6 +48,7 @@ The first public release. Not published yet.
 - Who may only look: an admin picks those who can see everything and log their own drinks, but change nothing else.
 - Backup and files: save everything in Swizzle as a file, and share a recipe as one, without names, notes or ratings unless you tick them. Importing shows what will be added first, deletes nothing, and keeps what you have unless you say otherwise.
 - Actions for automations: `swizzle.what_can_i_make`, `swizzle.get_recipe`, `swizzle.log_pour`, `swizzle.set_item_status` and `swizzle.add_to_shopping_list`.
+- Collections: your own groups of drinks, such as "Christmas" or "Dad's favourites", in your own order and with a note. Add a drink from its own page or from the collection, see which can be made now, filter Tonight and Drinks by one, and make a menu from it. Guests never see them.
 - Menus: put together what guests can choose from, in your own order, with what can be made now marked. Say how many are coming, and see what it takes, what is at another bar and what to buy, all of it to the shopping list with one tap.
 - With several bars, a menu can belong to one of them. Its page, a guest page, an evening and a new menu card then start with that bar, and you can still pick another each time.
 - Evenings: start one when guests come. What is logged at that bar joins it, and its page keeps the menu, what was made, the ratings, notes and photos. It never counts drinks per person.

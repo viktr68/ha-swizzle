@@ -35,6 +35,7 @@ export default {
   pours: { one: "{count} voce nel diario", other: "{count} voci nel diario" },
   wants: { one: "{count} nella lista Da provare", other: "{count} nella lista Da provare" },
   menus: { one: "{count} menu", other: "{count} menu" },
+  collections: { one: "{count} raccolta", other: "{count} raccolte" },
   evenings: { one: "{count} serata", other: "{count} serate" },
   blind_tests: { one: "{count} degustazione alla cieca", other: "{count} degustazioni alla cieca" },
   places: "Posizioni: {names}",

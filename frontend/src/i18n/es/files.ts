@@ -35,6 +35,7 @@ export default {
   pours: { one: "{count} entrada en el registro", other: "{count} entradas en el registro" },
   wants: { one: "{count} en la lista Quiero probar", other: "{count} en la lista Quiero probar" },
   menus: { one: "{count} menú", other: "{count} menús" },
+  collections: { one: "{count} colección", other: "{count} colecciones" },
   evenings: { one: "{count} velada", other: "{count} veladas" },
   blind_tests: { one: "{count} cata a ciegas", other: "{count} catas a ciegas" },
   places: "Lugares: {names}",

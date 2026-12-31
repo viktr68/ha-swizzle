@@ -3,6 +3,7 @@
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { api, type Menu, type MenuEntry } from "./api";
 import type { App } from "./app";
+import { drinksIn } from "./collections.ts";
 import { define } from "./define";
 import { listStyles, NO_FILTERS } from "./drink-parts";
 import { t } from "./i18n/index.ts";
@@ -17,10 +18,12 @@ const NEW = "new";
 const MOST = 12;
 
 class MenuForm extends LitElement {
-  static properties = { app: { attribute: false }, menuId: { attribute: false }, _entries: { state: true }, _query: { state: true }, _busy: { state: true } };
+  static properties = { app: { attribute: false }, menuId: { attribute: false }, from: { attribute: false }, _entries: { state: true }, _query: { state: true }, _busy: { state: true } };
   app!: App;
   /** "new" for one that isn't there yet. */
   menuId = "";
+  /** The collection a new one is made from, by id. */
+  from = "";
   _entries: MenuEntry[] = [];
   _query = "";
   _busy = false;
@@ -30,7 +33,11 @@ class MenuForm extends LitElement {
   }
 
   protected willUpdate(changed: PropertyValues) {
-    if (changed.has("menuId")) this._entries = [...(this.menu?.entries ?? [])];
+    if (!changed.has("menuId") && !changed.has("from")) return;
+    this._entries = this.menu ? [...this.menu.entries] : drinksIn(this.source?.drink_ids ?? [], this.app.book).map((drink) => entryOf("version_id", drink.house.id));
+  }
+  private get source() {
+    return this.app.data.collections.find((one) => one.id === this.from);
   }
 
   render() {
@@ -42,7 +49,7 @@ class MenuForm extends LitElement {
     return html`
       <form class="card" id="menu" @submit=${this.save}>
         <h2>${menu?.name ?? t("menus.add")}</h2>
-        <label>${t("menus.name")}<input name="name" required maxlength="80" placeholder=${t("menus.nameHint")} .defaultValue=${menu?.name ?? ""} /></label>
+        <label>${t("menus.name")}<input name="name" required maxlength="80" placeholder=${t("menus.nameHint")} .defaultValue=${menu?.name ?? this.source?.name ?? ""} /></label>
         ${bars.length > 1
           ? html`<label>${t("menus.bar")}
               <select name="bar_id">

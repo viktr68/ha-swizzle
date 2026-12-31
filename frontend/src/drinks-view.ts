@@ -3,6 +3,7 @@
 import { LitElement, html, css, nothing } from "lit";
 import { STATES } from "./api";
 import type { App } from "./app";
+import { isGone } from "./collections.ts";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
 import { drinkRow, filterFields, listStyles, NO_FILTERS, stateStyles } from "./drink-parts";
@@ -24,8 +25,12 @@ class DrinksView extends LitElement {
     this.requestUpdate();
   }
 
+  protected willUpdate() {
+    if (isGone(this._find.collection, this.app.data)) this._find = Object.assign(last, { collection: "" });
+  }
+
   render() {
-    const { book, canEdit, catalog, ready } = this.app;
+    const { book, canEdit, catalog, data, ready } = this.app;
     const { typed, ...filters } = this._find;
     const found = book.search(typed, filters);
     const choice = ready.pick(rememberedBar());
@@ -36,6 +41,7 @@ class DrinksView extends LitElement {
     const count = new Set([...found, ...brands.flatMap(({ hits }) => hits)].map(({ drink, version }) => version?.id ?? drink.id)).size;
     const hidden = book.drinks.filter((drink) => drink.hidden);
     const add = toPath("drinks", "add");
+    const collections = toPath("drinks", "collections");
     return html`
       <div class="card find">
         <input type="search" autocomplete="off" aria-label=${t("drinks.search")} placeholder=${t("drinks.search")} .value=${typed}
@@ -44,6 +50,7 @@ class DrinksView extends LitElement {
       </div>
       <div class="tools">
         <span class="muted" role="status">${count ? t("drinks.found", { count }) : t("drinks.noMatch")}</span>
+        ${canEdit || data.collections.length ? html`<a class="button" href=${collections} @click=${(ev: MouseEvent) => follow(ev, collections)}><ha-icon icon="mdi:bookmark-multiple-outline"></ha-icon>${t("collections.title")}</a>` : nothing}
         ${canEdit ? html`<a class="button primary" href=${add} @click=${(ev: MouseEvent) => follow(ev, add)}><ha-icon icon="mdi:plus"></ha-icon>${t("drinks.add")}</a>` : nothing}
       </div>
       ${found.length ? html`<div class="card list">${found.map(row)}</div>` : nothing}
@@ -78,9 +85,15 @@ class DrinksView extends LitElement {
       .tools {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        flex-wrap: wrap;
         gap: 8px;
         margin: 0 4px 12px;
+      }
+      .tools .muted {
+        flex: 1;
+      }
+      .tools ha-icon {
+        --mdc-icon-size: 20px;
       }
     `,
   ];

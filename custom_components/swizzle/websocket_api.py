@@ -20,6 +20,7 @@ from . import (
     bars,
     blinds,
     catalog,
+    collected,
     evenings,
     fresh,
     incoming,
@@ -42,6 +43,7 @@ from .const import COLLECTIONS, DOMAIN, SIGNAL_CHANGED, SIGNAL_ORDERS, UNSENT
 from .fields import (
     ABV,
     BLIND_FIELDS,
+    COLLECTION_FIELDS,
     DRINK_FIELDS,
     EVENING_FIELDS,
     GRAMS,
@@ -755,6 +757,47 @@ def ws_evening_delete(store: SwizzleData, connection: Connection, msg: Msg) -> N
     evenings.delete(store.data, msg["evening_id"])
 
 
+# --- Collections --------------------------------------------------------------
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/collection/save", vol.Optional("collection_id"): ID, **COLLECTION_FIELDS}
+)
+@callback
+@access.shared
+@_changes
+def ws_collection_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Make a collection, or change one."""
+    return collected.save(store.data, _given(msg, COLLECTION_FIELDS), msg.get("collection_id"), connection.user.id)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/collection/drink",
+        vol.Required("collection_id"): ID,
+        vol.Required("drink_id"): ID,
+        vol.Required("inside"): bool,
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_collection_drink(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Put a drink in a collection, or take it out."""
+    return collected.put(store.data, msg["collection_id"], msg["drink_id"], msg["inside"])
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/collection/delete", vol.Required("collection_id"): ID}
+)
+@callback
+@access.shared
+@_changes
+def ws_collection_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """Delete a collection. Its drinks stay."""
+    collected.delete(store.data, msg["collection_id"])
+
+
 # --- Want to make -----------------------------------------------------------
 
 
@@ -1158,6 +1201,9 @@ COMMANDS = (
     ws_evening_save,
     ws_evening_end,
     ws_evening_delete,
+    ws_collection_save,
+    ws_collection_drink,
+    ws_collection_delete,
     ws_want_add,
     ws_want_save,
     ws_want_tick,

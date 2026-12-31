@@ -289,6 +289,16 @@ export interface Menu extends MenuFields {
   id: string;
 }
 
+/** The household's own group of drinks, in its own order (SPEC §4, Collection). */
+export interface CollectionFields {
+  name: string;
+  note: string | null;
+  drink_ids: string[];
+}
+export interface Collection extends CollectionFields {
+  id: string;
+}
+
 /** An evening with guests (SPEC §7c). Which pours are in it, the server works out. */
 export interface EveningFields {
   /** Null: its date will do. */
@@ -522,6 +532,7 @@ export interface SwizzleData {
   wants: Want[];
   pours: Pour[];
   menus: Menu[];
+  collections: Collection[];
   evenings: Evening[];
   blind_tests: BlindTest[];
   /** The viewer's own, by drink id. */
@@ -553,7 +564,7 @@ export interface Person {
 }
 
 /** What a file is (SPEC §11a), once the server has looked at it. */
-export const SORTS = ["bars", "items", "ingredients", "changes", "drinks", "versions", "pours", "wants", "menus", "evenings", "blind_tests"] as const;
+export const SORTS = ["bars", "items", "ingredients", "changes", "drinks", "versions", "pours", "wants", "menus", "collections", "evenings", "blind_tests"] as const;
 type Told = Record<(typeof SORTS)[number], { count: number; names: string[] }>;
 interface LookAt {
   /** What to import it by, for a quarter of an hour. */
@@ -655,6 +666,9 @@ export const api = {
   deleteMenu: ws<null, [string]>("menu/delete", (menu_id) => ({ menu_id })),
   /** What so many drinks take at a bar. Nothing is kept. */
   planMenu: ws<Need[], [string, { version_id: string; servings: number }[]]>("menu/plan", (bar_id, drinks) => ({ bar_id, drinks })),
+  saveCollection: ws<Collection, [Partial<CollectionFields>, string?]>("collection/save", (values, collection_id) => ({ ...values, ...(collection_id && { collection_id }) })),
+  putInCollection: ws<Collection, [string, string, boolean]>("collection/drink", (collection_id, drink_id, inside) => ({ collection_id, drink_id, inside })),
+  deleteCollection: ws<null, [string]>("collection/delete", (collection_id) => ({ collection_id })),
   saveEvening: ws<Evening, [Partial<EveningFields>, string?]>("evening/save", (values, evening_id) => ({ ...values, ...(evening_id && { evening_id }) })),
   endEvening: ws<Evening, [string]>("evening/end", (evening_id) => ({ evening_id })),
   deleteEvening: ws<null, [string]>("evening/delete", (evening_id) => ({ evening_id })),
