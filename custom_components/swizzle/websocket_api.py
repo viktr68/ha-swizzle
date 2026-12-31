@@ -26,9 +26,10 @@ from . import (
     collected,
     evenings,
     fresh,
+    happenings,
     incoming,
     menus,
-    orders,
+    phones,
     photos,
     planning,
     plans,
@@ -37,6 +38,7 @@ from . import (
     recipes,
     records,
     scale,
+    settling,
     shopping,
     stats,
     tags,
@@ -837,7 +839,9 @@ def ws_plan_needs(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
 @_changes
 def ws_plan_start(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
     """A prepared evening begins now: an ordinary one, with its menu."""
-    return plans.start(store.data, msg["plan_id"], msg.get("menu_name"), connection.user.id, dt_util.utcnow())
+    evening = plans.start(store.data, msg["plan_id"], msg.get("menu_name"), connection.user.id, dt_util.utcnow())
+    happenings.evening_started(store, evening)
+    return evening
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan/delete", vol.Required("plan_id"): ID})
@@ -858,7 +862,12 @@ def ws_plan_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None
 def ws_evening_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
     """Start an evening, put one in afterwards, or correct one (SPEC §7c)."""
     values = _given(msg, EVENING_FIELDS)
-    return evenings.save(store.data, values, msg.get("evening_id"), connection.user.id, dt_util.utcnow())
+    now, evening_id = dt_util.utcnow(), msg.get("evening_id")
+    evening = evenings.save(store.data, values, evening_id, connection.user.id, now)
+    # One that is given a time began before, or is over: it is put in, not started.
+    if evening_id is None and "started_at" not in values and evenings.is_on(evening, now):
+        happenings.evening_started(store, evening)
+    return evening
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/evening/end", vol.Required("evening_id"): ID})
@@ -867,7 +876,7 @@ def ws_evening_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg
 @_changes
 def ws_evening_end(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
     """The evening is over."""
-    return evenings.end(store.data, msg["evening_id"], dt_util.utcnow())
+    return happenings.end_evening(store, msg["evening_id"])
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/evening/delete", vol.Required("evening_id"): ID})
@@ -876,7 +885,10 @@ def ws_evening_end(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
 @_changes
 def ws_evening_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None:
     """Delete an evening. Its pours stay."""
+    evening = store.data["evenings"].get(msg["evening_id"])
     evenings.delete(store.data, msg["evening_id"])
+    if evenings.is_on(evening, dt_util.utcnow()):
+        happenings.evening_ended(store, evening)
 
 
 # --- Collections --------------------------------------------------------------
@@ -995,23 +1007,9 @@ def ws_want_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None
 @access.shared
 @_with_store
 def ws_order_made(store: SwizzleData, connection: Connection, msg: Msg) -> Msg | None:
-    """It was made, or handed over: logged as any other pour, without the guest's name. Tap water isn't
-    logged (SPEC §4a). With a `batch_id` it was poured from that bottle (SPEC §7d)."""
-    order, pour = store.orders.get(msg["order_id"]), None
-    if order.key != "ingredient_id":
-        what = {order.key: order.entry_id}
-        if (batch_id := msg.get("batch_id")) is not None:
-            batch = records.get(store.data["batches"], batch_id)
-            # Of what was asked for, and standing where it was asked for.
-            if order.key != "version_id" or batch["version_id"] != order.entry_id or batch["bar_id"] not in (order.bar_id, None):
-                raise SwizzleError("not_found")
-            what = {"batch_id": batch_id}
-        values = {**what, "bar_id": order.bar_id, **_fields(msg, "serving")}
-        pour = pour_logged.async_log(store, values, connection.user.id, connection.user.name)
-        store.async_changed()
-    store.orders.settle(order, orders.READY)
-    store.async_orders_changed()
-    return pour
+    """It was made, or handed over (settling.py)."""
+    who = connection.user
+    return settling.made(store, msg["order_id"], who.id, who.name, **_fields(msg, "serving", "batch_id"))
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/order/decline", vol.Required("order_id"): ID})
@@ -1020,8 +1018,7 @@ def ws_order_made(store: SwizzleData, connection: Connection, msg: Msg) -> Msg |
 @_with_store
 def ws_order_decline(store: SwizzleData, connection: Connection, msg: Msg) -> None:
     """Not this one. Nothing is logged."""
-    store.orders.settle(store.orders.get(msg["order_id"]), orders.DECLINED)
-    store.async_orders_changed()
+    settling.declined(store, msg["order_id"])
 
 
 # --- Blind taste tests (SPEC §7c) ----------------------------------------------
@@ -1267,6 +1264,7 @@ def ws_photos_set(store: SwizzleData, connection: Connection, msg: Msg) -> None:
         vol.Optional("scale"): vol.Any(None, vol.All(str, vol.Match(r"^sensor\.[a-z0-9_]{1,200}$"))),
         vol.Optional("shopping_list"): vol.Any(None, vol.All(str, vol.Match(r"^todo\.[a-z0-9_]{1,200}$"))),
         vol.Optional("shopping_low"): bool,
+        vol.Optional("order_phones"): vol.All([ID], vol.Length(max=100), vol.Unique()),
         vol.Optional(access.GUEST_REMOTE): bool,
         vol.Optional("glass_ml"): {vol.In(list(pours.GLASS_ML)): above_zero(2000)},
     }
@@ -1279,9 +1277,20 @@ def ws_settings_save(store: SwizzleData, connection: Connection, msg: Msg) -> No
     settings = store.data["settings"]
     if access.GUEST_REMOTE in msg:
         access.check_admin(connection.user)
-    settings.update(_fields(msg, access.GUEST_REMOTE, "units", "weights", "scale", "shopping_list", "shopping_low"))
+    settings.update(_fields(msg, access.GUEST_REMOTE, "units", "weights", "scale", "shopping_list", "shopping_low", "order_phones"))
     if "glass_ml" in msg:
         settings["glass_ml"] = {**settings.get("glass_ml", {}), **msg["glass_ml"]}
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/phones"})
+@websocket_api.async_response
+@access.shared
+async def ws_phones(hass: HomeAssistant, connection: Connection, msg: Msg) -> None:
+    """The phones that can be told what guests ask for (SPEC §8d)."""
+    if (store := _store(hass)) is None:
+        send_error(connection, msg["id"], "not_loaded", "not_loaded")
+        return
+    connection.send_result(msg["id"], await phones.async_for_panel(hass, store))
 
 
 # --- Who may only look ----------------------------------------------------------
@@ -1422,6 +1431,7 @@ COMMANDS = (
     ws_drink_favourite,
     ws_photos_set,
     ws_settings_save,
+    ws_phones,
     ws_access_users,
     ws_access_save,
     ws_import_apply,

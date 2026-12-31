@@ -43,6 +43,10 @@ export default {
   listGone: "Questa lista non esiste più in Home Assistant. Scegline un'altra.",
   listSilent: "Questa lista non risponde. Controllala in Home Assistant.",
   listLow: "Proponila anche per ciò che sta per finire",
+  phones: "Avvisa degli ordini",
+  phonesHint: "I telefoni che spunti ricevono una notifica quando un ospite chiede qualcosa, con i pulsanti per occuparsene. Non dice mai chi l'ha chiesto. La notifica passa da Apple o Google.",
+  phonesNone: "Qui non c'è nessun telefono con l'app Home Assistant di qualcuno che può modificare.",
+  phoneSilent: "{name} non è raggiungibile. Forse le notifiche sono disattivate nell'app, o un altro telefono ha lo stesso nome.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */

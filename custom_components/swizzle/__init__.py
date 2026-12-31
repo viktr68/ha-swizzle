@@ -17,7 +17,8 @@ from homeassistant.helpers.event import async_track_time_change, async_track_tim
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
-from . import bought, evenings, guest, guest_menu, incoming, orders, outgoing, photos, services, spoken, tags, thermometers, websocket_api
+from . import bought, evenings, guest, guest_menu, happenings, incoming, orders, outgoing, phones, photos, services, spoken, tags, thermometers, websocket_api
+from .bar_entity import async_keep_devices
 from .const import (
     CARD_FILENAME,
     DOMAIN,
@@ -33,7 +34,7 @@ from .want_ready import WantReady
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-PLATFORMS = (Platform.SENSOR,)
+PLATFORMS = (Platform.BINARY_SENSOR, Platform.SENSOR, Platform.SWITCH)
 
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 
@@ -71,12 +72,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> b
     entry.runtime_data = SwizzleRuntime(store=store)
     entry.async_on_unload(WantReady(hass, store).async_start())
     entry.async_on_unload(thermometers.Thermometers(hass, store).async_start())
+    # Before the guest pages, so that it is stopped after them: what they leave is cleared from the phones.
+    entry.async_on_unload(phones.OrderNotices(hass, store).async_start())
     # The guest pages, those that are still on after a restart (SPEC §7b).
     entry.async_on_unload(await guest.GuestPages(hass, guest_menu.DrinkMenu(store)).async_start())
     entry.async_on_unload(tags.async_listen(hass, store))
     entry.async_on_unload(bought.Follower(hass, store).async_start())
     if evenings.close(store.data, dt_util.utcnow()):
         store.async_changed()
+    # Only now, so that what was so already is no news.
+    entry.async_on_unload(happenings.Watch(hass, store).async_start())
+    entry.async_on_unload(async_keep_devices(hass, entry, store))
 
     @callback
     def sweep(_now: datetime | None = None) -> None:
@@ -112,7 +118,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> b
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> bool:
-    """Save, then remove the sensors and the panel."""
+    """Save, then remove the entities and the panel."""
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
     store = entry.runtime_data.store

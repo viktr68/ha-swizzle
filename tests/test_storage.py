@@ -340,8 +340,9 @@ async def test_nothing_is_lost_from_a_store_of_phase_7(hass: HomeAssistant, hass
     assert hass_storage[STORAGE_KEY]["data"] == new
 
 
-async def test_a_store_of_phase_8_gets_links_to_tags(hass: HomeAssistant, hass_storage: dict[str, Any]) -> None:
+async def test_a_store_of_phase_8_gets_links_to_tags(hass: HomeAssistant, hass_storage: dict[str, Any], freezer) -> None:
     """Version 9 had everything but them. Nothing else in it changes."""
+    freezer.move_to("2026-12-30T12:30:00+00:00")
     text = (Path(__file__).parent / "fixtures" / "store_phase_7.json").read_text(encoding="utf-8")
     old = {**upgrade(json.loads(text)["data"], 8), "guest_pages": {}}
     del old["tag_links"]
@@ -418,8 +419,9 @@ def test_a_page_at_a_bar_that_is_not_in_use_ends_with_the_update() -> None:
 
 
 @pytest.mark.parametrize("minor_version", [10, 11])
-async def test_own_ingredients_get_photos(hass: HomeAssistant, hass_storage: dict[str, Any], minor_version: int) -> None:
+async def test_own_ingredients_get_photos(hass: HomeAssistant, hass_storage: dict[str, Any], minor_version: int, freezer) -> None:
     """Version 12 (SPEC §4c). Nothing else changes, whichever of the two versions before it the store has."""
+    freezer.move_to("2026-12-30T12:30:00+00:00")
     text = (Path(__file__).parent / "fixtures" / "store_phase_7.json").read_text(encoding="utf-8")
     old = {**upgrade(json.loads(text)["data"], 8), "guest_pages": {}}
     for one in old["ingredients"].values():
@@ -433,8 +435,9 @@ async def test_own_ingredients_get_photos(hass: HomeAssistant, hass_storage: dic
     assert hass_storage[STORAGE_KEY]["minor_version"] == STORAGE_MINOR_VERSION >= 12
 
 
-async def test_a_store_of_version_12_gets_collections(hass: HomeAssistant, hass_storage: dict[str, Any]) -> None:
+async def test_a_store_of_version_12_gets_collections(hass: HomeAssistant, hass_storage: dict[str, Any], freezer) -> None:
     """Version 13 (SPEC §4, Collection). Nothing else in it changes."""
+    freezer.move_to("2026-12-30T12:30:00+00:00")
     old = {**upgrade(_phase_9()["data"], 10), "guest_pages": {}}
     del old["collections"]
     data = json.loads(json.dumps(old))
@@ -448,10 +451,11 @@ async def test_a_store_of_version_12_gets_collections(hass: HomeAssistant, hass_
 
 @pytest.mark.parametrize("minor_version", [14, 15, 16])
 async def test_an_older_store_gets_the_entries_on_the_to_do_list(
-    hass: HomeAssistant, hass_storage: dict[str, Any], minor_version: int
+    hass: HomeAssistant, hass_storage: dict[str, Any], minor_version: int, freezer
 ) -> None:
     """Version 17 (SPEC §8a), from whichever version before it. Nothing else in the store changes, also not
     what a version between them brought."""
+    freezer.move_to("2026-12-30T12:30:00+00:00")
     old = {**upgrade(_phase_9()["data"], 10), "guest_pages": {}, "from_a_version_between": {"x": {"id": "x"}}}
     del old["list_entries"]
     data = json.loads(json.dumps(old))

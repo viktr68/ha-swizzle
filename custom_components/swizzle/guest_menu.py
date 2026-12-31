@@ -14,7 +14,7 @@ import voluptuous as vol
 
 from homeassistant.util import dt as dt_util
 
-from . import access, bars, blinds, can_make, catalog, menus, orders, photos, recipes, serving, strength, thermometers
+from . import access, bars, blinds, can_make, catalog, happenings, menus, orders, photos, recipes, serving, strength, thermometers
 from .fields import stars
 from .guest import GuestError
 from .matching import GROUPS, WATER
@@ -119,7 +119,7 @@ class DrinkMenu:
     def receive(self, options: dict[str, Any], visitor: str, sent: dict[str, Any]) -> dict[str, Any]:
         names = self._names(None)
         if options["orders"] and "order" in sent:
-            self._order(options, visitor, _checked(ORDER, sent))
+            happenings.order_received(self.store, self._order(options, visitor, _checked(ORDER, sent)))
         elif options["orders"] and "take_back" in sent:
             self.store.orders.take_back(options["bar_id"], visitor, _checked(TAKE_BACK, sent)["take_back"])
         elif options["blind"] and "blind" in sent:
@@ -129,13 +129,13 @@ class DrinkMenu:
         self.store.async_orders_changed()
         return {"orders": self._asked_for(options, visitor)}
 
-    def _order(self, options: dict[str, Any], visitor: str, sent: dict[str, Any]) -> None:
+    def _order(self, options: dict[str, Any], visitor: str, sent: dict[str, Any]) -> orders.Order:
         # What guests see now, by the same rules, so nothing else can be asked for.
         there = {found[1]: found[0] for one in self._shown(options) if one["can"] and (found := orders.key_of(one))}
         name = orders.clean_name(sent.get("name"))
         if (key := there.get(sent["order"])) is None:
             raise GuestError("order_out")
-        self.store.orders.add(options["bar_id"], visitor, sent["order"], key, name)
+        return self.store.orders.add(options["bar_id"], visitor, sent["order"], key, name)
 
     def _asked_for(self, options: dict[str, Any], visitor: str) -> list[dict[str, Any]]:
         """What one phone asked for on this page, by the id of its entry, and how it went."""

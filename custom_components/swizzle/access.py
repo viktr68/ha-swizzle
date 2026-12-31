@@ -5,8 +5,8 @@ Every websocket command and every action carries a mark:
 - `own`: the caller's own pours and ratings; the handler checks whose they are.
 - `reads`: changes nothing.
 - `admin`: only for an admin of the home: who may only look, and everybody's data in one file.
-A test fails when a `swizzle/*` command or a `swizzle.*` action has no mark. What Assist changes is
-asked about here too (`check_shared`).
+A test fails when a `swizzle/*` command or a `swizzle.*` action has no mark, or a switch or a button in a
+notification. What Assist changes is asked about here too (`check_shared`).
 """
 
 from __future__ import annotations
@@ -126,7 +126,7 @@ def shared(func: Callable) -> Callable:
 
 
 def marked_shared(func: Callable) -> Callable:
-    """The same for an action: services.py asks before it runs one."""
+    """The same for an action, a switch or a button in a notification: what runs it asks (`check_shared`)."""
     return _mark(func, SHARED)
 
 

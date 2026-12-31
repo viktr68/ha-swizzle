@@ -550,7 +550,8 @@ async def test_the_whole_way_with_photos(hass, hass_client, admin, store, own_fo
     client = await hass_client()
     kept = photos.keep(_picture(), photos.directory(hass))
     home = next(iter(store.data["bars"]))
-    store.data["photos"]["f" * 32] = {"id": "f" * 32, **kept, "placed": True, "created_at": NOW.isoformat(), "updated_at": NOW.isoformat(), "created_by": hass_admin_user.id}
+    now = datetime.now(UTC).isoformat()  # one that is in use nowhere goes after a day
+    store.data["photos"]["f" * 32] = {"id": "f" * 32, **kept, "placed": True, "created_at": now, "updated_at": now, "created_by": hass_admin_user.id}
     store.data["photos"]["e" * 32] = {**store.data["photos"]["f" * 32], "id": "e" * 32, "placed": False}
     gin = bars.add_item(store.data, {"bar_id": home, "ingredient_id": "gin", "photo_ids": ["f" * 32]}, hass_admin_user.id)
     store.async_changed()

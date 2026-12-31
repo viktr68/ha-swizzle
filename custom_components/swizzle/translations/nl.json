@@ -228,7 +228,10 @@
       "message": "Vitola heeft nu geen gastenpagina aan staan. Start die eerst"
     },
     "order_gone": {
-      "message": "Die bestelling wacht niet meer. Misschien heeft iemand die afgehandeld, of heeft de gast die teruggenomen"
+      "message": "Die bestelling wacht niet meer. Misschien heeft iemand die afgehandeld, heeft de gast die teruggenomen, of is de gastenpagina afgelopen"
+    },
+    "phone_unknown": {
+      "message": "Swizzle kan niet zien wie op de knop tikte. Gebruik Vanavond in Swizzle"
     },
     "blind_numbers": {
       "message": "Kies 2 tot 4 versies van één drankje, of 2 tot 8 dingen die zo worden geserveerd"
@@ -280,6 +283,20 @@
       "too_warm": {
         "name": "Te warm om te serveren",
         "unit_of_measurement": "items"
+      },
+      "orders_waiting": {
+        "name": "Wachtende bestellingen",
+        "unit_of_measurement": "bestellingen"
+      }
+    },
+    "binary_sensor": {
+      "guest_page": {
+        "name": "Gastenpagina"
+      }
+    },
+    "switch": {
+      "evening": {
+        "name": "Avond"
       }
     }
   },
@@ -399,6 +416,116 @@
         "have": "In huis",
         "low": "Bijna op",
         "out": "Op"
+      }
+    }
+  },
+  "triggers": {
+    "order_received": {
+      "name": "Gast vroeg om iets",
+      "description": "Als een gast op de gastenpagina om een drankje of iets anders vraagt. Er staat nooit bij wie.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Alleen bij deze bar, op naam. Laat leeg voor elke bar."
+        }
+      }
+    },
+    "drink_made": {
+      "name": "Drankje gemaakt",
+      "description": "Als een drankje wordt genoteerd.",
+      "fields": {
+        "drink": {
+          "name": "Drankje",
+          "description": "Alleen voor dit drankje, op naam. Laat leeg voor elk drankje."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Alleen bij deze bar, op naam. Laat leeg voor elke bar."
+        }
+      }
+    },
+    "evening_started": {
+      "name": "Avond begonnen",
+      "description": "Als er bij een bar een avond begint.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Alleen bij deze bar, op naam. Laat leeg voor elke bar."
+        }
+      }
+    },
+    "evening_ended": {
+      "name": "Avond afgelopen",
+      "description": "Als er bij een bar een avond eindigt.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Alleen bij deze bar, op naam. Laat leeg voor elke bar."
+        }
+      }
+    },
+    "ran_out": {
+      "name": "Iets is op",
+      "description": "Als iets op is en er geen reserve is.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Alleen bij deze bar, op naam. Laat leeg voor elke bar."
+        }
+      }
+    },
+    "close_to_best_before": {
+      "name": "Bijna over de laatste goede dag",
+      "description": "Als iets dicht bij de laatste goede dag komt. Eén keer per aankoop of opening.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Alleen bij deze bar, op naam. Laat leeg voor elke bar."
+        }
+      }
+    },
+    "want_ready": {
+      "name": "Gewenst drankje kan gemaakt worden",
+      "description": "Als een drankje van de lijst Wil ik maken gemaakt kan worden."
+    }
+  },
+  "conditions": {
+    "evening_is_on": {
+      "name": "Er is een avond bezig",
+      "description": "Of er bij een bar een avond bezig is.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Alleen bij deze bar, op naam. Laat leeg voor elke bar."
+        }
+      }
+    },
+    "can_be_made": {
+      "name": "Drankje kan gemaakt worden",
+      "description": "Of een drankje nu gemaakt kan worden, ook met een vervanger.",
+      "fields": {
+        "drink": {
+          "name": "Drankje",
+          "description": "De naam van het drankje."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Alleen bij deze bar, op naam. Laat leeg voor elke bar."
+        }
+      }
+    },
+    "in_stock": {
+      "name": "Iets is in huis",
+      "description": "Of een ingrediënt of een fles er is.",
+      "fields": {
+        "item": {
+          "name": "Ingrediënt of fles",
+          "description": "De naam van een ingrediënt of een fles."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Alleen bij deze bar, op naam. Laat leeg voor elke bar."
+        }
       }
     }
   }

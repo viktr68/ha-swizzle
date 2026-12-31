@@ -10,12 +10,8 @@ from homeassistant.helpers.event import async_call_later
 
 from . import catalog
 from .can_make import places
-from .const import EVENT_WANT_READY, SIGNAL_CHANGED
+from .const import EVENT_WANT_READY, SETTLE, SIGNAL_CHANGED
 from .storage import SwizzleData
-
-# Wait for the bar to settle: a slip of the thumb and its undo (which the panel offers for 6
-# seconds), or a bag of shopping put in one by one, are one change.
-SETTLE = 10  # seconds
 
 
 class WantReady:

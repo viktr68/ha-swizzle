@@ -34,13 +34,13 @@ def _time(value: str) -> datetime:
     return datetime.fromisoformat(value)
 
 
-def _over(evening: Record) -> datetime:
+def over(evening: Record) -> datetime:
     """When it ended, or will if nobody ends it."""
     return _time(evening["ended_at"]) if evening["ended_at"] else _time(evening["started_at"]) + LONGEST
 
 
 def is_on(evening: Record, now: datetime) -> bool:
-    return evening["ended_at"] is None and now < _over(evening)
+    return evening["ended_at"] is None and now < over(evening)
 
 
 def at(data: Data, bar_id: str | None, when: str) -> str | None:
@@ -49,7 +49,7 @@ def at(data: Data, bar_id: str | None, when: str) -> str | None:
         return None
     moment = _time(when)
     there = (one for one in data["evenings"].values() if one["bar_id"] == bar_id)
-    fits = [one for one in there if _time(one["started_at"]) <= moment < _over(one)]
+    fits = [one for one in there if _time(one["started_at"]) <= moment < over(one)]
     # Two that came from different homes can overlap: then it is the one that started last.
     return max(fits, key=lambda one: _time(one["started_at"]))["id"] if fits else None
 
@@ -68,13 +68,13 @@ def _check(data: Data, evening: Record, evening_id: str | None, now: datetime) -
         records.get(data["menus"], evening["menu_id"])
     if any(when and _time(when) > now + SLACK for when in (evening["started_at"], evening["ended_at"])):
         raise SwizzleError("in_the_future")
-    start, over = _time(evening["started_at"]), _over(evening)
-    if over <= start:
+    start, until = _time(evening["started_at"]), over(evening)
+    if until <= start:
         raise SwizzleError("evening_backwards")
     for other in data["evenings"].values():
         if other["id"] == evening_id or evening["bar_id"] is None or other["bar_id"] != evening["bar_id"]:
             continue
-        if start < _over(other) and _time(other["started_at"]) < over:
+        if start < over(other) and _time(other["started_at"]) < until:
             raise SwizzleError("evening_on" if is_on(other, now) else "evening_overlaps")
 
 
@@ -107,8 +107,8 @@ def end(data: Data, evening_id: str, now: datetime) -> Record:
     evening = records.get(data["evenings"], evening_id)
     if is_on(evening, now):
         # Not before it started, by a clock that was ahead.
-        over = max(now, _time(evening["started_at"]) + timedelta(seconds=1))
-        records.changed(evening, {"ended_at": over.astimezone(UTC).isoformat()})
+        ended = max(now, _time(evening["started_at"]) + timedelta(seconds=1))
+        records.changed(evening, {"ended_at": ended.astimezone(UTC).isoformat()})
         sort_pours(data)
     return evening
 
@@ -122,9 +122,14 @@ def delete(data: Data, evening_id: str) -> None:
             pour["evening_id"] = None
 
 
-def close(data: Data, now: datetime) -> bool:
-    """End the evenings that nobody ended. True when there were any."""
+def on_at(data: Data, bar_id: str, now: datetime) -> Record | None:
+    """The evening that is on at a bar."""
+    return next((one for one in data["evenings"].values() if one["bar_id"] == bar_id and is_on(one, now)), None)
+
+
+def close(data: Data, now: datetime) -> list[Record]:
+    """End the evenings that nobody ended. Returns them."""
     left = [one for one in data["evenings"].values() if one["ended_at"] is None and not is_on(one, now)]
     for evening in left:
-        records.changed(evening, {"ended_at": _over(evening).astimezone(UTC).isoformat()})
-    return bool(left)
+        records.changed(evening, {"ended_at": over(evening).astimezone(UTC).isoformat()})
+    return left

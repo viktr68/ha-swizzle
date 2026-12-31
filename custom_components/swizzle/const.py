@@ -61,6 +61,16 @@ SIGNAL_CHANGED: Final = f"{DOMAIN}_changed"
 # What guests have asked for changed (SPEC §7b).
 SIGNAL_ORDERS: Final = f"{DOMAIN}_orders"
 
+# Wait for the bar to settle before telling: a slip of the thumb and its undo (which the panel offers for 6
+# seconds), or a bag of shopping put in one by one, are one change.
+SETTLE: Final = 10  # seconds
+
+# Something happened that Swizzle's own triggers tell of (SPEC §8d); one for each kind.
+SIGNAL_HAPPENED: Final = f"{DOMAIN}_happened_{{}}"
+
+# What is in the store came from a file (SPEC §11a).
+SIGNAL_REPLACED: Final = f"{DOMAIN}_replaced"
+
 # It is warmer or colder where things stand (SPEC §6c).
 SIGNAL_TEMPERATURES: Final = f"{DOMAIN}_temperatures"
 

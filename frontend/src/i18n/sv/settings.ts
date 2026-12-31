@@ -43,6 +43,10 @@ export default {
   listGone: "Listan finns inte längre i Home Assistant. Välj en annan.",
   listSilent: "Listan svarar inte. Kontrollera den i Home Assistant.",
   listLow: "Erbjud det även för det som börjar ta slut",
+  phones: "Säg till om beställningar",
+  phonesHint: "Mobilerna du bockar för får en avisering när en gäst ber om något, med knappar för att ta hand om det. Den säger aldrig vem som bad. Aviseringen går via Apple eller Google.",
+  phonesNone: "Här finns ingen mobil med Home Assistant-appen som hör till någon som får ändra.",
+  phoneSilent: "{name} går inte att nå. Aviseringar kan vara avstängda i appen, eller så har en annan mobil samma namn.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

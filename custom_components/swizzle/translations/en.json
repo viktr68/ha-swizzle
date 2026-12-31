@@ -228,7 +228,10 @@
       "message": "Vitola has no guest page on right now. Start that one first"
     },
     "order_gone": {
-      "message": "That order isn't waiting any more. Someone may have dealt with it, or the guest took it back"
+      "message": "That order isn't waiting any more. Someone may have dealt with it, the guest may have taken it back, or the guest page has ended"
+    },
+    "phone_unknown": {
+      "message": "Swizzle can't tell who tapped the button. Use Tonight in Swizzle instead"
     },
     "blind_numbers": {
       "message": "Pick 2 to 4 versions of one drink, or 2 to 8 things that are served as they are"
@@ -280,6 +283,20 @@
       "too_warm": {
         "name": "Too warm to serve",
         "unit_of_measurement": "things"
+      },
+      "orders_waiting": {
+        "name": "Orders waiting",
+        "unit_of_measurement": "orders"
+      }
+    },
+    "binary_sensor": {
+      "guest_page": {
+        "name": "Guest page"
+      }
+    },
+    "switch": {
+      "evening": {
+        "name": "Evening"
       }
     }
   },
@@ -399,6 +416,116 @@
         "have": "In stock",
         "low": "Running low",
         "out": "Out"
+      }
+    }
+  },
+  "triggers": {
+    "order_received": {
+      "name": "Guest asked for something",
+      "description": "When a guest asks for a drink, or something else, on the guest page. It never tells who.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Only at this bar, by name. Leave it empty for any bar."
+        }
+      }
+    },
+    "drink_made": {
+      "name": "Drink made",
+      "description": "When a drink is logged.",
+      "fields": {
+        "drink": {
+          "name": "Drink",
+          "description": "Only for this drink, by name. Leave it empty for any drink."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Only at this bar, by name. Leave it empty for any bar."
+        }
+      }
+    },
+    "evening_started": {
+      "name": "Evening started",
+      "description": "When an evening starts at a bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Only at this bar, by name. Leave it empty for any bar."
+        }
+      }
+    },
+    "evening_ended": {
+      "name": "Evening ended",
+      "description": "When an evening ends at a bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Only at this bar, by name. Leave it empty for any bar."
+        }
+      }
+    },
+    "ran_out": {
+      "name": "Something ran out",
+      "description": "When something is out and there is no spare.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Only at this bar, by name. Leave it empty for any bar."
+        }
+      }
+    },
+    "close_to_best_before": {
+      "name": "Close to its last good day",
+      "description": "When something is close to its last good day. Once for each purchase or opening.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Only at this bar, by name. Leave it empty for any bar."
+        }
+      }
+    },
+    "want_ready": {
+      "name": "Drink you want can be made",
+      "description": "When a drink on the Want to make list can be made."
+    }
+  },
+  "conditions": {
+    "evening_is_on": {
+      "name": "Evening is on",
+      "description": "If an evening is on at a bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Only at this bar, by name. Leave it empty for any bar."
+        }
+      }
+    },
+    "can_be_made": {
+      "name": "Drink can be made",
+      "description": "If a drink can be made now, also with a swap.",
+      "fields": {
+        "drink": {
+          "name": "Drink",
+          "description": "The name of the drink."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Only at this bar, by name. Leave it empty for any bar."
+        }
+      }
+    },
+    "in_stock": {
+      "name": "Something is in stock",
+      "description": "If an ingredient or a bottle is there.",
+      "fields": {
+        "item": {
+          "name": "Ingredient or bottle",
+          "description": "The name of an ingredient or of a bottle."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Only at this bar, by name. Leave it empty for any bar."
+        }
       }
     }
   }

@@ -123,6 +123,17 @@ If you use an AI agent as your assistant, skip this: it gets the same abilities 
 
 ## For automations
 
+**Pick them by name** in the automation editor, no YAML needed:
+
+- **When:** a guest asked for something, a drink was made, an evening started or ended, something ran out, something is close to its last good day, or a drink you want can be made. Most can be for one bar only.
+- **If:** an evening is on, a drink can be made, or something is in stock.
+
+For example: when a guest asks for something, pulse the light over the bar.
+
+**Each bar is a device**, so you can put it in an area. It has a switch for the evening, which a scene can turn on; whether its guest page is live; and how many orders wait. The switch doesn't start the guest page.
+
+**A notification for each order:** pick phones under "Tell of orders" in Settings in the panel. It names the drink and has two buttons, Made it and Not this one, that do the same as on Tonight. They need the phone to be unlocked, and Android 12 or later. A guest's name is never in a notification, nor in anything an automation gets.
+
 | Action | What it does |
 |---|---|
 | `swizzle.what_can_i_make` | Answers with everything that can be had now, the best guess first |
@@ -147,6 +158,9 @@ data:
 | `sensor.swizzle_low`, `sensor.swizzle_out` | How many things are running low or out; their names in `items` |
 | `sensor.swizzle_past_best` | How many things are past their best; their names in `items`, and what is close to it in `close` |
 | `sensor.swizzle_too_warm` | How many of the beers, wines and soft drinks you serve stand too warm, by the temperature sensor on their place; their names in `items` |
+| `switch.swizzle_<bar>_evening` | On while an evening is on at that bar |
+| `binary_sensor.swizzle_<bar>_guest_page` | On while that bar's guest page is live |
+| `sensor.swizzle_<bar>_orders_waiting` | How many orders wait at that bar |
 | Event `swizzle_pour_logged` | Something was logged: `drink` and `version`, or `item`; `servings`, `bar`, `who` |
 | Event `swizzle_want_ready` | A drink on the Want to make list can now be made: `drink`, `drink_id`, `bars` |
 

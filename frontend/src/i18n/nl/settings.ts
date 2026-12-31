@@ -43,6 +43,10 @@ export default {
   listGone: "Deze lijst bestaat niet meer in Home Assistant. Kies een andere.",
   listSilent: "Deze lijst reageert niet. Controleer de lijst in Home Assistant.",
   listLow: "Stel het ook voor bij wat bijna op is",
+  phones: "Bestellingen melden",
+  phonesHint: "De telefoons die je aanvinkt krijgen een melding als een gast om iets vraagt, met knoppen om het af te handelen. Er staat nooit in wie het vroeg. De melding gaat via Apple of Google.",
+  phonesNone: "Er is hier geen telefoon met de Home Assistant-app van iemand die mag wijzigen.",
+  phoneSilent: "{name} is niet bereikbaar. Misschien staan meldingen uit in de app, of heeft een andere telefoon dezelfde naam.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Dutch is intentionally the same as the English. */
