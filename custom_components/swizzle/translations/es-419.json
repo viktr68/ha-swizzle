@@ -137,6 +137,9 @@
     "list_failed": {
       "message": "Home Assistant no pudo agregar a la lista de compras. Inténtalo de nuevo"
     },
+    "bought_changed": {
+      "message": "Cambió desde entonces, así que no se puede deshacer. Cámbialo en Bar"
+    },
     "drink_unknown": {
       "message": "No hay ningún cóctel llamado {name}"
     },

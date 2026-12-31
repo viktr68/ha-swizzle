@@ -17,7 +17,7 @@ from homeassistant.helpers.event import async_track_time_change, async_track_tim
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
-from . import evenings, guest, guest_menu, incoming, orders, outgoing, photos, services, spoken, tags, websocket_api
+from . import bought, evenings, guest, guest_menu, incoming, orders, outgoing, photos, services, spoken, tags, websocket_api
 from .const import (
     CARD_FILENAME,
     DOMAIN,
@@ -73,6 +73,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SwizzleConfigEntry) -> b
     # The guest pages, those that are still on after a restart (SPEC §7b).
     entry.async_on_unload(await guest.GuestPages(hass, guest_menu.DrinkMenu(store)).async_start())
     entry.async_on_unload(tags.async_listen(hass, store))
+    entry.async_on_unload(bought.Follower(hass, store).async_start())
     if evenings.close(store.data, dt_util.utcnow()):
         store.async_changed()
 

@@ -18,6 +18,12 @@ export default {
   listed: "Auf der Einkaufsliste: {name}",
   listedMany: "Auf der Einkaufsliste: {names}",
   listedAlready: "Schon auf der Einkaufsliste: {name}",
+  ticked: "Auf deiner Liste abgehakt",
+  tickedBack: "Als gekauft vermerkt",
+  tickedNew: "Gekauft, aber noch in keiner Bar",
+  tickedAdd: "Hinzufügen",
+  tickedWhich: "Wohin kommt es?",
+  tickedDismiss: "Nicht fragen",
 } satisfies Translated<typeof en>;
 
 /** Keys whose German is intentionally the same as the English. */

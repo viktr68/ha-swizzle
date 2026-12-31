@@ -35,7 +35,7 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 ## What works today
 
 - **Tonight**: what you can make at the bar you stand at, what needs a bottle from another bar, and what is one purchase away. Beer, wine and soft drinks too.
-- **Shopping**: what has run out, and which purchase would open up the most drinks. Pick a to-do list in Settings, and you can add things to it with one tap.
+- **Shopping**: what has run out, and which purchase would open up the most drinks. Pick a to-do list in Settings, and you can add things to it with one tap. Tick them off there, and Swizzle marks them as bought, with an Undo.
 - **Want to make**: drinks to try. Swizzle tells you when you can make one.
 - **Drinks**: search by name or ingredient. Filter by kind, by spirit, or by occasion: welcome drinks, before or after dinner, brunch, summer or winter. Each drink has one or more versions, with a picture of the glass, the tools it takes and the steps written out.
 - **Your own version**: change anything in a recipe and save it as a version of your own. The original stays, and Swizzle shows what differs. Every version can have its own photos, the built-in ones too.

@@ -14,7 +14,7 @@ from homeassistant.auth.models import User
 from homeassistant.core import Context
 from homeassistant.util import dt as dt_util
 
-from . import access, bars, can_make, matching, mean, pour_logged, recipes, shopping, spoken
+from . import access, bars, bought, can_make, matching, mean, pour_logged, recipes, shopping, spoken
 from .messages import SwizzleError
 from .naming import Names
 from .records import Record
@@ -223,12 +223,12 @@ def do_we_have(store: SwizzleData, t: Texts, thing: str, bar: str | None) -> Rep
 # --- We're out of limes ------------------------------------------------------------
 
 
-async def _listed(asked: Asked, text: str, context: Context) -> str:
+async def _listed(asked: Asked, text: str, what: Record | None, context: Context) -> str:
     """Put it on the shopping list, when there is one, and say how that went."""
     if asked.store.settings["shopping_list"] is None:
         return ""
     try:
-        done = await shopping.async_add(asked.store, [text], context)
+        done = await shopping.async_add(asked.store, [text], context, {text: what} if what else None)
     except SwizzleError as err:
         return " " + asked.t("not_listed", why=asked.t.error(err))
     return " " + asked.t("listed" if done["added"] else "listed_already")
@@ -265,14 +265,17 @@ async def out_of(
             if asked.tell_bar and not asked.shared:
                 raise asked.ask_bar([*asked.used])
             at = None if asked.shared else asked.bar_id or asked.used[0]
-            bars.add_item(data, {"ingredient_id": only, "bar_id": at, "status": "out"}, user.id if user else None)
+            new = bars.add_item(data, {"ingredient_id": only, "bar_id": at, "status": "out"}, user.id if user else None)
             store.async_changed()
             text = shopping.text_for(listing, ingredient_id=only)
-            return Reply(t("out", name=name) + await _listed(asked, text, context), True)
+            what = bought.what_for(data, [new["id"]], None)
+            return Reply(t("out", name=name) + await _listed(asked, text, what, context), True)
         said = t("out_unknown", name=name)
         if only is None:
             return Reply(said)
-        note = await _listed(asked, things.brand or shopping.text_for(listing, ingredient_id=only), context)
+        # A brand by name isn't any bottle of its kind.
+        what = None if things.brand else bought.what_for(data, [], only)
+        note = await _listed(asked, things.brand or shopping.text_for(listing, ingredient_id=only), what, context)
         return Reply(said + note, bool(note))
 
     still = [one for one in known if one["status"] != "out"]
@@ -282,7 +285,7 @@ async def out_of(
     if not still:
         if item["spares"]:
             return Reply(f"{t('out_already', name=name)} {_spares(t, item)}")
-        return Reply(t("out_already", name=name) + await _listed(asked, text, context))
+        return Reply(t("out_already", name=name) + await _listed(asked, text, bought.what_for(data, [item["id"]], None), context))
     bars.set_status(data, item["id"], "out", dt_util.now().date())
     store.async_changed()
     several = len(asked.used) > 1 and item["bar_id"]
@@ -290,7 +293,7 @@ async def out_of(
     if item["spares"]:
         # The next bottle only has to be opened, so there is nothing to buy yet.
         return Reply(f"{said} {_spares(t, item)}", True)
-    return Reply(said + await _listed(asked, text, context), True)
+    return Reply(said + await _listed(asked, text, bought.what_for(data, [item["id"]], None), context), True)
 
 
 def _spares(t: Texts, item: Record) -> str:

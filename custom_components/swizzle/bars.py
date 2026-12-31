@@ -157,6 +157,10 @@ def ingredient(data: Data, ingredient_id: str) -> Record:
     return catalog.INGREDIENTS.get(ingredient_id) or records.get(data["ingredients"], ingredient_id)
 
 
+def is_ingredient(data: Data, ingredient_id: str) -> bool:
+    return ingredient_id in catalog.INGREDIENTS or ingredient_id in data["ingredients"]
+
+
 def line_up(data: Data, ingredient_id: str | None) -> list[str]:
     """An ingredient and everything above it in the tree."""
     line: list[str] = []
@@ -508,6 +512,8 @@ def _replace_item(data: Data, item_id: str, by: str | None) -> None:
         for to in data["tag_links"].values():
             if to["id"] == item_id:
                 to["id"] = by
+        for entry in data["list_entries"].values():
+            entry["item_ids"] = list(dict.fromkeys(by if one == item_id else one for one in entry["item_ids"]))
     gone = data["items"].pop(item_id)
     in_blind_tests(data, "item_id", item_id, by, {key: gone[key] for key in SAME_THING})
     for pour in data["pours"].values():

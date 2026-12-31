@@ -37,7 +37,7 @@ export default {
   glass_beer: "Öl och cider",
   glass_soft: "Läsk, juice och vatten",
   shopping: "Inköpslista",
-  shoppingHint: "Swizzle har ingen egen lista. Välj en att göra-lista i Home Assistant, så kan det som tar slut läggas till där.",
+  shoppingHint: "Swizzle har ingen egen lista. Välj en att göra-lista i Home Assistant, så kan det som tar slut läggas till där. Bocka av det där, så markerar Swizzle det som köpt.",
   list: "Att göra-lista",
   listNone: "Home Assistant har ingen att göra-lista som det går att lägga till på. Integrationen Lokal att-göra-aktivitet ger dig en.",
   listGone: "Listan finns inte längre i Home Assistant. Välj en annan.",

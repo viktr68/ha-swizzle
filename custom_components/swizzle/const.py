@@ -15,8 +15,8 @@ STORAGE_VERSION: Final = 1
 # version; 8: menus, evenings, the guest page, and what is kept off the guest menu; 9: blind tests, and what
 # guests may do on the guest page; 10: what Home Assistant's tags are on; 11: a guest page for each bar, and
 # the bar of a menu and of a blind test; 12: photos of the user's own ingredients;
-# 13: collections; 14: batches
-STORAGE_MINOR_VERSION: Final = 14
+# 13: collections; 14: batches; 17: what Swizzle put on the to-do list
+STORAGE_MINOR_VERSION: Final = 17
 
 # Record collections kept in the store (SPEC §4). Each is a dict keyed by UUID.
 # Only what the user wrote: built-in ingredients and recipes ship as files (SPEC §3).

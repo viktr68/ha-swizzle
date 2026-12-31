@@ -18,6 +18,12 @@ export default {
   listed: "{name} står på inköpslistan",
   listedMany: "På inköpslistan: {names}",
   listedAlready: "{name} stod redan på inköpslistan",
+  ticked: "Avbockat på din lista",
+  tickedBack: "Markerat som köpt",
+  tickedNew: "Köpt, men inte i någon bar än",
+  tickedAdd: "Lägg till",
+  tickedWhich: "Vart ska det?",
+  tickedDismiss: "Fråga inte",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

@@ -37,6 +37,7 @@ async def test_data_is_one_empty_bar_at_first(
         "blind_tests": [],
         "favourites": [],
         "tag_links": {},
+        "bought": [],
         "weighing": {},
         "fresh": {},
         "access": {"read_only": False, "admin": True, "user_id": hass_admin_user.id},

@@ -137,6 +137,9 @@
     "list_failed": {
       "message": "Home Assistant kon niets op de boodschappenlijst zetten. Probeer het opnieuw"
     },
+    "bought_changed": {
+      "message": "Het is sindsdien veranderd en kan niet meer ongedaan worden gemaakt. Pas het aan bij Bar"
+    },
     "drink_unknown": {
       "message": "Er is geen drankje met de naam {name}"
     },

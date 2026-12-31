@@ -37,7 +37,7 @@ export default {
   glass_beer: "Bière et cidre",
   glass_soft: "Softs, jus et eau",
   shopping: "Liste de courses",
-  shoppingHint: "Swizzle n'a pas de liste à lui. Choisissez une liste de tâches de Home Assistant, et ce qui vient à manquer pourra y être ajouté.",
+  shoppingHint: "Swizzle n'a pas de liste à lui. Choisissez une liste de tâches de Home Assistant, et ce qui vient à manquer pourra y être ajouté. Cochez-le là-bas, et Swizzle le note comme acheté.",
   list: "Liste de tâches",
   listNone: "Home Assistant n'a aucune liste de tâches où ajouter des éléments. L'intégration Local to-do vous en donne une.",
   listGone: "Cette liste n'existe plus dans Home Assistant. Choisissez-en une autre.",

@@ -137,6 +137,9 @@
     "list_failed": {
       "message": "Home Assistant non è riuscito ad aggiungere alla lista della spesa. Riprova"
     },
+    "bought_changed": {
+      "message": "Nel frattempo è cambiato, quindi non si può annullare. Modificalo in Bar"
+    },
     "drink_unknown": {
       "message": "Non c'è un drink chiamato {name}"
     },

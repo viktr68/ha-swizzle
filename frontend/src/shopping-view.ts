@@ -1,15 +1,15 @@
-// The Shopping tab (SPEC §7): what is out, and what would open up the most, for all bars together.
+// The Shopping tab (SPEC §7): what was ticked off on the to-do list, what is out, and what would open up the most, for all bars together.
 
 import { LitElement, css, html, nothing } from "lit";
-import { api, type Item } from "./api";
 import type { App } from "./app";
+import "./bought";
 import "./buy-next";
 import { define } from "./define";
 import { t } from "./i18n/index.ts";
 import { itemPic, picStyles } from "./ingredient-pic";
-import { itemName, stock } from "./model";
+import { itemName } from "./model";
 import { follow, toPath } from "./nav";
-import { addToList, hasList } from "./shopping-list";
+import { addToList, hasList, markBought } from "./shopping-list";
 import { shared } from "./styles";
 
 class ShoppingView extends LitElement {
@@ -25,6 +25,7 @@ class ShoppingView extends LitElement {
     const bar = (id: string | null) => data.bars.find((one) => one.id === id)?.name;
     const several = ready.used.length > 1;
     return html`
+      <swizzle-bought .app=${this.app}></swizzle-bought>
       <h2>${t("shopping.out")}</h2>
       ${out.length
         ? html`<div class="card list">
@@ -47,7 +48,7 @@ class ShoppingView extends LitElement {
                 ${hasList(this.app)
                   ? html`<button class="icon" title=${t("shopping.add")} aria-label=${`${t("shopping.add")}: ${itemName(one, catalog)}`} @click=${() => addToList(this.app, { item_ids: [one.id] })}><ha-icon icon="mdi:cart-plus"></ha-icon></button>`
                   : nothing}
-                ${this.app.canEdit ? html`<button aria-label=${`${t("shopping.bought")}: ${itemName(one, catalog)}`} @click=${() => this.bought(one)}>${t("shopping.bought")}</button>` : nothing}
+                ${this.app.canEdit ? html`<button aria-label=${`${t("shopping.bought")}: ${itemName(one, catalog)}`} @click=${() => markBought(this.app, one)}>${t("shopping.bought")}</button>` : nothing}
               </div>`;
             })}
           </div>`
@@ -56,13 +57,6 @@ class ShoppingView extends LitElement {
       <p class="muted hint">${t("shopping.nextHint")}</p>
       <swizzle-buy-next .app=${this.app}></swizzle-buy-next>
     `;
-  }
-
-  /** Buying something is recorded by having it again (SPEC §8a). */
-  private async bought(item: Item) {
-    const { hass, catalog, run, say } = this.app;
-    if (!(await run(api.setStatus(hass, item.id, "have")))) return;
-    say(t("shopping.boughtOne", { name: itemName(item, catalog) }), () => run(api.saveItem(hass, item.id, stock(item))));
   }
 
   static styles = [

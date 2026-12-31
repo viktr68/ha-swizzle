@@ -18,6 +18,12 @@ export default {
   listed: "{name}: nella lista della spesa",
   listedMany: "Nella lista della spesa: {names}",
   listedAlready: "{name}: già nella lista della spesa",
+  ticked: "Spuntato nella tua lista",
+  tickedBack: "Segnato come comprato",
+  tickedNew: "Comprato, ma non è ancora in nessun bar",
+  tickedAdd: "Aggiungi",
+  tickedWhich: "Dove va?",
+  tickedDismiss: "Non chiedere",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */

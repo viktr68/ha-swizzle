@@ -37,7 +37,7 @@ export default {
   glass_beer: "Bier en cider",
   glass_soft: "Frisdrank, sap en water",
   shopping: "Boodschappenlijst",
-  shoppingHint: "Swizzle heeft geen eigen lijst. Kies een takenlijst in Home Assistant, dan kun je daar op zetten wat op is.",
+  shoppingHint: "Swizzle heeft geen eigen lijst. Kies een takenlijst in Home Assistant, dan kun je daar op zetten wat op is. Vink het daar af en Swizzle noteert het als gekocht.",
   list: "Takenlijst",
   listNone: "Home Assistant heeft geen takenlijst waar iets op gezet kan worden. Met de integratie Local to-do krijg je er een.",
   listGone: "Deze lijst bestaat niet meer in Home Assistant. Kies een andere.",

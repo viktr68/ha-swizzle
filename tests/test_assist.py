@@ -242,6 +242,9 @@ async def test_out_of_puts_it_on_the_list(hass, ask, add, store) -> None:
         "There was no mint in the bar to mark as out. It is on the shopping list now.", DONE,
     )
     assert entity.texts == ["Limes", "Mint"]
+    # Swizzle knows what each is for, once it is ticked off (SPEC §8a).
+    lime = next(one["id"] for one in store.data["items"].values() if one["ingredient_id"] == "lime")
+    assert [(one["item_ids"], one["ingredient_id"]) for one in store.data["list_entries"].values()] == [([lime], None), ([], "mint")]
     entity.fails = True
     add("campari")
     said, kind = await ask("OutOf", thing="Campari")
