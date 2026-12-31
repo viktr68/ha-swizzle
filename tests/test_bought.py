@@ -408,8 +408,8 @@ async def test_an_ingredient_without_an_item_is_offered(store, groceries, add, h
 
 
 async def test_more_of_what_is_there_is_offered_too(store, groceries, add, heard) -> None:
-    """A menu can need more than there is."""
-    _item(store, "london_dry_gin", size_ml=700, remaining_ml=100)
+    """A menu can need more than there is. Without a measured bottle nothing says what the new one stands beside."""
+    _item(store, "london_dry_gin")
     await add(ingredients=("london_dry_gin",))
     await heard("London dry gin", status=TICKED)
     assert _shown(store) == [{"ingredient_id": "london_dry_gin"}]
@@ -523,3 +523,23 @@ async def test_more_of_a_bottle_there_is_some_of_is_a_spare(store, groceries, ad
     # How many limes came home isn't known.
     await heard("Limes", status=TICKED)
     assert store.data["items"][lime]["count"] == 2 and _shown(store) == []
+
+
+async def test_an_ingredient_asked_for_beside_its_one_open_bottle(store, groceries, heard) -> None:
+    """As the list for an evening asks for it: by what it is, not by which bottle."""
+    gin = _item(store, "gin", size_ml=700, remaining_ml=100)
+    await shopping.async_add_things(store, [], ["gin"], Context(), amounts={"gin": "1 × 700 ml"})
+    await heard("Gin (1 × 700 ml)", status=TICKED)
+    assert (store.data["items"][gin]["remaining_ml"], store.data["items"][gin]["spares"]) == (100, 1)
+    assert _shown(store) == [{"item_id": gin}]
+
+
+async def test_with_two_open_bottles_or_a_brand_it_is_offered(store, groceries, add, heard) -> None:
+    for _ in range(2):
+        _item(store, "gin", size_ml=700, remaining_ml=100)
+    _item(store, "campari", label="Campari", size_ml=700, remaining_ml=100)
+    await add(ingredients=("gin", "campari"))
+    await heard("Gin", status=TICKED)
+    await heard("Campari", status=TICKED)
+    assert sorted(one["ingredient_id"] for one in _shown(store)) == ["campari", "gin"]
+    assert not any(one["spares"] for one in store.data["items"].values())

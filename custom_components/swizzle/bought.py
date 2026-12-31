@@ -60,6 +60,9 @@ def what_for(data: Data, item_ids: Collection[str], ingredient_id: str | None) -
         # Without a label it is written on the list just as the ingredient is.
         same = [one for one in data["items"].values() if one["ingredient_id"] == ingredient_id and not one["label"]]
         items = [one for one in same if one["status"] != "have"]
+        # More of the one bottle there is some of: the new one stands beside it.
+        if not items and len(open_ones := [one for one in same if one["remaining_ml"]]) == 1:
+            items = open_ones
     needed = [one for one in items if one["status"] != "have"] or items
     if needed:
         had = [one["id"] for one in needed if one["status"] == "have"]  # and more of it is wanted (SPEC §7e)
