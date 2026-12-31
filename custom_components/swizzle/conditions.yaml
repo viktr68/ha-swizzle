@@ -1,0 +1,24 @@
+evening_is_on:
+  fields:
+    bar: &bar
+      example: Patio
+      selector:
+        text:
+
+can_be_made:
+  fields:
+    drink:
+      required: true
+      example: Negroni
+      selector:
+        text:
+    bar: *bar
+
+in_stock:
+  fields:
+    item:
+      required: true
+      example: Campari
+      selector:
+        text:
+    bar: *bar

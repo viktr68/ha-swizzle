@@ -26,10 +26,10 @@ async def test_data_is_one_empty_bar_at_first(
     assert [bar["name"] for bar in result.pop("bars")] == ["Bar"]
     settings = result.pop("settings")
     assert (set(settings), settings["units"]) == (
-        {"locations", "units", "weights", "scale", "shopping_list", "shopping_low", "glass_ml"}, "ml",
+        {"locations", "units", "weights", "scale", "shopping_list", "shopping_low", "order_phones", "glass_ml"}, "ml",
     )
     # The shopping list is off until somebody picks one (SPEC §8a).
-    assert (settings["shopping_list"], settings["shopping_low"]) == (None, False)
+    assert (settings["shopping_list"], settings["shopping_low"], settings["order_phones"]) == (None, False, [])
     matches = result.pop("matches")
     assert len(matches["bars"]) == 1 and set(matches["drinks"]) == set(catalog.DRINKS)
     assert result == {

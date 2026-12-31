@@ -5,6 +5,7 @@ import { api, GLASSES, MEASURES, WEIGHTS, type Bar, type Place } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import "./access-card";
+import "./phones-card";
 import "./delete-button";
 import "./files-card";
 import { guestHostApi, type GuestStatus } from "./guest/host-api.ts";
@@ -99,6 +100,7 @@ class SettingsView extends LitElement {
         <a class="button" href=${labels} @click=${(ev: MouseEvent) => follow(ev, labels)}><ha-icon icon="mdi:qrcode"></ha-icon>${t("labels.open")}</a>
       </section>
       ${canEdit ? html`<swizzle-guest-card .app=${this.app} .status=${this._guest}></swizzle-guest-card>` : nothing}
+      ${canEdit ? html`<swizzle-phones-card .app=${this.app}></swizzle-phones-card>` : nothing}
       ${data.access.admin ? html`<swizzle-access-card .app=${this.app}></swizzle-access-card>` : nothing}
       ${canEdit ? html`<swizzle-files-card .app=${this.app}></swizzle-files-card>` : nothing}
     `;

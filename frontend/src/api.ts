@@ -208,6 +208,13 @@ export const WEIGHTS = ["g", "oz"] as const;
 /** What the household weighs in. An ounce here is a weight, not the ounce of a recipe (SPEC §9). */
 export type Weight = (typeof WEIGHTS)[number];
 export const GLASSES = ["wine", "fortified", "spirit", "beer", "soft"] as const;
+/** A phone with the Home Assistant app, of somebody who can edit. */
+export interface OrderPhone {
+  id: string;
+  name: string;
+  /** Whether Home Assistant can send it a notification. */
+  reachable: boolean;
+}
 export interface Settings {
   locations: Place[];
   units: Measure;
@@ -216,6 +223,8 @@ export interface Settings {
   scale: string | null;
   /** A to-do list in Home Assistant, by entity id (SPEC §8a). */
   shopping_list: string | null;
+  /** The phones that are told of each order, by the id Home Assistant has for the app on them (SPEC §8d). */
+  order_phones: string[];
   /** Whether what runs low is offered for it too. */
   shopping_low: boolean;
   /** How much is in a glass of something served as it is, in ml. */
@@ -841,6 +850,7 @@ export const api = {
   dismissBought: ws<null, [string]>("shopping/dismiss", (entry_id) => ({ entry_id })),
   saveSettings: ws<null, [Partial<Omit<Settings, "locations" | "glass_ml">> & { guest_remote?: boolean; glass_ml?: Partial<Settings["glass_ml"]> }]>("settings/save", (values) => values),
   savePlaces: ws<Place[], [Partial<Place>[]]>("locations/save", (locations) => ({ locations })),
+  phones: ws<OrderPhone[], []>("phones", () => ({})),
   users: ws<{ people: (Person & { admin: boolean })[]; read_only_users: string[] }, []>("access/users", () => ({})),
   saveReadOnly: ws<string[], [string[]]>("access/save", (read_only_users) => ({ read_only_users })),
   applyImport: ws<Imported, [string, boolean, Record<string, string>]>("import/apply", (token, theirs, people) => ({ token, theirs, people })),

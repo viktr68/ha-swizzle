@@ -11,7 +11,8 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import SwizzleConfigEntry, can_make, catalog, fresh, serving
-from .const import DOMAIN, NAME, SIGNAL_CHANGED, SIGNAL_TEMPERATURES
+from .bar_entity import BarEntity, async_for_each_bar
+from .const import DOMAIN, NAME, SIGNAL_CHANGED, SIGNAL_ORDERS, SIGNAL_TEMPERATURES
 from .matching import SHORT, on_hand
 from .naming import Names
 from .storage import SwizzleData
@@ -27,6 +28,7 @@ async def async_setup_entry(
     store = entry.runtime_data.store
     kinds = (ReadySensor, OneShortSensor, LowSensor, OutSensor, PastBestSensor, TooWarmSensor)
     async_add_entities(kind(store, entry) for kind in kinds)
+    async_for_each_bar(hass, entry, async_add_entities, OrdersWaitingSensor)
 
 
 class SwizzleSensor(SensorEntity):
@@ -219,3 +221,16 @@ class TooWarmSensor(ItemsSensor):
     def _told(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         places = {one["id"]: one["name"] for one in self._store.data["settings"]["locations"]}
         return [{**told, "place": places[item["location"]]} for told, item in zip(super()._told(items), items, strict=True)]
+
+
+class OrdersWaitingSensor(BarEntity, SensorEntity):
+    """How many orders wait at a bar (SPEC §8d). Only that: a read-only user can read this, and doesn't see the queue."""
+
+    _platform = "sensor"
+    _attr_translation_key = "orders_waiting"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _signals = (SIGNAL_CHANGED, SIGNAL_ORDERS)
+
+    @property
+    def native_value(self) -> int:
+        return sum(one.bar_id == self._bar_id for one in self._store.orders.waiting())

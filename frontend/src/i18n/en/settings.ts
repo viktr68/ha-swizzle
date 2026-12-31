@@ -42,4 +42,8 @@ export default {
   listGone: "This list no longer exists in Home Assistant. Pick another one.",
   listSilent: "This list isn't answering. Check it in Home Assistant.",
   listLow: "Offer it for what is running low too",
+  phones: "Tell of orders",
+  phonesHint: "The phones you tick get a notification when a guest asks for something, with buttons to settle it. It never says who asked. The notification goes through Apple or Google.",
+  phonesNone: "There is no phone here with the Home Assistant app that belongs to somebody who can edit.",
+  phoneSilent: "{name} can't be reached. Notifications may be off in the app, or another phone has the same name.",
 };

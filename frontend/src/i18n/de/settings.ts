@@ -43,6 +43,10 @@ export default {
   listGone: "Diese Liste gibt es in Home Assistant nicht mehr. Wähle eine andere.",
   listSilent: "Diese Liste antwortet nicht. Sieh in Home Assistant nach.",
   listLow: "Auch anbieten, wenn etwas knapp ist",
+  phones: "Bestellungen melden",
+  phonesHint: "Die angehakten Handys bekommen eine Benachrichtigung, wenn ein Gast etwas bestellt, mit Tasten zum Erledigen. Wer bestellt hat, steht nie darin. Die Benachrichtigung läuft über Apple oder Google.",
+  phonesNone: "Hier gibt es kein Handy mit der Home-Assistant-App, das jemandem gehört, der etwas ändern darf.",
+  phoneSilent: "{name} ist nicht erreichbar. Vielleicht sind Benachrichtigungen in der App ausgeschaltet, oder ein anderes Handy heißt genauso.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose German is intentionally the same as the English. */

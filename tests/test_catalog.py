@@ -109,6 +109,9 @@ def test_names(lang: str) -> None:
     assert list(names["ingredients"]) == list(catalog.INGREDIENTS)
     assert list(names) == list(catalog.NAMES["en"])
     assert names["first_bar"] and names["guest_title"] and names["tag_open"]
+    # What stands in a notification (SPEC §8d).
+    assert "{bar}" in names["order_text_bar"] and names["order_text"]
+    assert all(names[f"order_{one}"] for one in ("made", "served", "done", "decline"))
     assert len(names["locations"]) == 3 and all(names["locations"])
     twice = [n for n, c in Counter(n.casefold() for n in names["ingredients"].values()).items() if c > 1]
     assert twice == []

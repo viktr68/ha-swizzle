@@ -43,6 +43,30 @@ jobs:
       - run: pip install -r requirements_test.txt
       - run: pytest
 
+  versions:
+    # Home Assistant changes its triggers and conditions often, and the test package follows behind. So a real one,
+    # the lowest that hacs.json allows and the newest, lets automations react (tests/on_a_version/prepare.py).
+    name: Triggers on ${{ matrix.version }} Home Assistant
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [lowest, newest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install Home Assistant
+        run: |
+          if [ "${{ matrix.version }}" = lowest ]; then
+            pip install "homeassistant==$(jq -r .homeassistant hacs.json)"
+          else
+            pip install homeassistant
+          fi
+      - run: python tests/on_a_version/prepare.py "$RUNNER_TEMP/home"
+      - run: timeout 600 hass --config "$RUNNER_TEMP/home"
+
   panel:
     name: Panel build is current
     runs-on: ubuntu-latest

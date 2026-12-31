@@ -228,7 +228,10 @@
       "message": "Vitola non ha una pagina degli ospiti attiva in questo momento. Avvia prima quella"
     },
     "order_gone": {
-      "message": "Quell'ordine non è più in attesa. Forse qualcuno se n'è occupato, o l'ospite lo ha ritirato"
+      "message": "Quell'ordine non è più in attesa. Forse qualcuno se n'è occupato, l'ospite lo ha ritirato o la pagina degli ospiti è finita"
+    },
+    "phone_unknown": {
+      "message": "Swizzle non riesce a capire chi ha toccato il pulsante. Usa Stasera in Swizzle"
     },
     "blind_numbers": {
       "message": "Scegli da 2 a 4 versioni di un drink, o da 2 a 8 cose servite così come sono"
@@ -280,6 +283,20 @@
       "too_warm": {
         "name": "Troppo caldo da servire",
         "unit_of_measurement": "prodotti"
+      },
+      "orders_waiting": {
+        "name": "Ordini in attesa",
+        "unit_of_measurement": "ordini"
+      }
+    },
+    "binary_sensor": {
+      "guest_page": {
+        "name": "Pagina degli ospiti"
+      }
+    },
+    "switch": {
+      "evening": {
+        "name": "Serata"
       }
     }
   },
@@ -399,6 +416,116 @@
         "have": "Disponibile",
         "low": "In esaurimento",
         "out": "Finito"
+      }
+    }
+  },
+  "triggers": {
+    "order_received": {
+      "name": "Un ospite ha chiesto qualcosa",
+      "description": "Quando un ospite chiede un drink, o altro, sulla pagina degli ospiti. Non dice mai chi.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Solo a questo bar, per nome. Lascia vuoto per tutti i bar."
+        }
+      }
+    },
+    "drink_made": {
+      "name": "Drink preparato",
+      "description": "Quando un drink viene registrato.",
+      "fields": {
+        "drink": {
+          "name": "Drink",
+          "description": "Solo per questo drink, per nome. Lascia vuoto per tutti i drink."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Solo a questo bar, per nome. Lascia vuoto per tutti i bar."
+        }
+      }
+    },
+    "evening_started": {
+      "name": "Serata iniziata",
+      "description": "Quando inizia una serata a un bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Solo a questo bar, per nome. Lascia vuoto per tutti i bar."
+        }
+      }
+    },
+    "evening_ended": {
+      "name": "Serata finita",
+      "description": "Quando finisce una serata a un bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Solo a questo bar, per nome. Lascia vuoto per tutti i bar."
+        }
+      }
+    },
+    "ran_out": {
+      "name": "Qualcosa è finito",
+      "description": "Quando qualcosa è finito e non c'è scorta.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Solo a questo bar, per nome. Lascia vuoto per tutti i bar."
+        }
+      }
+    },
+    "close_to_best_before": {
+      "name": "Vicino all'ultimo giorno buono",
+      "description": "Quando qualcosa è vicino al suo ultimo giorno buono. Una volta per ogni acquisto o apertura.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Solo a questo bar, per nome. Lascia vuoto per tutti i bar."
+        }
+      }
+    },
+    "want_ready": {
+      "name": "Un drink che vuoi si può fare",
+      "description": "Quando si può fare un drink della lista Da provare."
+    }
+  },
+  "conditions": {
+    "evening_is_on": {
+      "name": "C'è una serata in corso",
+      "description": "Se c'è una serata in corso a un bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Solo a questo bar, per nome. Lascia vuoto per tutti i bar."
+        }
+      }
+    },
+    "can_be_made": {
+      "name": "Il drink si può fare",
+      "description": "Se un drink si può fare adesso, anche con una sostituzione.",
+      "fields": {
+        "drink": {
+          "name": "Drink",
+          "description": "Il nome del drink."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Solo a questo bar, per nome. Lascia vuoto per tutti i bar."
+        }
+      }
+    },
+    "in_stock": {
+      "name": "Qualcosa c'è",
+      "description": "Se c'è un ingrediente o una bottiglia.",
+      "fields": {
+        "item": {
+          "name": "Ingrediente o bottiglia",
+          "description": "Il nome di un ingrediente o di una bottiglia."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Solo a questo bar, per nome. Lascia vuoto per tutti i bar."
+        }
       }
     }
   }

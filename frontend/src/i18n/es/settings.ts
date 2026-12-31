@@ -43,6 +43,10 @@ export default {
   listGone: "Esta lista ya no existe en Home Assistant. Elige otra.",
   listSilent: "Esta lista no responde. Revísala en Home Assistant.",
   listLow: "Proponer también lo que está por agotarse",
+  phones: "Avisar de los pedidos",
+  phonesHint: "Los móviles que marques reciben una notificación cuando un invitado pide algo, con botones para resolverlo. Nunca dice quién lo pidió. La notificación pasa por Apple o Google.",
+  phonesNone: "Aquí no hay ningún móvil con la aplicación de Home Assistant de alguien que pueda editar.",
+  phoneSilent: "No se puede avisar a {name}. Puede que las notificaciones estén desactivadas en la aplicación o que otro móvil tenga el mismo nombre.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Spanish is intentionally the same as the English. */

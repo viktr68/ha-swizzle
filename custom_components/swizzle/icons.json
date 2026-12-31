@@ -18,6 +18,22 @@
       },
       "too_warm": {
         "default": "mdi:thermometer-high"
+      },
+      "orders_waiting": {
+        "default": "mdi:room-service-outline"
+      }
+    },
+    "binary_sensor": {
+      "guest_page": {
+        "default": "mdi:qrcode-remove",
+        "state": {
+          "on": "mdi:qrcode"
+        }
+      }
+    },
+    "switch": {
+      "evening": {
+        "default": "mdi:party-popper"
       }
     }
   },
@@ -36,6 +52,40 @@
     },
     "add_to_shopping_list": {
       "service": "mdi:cart-plus"
+    }
+  },
+  "triggers": {
+    "order_received": {
+      "trigger": "mdi:room-service-outline"
+    },
+    "drink_made": {
+      "trigger": "mdi:glass-cocktail"
+    },
+    "evening_started": {
+      "trigger": "mdi:party-popper"
+    },
+    "evening_ended": {
+      "trigger": "mdi:weather-night"
+    },
+    "ran_out": {
+      "trigger": "mdi:cart-outline"
+    },
+    "close_to_best_before": {
+      "trigger": "mdi:timer-sand"
+    },
+    "want_ready": {
+      "trigger": "mdi:heart-outline"
+    }
+  },
+  "conditions": {
+    "evening_is_on": {
+      "condition": "mdi:party-popper"
+    },
+    "can_be_made": {
+      "condition": "mdi:glass-cocktail"
+    },
+    "in_stock": {
+      "condition": "mdi:bottle-wine-outline"
     }
   }
 }

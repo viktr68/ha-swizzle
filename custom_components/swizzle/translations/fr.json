@@ -228,7 +228,10 @@
       "message": "Vitola n'a pas de page des invités en cours. Lancez-la d'abord"
     },
     "order_gone": {
-      "message": "Cette commande n'est plus en attente. Quelqu'un s'en est peut-être occupé, ou l'invité l'a retirée"
+      "message": "Cette commande n'est plus en attente. Quelqu'un s'en est peut-être occupé, l'invité l'a retirée, ou la page des invités est terminée"
+    },
+    "phone_unknown": {
+      "message": "Swizzle ne peut pas savoir qui a touché le bouton. Utilisez plutôt Ce soir dans Swizzle"
     },
     "blind_numbers": {
       "message": "Choisissez 2 à 4 versions d'un cocktail, ou 2 à 8 choses servies telles quelles"
@@ -280,6 +283,20 @@
       "too_warm": {
         "name": "Trop chaud pour servir",
         "unit_of_measurement": "produits"
+      },
+      "orders_waiting": {
+        "name": "Commandes en attente",
+        "unit_of_measurement": "commandes"
+      }
+    },
+    "binary_sensor": {
+      "guest_page": {
+        "name": "Page des invités"
+      }
+    },
+    "switch": {
+      "evening": {
+        "name": "Soirée"
       }
     }
   },
@@ -399,6 +416,116 @@
         "have": "En stock",
         "low": "Stock bas",
         "out": "En rupture"
+      }
+    }
+  },
+  "triggers": {
+    "order_received": {
+      "name": "Un invité a demandé quelque chose",
+      "description": "Quand un invité demande un cocktail, ou autre chose, sur la page des invités. Ne dit jamais qui.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Seulement à ce bar, par son nom. Laissez vide pour tous les bars."
+        }
+      }
+    },
+    "drink_made": {
+      "name": "Cocktail préparé",
+      "description": "Quand un cocktail est noté.",
+      "fields": {
+        "drink": {
+          "name": "Cocktail",
+          "description": "Seulement pour ce cocktail, par son nom. Laissez vide pour tous les cocktails."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Seulement à ce bar, par son nom. Laissez vide pour tous les bars."
+        }
+      }
+    },
+    "evening_started": {
+      "name": "Une soirée a commencé",
+      "description": "Quand une soirée commence à un bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Seulement à ce bar, par son nom. Laissez vide pour tous les bars."
+        }
+      }
+    },
+    "evening_ended": {
+      "name": "Une soirée est terminée",
+      "description": "Quand une soirée se termine à un bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Seulement à ce bar, par son nom. Laissez vide pour tous les bars."
+        }
+      }
+    },
+    "ran_out": {
+      "name": "Il n'y a plus de quelque chose",
+      "description": "Quand il n'y a plus de quelque chose, et pas de réserve.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Seulement à ce bar, par son nom. Laissez vide pour tous les bars."
+        }
+      }
+    },
+    "close_to_best_before": {
+      "name": "Bientôt plus aussi bon",
+      "description": "Quand quelque chose approche de son dernier bon jour. Une fois par achat ou ouverture.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Seulement à ce bar, par son nom. Laissez vide pour tous les bars."
+        }
+      }
+    },
+    "want_ready": {
+      "name": "Un cocktail souhaité est faisable",
+      "description": "Quand un cocktail de la liste À essayer devient faisable."
+    }
+  },
+  "conditions": {
+    "evening_is_on": {
+      "name": "Une soirée est en cours",
+      "description": "Si une soirée est en cours à un bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Seulement à ce bar, par son nom. Laissez vide pour tous les bars."
+        }
+      }
+    },
+    "can_be_made": {
+      "name": "Le cocktail est faisable",
+      "description": "Si un cocktail est faisable maintenant, même avec un remplacement.",
+      "fields": {
+        "drink": {
+          "name": "Cocktail",
+          "description": "Le nom du cocktail."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Seulement à ce bar, par son nom. Laissez vide pour tous les bars."
+        }
+      }
+    },
+    "in_stock": {
+      "name": "Quelque chose est là",
+      "description": "Si un ingrédient ou une bouteille est là.",
+      "fields": {
+        "item": {
+          "name": "Ingrédient ou bouteille",
+          "description": "Le nom d'un ingrédient ou d'une bouteille."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Seulement à ce bar, par son nom. Laissez vide pour tous les bars."
+        }
       }
     }
   }

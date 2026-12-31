@@ -26,9 +26,12 @@ from aiohttp import web
 from homeassistant.auth.models import User
 from homeassistant.components.http import KEY_HASS, KEY_HASS_USER, HomeAssistantView
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
+from homeassistant.util import dt as dt_util
 
-from . import access, bars, catalog, filed, photos, recipes, records
+from . import access, bars, catalog, evenings, filed, phones, photos, recipes, records
+from .const import SIGNAL_REPLACED
 from .messages import SwizzleError
 from .naming import Names
 from .outgoing import JSON_NAME, PHOTO_NAME, refuse, store_of
@@ -178,7 +181,8 @@ def merge(
     new, given = deepcopy(data), deepcopy(given)
     if empty := is_empty(data):
         new["bars"] = {}
-        new["settings"] = {key: value for key, value in data["settings"].items() if key == access.SETTING}
+        # Who may only look, and the phones, are of this home and not in the file.
+        new["settings"] = {key: value for key, value in data["settings"].items() if key in (access.SETTING, phones.SETTING)}
     # The guest pages that are on showed the home as it was, and an admin has to let guests in from outside
     # again (SPEC §7b).
     new["guest_pages"] = {}
@@ -599,6 +603,9 @@ def _write(store: SwizzleData, new: Data, unpacked: dict[str, Record], user_id: 
         new["photos"][photo_id] = {**records.new({**photo, "placed": True}, user_id), "id": photo_id}
     for name in empty_data():
         store.data[name] = new[name]
+    # An evening that was on there, and was never ended, isn't one that ends now.
+    evenings.close(store.data, dt_util.utcnow())
+    async_dispatcher_send(store.hass, SIGNAL_REPLACED)
     store.async_changed()
 
 

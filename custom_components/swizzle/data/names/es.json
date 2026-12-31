@@ -2,6 +2,12 @@
   "first_bar": "Bar",
   "guest_title": "Las bebidas de esta noche",
   "tag_open": "Toca para abrirlo en Swizzle",
+  "order_text": "Un invitado quiere esto",
+  "order_text_bar": "Un invitado quiere esto en {bar}",
+  "order_made": "Preparado",
+  "order_served": "Servido",
+  "order_done": "Hecho",
+  "order_decline": "Este no",
   "locations": [
     "Estante",
     "Refrigerador",

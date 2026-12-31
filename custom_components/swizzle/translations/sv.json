@@ -228,7 +228,10 @@
       "message": "Vitola har ingen gästsida igång just nu. Starta den först"
     },
     "order_gone": {
-      "message": "Den beställningen väntar inte längre. Någon kan ha tagit hand om den, eller så har gästen tagit tillbaka den"
+      "message": "Den beställningen väntar inte längre. Någon kan ha tagit hand om den, gästen kan ha tagit tillbaka den, eller så är gästsidan avslutad"
+    },
+    "phone_unknown": {
+      "message": "Swizzle kan inte se vem som tryckte på knappen. Använd Ikväll i Swizzle i stället"
     },
     "blind_numbers": {
       "message": "Välj 2 till 4 versioner av en drink, eller 2 till 8 saker som serveras som de är"
@@ -280,6 +283,20 @@
       "too_warm": {
         "name": "För varmt för att servera",
         "unit_of_measurement": "saker"
+      },
+      "orders_waiting": {
+        "name": "Beställningar som väntar",
+        "unit_of_measurement": "beställningar"
+      }
+    },
+    "binary_sensor": {
+      "guest_page": {
+        "name": "Gästsida"
+      }
+    },
+    "switch": {
+      "evening": {
+        "name": "Kväll"
       }
     }
   },
@@ -399,6 +416,116 @@
         "have": "Finns",
         "low": "Börjar ta slut",
         "out": "Slut"
+      }
+    }
+  },
+  "triggers": {
+    "order_received": {
+      "name": "En gäst bad om något",
+      "description": "När en gäst ber om en drink, eller något annat, på gästsidan. Den säger aldrig vem.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Bara vid den här baren, med namn. Lämna tomt för alla barer."
+        }
+      }
+    },
+    "drink_made": {
+      "name": "En drink gjordes",
+      "description": "När en drink loggas.",
+      "fields": {
+        "drink": {
+          "name": "Drink",
+          "description": "Bara för den här drinken, med namn. Lämna tomt för alla drinkar."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Bara vid den här baren, med namn. Lämna tomt för alla barer."
+        }
+      }
+    },
+    "evening_started": {
+      "name": "En kväll började",
+      "description": "När en kväll börjar vid en bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Bara vid den här baren, med namn. Lämna tomt för alla barer."
+        }
+      }
+    },
+    "evening_ended": {
+      "name": "En kväll slutade",
+      "description": "När en kväll slutar vid en bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Bara vid den här baren, med namn. Lämna tomt för alla barer."
+        }
+      }
+    },
+    "ran_out": {
+      "name": "Något tog slut",
+      "description": "När något är slut och det inte finns någon i reserv.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Bara vid den här baren, med namn. Lämna tomt för alla barer."
+        }
+      }
+    },
+    "close_to_best_before": {
+      "name": "Nära sista bra dagen",
+      "description": "När något är nära sin sista bra dag. En gång för varje köp eller öppning.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Bara vid den här baren, med namn. Lämna tomt för alla barer."
+        }
+      }
+    },
+    "want_ready": {
+      "name": "En drink du vill göra går att göra",
+      "description": "När en drink på listan Vill göra går att göra."
+    }
+  },
+  "conditions": {
+    "evening_is_on": {
+      "name": "En kväll är på",
+      "description": "Om en kväll är på vid en bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Bara vid den här baren, med namn. Lämna tomt för alla barer."
+        }
+      }
+    },
+    "can_be_made": {
+      "name": "Drinken går att göra",
+      "description": "Om en drink går att göra nu, även med ett byte.",
+      "fields": {
+        "drink": {
+          "name": "Drink",
+          "description": "Drinkens namn."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Bara vid den här baren, med namn. Lämna tomt för alla barer."
+        }
+      }
+    },
+    "in_stock": {
+      "name": "Något finns hemma",
+      "description": "Om en ingrediens eller en flaska finns.",
+      "fields": {
+        "item": {
+          "name": "Ingrediens eller flaska",
+          "description": "Namnet på en ingrediens eller en flaska."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Bara vid den här baren, med namn. Lämna tomt för alla barer."
+        }
       }
     }
   }

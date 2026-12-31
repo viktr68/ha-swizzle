@@ -174,7 +174,9 @@ async def test_the_server_tells_nobody_else(
     admin = _sender(client)
     events = async_capture_events(hass, MATCH_ALL)
     before = await admin("data")
-    states = [one.as_dict() for one in hass.states.async_all()]
+    # That a page is live is told (SPEC §8d), and nothing of what is on it.
+    live = "binary_sensor.swizzle_bar_guest_page"
+    states = [one.as_dict() for one in hass.states.async_all() if one.entity_id != live]
     page = OnePage(hass)
     await page.start({"blind": True, "leave_out": ["beer"]})
     numbers = _versions(ids)[::2] if kind == "versions" else [{"item_id": ids["beer"]}, {"item_id": ids["other"]}]
@@ -218,7 +220,8 @@ async def test_the_server_tells_nobody_else(
         assert not [one for one in secrets if one.lower() in text.lower()], what
     # And nothing anywhere speaks of the test itself but in the forms above.
     assert test["id"] not in http[3]
-    assert [one.as_dict() for one in hass.states.async_all()] == states
+    assert [one.as_dict() for one in hass.states.async_all() if one.entity_id != live] == states
+    assert dict(hass.states.get(live).attributes) == {"friendly_name": "Bar Guest page"}
     assert all(test["id"] not in str(one.as_dict()) for one in events)
 
 

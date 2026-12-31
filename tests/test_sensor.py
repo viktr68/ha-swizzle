@@ -78,7 +78,8 @@ async def test_the_ids_are_the_same_in_every_language(hass: HomeAssistant, hass_
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     ids = {e.entity_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)}
-    assert ids == {f"sensor.swizzle_{key}" for key in KEYS}
+    of_the_bar = {"binary_sensor.swizzle_bar_guest_page", "sensor.swizzle_bar_orders_waiting", "switch.swizzle_bar_evening"}
+    assert ids == {f"sensor.swizzle_{key}" for key in KEYS} | of_the_bar
     assert _state(hass, "ready").name == "Swizzle Drinkar som går att göra"
 
 

@@ -228,7 +228,10 @@
       "message": "Vitola no tiene ninguna página de invitados activa ahora. Inicia esa primero"
     },
     "order_gone": {
-      "message": "Ese pedido ya no está en espera. Puede que alguien se haya encargado o que el invitado lo haya retirado"
+      "message": "Ese pedido ya no está en espera. Puede que alguien se haya encargado, que el invitado lo haya retirado o que la página de invitados haya terminado"
+    },
+    "phone_unknown": {
+      "message": "Swizzle no puede saber quién tocó el botón. Usa Esta noche en Swizzle"
     },
     "blind_numbers": {
       "message": "Elige de 2 a 4 versiones de un cóctel, o de 2 a 8 cosas que se sirven tal cual"
@@ -280,6 +283,20 @@
       "too_warm": {
         "name": "Demasiado caliente para servir",
         "unit_of_measurement": "cosas"
+      },
+      "orders_waiting": {
+        "name": "Pedidos en espera",
+        "unit_of_measurement": "pedidos"
+      }
+    },
+    "binary_sensor": {
+      "guest_page": {
+        "name": "Página de invitados"
+      }
+    },
+    "switch": {
+      "evening": {
+        "name": "Velada"
       }
     }
   },
@@ -399,6 +416,116 @@
         "have": "Disponible",
         "low": "Por agotarse",
         "out": "Agotado"
+      }
+    }
+  },
+  "triggers": {
+    "order_received": {
+      "name": "Un invitado pidió algo",
+      "description": "Cuando un invitado pide un cóctel, u otra cosa, en la página de invitados. Nunca dice quién.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Solo en este bar, por nombre. Déjalo vacío para cualquier bar."
+        }
+      }
+    },
+    "drink_made": {
+      "name": "Cóctel preparado",
+      "description": "Cuando se registra un cóctel.",
+      "fields": {
+        "drink": {
+          "name": "Cóctel",
+          "description": "Solo para este cóctel, por nombre. Déjalo vacío para cualquier cóctel."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Solo en este bar, por nombre. Déjalo vacío para cualquier bar."
+        }
+      }
+    },
+    "evening_started": {
+      "name": "Empezó una velada",
+      "description": "Cuando empieza una velada en un bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Solo en este bar, por nombre. Déjalo vacío para cualquier bar."
+        }
+      }
+    },
+    "evening_ended": {
+      "name": "Terminó una velada",
+      "description": "Cuando termina una velada en un bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Solo en este bar, por nombre. Déjalo vacío para cualquier bar."
+        }
+      }
+    },
+    "ran_out": {
+      "name": "Algo se agotó",
+      "description": "Cuando algo se agota y no queda otro de reserva.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Solo en este bar, por nombre. Déjalo vacío para cualquier bar."
+        }
+      }
+    },
+    "close_to_best_before": {
+      "name": "Cerca de su último buen día",
+      "description": "Cuando algo está cerca de su último buen día. Una vez por cada compra o apertura.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Solo en este bar, por nombre. Déjalo vacío para cualquier bar."
+        }
+      }
+    },
+    "want_ready": {
+      "name": "Ya puedes preparar un cóctel que querías",
+      "description": "Cuando se puede preparar un cóctel de la lista Quiero probar."
+    }
+  },
+  "conditions": {
+    "evening_is_on": {
+      "name": "Hay una velada",
+      "description": "Si hay una velada en un bar.",
+      "fields": {
+        "bar": {
+          "name": "Bar",
+          "description": "Solo en este bar, por nombre. Déjalo vacío para cualquier bar."
+        }
+      }
+    },
+    "can_be_made": {
+      "name": "Se puede preparar el cóctel",
+      "description": "Si un cóctel se puede preparar ahora, también con un cambio.",
+      "fields": {
+        "drink": {
+          "name": "Cóctel",
+          "description": "El nombre del cóctel."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Solo en este bar, por nombre. Déjalo vacío para cualquier bar."
+        }
+      }
+    },
+    "in_stock": {
+      "name": "Hay de algo",
+      "description": "Si hay un ingrediente o una botella.",
+      "fields": {
+        "item": {
+          "name": "Ingrediente o botella",
+          "description": "El nombre de un ingrediente o de una botella."
+        },
+        "bar": {
+          "name": "Bar",
+          "description": "Solo en este bar, por nombre. Déjalo vacío para cualquier bar."
+        }
       }
     }
   }

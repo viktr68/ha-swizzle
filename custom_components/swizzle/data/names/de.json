@@ -2,6 +2,12 @@
   "first_bar": "Bar",
   "guest_title": "Die Drinks des Abends",
   "tag_open": "Tippen, um es in Swizzle zu öffnen",
+  "order_text": "Ein Gast hätte das gern",
+  "order_text_bar": "Ein Gast hätte das gern an der Bar „{bar}“",
+  "order_made": "Gemixt",
+  "order_served": "Serviert",
+  "order_done": "Erledigt",
+  "order_decline": "Diesen nicht",
   "locations": [
     "Regal",
     "Kühlschrank",

@@ -2,6 +2,12 @@
   "first_bar": "Bar",
   "guest_title": "Kvällens drinkar",
   "tag_open": "Tryck för att öppna i Swizzle",
+  "order_text": "En gäst vill ha den här",
+  "order_text_bar": "En gäst vill ha den här vid {bar}",
+  "order_made": "Gjord",
+  "order_served": "Serverad",
+  "order_done": "Klart",
+  "order_decline": "Inte den här",
   "locations": [
     "Hylla",
     "Kylskåp",

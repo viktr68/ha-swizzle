@@ -11,7 +11,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
-from . import amounts, bars, bought, evenings, fresh, matching, photos, pours
+from . import amounts, bars, bought, evenings, fresh, happenings, matching, photos, pours
 from .const import (
     COLLECTIONS,
     SIGNAL_CHANGED,
@@ -179,6 +179,7 @@ class SwizzleData:
             "scale": None,
             "shopping_list": None,  # a to-do list in Home Assistant, by entity id (SPEC §8a)
             "shopping_low": False,  # whether what runs low is offered for it too, not only what is out
+            "order_phones": [],  # the phones that are told of each order (SPEC §8d)
             **chosen,
             "glass_ml": {**pours.GLASS_ML, **chosen.get("glass_ml", {})},
         }
@@ -227,12 +228,23 @@ class SwizzleData:
     @callback
     def async_new_day(self) -> None:
         """Nothing was changed, but what is past its best may be another answer now."""
-        now = dt_util.utcnow()
-        ended, forgot = evenings.close(self.data, now), bought.tidy(self.data, now)
-        if ended or forgot:
+        forgot = bought.tidy(self.data, dt_util.utcnow())
+        if self.async_close_evenings():
+            return
+        if forgot:
             self.async_changed()
         else:
             async_dispatcher_send(self.hass, SIGNAL_CHANGED)
+
+    @callback
+    def async_close_evenings(self) -> bool:
+        """End the evenings that nobody ended, and tell of it. True when there were any."""
+        if not (ended := evenings.close(self.data, dt_util.utcnow())):
+            return False
+        for evening in ended:
+            happenings.evening_ended(self, evening)
+        self.async_changed()
+        return True
 
     @callback
     def async_sweep_photos(self) -> bool:

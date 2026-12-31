@@ -1,0 +1,34 @@
+.bar: &bar
+  bar:
+    example: Patio
+    selector:
+      text:
+
+order_received:
+  fields: *bar
+
+drink_made:
+  fields:
+    drink:
+      example: Negroni
+      selector:
+        text:
+    bar:
+      example: Patio
+      selector:
+        text:
+
+evening_started:
+  fields: *bar
+
+evening_ended:
+  fields: *bar
+
+ran_out:
+  fields: *bar
+
+close_to_best_before:
+  fields: *bar
+
+# Not left empty: the editor would not show it.
+want_ready: {}
