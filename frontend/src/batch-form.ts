@@ -4,7 +4,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { live } from "lit/directives/live.js";
 import { api, type ServedHow } from "./api";
 import type { App } from "./app";
-import { bottleFor, canBatch, drinksIn, goesIn, mlText, MOST_DRINKS, MOST_WATER, ofOne, percentText, sameDay, SERVED, sizeUnit, SIZES, strengthIn, tooLittle, usualServed, usualWater, where } from "./batch.ts";
+import { bottleFor, canBatch, drinksIn, goesIn, mlText, MOST_DRINKS, MOST_WATER, ofOne, percentText, sameDay, SERVED, SIZES, strengthIn, tooLittle, usualServed, usualWater, where } from "./batch.ts";
 import { batchPath } from "./batch-parts";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
@@ -12,10 +12,10 @@ import { t } from "./i18n/index.ts";
 import { picStyles } from "./ingredient-pic";
 import { leavePage, replacePage } from "./nav";
 import { lineRows } from "./recipe-parts";
-import { amountText, lineName, listOf, type Version } from "./recipes";
+import { lineName, listOf, type Version } from "./recipes";
 import { recipeStyles, shared } from "./styles";
 import "./temperature";
-import { parseAmount } from "./units";
+import { parseAmount, toMl } from "./units";
 
 class BatchForm extends LitElement {
   static properties = {
@@ -58,8 +58,7 @@ class BatchForm extends LitElement {
     const water = this._water ?? usualWater(version, served);
     const pure = ofOne(version, put);
     const each = pure * (1 + water);
-    const unit = sizeUnit(data.settings.units);
-    const typed = this._own === undefined ? undefined : (parseAmount(this._own) ?? 0) * (unit === "cl" ? 10 : 1);
+    const typed = this._own === undefined ? undefined : toMl(parseAmount(this._own) ?? 0, data.settings.units);
     const size = typed ?? this._size;
     const asked = Math.floor(Number(this._drinks)) || 0;
     const drinks = this._by === "size" ? drinksIn(size, each) : asked >= 1 && asked <= MOST_DRINKS ? asked : 0;
@@ -74,7 +73,6 @@ class BatchForm extends LitElement {
     if (!version || !drink) return html`<div class="card"><p class="muted">${t("drinks.gone")}</p></div>`;
     if (!canBatch(version, catalog)) return html`<div class="card"><p class="muted">${t("batch.nothing")}</p></div>`;
     const units = data.settings.units;
-    const unit = sizeUnit(units);
     const sums = this.sums(version);
     const { put, served, water, pure, drinks, total, bottle, bar } = sums;
     const times = drinks / version.serves;
@@ -92,15 +90,15 @@ class BatchForm extends LitElement {
         </div>
         ${this._by === "size"
           ? html`<div class="choices sizes" role="group" aria-label=${t("batch.bySize")}>
-                ${SIZES.map((size) => html`<button aria-pressed=${this._own === undefined && this._size === size} @click=${() => ((this._size = size), (this._own = undefined))}>${amountText({ amount: unit === "cl" ? size / 10 : size, unit })}</button>`)}
+                ${SIZES.map((size) => html`<button aria-pressed=${this._own === undefined && this._size === size} @click=${() => ((this._size = size), (this._own = undefined))}>${mlText(size, units)}</button>`)}
                 <button aria-pressed=${this._own !== undefined} @click=${() => (this._own ??= "")}>${t("batch.otherSize")}</button>
               </div>
               ${this._own !== undefined
-                ? html`<label class="small">${t("amount.size", { unit })}<input inputmode="decimal" autocomplete="off" .value=${live(this._own)} @input=${(ev: Event) => (this._own = (ev.target as HTMLInputElement).value)} /></label>`
+                ? html`<label class="small">${t("amount.size", { unit: units })}<input inputmode="decimal" autocomplete="off" .value=${live(this._own)} @input=${(ev: Event) => (this._own = (ev.target as HTMLInputElement).value)} /></label>`
                 : nothing}`
           : html`<label class="small">${t("log.howManyDrinks")}<input type="number" min="1" max=${MOST_DRINKS} step="1" .value=${live(this._drinks)} @input=${(ev: Event) => (this._drinks = (ev.target as HTMLInputElement).value)} /></label>`}
         <p class="total" role="status">${drinks
-          ? html`<strong>${t("log.drinks", { count: drinks })}</strong> · ${water ? t("batch.total", { amount: mlText(total, units) }) : mlText(total, units)}${this._by === "drinks" ? ` · ${bottle ? t("batch.bottle", { size: amountText({ amount: unit === "cl" ? bottle / 10 : bottle, unit }) }) : t("batch.bottles")}` : ""}`
+          ? html`<strong>${t("log.drinks", { count: drinks })}</strong> · ${water ? t("batch.total", { amount: mlText(total, units) }) : mlText(total, units)}${this._by === "drinks" ? ` · ${bottle ? t("batch.bottle", { size: mlText(bottle, units) }) : t("batch.bottles")}` : ""}`
           : t(this._by === "size" ? "batch.tooSmall" : "batch.fromTo", { most: MOST_DRINKS })}</p>
       </div>
 

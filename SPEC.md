@@ -794,7 +794,7 @@ A mixture of water and alcohol begins to freeze at about −9 °C at 20 %, −15
 
 **Settled while building**
 
-- **Whole drinks.** A batch is a whole number of drinks. A bottle size gives as many as fit in 95 % of it, up to 200; a number of drinks says which bottle it fits.
+- **Whole drinks.** A batch is a whole number of drinks. A bottle size gives as many as fit in 95 % of it, up to 200; a number of drinks says which bottle it fits. The bottle to fill is in the household's unit, ounces too, as everything else on the page is (changed 2026-12-31).
 - **When there is a button.** At least two different ingredients, plain water not counted, must go in the bottle. A gin and tonic has none.
 - **What goes in.** Plain water in the recipe goes in the bottle. Juice, still mixers such as coffee, and sugar measured by volume can be put in by hand, and then it is for the same day. Sugar cubes, hot water, floats and dropped shots always wait. Optional lines wait; a spirit, liqueur, wine, bitters or syrup among them can be put in by hand.
 - **How it is served, to begin with:** as usual when something waits that is shaken or stirred with it; else straight when the drink is served without ice, and over ice when it isn't.

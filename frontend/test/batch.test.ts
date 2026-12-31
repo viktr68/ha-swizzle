@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Batch, Item, Line } from "../src/api.ts";
-import { bottleFor, canBatch, drinksIn, freezerText, goesIn, inFreezer, ofOne, SERVED, strengthIn, toAdd, tooLittle, usualServed, usualWater, where } from "../src/batch.ts";
+import { bottleFor, canBatch, drinksIn, freezerText, goesIn, inFreezer, mlText, ofOne, SERVED, SIZES, strengthIn, toAdd, tooLittle, usualServed, usualWater, where } from "../src/batch.ts";
 import { Catalog } from "../src/model.ts";
 import { Cookbook } from "../src/recipes.ts";
 import { builtin, dataWith } from "./fixtures.ts";
@@ -66,6 +66,11 @@ test("a number of drinks says which bottle", () => {
   assert.equal(bottleFor(950), 1000);
   assert.equal(bottleFor(951), undefined);
   assert.equal(drinksIn(50, 99), 0);
+});
+
+test("the bottle to fill is in the household's unit", () => {
+  assert.deepEqual(SIZES.map((size) => mlText(size, "oz")), ["16.7 oz", "23.3 oz", "25 oz", "33.3 oz"]);
+  assert.deepEqual(SIZES.map((size) => mlText(size, "cl")), ["50 cl", "70 cl", "75 cl", "100 cl"]);
 });
 
 test("nothing is said about the freezer when nobody knows how strong it is", () => {

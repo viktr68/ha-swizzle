@@ -108,7 +108,7 @@ export function inFreezer(abv: number, at = FREEZER): "liquid" | "icy" | "fridge
 
 /** ml as the household measures: "94 ml", "3.2 oz". */
 export const mlText = (ml: number, to: Measure): string => amountText({ amount: fromMl(ml, to), unit: to });
-/** A bottle is sold in ml or cl, also where drinks are measured in ounces. */
+/** A bottle to buy is sold in ml or cl, also where drinks are measured in ounces. */
 export const sizeUnit = (to: Measure): "ml" | "cl" => (to === "cl" ? "cl" : "ml");
 
 export const percentText = (part: number): string => part.toLocaleString(language(), { style: "percent", maximumFractionDigits: 1 });
