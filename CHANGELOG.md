@@ -11,7 +11,7 @@ The first public release. Not published yet.
 - Some 290 built-in ingredients, found by name or by a well-known name on the bottle, and your own next to them.
 - Ingredients: a page with all of them, linked from the Bar. Each has a page of its own, with what counts as it, whether it is at home and at which bar, and which drinks it can go in. Add your own there without putting it in a bar, change it, and give it photos.
 - Pictures of the ingredients, at each line of a recipe and wherever they are listed. One of your own that is not a kind of anything built in shows an icon until you add a photo.
-- Pictures of the built-in drinks, large on a drink's page, in the lists, on the cards, on the guest page and on recipe cards. The best-known 23 are there and the rest follow; a drink without one shows its glass. Your own photo always goes first, and a drink you added has only your photos.
+- Pictures of the built-in drinks, large on a drink's page, in the lists, on the cards, on the guest page and on recipe cards. The best-known 46 are there and the rest follow; a drink without one shows its glass. Your own photo always goes first, and a drink you added has only your photos.
 - Drinks: 150 built-in recipes, 16 of them without alcohol, to search and follow, and your own next to them. A drink can have several versions, one of them the house version; a search finds each of them by name. Search for a brand or one of your bottles, such as Grand Marnier, to see what it can go in. Hide the built-in drinks you don't want.
 - Change a recipe and save it as a new version: the original stays, and the drink's page shows what differs. Two versions can be compared side by side.
 - Make: a recipe in large type, for 1 to 8 times the recipe, in ml, cl or oz.
