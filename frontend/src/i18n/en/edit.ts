@@ -9,6 +9,8 @@ export default {
   aliases: "Other names, with commas between",
   families: "Kind of drink",
   occasions: "When it is served",
+  origins: "Where it is from",
+  addOrigin: "Add a country",
   riffOf: "A riff on",
   versionName: "Name of this version",
   versionHint: "e.g. Less sweet",

@@ -291,6 +291,7 @@ def test_menus_and_evenings_go_along(full) -> None:
     menus.set_off_menu(full, "daiquiri", True)
     recipes.set_occasions(full, "negroni", ["winter"])
     recipes.set_occasions(full, "bellini", [])
+    recipes.set_origins(full, "mimosa", ["FR"])
     doc = _backup(full)
     new, report, _ = _merge(_fresh(), doc)
     assert [new[name] for name in ("menus", "evenings", "pours", "drink_overrides")] == [

@@ -8,6 +8,7 @@ import re
 import pytest
 
 from custom_components.swizzle import catalog, recipes
+from custom_components.swizzle.fields import COUNTRIES
 
 
 def test_the_tree() -> None:
@@ -138,12 +139,14 @@ def test_glasses() -> None:
 
 def test_the_recipes() -> None:
     lists = catalog.LISTS
-    assert len(catalog.DRINKS) == 200
+    assert len(catalog.DRINKS) == 215
     for drink in catalog.DRINKS.values():
         assert set(drink) == {"id", *catalog.DRINK_DEFAULTS}, drink["id"]
         assert drink["families"] and set(drink["families"]) <= set(lists["families"])
         assert set(drink["occasions"]) <= set(lists["occasions"])
         assert len(drink["occasions"]) == len(set(drink["occasions"]))
+        assert drink["origins"] == sorted(set(drink["origins"])) and len(drink["origins"]) <= 5
+        assert set(drink["origins"]) <= COUNTRIES, drink["id"]
         assert len(drink["aliases"]) == len({alias.casefold() for alias in drink["aliases"]})
         assert drink["riff_of"] is None or drink["riff_of"] in catalog.DRINKS
         assert any(v["drink_id"] == drink["id"] for v in catalog.VERSIONS.values())
@@ -182,7 +185,7 @@ def test_shots_and_welcome_drinks() -> None:
     """Shots, and an occasion that is not a family (SPEC §4, §11)."""
     drinks = catalog.DRINKS
     shots = {d["id"] for d in drinks.values() if "shot" in d["families"]}
-    assert len(shots) == 18 and {"b_52", "jagerbomb", "hot_shot", "kopstootje", "slippery_nipple"} <= shots
+    assert len(shots) == 19 and {"b_52", "jagerbomb", "hot_shot", "kopstootje", "slippery_nipple"} <= shots
     welcome = {d["id"] for d in drinks.values() if "welcome" in d["occasions"]}
     assert len(welcome) == 36
     assert {"bellini", "mimosa", "rossini", "glogg", "virgin_bellini", "fruit_punch"} <= welcome
@@ -202,7 +205,7 @@ def test_every_occasion_has_its_drinks() -> None:
         assert drink["occasions"] == [one for one in known if one in drink["occasions"]], drink["id"]
     marked = {one: {d["id"] for d in drinks if one in d["occasions"]} for one in known}
     assert {one: len(ids) for one, ids in marked.items()} == {
-        "welcome": 36, "before_dinner": 31, "after_dinner": 15, "brunch": 12, "summer": 30, "winter": 8
+        "welcome": 36, "before_dinner": 31, "after_dinner": 15, "brunch": 12, "summer": 32, "winter": 8
     }  # fmt: skip
     for family in catalog.LISTS["families"]:
         assert {d["id"] for d in drinks if family in d["families"]} not in marked.values()
@@ -215,6 +218,18 @@ def test_every_occasion_has_its_drinks() -> None:
         ("winter", "glogg", "virgin_glogg"),
     ):
         assert {drink_id, virgin} <= marked[one]
+
+
+def test_where_drinks_are_from() -> None:
+    """Only what is well established (SPEC §4)."""
+    from_ = {d["id"]: d["origins"] for d in catalog.DRINKS.values()}
+    parts = catalog.LISTS["countries"]
+    assert sum(map(len, parts.values())) == len(COUNTRIES) and all(re.fullmatch(r"[A-Z]{2}", one) for one in COUNTRIES)
+    assert all(re.fullmatch(r"\d{3}", part) for part in parts)
+    assert (sum(map(bool, from_.values())), len({one for codes in from_.values() for one in codes})) == (152, 33)
+    assert (from_["negroni"], from_["pisco_sour"], from_["moscow_mule"], from_["mimosa"]) == (["IT"], ["CL", "PE"], ["US"], [])
+    for drink_id, virgin in (("mojito", "virgin_mojito"), ("glogg", "virgin_glogg"), ("bellini", "virgin_bellini")):
+        assert from_[drink_id] == from_[virgin] != []
 
 
 def test_a_bowl_or_a_pot_serves_more_than_one() -> None:

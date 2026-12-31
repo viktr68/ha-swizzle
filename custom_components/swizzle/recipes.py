@@ -156,8 +156,8 @@ def _no_favourite(data: Data, version_id: str) -> None:
 
 def _kept_apart(overrides: Record, record_id: str, values: Record) -> Record:
     """Keep what the user changed on something built in, and nothing when it is back as it was. Having no
-    occasions is a change too, on a drink that came with some."""
-    kept = {k: v for k, v in {**overrides.get(record_id, {}), **values}.items() if v or (k == "occasions" and v is not None)}
+    occasions or no origin is a change too, on a drink that came with some."""
+    kept = {k: v for k, v in {**overrides.get(record_id, {}), **values}.items() if v or (k in ("occasions", "origins") and v is not None)}
     if set(kept) <= {"id"}:
         overrides.pop(record_id, None)
     else:
@@ -181,6 +181,12 @@ def set_occasions(data: Data, drink_id: str, occasions: list[str]) -> Record:
     said = [one for one in catalog.LISTS["occasions"] if one in occasions]
     same = said == records.get(catalog.DRINKS, drink_id)["occasions"]
     return set_override(data, drink_id, {"occasions": None if same else said})
+
+
+def set_origins(data: Data, drink_id: str, origins: list[str]) -> Record:
+    """Which countries the household says a built-in drink is from, whatever the order."""
+    same = set(origins) == set(records.get(catalog.DRINKS, drink_id)["origins"])
+    return set_override(data, drink_id, {"origins": None if same else sorted(origins)})
 
 
 def set_photos(data: Data, drink_id: str, photo_ids: list[str]) -> Record:

@@ -10,6 +10,8 @@ export default {
   aliases: "Otros nombres, separados por comas",
   families: "Tipo de cóctel",
   occasions: "Cuándo se sirve",
+  origins: "De dónde es",
+  addOrigin: "Añadir un país",
   riffOf: "Variante basada en",
   versionName: "Nombre de esta versión",
   versionHint: "p. ej., Menos dulce",

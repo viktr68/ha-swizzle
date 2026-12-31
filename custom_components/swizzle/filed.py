@@ -15,7 +15,7 @@ import voluptuous as vol
 
 from . import bars, batches, blinds, bottling, catalog, collected, evenings, menus, plans, pours, recipes
 from .const import COLLECTIONS, STORAGE_MINOR_VERSION, STORAGE_VERSION
-from .fields import ABV, GLASS, GRAMS, KEEPS, LEFT, SERVE_C, SIZE, THERMOMETER, above_zero, amount, day, moment, stars, whole
+from .fields import ABV, COUNTRIES, GLASS, GRAMS, KEEPS, LEFT, SERVE_C, SIZE, THERMOMETER, above_zero, amount, day, moment, stars, whole
 from .messages import SwizzleError
 from .records import Data, Record
 from .storage import empty_data, upgrade
@@ -114,6 +114,7 @@ DRINK_CHECKS = {
     "aliases": [_named],
     "families": [vol.In(catalog.LISTS["families"])],
     "occasions": [vol.In(catalog.LISTS["occasions"])],
+    "origins": [vol.In(COUNTRIES)],
     "riff_of": _or_none(ID),
     "photo_ids": IDS,
     "off_menu": _flag,
@@ -242,7 +243,7 @@ RECORDS: dict[str, vol.Schema] = {
         {**catalog.DRINK_DEFAULTS, "name": ..., "house_version_id": None}, {**DRINK_CHECKS, "house_version_id": _or_none(ID)}
     ),
     "drink_overrides": _override(
-        {**{key: DRINK_CHECKS[key] for key in ("occasions", "photo_ids", "off_menu")}, "hidden": _flag, "house_version_id": _or_none(ID)}
+        {**{key: DRINK_CHECKS[key] for key in ("occasions", "origins", "photo_ids", "off_menu")}, "hidden": _flag, "house_version_id": _or_none(ID)}
     ),
     "versions": _record({**_VERSION, "drink_id": ..., "photo_ids": []}, {**VERSION_CHECKS, "drink_id": ID, "photo_ids": IDS}),
     "version_overrides": _override({"photo_ids": IDS}),

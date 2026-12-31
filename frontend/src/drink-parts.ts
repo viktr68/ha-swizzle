@@ -8,11 +8,12 @@ import { ALL, byName } from "./model";
 import { follow, toPath } from "./nav";
 import { picture } from "./photo";
 import type { Found } from "./readiness";
-import { STRONG, type Drink, type Version } from "./recipes";
+import { placeName, STRONG, type Drink, type Version } from "./recipes";
 
 export interface Filters {
   family: string;
   occasion: string;
+  origin: string;
   spirit: string;
   strong: string;
   favourite: boolean;
@@ -22,14 +23,46 @@ export interface Filters {
   /** Another drink's id: those that are like it. Only in Tonight. */
   like: string;
 }
-export const NO_FILTERS: Filters = { family: "", occasion: "", spirit: "", strong: "", favourite: false, unmade: false, collection: "", like: "" };
+export const NO_FILTERS: Filters = { family: "", occasion: "", origin: "", spirit: "", strong: "", favourite: false, unmade: false, collection: "", like: "" };
 
-export function filterFields({ book, data }: App, { family, occasion, spirit, strong, favourite, unmade, collection, like }: Filters, set: (change: Partial<Filters>) => void, { alike = false } = {}) {
+/** Countries under their part of the world, by name. `whole`: a part can be picked too. */
+function places(book: App["book"], among: Set<string> | undefined, whole: boolean): [string, string][] {
+  return Object.entries(book.lists.countries)
+    .map(([part, codes]) => ({ part, name: placeName(part), codes: codes.filter((one) => !among || among.has(one)).map((id) => ({ id, name: placeName(id) })).sort(byName) }))
+    .filter(({ codes }) => codes.length)
+    .sort(byName)
+    .flatMap(({ part, name, codes }): [string, string][] => [...(whole ? [[part, name] as [string, string]] : []), ...codes.map(({ id, name: of }): [string, string] => [id, whole ? `\u2003${of}` : of])]);
+}
+
+/** Where a drink is from: a tap on a country takes it away, and the list adds one. */
+export function originField({ book }: App, origins: string[], put: (origins: string[]) => void, busy = false) {
+  const countries = places(book, undefined, false).map(([id, name]) => ({ id, name })).sort(byName);
+  return html`<div class="field">${t("edit.origins")}
+    <div class="choices origins" role="group" aria-label=${t("edit.origins")}>
+      ${origins.map((one) => html`<button type="button" aria-pressed="true" ?disabled=${busy} @click=${() => put(origins.filter((other) => other !== one))}>${placeName(one)}<ha-icon icon="mdi:close"></ha-icon></button>`)}
+    </div>
+    ${origins.length < MOST_ORIGINS
+      ? html`<select aria-label=${t("edit.addOrigin")} ?disabled=${busy} @change=${(ev: Event) => {
+          const select = ev.target as HTMLSelectElement;
+          const code = select.value;
+          select.value = "";
+          if (code) put([...origins, code]);
+        }}>
+          <option value="">${t("edit.addOrigin")}</option>
+          ${countries.filter((one) => !origins.includes(one.id)).map((one) => html`<option value=${one.id}>${one.name}</option>`)}
+        </select>`
+      : nothing}
+  </div>`;
+}
+/** As fields.py has it. */
+const MOST_ORIGINS = 5;
+
+export function filterFields({ book, data }: App, { family, occasion, origin, spirit, strong, favourite, unmade, collection, like }: Filters, set: (change: Partial<Filters>) => void, { alike = false } = {}) {
   const shown = book.drinks.filter((drink) => !drink.hidden);
   const spirits = [...new Set(shown.flatMap((drink) => book.spirits(drink)))].sort(byName);
   const families = book.lists.families.filter((one) => shown.some((drink) => drink.families.includes(one)));
   const occasions = book.lists.occasions.filter((one) => shown.some((drink) => drink.occasions.includes(one)));
-  const field = (key: "family" | "occasion" | "spirit" | "strong" | "collection" | "like", label: string, any: string, chosen: string, options: [string, string][]) =>
+  const field = (key: "family" | "occasion" | "origin" | "spirit" | "strong" | "collection" | "like", label: string, any: string, chosen: string, options: [string, string][]) =>
     html`<select aria-label=${label} @change=${(ev: Event) => set({ [key]: (ev.target as HTMLSelectElement).value })}>
       <option value="" ?selected=${!chosen}>${any}</option>
       ${options.map(([value, name]) => html`<option value=${value} ?selected=${value === chosen}>${name}</option>`)}
@@ -37,6 +70,7 @@ export function filterFields({ book, data }: App, { family, occasion, spirit, st
   return html`<div class="filters">
     ${field("family", t("drinks.family"), t("drinks.allFamilies"), family, families.map((one) => [one, t(`family.${one}` as Key)]))}
     ${field("occasion", t("drinks.occasion"), t("drinks.allOccasions"), occasion, occasions.map((one) => [one, t(`occasion.${one}` as Key)]))}
+    ${field("origin", t("drinks.origin"), t("drinks.allOrigins"), origin, places(book, new Set(shown.flatMap((drink) => drink.origins)), true))}
     ${field("spirit", t("drinks.spirit"), t("drinks.allSpirits"), spirit, spirits.map((one) => [one.id, one.name]))}
     ${field("strong", t("ready.strength"), t("ready.anyStrength"), strong, [["light", t("ready.light", { percent: STRONG })], ["strong", t("ready.strong", { percent: STRONG })]])}
     ${data.collections.length ? field("collection", t("collections.one"), t("collections.any"), collection, collectionsOf(data).map((one) => [one.id, one.name])) : nothing}

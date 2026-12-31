@@ -62,6 +62,7 @@
     "absinthe": "Absint",
     "pastis": "Pastis",
     "shochu": "Shochu",
+    "soju": "Soju",
     "orange_liqueur": "Apelsinlikör",
     "triple_sec": "Triple sec",
     "dry_curacao": "Torr curaçao",
@@ -88,6 +89,7 @@
     "creme_de_mure": "Crème de mûre",
     "raspberry_liqueur": "Hallonlikör",
     "peach_liqueur": "Persikolikör",
+    "lychee_liqueur": "Litchilikör",
     "apricot_liqueur": "Aprikoslikör",
     "melon_liqueur": "Melonlikör",
     "banana_liqueur": "Bananlikör",
@@ -540,7 +542,22 @@
     "godmother": "Godmother",
     "ward_8": "Ward 8",
     "vodka_martini": "Vodka martini",
-    "dirty_vodka_martini": "Dirty vodka martini"
+    "dirty_vodka_martini": "Dirty vodka martini",
+    "vodka_soda": "Vodka soda",
+    "vodka_tonic": "Vodka tonic",
+    "whiskey_and_coke": "Whisky och cola",
+    "whiskey_ginger": "Whiskey ginger",
+    "seven_and_seven": "7 and 7",
+    "vodka_red_bull": "Vodka Red Bull",
+    "piscola": "Piscola",
+    "caipiroska": "Caipiroska",
+    "batida": "Batida",
+    "mezcal_margarita": "Mezcal margarita",
+    "coco_loco": "Coco loco",
+    "somaek": "Somaek",
+    "chuhai": "Chūhai",
+    "mizuwari": "Mizuwari",
+    "lychee_martini": "Lychee martini"
   },
   "versions": {
     "classic": "Klassisk",
@@ -549,7 +566,9 @@
     "rye": "Med rågwhiskey",
     "fresh_lime": "Med färsk lime",
     "bucks_fizz": "Buck’s fizz",
-    "salty_dog": "Salty dog"
+    "salty_dog": "Salty dog",
+    "with_prosecco": "Med prosecco",
+    "passion_fruit": "Med passionsfrukt"
   },
   "sources": {
     "iba": "Efter IBA:s officiella recept",

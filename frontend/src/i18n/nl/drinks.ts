@@ -7,6 +7,8 @@ export default {
   allFamilies: "Alle soorten",
   occasion: "Gelegenheid",
   allOccasions: "Elke gelegenheid",
+  origin: "Herkomst",
+  allOrigins: "Van over de hele wereld",
   spirit: "Op basis van",
   allSpirits: "Elke sterkedrank",
   add: "Nieuw drankje",

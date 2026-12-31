@@ -21,6 +21,8 @@ export interface Version extends RawVersion {
 export interface Filter {
   family?: string;
   occasion?: string;
+  /** A country, or a part of the world (SPEC §4). */
+  origin?: string;
   spirit?: string;
   strong?: string;
   favourite?: boolean;
@@ -52,6 +54,8 @@ export interface Drink {
   aliases: string[];
   families: string[];
   occasions: string[];
+  /** The countries it is from, by code; none when that is not well established. */
+  origins: string[];
   riff_of: string | null;
   builtin: boolean;
   hidden: boolean;
@@ -114,6 +118,7 @@ export class Cookbook {
         aliases: raw.aliases,
         families: raw.families,
         occasions: (raw.name == null ? override?.occasions : undefined) ?? raw.occasions ?? [],
+        origins: (raw.name == null ? override?.origins : undefined) ?? raw.origins ?? [],
         riff_of: raw.riff_of,
         builtin: raw.name == null,
         hidden: override?.hidden ?? false,
@@ -201,11 +206,12 @@ export class Cookbook {
   }
 
   /** The drinks that fit some filters, and whether one version does on what is in it. */
-  private fitting({ family = "", occasion = "", spirit = "", strong = "", favourite = false, unmade = false, collection = "" }: Filter) {
+  private fitting({ family = "", occasion = "", origin = "", spirit = "", strong = "", favourite = false, unmade = false, collection = "" }: Filter) {
     const collected = collection ? new Set(this.data.collections.find((one) => one.id === collection)?.drink_ids) : undefined;
     const versionsOf = (drink: Drink) => (favourite ? this.favourites(drink) : drink.versions);
     const suits = (of: Pick<Drink, "versions">): boolean =>
       (!spirit || this.spirits(of).some((one) => one.id === spirit)) && (!strong || of.versions.some((version) => strongOrLight(version, this) === strong));
+    const places = this.lists.countries[origin] ?? [origin];
     const drinks = this.drinks.filter(
       (drink) =>
         !drink.hidden &&
@@ -214,6 +220,7 @@ export class Cookbook {
         (!collected || collected.has(drink.id)) &&
         (!family || drink.families.includes(family)) &&
         (!occasion || drink.occasions.includes(occasion)) &&
+        (!origin || drink.origins.some((one) => places.includes(one))) &&
         suits({ versions: versionsOf(drink) }),
     );
     /** A drink's versions that fit, the house version first. */
@@ -315,6 +322,9 @@ export function lineText(line: Line, catalog: Catalog, to: Measure, times = 1): 
   if (line.unit === "piece") return `${amountText(amount)} ${name}`;
   return t("unitOf.measure", { amount: amountText(amount), name });
 }
+
+/** A country or a part of the world, by its code, in the user's language: the browser knows them all. */
+export const placeName = (code: string): string => new Intl.DisplayNames([language()], { type: "region" }).of(code) ?? code;
 
 export const listOf = (names: string[]): string => new Intl.ListFormat(language(), { type: "conjunction" }).format(names);
 

@@ -10,6 +10,8 @@ export default {
   aliases: "Andere namen, met komma's ertussen",
   families: "Soort drankje",
   occasions: "Wanneer je het serveert",
+  origins: "Waar het vandaan komt",
+  addOrigin: "Land toevoegen",
   riffOf: "Een variatie op",
   versionName: "Naam van deze versie",
   versionHint: "bijv. Minder zoet",

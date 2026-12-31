@@ -100,6 +100,9 @@ def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
             pour.setdefault("batch_at", None)
     if old_minor_version < 18:
         pours.favourites_by_version(data)
+    if old_minor_version < 19:
+        for drink in data["drinks"].values():
+            drink.setdefault("origins", [])
     return data
 
 

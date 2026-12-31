@@ -139,11 +139,14 @@ VERSION_FIELDS = {
     vol.Optional("garnish"): vol.All([LINE], vol.Length(max=20)),
     vol.Optional("notes"): text(5000),
 }
+# As ISO 3166 has them. The panel says their names in the user's language (SPEC §4).
+COUNTRIES = frozenset(code for codes in catalog.LISTS["countries"].values() for code in codes)
 DRINK_FIELDS = {
     vol.Optional("name"): NAME,
     vol.Optional("aliases"): vol.All([vol.All(NAME, vol.NotIn([None]))], vol.Length(max=20)),
     vol.Optional("families"): vol.All([vol.In(catalog.LISTS["families"])], vol.Unique()),
     vol.Optional("occasions"): vol.All([vol.In(catalog.LISTS["occasions"])], vol.Unique()),
+    vol.Optional("origins"): vol.All([vol.In(COUNTRIES)], vol.Unique(), vol.Length(max=5)),
     vol.Optional("riff_of"): vol.Any(None, ID),
 }
 

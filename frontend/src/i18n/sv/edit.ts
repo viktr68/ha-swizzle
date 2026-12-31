@@ -10,6 +10,8 @@ export default {
   aliases: "Andra namn, med komma emellan",
   families: "Sorts drink",
   occasions: "När den serveras",
+  origins: "Var den kommer ifrån",
+  addOrigin: "Lägg till ett land",
   riffOf: "En variant på",
   versionName: "Versionens namn",
   versionHint: "t.ex. Mindre söt",

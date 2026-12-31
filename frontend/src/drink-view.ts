@@ -10,7 +10,7 @@ import { putInCollection } from "./collection-view";
 import { define } from "./define";
 import "./delete-button";
 import { rememberedBar } from "./device.ts";
-import { drinkRow, listStyles, forgetVersion, openedVersion, openVersion, pastLine, stateLine, stateStyles, wantMark } from "./drink-parts";
+import { drinkRow, listStyles, forgetVersion, openedVersion, openVersion, originField, pastLine, stateLine, stateStyles, wantMark } from "./drink-parts";
 import { colon, type Key, t } from "./i18n/index.ts";
 import { picStyles } from "./ingredient-pic";
 import { moreLike, type Alike } from "./like";
@@ -21,7 +21,7 @@ import { showInLog } from "./log-view";
 import "./photos";
 import { logDrink, pastPours, pourStyles } from "./pour-parts";
 import { glassBlock, lineRows, toolsBlock } from "./recipe-parts";
-import { align, amountText, differences, lineName, steps, strengthText, type Borrowed, type Drink, type Version } from "./recipes";
+import { align, amountText, differences, lineName, listOf, placeName, steps, strengthText, type Borrowed, type Drink, type Version } from "./recipes";
 import { isStudio } from "./studio.ts";
 import { recipeStyles, shared } from "./styles";
 import { shown } from "./units";
@@ -101,6 +101,7 @@ class DrinkView extends LitElement {
           : nothing}
         <h2>${drink.name}</h2>
         <p class="muted">${[...drink.families.map((one) => t(`family.${one}` as Key)), ...drink.occasions.map((one) => t(`occasion.${one}` as Key))].join(" · ")}</p>
+        ${drink.origins.length ? html`<p class="muted">${t("drinks.origin")}${colon()} ${listOf(drink.origins.map(placeName))}</p>` : nothing}
         ${also.length ? html`<p class="muted">${t("drinks.alsoCalled", { names: also.join(", ") })}</p>` : nothing}
         ${riffOf ? html`<p class="muted">${t("drinks.riffOf")} ${this.link(riffOf)}</p>` : nothing}
         ${riffs.length ? html`<p class="muted">${t("drinks.riffs")}${colon()} ${riffs.map((one, i) => html`${i ? ", " : ""}${this.link(one)}`)}</p>` : nothing}
@@ -202,7 +203,7 @@ class DrinkView extends LitElement {
 
       ${canEdit
         ? html`<div class="card">
-            ${drink.builtin ? this.occasions(drink) : nothing}
+            ${drink.builtin ? html`${this.occasions(drink)}${originField(this.app, drink.origins, (origins) => this.setOrigins(drink, origins), this._busy)}` : nothing}
             <label class="check">
               <input type="checkbox" .checked=${live(drink.off_menu)} @change=${(ev: Event) => this.offMenu(drink, (ev.target as HTMLInputElement).checked)} />
               <span>${t("menus.offMenu")}<span class="hint">${t("menus.offMenuHint")}</span></span>
@@ -222,6 +223,13 @@ class DrinkView extends LitElement {
           </div>`
         : nothing}
     `;
+  }
+
+  /** Where the household says a built-in drink is from. */
+  private async setOrigins(drink: Drink, origins: string[]) {
+    this._busy = true;
+    await this.app.run(api.setOrigins(this.app.hass, drink.id, origins));
+    this._busy = false;
   }
 
   /** When the household serves a built-in drink. On one of their own it is in the form. */
@@ -381,7 +389,8 @@ class DrinkView extends LitElement {
         text-decoration-color: var(--divider-color);
         text-underline-offset: 3px;
       }
-      .occasions {
+      .occasions,
+      .origins:not(:empty) {
         margin-top: 6px;
       }
       .alike h3 {

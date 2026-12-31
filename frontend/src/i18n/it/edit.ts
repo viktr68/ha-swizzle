@@ -10,6 +10,8 @@ export default {
   aliases: "Altri nomi, separati da virgole",
   families: "Tipo di drink",
   occasions: "Quando si serve",
+  origins: "Da dove viene",
+  addOrigin: "Aggiungi un paese",
   riffOf: "Variante di",
   versionName: "Nome di questa versione",
   versionHint: "es. Meno dolce",

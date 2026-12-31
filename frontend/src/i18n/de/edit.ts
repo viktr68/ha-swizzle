@@ -10,6 +10,8 @@ export default {
   aliases: "Andere Namen, durch Kommas getrennt",
   families: "Art des Drinks",
   occasions: "Wann er serviert wird",
+  origins: "Woher er kommt",
+  addOrigin: "Land hinzufügen",
   riffOf: "Abwandlung von",
   versionName: "Name dieser Version",
   versionHint: "z. B. Weniger süß",

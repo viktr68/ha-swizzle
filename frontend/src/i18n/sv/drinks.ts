@@ -7,6 +7,8 @@ export default {
   allFamilies: "Alla sorter",
   occasion: "Tillfälle",
   allOccasions: "Alla tillfällen",
+  origin: "Ursprung",
+  allOrigins: "Jorden runt",
   spirit: "Görs på",
   allSpirits: "Vilken sprit som helst",
   add: "Ny drink",

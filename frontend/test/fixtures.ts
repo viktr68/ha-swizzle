@@ -12,7 +12,7 @@ const drinks: RawDrink[] = [];
 const versions: RawVersion[] = [];
 // As catalog.py fills in what recipes.json leaves out.
 for (const { versions: own, ...drink } of read("recipes")) {
-  drinks.push({ aliases: [], occasions: [], riff_of: null, ...drink });
+  drinks.push({ aliases: [], occasions: [], origins: [], riff_of: null, ...drink });
   for (const version of own) {
     const lines = (some: object[]) => some.map((line) => ({ ...LINE, ...line }));
     versions.push({ based_on: null, glass_text: null, serves: 1, notes: null, ...version, drink_id: drink.id, lines: lines(version.lines), garnish: lines(version.garnish) });

@@ -160,6 +160,8 @@ export interface DrinkFields {
   families: string[];
   /** When it is served: "welcome", "brunch"… (SPEC §4). Not a family. */
   occasions: string[];
+  /** The countries it is from, by code (SPEC §4). */
+  origins: string[];
   riff_of: string | null;
 }
 export interface RawDrink extends Omit<DrinkFields, "name"> {
@@ -182,6 +184,8 @@ export interface Glass {
 export interface Lists {
   families: string[];
   occasions: string[];
+  /** The countries of each part of the world, both by code (SPEC §4). */
+  countries: Record<string, string[]>;
   methods: string[];
   ice: string[];
   units: string[];
@@ -665,7 +669,7 @@ export interface SwizzleData {
   versions: RawVersion[];
   /** What the user changed on built-in ones. */
   ingredient_overrides: { id: string; glass?: string; density?: number; fresh_days?: number; substitutes?: string[]; serve_c?: Range }[];
-  drink_overrides: { id: string; house_version_id?: string; hidden?: boolean; photo_ids?: string[]; off_menu?: boolean; occasions?: string[] }[];
+  drink_overrides: { id: string; house_version_id?: string; hidden?: boolean; photo_ids?: string[]; off_menu?: boolean; occasions?: string[]; origins?: string[] }[];
   version_overrides: { id: string; photo_ids?: string[] }[];
   settings: Settings;
   access: Access;
@@ -790,6 +794,7 @@ export const api = {
   saveDrink: ws<RawDrink, [string, DrinkFields]>("drink/save", (drink_id, values) => ({ ...values, drink_id })),
   deleteDrink: ws<null, [string]>("drink/delete", (drink_id) => ({ drink_id })),
   hideDrink: ws<unknown, [string, boolean]>("drink/hide", (drink_id, hidden) => ({ drink_id, hidden })),
+  setOrigins: ws<unknown, [string, string[]]>("drink/origins", (drink_id, origins) => ({ drink_id, origins })),
   setOccasions: ws<unknown, [string, string[]]>("drink/occasions", (drink_id, occasions) => ({ drink_id, occasions })),
   setHouse: ws<unknown, [string]>("drink/house", (version_id) => ({ version_id })),
   addVersion: ws<RawVersion, [string, string | null, VersionFields, string?]>("version/add", (drink_id, based_on, values, pour_id) => ({ ...values, drink_id, based_on, ...(pour_id && { pour_id }) })),

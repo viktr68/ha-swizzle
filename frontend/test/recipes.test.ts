@@ -6,8 +6,9 @@ import type { Item, Line, RawVersion, SwizzleData } from "../src/api.ts";
 import { below, BOX, outline, paths, SHAPES } from "../src/glasses.ts";
 import { en } from "../src/i18n/en/index.ts";
 import { setLanguageCode } from "../src/i18n/index.ts";
+import { CODES } from "../src/i18n/languages.ts";
 import { Catalog } from "../src/model.ts";
-import { Cookbook, differences, lineText, steps, strength, strengthText, tools, TOOLS, type Hit } from "../src/recipes.ts";
+import { Cookbook, differences, lineText, placeName, steps, strength, strengthText, tools, TOOLS, type Hit } from "../src/recipes.ts";
 import { builtin, dataWith } from "./fixtures.ts";
 
 beforeEach(() => void setLanguageCode("en"));
@@ -28,7 +29,7 @@ const hits = (found: Hit[]) => found.map(({ drink }) => drink.name);
 
 test("every built-in drink and word has a text", () => {
   const b = book();
-  assert.equal(b.drinks.length, 200);
+  assert.equal(b.drinks.length, 215);
   for (const drink of b.drinks) {
     assert.notEqual(drink.name, drink.id);
     for (const version of drink.versions) assert.ok(version.name !== classic("negroni").name && version.source!.length > 5);
@@ -139,7 +140,7 @@ test("a version is found by its own name, and all of them by the drink's", () =>
   assert.deepEqual(found("grand", { spirit: "gin" }), []);
   assert.deepEqual(book({ versions: [grand], drink_overrides: [{ id: "old_fashioned", hidden: true }] }).search("grand old"), []);
   // With nothing typed it is a list of drinks, and no version is meant.
-  assert.ok(b.search("").length === 200 && b.search("").every((one) => !one.version));
+  assert.ok(b.search("").length === 215 && b.search("").every((one) => !one.version));
 });
 
 test("a brand or a bottle finds what it can go in", () => {
@@ -174,7 +175,7 @@ test("a drink is found by its name, another name, or what is in it", () => {
   assert.ok(hits(b.search("campari")).includes("Negroni"));
   assert.equal(hits(b.search("pina"))[0], "Piña Colada");
   assert.deepEqual(b.search("sidecar"), []);
-  assert.equal(b.search("").length, 199);
+  assert.equal(b.search("").length, 214);
   const without = hits(b.search("", { family: "non_alcoholic" }));
   assert.ok(without.length === 16 && without.includes("Virgin Mojito") && !without.includes("Mojito"), String(without));
   assert.equal(hits(b.search("bucks fizz"))[0], "Mimosa");
@@ -212,6 +213,27 @@ test("a welcome drink is an occasion, not a family: it has both, and a filter of
   setLanguageCode("sv");
   assert.equal(hits(book().search("välkomst")).length, 0);
   assert.ok(hits(book().search("", { occasion: "welcome" })).includes("Fruktbål"));
+});
+
+test("drinks can be picked by the country or the part of the world they are from", () => {
+  const b = book({ drink_overrides: [{ id: "mimosa", origins: ["FR"] }, { id: "kir", origins: [] }] });
+  const from = (origin: string) => hits(b.search("", { origin }));
+  assert.deepEqual(from("PE"), ["Chilcano", "Pisco Sour"]);
+  assert.ok(from("CL").includes("Pisco Sour") && from("CL").includes("Piscola"));
+  // South America has both of them once, and what is from Brazil and Argentina.
+  assert.equal(from("005").filter((one) => one === "Pisco Sour").length, 1);
+  for (const name of ["Caipirinha", "Chilcano", "Piscola"]) assert.ok(from("005").includes(name), name);
+  assert.ok(from("FR").includes("Mimosa") && !from("FR").includes("Kir"));
+  assert.deepEqual(from("SM"), []);
+  assert.ok(!hits(b.search("", { origin: "US" })).includes("White Russian"));
+});
+
+test("the browser has a name for every country and part of the world, in every language", () => {
+  for (const code of ["en", ...CODES]) {
+    const names = new Intl.DisplayNames([code], { type: "region", fallback: "none" });
+    for (const [part, countries] of Object.entries(builtin.lists.countries)) for (const one of [part, ...countries]) assert.ok(names.of(one), `${code} ${one}`);
+  }
+  assert.deepEqual([placeName("150"), placeName("PE")], ["Europe", "Peru"]);
 });
 
 test("a riff knows what it is a riff of, and the other way round", () => {

@@ -180,6 +180,21 @@ def test_when_a_built_in_drink_is_served(data) -> None:
         recipes.set_occasions(data, own, ["winter"])
 
 
+def test_where_a_built_in_drink_is_from(data) -> None:
+    recipes.set_origins(data, "negroni", ["IT", "FR"])
+    assert data["drink_overrides"] == {"negroni": {"id": "negroni", "origins": ["FR", "IT"]}}
+    # From nowhere in particular is an answer too, and another change leaves it be.
+    recipes.set_origins(data, "negroni", [])
+    recipes.set_occasions(data, "negroni", ["winter"])
+    recipes.set_occasions(data, "negroni", ["before_dinner"])
+    assert data["drink_overrides"] == {"negroni": {"id": "negroni", "origins": []}}
+    recipes.set_origins(data, "negroni", ["IT"])
+    recipes.set_origins(data, "pisco_sour", ["PE", "CL"])  # the order says nothing
+    assert data["drink_overrides"] == {}
+    with _refused("not_found"):
+        recipes.set_origins(data, _drink(data)["id"], ["SE"])
+
+
 def test_hiding_a_built_in_drink(data) -> None:
     mine = recipes.add_version(data, "negroni", _version(), "u1")
     recipes.set_house_version(data, mine["id"])

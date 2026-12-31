@@ -10,6 +10,8 @@ export default {
   aliases: "Autres noms, séparés par des virgules",
   families: "Type de cocktail",
   occasions: "Quand le servir",
+  origins: "D'où il vient",
+  addOrigin: "Ajouter un pays",
   riffOf: "Variante du cocktail",
   versionName: "Nom de cette version",
   versionHint: "p. ex. Moins sucré",

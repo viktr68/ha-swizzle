@@ -6,7 +6,7 @@ import { repeat } from "lit/directives/repeat.js";
 import { api, MEASURES, type DrinkFields, type Line, type Measure, type Pour, type VersionFields } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
-import { openVersion } from "./drink-parts";
+import { openVersion, originField } from "./drink-parts";
 import { showGlass } from "./glass-view";
 import { t, type Key } from "./i18n/index.ts";
 import { chosen, ingredientOptions } from "./ingredient-select";
@@ -92,7 +92,7 @@ class RecipeForm extends LitElement {
       serves: version?.serves ?? 1,
       notes: version?.notes ?? null,
     };
-    this._drink = { name: drink?.name ?? "", aliases: drink?.aliases ?? [], families: drink?.families ?? [], occasions: drink?.occasions ?? [], riff_of: drink?.riff_of ?? null };
+    this._drink = { name: drink?.name ?? "", aliases: drink?.aliases ?? [], families: drink?.families ?? [], occasions: drink?.occasions ?? [], origins: drink?.origins ?? [], riff_of: drink?.riff_of ?? null };
     this._pick = undefined;
   }
 
@@ -152,6 +152,7 @@ class RecipeForm extends LitElement {
           })}
         </div>
       </div>
+      ${originField(this.app, drink.origins, (origins) => put({ origins }))}
       <label>${t("edit.riffOf")}
         <select @change=${(ev: Event) => put({ riff_of: (ev.target as HTMLSelectElement).value || null })}>
           <option value="">${t("common.none")}</option>

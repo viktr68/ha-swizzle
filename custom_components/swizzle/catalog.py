@@ -75,6 +75,7 @@ DRINK_DEFAULTS: dict[str, Any] = {
     "aliases": [],
     "families": [],
     "occasions": [],
+    "origins": [],
     "riff_of": None,
     "photo_ids": [],
     "off_menu": False,

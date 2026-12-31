@@ -52,6 +52,16 @@ async def test_a_drink_of_ones_own(send) -> None:  # noqa: F811
     assert data["drinks"] == data["versions"] == []
 
 
+async def test_where_a_drink_is_from(send) -> None:  # noqa: F811
+    made = await _ok(send("drink/add", name="Porch", origins=["SE"], version=VERSION))
+    assert made["origins"] == ["SE"]
+    assert (await _ok(send("drink/save", drink_id=made["id"], origins=[])))["origins"] == []
+    await _ok(send("drink/origins", drink_id="mimosa", origins=["FR"]))
+    assert (await _ok(send("data")))["drink_overrides"] == [{"id": "mimosa", "origins": ["FR"]}]
+    for wrong in (["fr"], ["150"], ["FR", "FR"], ["FR", "IT", "ES", "PT", "DE", "SE"]):
+        assert (await send("drink/origins", drink_id="mimosa", origins=wrong))["error"]["code"] == "invalid_format"
+
+
 async def test_the_occasions_of_a_built_in_drink(send) -> None:  # noqa: F811
     await _ok(send("drink/occasions", drink_id="negroni", occasions=["winter"]))
     assert (await _ok(send("data")))["drink_overrides"] == [{"id": "negroni", "occasions": ["winter"]}]

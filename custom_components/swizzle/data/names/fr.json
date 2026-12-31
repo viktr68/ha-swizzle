@@ -62,6 +62,7 @@
     "absinthe": "Absinthe",
     "pastis": "Pastis",
     "shochu": "Shochu",
+    "soju": "Soju",
     "orange_liqueur": "Liqueur d'orange",
     "triple_sec": "Triple sec",
     "dry_curacao": "Curaçao sec",
@@ -88,6 +89,7 @@
     "creme_de_mure": "Crème de mûre",
     "raspberry_liqueur": "Liqueur de framboise",
     "peach_liqueur": "Liqueur de pêche",
+    "lychee_liqueur": "Liqueur de litchi",
     "apricot_liqueur": "Liqueur d'abricot",
     "melon_liqueur": "Liqueur de melon",
     "banana_liqueur": "Liqueur de banane",
@@ -554,7 +556,22 @@
     "godmother": "Godmother",
     "ward_8": "Ward 8",
     "vodka_martini": "Vodka Martini",
-    "dirty_vodka_martini": "Dirty Vodka Martini"
+    "dirty_vodka_martini": "Dirty Vodka Martini",
+    "vodka_soda": "Vodka Soda",
+    "vodka_tonic": "Vodka Tonic",
+    "whiskey_and_coke": "Whisky Coca",
+    "whiskey_ginger": "Whiskey Ginger",
+    "seven_and_seven": "7 and 7",
+    "vodka_red_bull": "Vodka Red Bull",
+    "piscola": "Piscola",
+    "caipiroska": "Caipiroska",
+    "batida": "Batida",
+    "mezcal_margarita": "Mezcal Margarita",
+    "coco_loco": "Coco Loco",
+    "somaek": "Somaek",
+    "chuhai": "Chūhai",
+    "mizuwari": "Mizuwari",
+    "lychee_martini": "Lychee Martini"
   },
   "versions": {
     "classic": "Classique",
@@ -563,7 +580,9 @@
     "rye": "Au whisky de seigle",
     "fresh_lime": "Au citron vert frais",
     "bucks_fizz": "Buck's Fizz",
-    "salty_dog": "Salty Dog"
+    "salty_dog": "Salty Dog",
+    "with_prosecco": "Avec prosecco",
+    "passion_fruit": "Au fruit de la passion"
   },
   "sources": {
     "iba": "D'après la recette officielle de l'IBA",

@@ -7,6 +7,8 @@ export default {
   allFamilies: "Tous les types",
   occasion: "Occasion",
   allOccasions: "Toutes les occasions",
+  origin: "Origine",
+  allOrigins: "Autour du monde",
   spirit: "À base de",
   allSpirits: "Tous les alcools",
   add: "Nouveau cocktail",

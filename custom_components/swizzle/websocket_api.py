@@ -705,6 +705,21 @@ def ws_drink_occasions(store: SwizzleData, connection: Connection, msg: Msg) -> 
 
 
 @websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/drink/origins",
+        vol.Required("drink_id"): ID,
+        vol.Required("origins"): DRINK_FIELDS["origins"],
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_drink_origins(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Say where a built-in drink is from."""
+    return recipes.set_origins(store.data, msg["drink_id"], msg["origins"])
+
+
+@websocket_api.websocket_command(
     {vol.Required("type"): f"{DOMAIN}/drink/house", vol.Required("version_id"): ID}
 )
 @callback
@@ -1390,6 +1405,7 @@ COMMANDS = (
     ws_drink_delete,
     ws_drink_hide,
     ws_drink_occasions,
+    ws_drink_origins,
     ws_drink_house,
     ws_version_add,
     ws_version_save,
