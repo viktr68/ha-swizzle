@@ -123,10 +123,10 @@ The families are stored as fixed keys: `sour`, `stirred_strong`, `highball`, `fi
 | Key | What it means | Built-in drinks |
 |---|---|---|
 | `welcome` | A drink to hand a guest at the door | 36 |
-| `before_dinner` | An aperitif: dry, bitter or tart, to open the appetite | 24 |
-| `after_dinner` | Rounds off a meal: a digestif, or instead of dessert or coffee | 11 |
-| `brunch` | What people have with a late breakfast | 9 |
-| `summer` | Known as a drink for hot weather | 23 |
+| `before_dinner` | An aperitif: dry, bitter or tart, to open the appetite | 31 |
+| `after_dinner` | Rounds off a meal: a digestif, or instead of dessert or coffee | 15 |
+| `brunch` | What people have with a late breakfast | 12 |
+| `summer` | Known as a drink for hot weather | 30 |
 | `winter` | Known as a drink for cold weather and the dark months | 8 |
 
 - **Only what is well established.** A built-in drink is marked when the drink is known for it, not when it might fit. For before and after dinner that starts from the groups the IBA itself once put its cocktails in. A drink can have several, or none. The version without alcohol has what the drink has when that comes from the drink and not from the alcohol: a Virgin Mary is for brunch too.

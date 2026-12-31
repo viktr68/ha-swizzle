@@ -197,7 +197,7 @@ def test_every_occasion_has_its_drinks() -> None:
         assert drink["occasions"] == [one for one in known if one in drink["occasions"]], drink["id"]
     marked = {one: {d["id"] for d in drinks if one in d["occasions"]} for one in known}
     assert {one: len(ids) for one, ids in marked.items()} == {
-        "welcome": 36, "before_dinner": 24, "after_dinner": 11, "brunch": 9, "summer": 23, "winter": 8
+        "welcome": 36, "before_dinner": 31, "after_dinner": 15, "brunch": 12, "summer": 30, "winter": 8
     }  # fmt: skip
     for family in catalog.LISTS["families"]:
         assert {d["id"] for d in drinks if family in d["families"]} not in marked.values()
