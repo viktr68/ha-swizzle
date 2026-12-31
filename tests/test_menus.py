@@ -9,7 +9,7 @@ import pytest
 
 from homeassistant.util import dt as dt_util
 
-from custom_components.swizzle import bars, catalog, evenings, matching, menus, pours, recipes
+from custom_components.swizzle import bars, catalog, evenings, matching, menus, planning, pours, recipes
 from custom_components.swizzle.messages import SwizzleError
 from custom_components.swizzle.storage import empty_data
 
@@ -202,7 +202,7 @@ def test_a_bar_or_a_menu_that_is_gone_shows_nothing(data, home, stocked) -> None
 
 def _plan(data, bar_id, **wanted: int) -> dict[str, dict[str, Any]]:
     given = [(f"{one}.classic", count) for one, count in wanted.items()]
-    return {one["ingredient_id"]: one for one in matching.plan(data, given, bar_id)}
+    return {one["ingredient_id"]: one for one in planning.plan(data, given, bar_id)["needs"]}
 
 
 def test_what_a_menu_takes_is_added_up(data, home) -> None:
@@ -227,9 +227,9 @@ def test_two_drinks_share_a_bottle(data, home) -> None:
     for one in ("campari", "sweet_vermouth", "lemon_juice", "simple_syrup", "soda_water"):
         _add(data, home, one)
     _add(data, home, "gin", size_ml=700, remaining_ml=100)
-    alone = matching.plan(data, [(NEGRONI, 2)], home), matching.plan(data, [("tom_collins.classic", 2)], home)
+    alone = [planning.plan(data, [(one, 2)], home)["needs"] for one in (NEGRONI, "tom_collins.classic")]
     assert not any(one["state"] for plan in alone for one in plan if one["ingredient_id"] in ("gin", "old_tom_gin"))
-    together = matching.plan(data, [(NEGRONI, 2), ("tom_collins.classic", 2)], home)
+    together = planning.plan(data, [(NEGRONI, 2), ("tom_collins.classic", 2)], home)["needs"]
     assert [one["state"]["how"] for one in together if one["state"] and "gin" in one["ingredient_id"]] == ["not_enough"]
 
 
@@ -239,7 +239,7 @@ def test_a_bowl_counts_as_what_it_serves(data, home) -> None:
     punch = {"name": "First", "glass": "punch_cup" if "punch_cup" in catalog.GLASS_IDS else "rocks", "serves": 8, "lines": [line], "garnish": [twist]}
     drink = recipes.add_drink(data, {"name": "Punch"}, punch, U)
     version = recipes.versions_of(data, drink["id"])[0]
-    found = {one["ingredient_id"]: one for one in matching.plan(data, [(version["id"], 12)], home)}
+    found = {one["ingredient_id"]: one for one in planning.plan(data, [(version["id"], 12)], home)["needs"]}
     assert (found["rum"]["ml"], found["orange"]["units"], found["orange"]["optional"]) == (1200, {"slice": 6}, True)
 
 
@@ -381,7 +381,7 @@ async def test_menus_and_evenings_through_the_panel(hass, hass_ws_client, hass_a
     assert await send("menu/save", name="A", bar_id="nope") == "not_found"
     assert await send("menu/save", name="A", entries=[{"version_id": 5}]) == "invalid_format"
     plan = await send("menu/plan", bar_id=bar, drinks=[{"version_id": NEGRONI, "servings": 8}])
-    assert {one["ingredient_id"] for one in plan} >= {"gin", "campari", "sweet_vermouth", "ice"}
+    assert {one["ingredient_id"] for one in plan["needs"]} >= {"gin", "campari", "sweet_vermouth", "ice"}
     assert await send("menu/plan", bar_id=bar, drinks=[{"version_id": "nope", "servings": 8}]) == "not_found"
     evening = await send("evening/save", bar_id=bar, menu_id=menu["id"])
     assert await send("evening/save", bar_id=bar) == "evening_on"

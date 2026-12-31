@@ -256,7 +256,7 @@ async def test_nothing_is_lost_from_a_store_of_phase_5(
         **{"ingredients": {**NEW_IN_7, "photo_ids": []}, "versions": {"photo_ids": []}},
     }
     # The photos stay on what they were of: nothing goes over to a version.
-    assert set(new) == {*old, "version_overrides", "evenings", "guest_pages", "blind_tests", "tag_links", "batches", "collections"} and new["version_overrides"] == {}
+    assert set(new) == {*old, "version_overrides", "evenings", "guest_pages", "blind_tests", "tag_links", "batches", "collections", "plans"} and new["version_overrides"] == {}
     for name, records in old.items():
         assert list(new[name]) == list(records), name
         if name in added:
@@ -288,7 +288,7 @@ async def test_nothing_is_lost_from_a_store_of_phase_6(
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
     added = {"items": {"off_menu": False}, "drinks": {"off_menu": False}, "pours": {"evening_id": None, "batch_id": None, "batch_at": None}, "ingredients": {"photo_ids": []}}
-    assert set(new) == {*old, "evenings", "guest_pages", "blind_tests", "tag_links", "batches", "collections"}
+    assert set(new) == {*old, "evenings", "guest_pages", "blind_tests", "tag_links", "batches", "collections", "plans"}
     assert (new["menus"], new["evenings"], new["guest_pages"], new["blind_tests"]) == ({}, {}, {}, {})
     for name, records in old.items():
         assert list(new[name]) == list(records), name
@@ -313,10 +313,10 @@ async def test_nothing_is_lost_from_a_store_of_phase_7(hass: HomeAssistant, hass
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
     was = old.pop("guest_page")
-    assert set(new) == {*old, "guest_pages", "blind_tests", "tag_links", "batches", "collections"} and new["blind_tests"] == new["tag_links"] == {}
+    assert set(new) == {*old, "guest_pages", "blind_tests", "tag_links", "batches", "collections", "plans"} and new["blind_tests"] == new["tag_links"] == {}
     for name, records in old.items():
         # The menus belong to no bar until somebody says which.
-        more = {"menus": {"bar_id": None}, "pours": {"batch_id": None, "batch_at": None}, "ingredients": {"photo_ids": []}}.get(name, {})
+        more = {"menus": {"bar_id": None}, "evenings": {"serves": []}, "pours": {"batch_id": None, "batch_at": None}, "ingredients": {"photo_ids": []}}.get(name, {})
         assert new[name] == ({one: {**record, **more} for one, record in records.items()} if more else records), name
     options = {**was["options"], "orders": False, "blind": False, "vitola": False}
     assert new["guest_pages"] == {was["options"]["bar_id"]: {**was, "options": options}}
@@ -359,9 +359,9 @@ async def test_a_guest_page_that_is_on_goes_on_at_its_bar(
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
-    assert set(new) == {*old, "guest_pages", "blind_tests", "batches", "collections"}
+    assert set(new) == {*old, "guest_pages", "blind_tests", "batches", "collections", "plans"}
     for name, records in old.items():
-        more = {"menus": {"bar_id": None}, "pours": {"batch_id": None, "batch_at": None}, "ingredients": {"photo_ids": []}}.get(name, {})
+        more = {"menus": {"bar_id": None}, "evenings": {"serves": []}, "pours": {"batch_id": None, "batch_at": None}, "ingredients": {"photo_ids": []}}.get(name, {})
         assert new[name] == ({one: {**record, **more} for one, record in records.items()} if more else records), name
     assert new["guest_pages"] == {bar_id: page}
     # The page goes on showing what it showed: the test that was revealed on it, or the one to come.

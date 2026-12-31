@@ -21,6 +21,7 @@ EVENING_DEFAULTS: Record = {
     "name": None,  # none: its date
     "bar_id": None,
     "menu_id": None,
+    "serves": [],  # what the host serves that isn't on the menu, as entries of one (SPEC §7e)
     "started_at": None,
     "ended_at": None,
     "notes": None,
@@ -84,7 +85,7 @@ def save(data: Data, values: Record, evening_id: str | None, user_id: str | None
         if values.get("bar_id") is None:
             raise SwizzleError("not_found")
         started = values.get("started_at") or now.astimezone(UTC).isoformat()
-        made = {**EVENING_DEFAULTS, "photo_ids": [], **values, "started_at": started}
+        made = {**EVENING_DEFAULTS, "photo_ids": [], "serves": [], **values, "started_at": started}
         _check(data, made, None, now)
         evening = records.new(made, user_id)
         data["evenings"][evening["id"]] = evening
