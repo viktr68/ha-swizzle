@@ -8,6 +8,8 @@ export default {
   menu: "Ce qu'elle propose",
   makeable: "Tout ce qui est faisable",
   drop: "Laisser de côté ce qui n'est pas faisable, au lieu de le signaler",
+  cold: "Afficher la température",
+  coldHint: "Pour les bières, les vins et les boissons sans alcool, d'après le capteur de leur lieu. Seulement quand elle est juste bien.",
   bar: "À quel bar",
   eachBar: "Chaque bar peut avoir sa propre page des invités, avec son propre code.",
   isOn: "en cours",

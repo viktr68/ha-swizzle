@@ -8,6 +8,8 @@ export default {
   menu: "Che cosa mostra",
   makeable: "Tutto quello che si può fare",
   drop: "Escludi ciò che non si può fare, invece di segnalarlo",
+  cold: "Mostrare quanto è freddo",
+  coldHint: "Per birre, vini e bibite, secondo il sensore del posto in cui si trovano. Solo quando è al punto giusto.",
   bar: "In quale bar",
   eachBar: "Ogni bar può avere una propria pagina degli ospiti, con un proprio codice.",
   isOn: "attiva",

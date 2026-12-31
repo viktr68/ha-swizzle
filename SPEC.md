@@ -1,7 +1,7 @@
 # Swizzle — spec
 
 **Swizzle: home bar, recipes and drink log for Home Assistant.**
-Status: v0.1 draft, 2026-12-29. Owner: viktr68. Phases 0 to 9 (§13), the skeleton, the Bar, the Drinks, matching, the log with amounts, Home Assistant (shopping list, actions, Assist, dashboard cards), freshness, swaps, read-only users and export and import, and menus, evenings, the guest page, print, More like this and all of Vitola's languages, guests' orders, blind tastings and the link to Vitola's guest page, stats, your taste, your year and labels, and the Ingredients page with pictures (§4c, §7), are built and not yet reviewed. Phase 11, batches (§7d), and collections (§4) are built. Phase 10, the evening in Home Assistant (§8d), is written and not built. Nothing is released; how to is in `docs/RELEASING.md`. No questions are open: the name and nine others in §12 were settled on 2026-12-29, and several bars in one home (Q11), weighing bottles (Q12), the guest page (Q6, changed), beer and wine served as they are (Q13, changing Q4), nine ideas from Vitola (Q14), glasses (Q15), every language Vitola has by 1.0 (Q9, firmed up) soft drinks and water served as they are (Q13, widened) and pictures of the ingredients with a page for them (Q16) on 2026-12-30. This file is still the thing to mark up.
+Status: v0.1 draft, 2026-12-29. Owner: viktr68. Phases 0 to 9 (§13), the skeleton, the Bar, the Drinks, matching, the log with amounts, Home Assistant (shopping list, actions, Assist, dashboard cards), freshness, swaps, read-only users and export and import, and menus, evenings, the guest page, print, More like this and all of Vitola's languages, guests' orders, blind tastings and the link to Vitola's guest page, stats, your taste, your year and labels, and the Ingredients page with pictures (§4c, §7), are built and not yet reviewed. Phase 11, batches (§7d), collections (§4) and temperatures (§6c) are built. Phase 10, the evening in Home Assistant (§8d), is written and not built. Nothing is released; how to is in `docs/RELEASING.md`. No questions are open: the name and nine others in §12 were settled on 2026-12-29, and several bars in one home (Q11), weighing bottles (Q12), the guest page (Q6, changed), beer and wine served as they are (Q13, changing Q4), nine ideas from Vitola (Q14), glasses (Q15), every language Vitola has by 1.0 (Q9, firmed up) soft drinks and water served as they are (Q13, widened) and pictures of the ingredients with a page for them (Q16) on 2026-12-30. This file is still the thing to mark up.
 
 ---
 
@@ -68,7 +68,7 @@ Same shape as Vitola, in its own repository.
 | Triggers and conditions | `trigger.py` and `condition.py`, §8d (planned) | Swizzle's own, picked by name in the automation editor. |
 | Frontend | TypeScript + Lit, one JS file, registered with `panel_custom` | Follows the user's theme. |
 
-**Changing a built-in.** A built-in recipe is never edited in place. "Edit" on a built-in version makes a new version of the same drink, based on it (§4). A built-in ingredient can have its name (not built yet), freshness window, substitutes, density and glass overridden, and a built-in drink its occasions (§4); the override is stored in user data and survives updates. A built-in drink or ingredient the user doesn't want is hidden, not deleted.
+**Changing a built-in.** A built-in recipe is never edited in place. "Edit" on a built-in version makes a new version of the same drink, based on it (§4). A built-in ingredient can have its name (not built yet), freshness window, substitutes, density, glass and serving temperature (§6c) overridden, and a built-in drink its occasions (§4); the override is stored in user data and survives updates. A built-in drink or ingredient the user doesn't want is hidden, not deleted.
 
 ---
 
@@ -78,7 +78,7 @@ IDs are UUIDs (built-ins have fixed ones). Every user record has `created_at`, `
 
 ### Ingredient (the kind of thing, not a bottle)
 
-`name`, `aliases` (built in: well-known names on the bottle, such as Angostura or Cointreau; searching for one finds the ingredient, and adding by it puts it on the item's label), `parent_id`, `kind`, `abv` (typical, optional), `density` (grams per ml, for weighing, §6a), `from` and `made` (what it can be made from, and how; see §5. Built in; the user's own ingredients have no screen for it yet), `substitutes` (ingredient ids: what the user lets stand in for it, §5; none are built in), `fresh_days` (how long it keeps once opened or bought, optional; 0 says that it keeps, §6b), `fresh_from` (whether the days count from when it was opened or bought; built in, else from the kind, §6b), `tastes` (sour, sweet, bitter, herbal, fruity, spicy, smoky, creamy, each 0 to 3; built in and passed down the tree, used by §7c; no screen to change them yet), `glass` (what it is served in when served as it is, §4b), `serve` (whether an item of it starts out served as it is, §4a; optional, built in and editable, and passed down the tree), `staple` (assumed on hand unless marked out: water, ice, sugar, salt), `fizzy` and `foams` (built in: whether it is kept out of the shaker, and whether it wants a first shake without ice; both used to write the steps of a recipe), `flavoured` (counts only for a line that asks for it, §5; built in, and a switch on the user's own ingredients that are a kind of something), `picture` (the name of its picture, §4c; built in and passed down the tree), `photo_ids` (the user's own ingredients only, §4c), `builtin`, `hidden`.
+`name`, `aliases` (built in: well-known names on the bottle, such as Angostura or Cointreau; searching for one finds the ingredient, and adding by it puts it on the item's label), `parent_id`, `kind`, `abv` (typical, optional), `density` (grams per ml, for weighing, §6a), `from` and `made` (what it can be made from, and how; see §5. Built in; the user's own ingredients have no screen for it yet), `substitutes` (ingredient ids: what the user lets stand in for it, §5; none are built in), `fresh_days` (how long it keeps once opened or bought, optional; 0 says that it keeps, §6b), `fresh_from` (whether the days count from when it was opened or bought; built in, else from the kind, §6b), `tastes` (sour, sweet, bitter, herbal, fruity, spicy, smoky, creamy, each 0 to 3; built in and passed down the tree, used by §7c; no screen to change them yet), `glass` (what it is served in when served as it is, §4b), `serve_c` (how cold it is best served, from and to, in °C; built in and editable, and passed down the tree, §6c), `serve` (whether an item of it starts out served as it is, §4a; optional, built in and editable, and passed down the tree), `staple` (assumed on hand unless marked out: water, ice, sugar, salt), `fizzy` and `foams` (built in: whether it is kept out of the shaker, and whether it wants a first shake without ice; both used to write the steps of a recipe), `flavoured` (counts only for a line that asks for it, §5; built in, and a switch on the user's own ingredients that are a kind of something), `picture` (the name of its picture, §4c; built in and passed down the tree), `photo_ids` (the user's own ingredients only, §4c), `builtin`, `hidden`.
 
 An ingredient that a recipe, an item or another ingredient uses can't be deleted.
 
@@ -104,7 +104,7 @@ A bar that still has items can't be deleted; they are moved to another bar, shar
 
 One record type for everything, from a bottle of rye to a bag of limes.
 
-The list of places is one for the household, kept in the settings. Taking a place off the list takes it off its items.
+The list of places is one for the household, kept in the settings. A place has a name and can have a temperature sensor (`sensor`, §6c). Taking a place off the list takes it off its items.
 
 The fields of an ingredient and an item are added with the phase that uses them (§13), each with a migration.
 
@@ -438,6 +438,85 @@ Built in Phase 6. Nothing here stops anybody from using anything (Q8).
 | White port, PX sherry, mulled wine, alcohol-free wine, advocaat, honey and flavoured syrups, cordials, purées, cucumber, ginger, passion fruit | their kind's, or like the nearest thing above | **Not confirmed.** What the label says goes first |
 | Maple and agave syrup | they keep | **Not confirmed** |
 
+### 6c. How cold it is (added 2026-12-31)
+
+A place, such as the fridge, can be given a temperature sensor that Home Assistant already has. Swizzle then says how cold it is where a thing stands, and whether that suits it. Without a sensor nothing here is seen.
+
+**The sensor**
+
+- **Picked in Settings**, at the place. Only sensors with the device class `temperature` can be. It is kept as `sensor` on the place.
+- **A place is one spot.** The list of places is the household's, so a "Fridge" that two bars use is one place with one sensor. Two fridges need a place each ("Kitchen fridge", "Patio fridge"). Settings says so when things from more than one bar stand in a place that has a sensor. A sensor for each bar and place was weighed and left out: it is a second list to keep, for something a name does.
+- **It measures the air, not the bottle.** The item's page says so, and that what was just put in isn't that cold yet. Swizzle doesn't guess how far along a bottle is.
+- **Nothing rather than an old figure.** A sensor that is gone, unavailable or unknown, that shows no number, or that hasn't been heard from for 24 hours says nothing, and then neither does Swizzle. A day is long on purpose: some sensors only report when the figure changes, and a good freezer can stand still for hours.
+- **Live.** The server reads the sensors and sends each place's temperature on a subscription of its own (`swizzle/temperatures`), only when one has changed by a tenth of a degree or has gone silent. Nothing is written to storage, Swizzle's other data isn't sent again, and only the figure on the screen is redrawn.
+
+**Where it is shown.** In whole degrees, in the unit Home Assistant uses (§9).
+
+| Where | What |
+|---|---|
+| An item's page | The temperature where it stands, whether it suits it, and the range |
+| Bar and a place's page | The place's temperature by its name; on each row of what is served as it is, the temperature, with a word when it is too cold or too warm |
+| Tonight | The same on what is served as it is, where it stands |
+| Settings | The temperature by each place |
+| A batch, and the form for making one | The advice of §7d for the place's temperature, which is named in it |
+
+**What it says.** For what is served as it is (§4a) and has a range:
+
+| The air is | It says |
+|---|---|
+| Within the range, or 1 °C outside it | Just right |
+| Up to 5 °C below; more | A little cold; Too cold. Take it out a while before |
+| Up to 5 °C above; more | A little warm; Too warm. Chill it first |
+| 2 °C or more below where it begins to freeze | It can freeze here |
+
+- **No minutes.** "Take it out 15 minutes before" was the first idea. How fast a bottle warms depends on its size, the room and the glass, and no source with figures for it was found (Wine Spectator only says up to half an hour for a red). So it says "a while before".
+- **Freezing** goes by the strength, with the table in §7d. What isn't known has no such warning.
+- Anything else, such as gin in the freezer, shows the temperature alone.
+
+**The range** is the ingredient's `serve_c`, whichever is nearest in the tree, the household's first at each step, as with density and glass. It is changed on the item's page, like how long it keeps (§6b), in Home Assistant's unit, and holds for every bottle of it. It can be put back to Swizzle's own.
+
+**The defaults**, in °C, read on 2026-12-31. Those in °F were converted and rounded to whole degrees. Where the sources differ, the range spans the nearest of them or takes the middle.
+
+| What | °C | Source |
+|---|---|---|
+| Beer, when nothing more is known | 3–13 | American Homebrewers Association (AHA), after Randy Mosher |
+| Lager, pilsner, kölsch | 4–7 | Craft Beer & Brewing (CBB); CraftBeer.com (CB) |
+| Dark lager | 7–10 | AHA; CB on schwarzbier |
+| Ale: pale ale, IPA, saison | 7–13 | CB (7–13; IPA 10–13); AHA and CBB (7–10) |
+| Bitter; brown ale; dubbel; quadrupel | 10–13 | CB; CBB on bitter; AHA on dubbel |
+| Tripel | 4–7 | AHA; CB |
+| Belgian strong ale | 7–13 | **Sources differ:** CB 4–7 for the golden, CBB 13–16. The middle |
+| Wheat beer; sour beer | 4–10 | AHA; CB. CBB has sour beer at 10–13 |
+| Porter, stout | 7–13 | AHA; CBB (7–10); CB (10–13) |
+| Imperial stout, barley wine | 10–16 | CB (10–13); CBB (13–16) |
+| Red wine | 13–18 | Vinetur; Wine Folly |
+| Cabernet Sauvignon, Merlot, Syrah, Rioja, Malbec, Sangiovese, Nebbiolo | 15–18 | Vinetur on medium and full reds; Wine Spectator; Liebherr |
+| Pinot Noir | 13–16 | Vinetur on light reds; Liebherr (16) |
+| Gamay | 12–15 | Wine Folly on light reds; Wine Spectator on Beaujolais (10–16) |
+| White wine | 7–13 | Vinetur, from light to full |
+| Riesling, Sauvignon Blanc, Pinot Grigio | 7–10 | Vinetur on light whites; Liebherr |
+| Chardonnay | 10–13 | Vinetur on full whites; Wine Spectator (10–16) |
+| Rosé | 7–12 | Wine Folly; Vinetur (7–10) |
+| Sparkling wine | 6–10 | Vinetur; Wine Spectator (4–10) |
+| Champagne | 8–10 | Comité Champagne |
+| Cava | 8–10 | D.O. Cava |
+| Prosecco | 6–8 | Prosecco DOC consortium |
+| Dessert wine | 6–8 | Vinetur; Wine Spectator (4–10) |
+| Sake | 8–25 | Japan Sake and Shochu Makers Association: chilled 8–15, at room temperature 15–25 |
+| Sherry; fino; amontillado and oloroso; PX | 5–14; 5–9; 12–14; 12–14 | Consejo Regulador (fino 5–7, aged 12–14); IWFS (fino 7–9); Vinetur on PX |
+| Port; ruby; tawny; white | 10–16; 12–16; 10–14; 6–10 | Instituto dos Vinhos do Douro e do Porto |
+| Vermouth; sweet; dry; bianco | 6–14; 12–14; 6–12; 8–12 | 9Colonne on Italian vermouth |
+| Madeira | 10–16 | Laithwaites: dry 10–13, sweet 13–16 |
+| Cola, tonic, soda water and other sodas | 3–6 | AoFrio, a maker of drinks coolers (3–5); Pizza Today (4–6) |
+
+**No source was found** for cider, alcohol-free wine, aromatised wines such as Lillet, marsala, and still and sparkling water. They have no range, and show the temperature alone until the household gives one. Mulled wine has none either: it is served hot. Märzen, altbier and alcohol-free beer have no figure of their own and follow what is above them in the tree.
+
+**For automations** (§8): `sensor.swizzle_too_warm`, how many things that are served as they are stand too warm. The place's temperature isn't repeated: it is an entity already.
+
+**Guests** (§7b): a choice when the page is started, off to begin with, shows the temperature on what is served as it is. Only while it is just right, only the figure, and never which sensor or place it is from.
+
+**Stored:** `sensor` on a place, `serve_c` on an ingredient of the household's own and on a changed built-in one. Stored data version 16. The steps for 15, 16 and 17 don't depend on each other, and what 16 adds is filled in at every start, so it holds whichever is installed first. A temperature is never stored.
+
 ---
 
 ## 7. The panel (screens)
@@ -532,13 +611,14 @@ Decided 2026-12-30. Each bar can have a guest page of its own, and they can be o
 - **The menu.** One entry per drink: name, the picture that stands for the drink (§4, Version; a studio picture, §4d, is one too), or the drawing of its glass (§4b) when there is none, ingredients, glass, estimated strength, and whether it is non-alcoholic. Beer, wine and whatever else is served as it is (§4a) have groups of their own: name, producer, style, vintage, strength, glass, and the item's photo or the glass. Soft drinks and water are a group too: the name, and that it is without alcohol. The host can leave these groups out. It follows the bar: a drink that can no longer be made is marked or drops off, as the host chose when starting.
 - **Not on the menu.** A drink, or an item served as it is, can be marked "Not on the guest menu": the good bottle being saved. It is then left out of everything guests look at, also when a saved menu has it: the guest page, the cards Tonight and A menu (§7a), and a printed menu (§7c). In the panel it is where it always was.
 - **The picker: "Help me choose".** Three questions, each skippable: with or without alcohol, how strong, and what kind (from the families of §4: sour, fizzy, stirred and strong…, a welcome drink, something before or after dinner (§4's occasions; brunch, summer and winter are the host's to think of when the menu is made, and are left out to keep the list short), or a beer, a wine or a soft drink). The answer is up to three drinks from the menu with one line of why. "Surprise me" picks one. It is worked out on the phone from the menu's data, and nothing is sent back.
-- **What guests never see.** The inventory (amounts, what is out or at which bar, and any label but those of what is served as it is and on the menu), the log and its photos, ratings, notes, who made a version, people, settings, or anything else in Home Assistant.
+- **How cold it is** (§6c), when the host picks it: the figure alone, on what is served as it is.
+- **What guests never see.** The inventory (amounts, what is out or at which bar, and any label but those of what is served as it is and on the menu), the log and its photos, ratings, notes, who made a version, people, settings, or anything else in Home Assistant, such as which sensor a temperature is from.
 - **Behind a login:** the Tonight and menu cards of §7a.
 - **Stored:** `off_menu` on a drink or an item, and `guest_pages`: by bar, a record of the page that is on there (the code, when it started, who started it, when it ends, and Swizzle's `options` below), removed when it ends. The code is never in an entity, an event, a log or an export.
 
 Settled while building it (Phase 7):
 
-- **`options`** are `bar_id` (always one bar, which is also what tells the pages apart), `menu_id` (none: whatever can be made), `leave_out` (any of `beer`, `wine`, `soft`, `other` and `water`) and `drop` (what can no longer be made drops off instead of being marked).
+- **`options`** are `bar_id` (always one bar, which is also what tells the pages apart), `menu_id` (none: whatever can be made), `leave_out` (any of `beer`, `wine`, `soft`, `other` and `water`) and `drop` (what can no longer be made drops off instead of being marked), and since 2026-12-31 `cold` (show how cold it is, §6c).
 - **Whatever can be made** is what Tonight has as ready or ready with a swap at that bar, and what is served as it is there. It is a list of what there is, so what runs out always drops off; marking it is for a saved menu, where the guest saw it before. A saved menu also takes what has to be fetched from another bar as something that can be made: the host put it there, and guests aren't told.
 - **Ingredients** are those of the version that would be made, by name and without amounts. With a swap (§5) the name is of what stands in, since that is what ends up in the glass. A named bottle in a recipe is told as its ingredient. The garnish and notes aren't told, nor is the version's name, which can be a person's.
 - **A studio picture** (§4d) goes through the guest address like a photo, as the small file, and only for a drink that is in that view. Its id there is `studio-` and the picture's name. The panel's own address for it isn't given to guests.
@@ -692,6 +772,8 @@ Bartenders' advice differs (10 to 25 % of the whole bottle, among Punch, Death &
 
 A mixture of water and alcohol begins to freeze at about −9 °C at 20 %, −15 °C at 30 % and −23 °C at 40 % (Engineering ToolBox). Sugar lowers it a little and isn't counted. With a strength that isn't known (§7) it says so, and gives no advice.
 
+**With a sensor on its place** (§6c, added 2026-12-31) the real temperature is used instead of −18 °C, as long as it is below 0: for a bottle in a fridge the advice is still about a usual freezer. Where the mixture begins to freeze is read from the same source, with a straight line between its figures: 0 °C at 0 %, −4 at 10, −9 at 20, −15 at 30, −23 at 40, −32 at 50, −37 at 60, −48 at 70 and −59 at 80. It stays liquid when that is at least 1 °C below the place's temperature, may get icy when it is at most 6 °C above it, and otherwise belongs in the fridge. At −18 °C that is the table above to the percent. The source warns that a straight line isn't quite right; it is near enough for advice this rough.
+
 **The bottle in the bar.** "I made it" takes what went in from the bottles whose amount is tracked, once, and puts the batch in the bar: which version, how many drinks are left, how big one is, when it was made, where it stands.
 
 - **It is a record of its own** (`batches`), not an item: it isn't an ingredient and never counts as one in matching.
@@ -732,6 +814,7 @@ A mixture of water and alcohol begins to freeze at about −9 °C at 20 %, −15
 - `sensor.swizzle_one_short` — drinks one purchase away; the best purchases in an attribute.
 - `sensor.swizzle_low` and `sensor.swizzle_out` — item counts over all bars, names and bars in attributes.
 - `sensor.swizzle_past_best` — items past their best (§6b); in attributes the `items`, and those `close` to it, each with its name, bar and last good day (`until`). At the bars in use.
+- `sensor.swizzle_too_warm` (§6c) — things served as they are that stand somewhere too warm for them, with a sensor on the place; in the attribute `items` each one's name, bar and `place`, not the temperature. What is out isn't counted. An opened door warms the air for a moment, so an automation should ask for it to last (`for`). Nothing is said of what is too cold: a red wine in the fridge is no alarm.
 - Event `swizzle_pour_logged` (`pour_id`; `drink_id`, `drink`, `version_id` and `version`, or `item_id` and `item`; `serving`, `servings`, `bar_id`, `bar`, `made_on`, `user_id`, `who`) — for automations: a scene when a drink is made, a light when the limes are gone.
 - Event `swizzle_want_ready` (`drink_id`, `drink`, and `bars`: the `bar_id` and `bar` of each bar it is ready at) — something on the Want to make list can be made now.
 
@@ -862,6 +945,7 @@ A household setting: **ml, cl or oz**, defaulting from HA's unit system (metric 
 - The Make screen has a switch for the moment, for following a recipe with the other kind of measure.
 - **The recipe form** (added 2026-12-31) opens in the household's unit, whatever the recipe was written in, with the same switch above the ingredients for all lines at once. Picking ml, cl or oz on one line converts that line; a number just typed stays as typed, since then it is the unit that is being put right. A line whose amount isn't typed over is saved as it was written, with its own unit, and is always converted from that. So a new version with another garnish doesn't change 20 ml to ¾ oz (22.5 ml), and switching back and forth changes nothing.
 - **Weights** (§6a) have a setting of their own: **grams or ounces**, also defaulting from HA's unit system. They are stored in grams. An ounce on a scale is a weight (28.35 g), not the fluid ounce of a recipe, so wherever a weight is shown or typed in ounces it says "oz (weight)".
+- **Temperatures** (§6c) are in the unit Home Assistant uses, °C or °F, with no setting of Swizzle's own. They are stored in °C, whatever unit the sensor has.
 
 ---
 
@@ -916,7 +1000,7 @@ Built in Phase 6. Two kinds of file, both JSON with `format` (`swizzle`), `kind`
 - **First a look.** The file is read and checked in full, and the panel shows how many bars, items, drinks and so on are new, which are here already, and which are here but say something else, by name. The look is kept for 15 minutes, for the one who made it. If anything in Swizzle changed meanwhile it is looked at again, and a different answer is shown before anything is written.
 - **What is new is added.** What is here already stays. What differs **stays as it is here**, unless the user ticks "take the file's". Things are the same thing when they have the same id.
 - **Into a new, empty Swizzle** the backup is put back whole: the one bar that every home starts with gives way when nothing was ever put in it.
-- **Settings** (units, places, glasses, the shopping list and the scale) are in a backup as they are in use, also those nobody has chosen, since those follow Home Assistant and could be something else where the file ends up. They are taken into an empty Swizzle or with "take the file's". New places are always added, since items stand in them.
+- **Settings** (units, places, glasses, the shopping list and the scale) are in a backup as they are in use, also those nobody has chosen, since those follow Home Assistant and could be something else where the file ends up. They are taken into an empty Swizzle or with "take the file's". New places are always added, since items stand in them. **A place's sensor** (§6c) comes with a new place. On one that is here already, it is taken like the scale: into an empty Swizzle or with "take the file's", and then only when the file has one. If that Home Assistant has no such sensor, nothing is shown and Settings says it is missing.
 - **Every guest page that is on ends** when a backup is put back, and none can be reached from outside until an admin allows that again (§7b). A recipe changes neither.
 - **Read-only users** can be added by a backup, never let loose by one: those in the file who are users here stay or become read-only.
 - **People.** When the file has users that this Home Assistant doesn't, the panel names them, and the admin can say who each one is here. Their pours, ratings and favourites then belong to that user. Left alone, they stay under the old id, as those of a user who was deleted do. Where both have rated the same pour, the rating that is here stays.
@@ -933,7 +1017,7 @@ Built in Phase 6. Two kinds of file, both JSON with `format` (`swizzle`), `kind`
 
 ## 12. Questions (all settled)
 
-None are open. Q18 and Q19 were settled on 2026-12-31. On 2026-12-29 the maintainer chose the name (Q1) and accepted Q2 to Q10 as proposed. Q11 to Q17 came from the maintainer and were settled on 2026-12-30, when Q6 was also changed. The decision is in **bold**; what it was weighed against follows it.
+None are open. Q18 to Q20 were settled on 2026-12-31. On 2026-12-29 the maintainer chose the name (Q1) and accepted Q2 to Q10 as proposed. Q11 to Q17 came from the maintainer and were settled on 2026-12-30, when Q6 was also changed. The decision is in **bold**; what it was weighed against follows it.
 
 1. **Name.** Decided 2026-12-29: **Swizzle**, domain `swizzle`, repo `ha-swizzle`. A swizzle is a way of mixing and a family of drinks. No app or Home Assistant integration had the exact name when checked; the nearest is Swizzler, a recipe app on the App Store. (A web search, not a trademark check.)
 2. **How exact is the bar?** **Have / low / out by default, millilitres optional per bottle** (§6), against tracking volume everywhere.
@@ -954,6 +1038,7 @@ None are open. Q18 and Q19 were settled on 2026-12-31. On 2026-12-29 the maintai
 17. **Pictures of drinks.** Decided 2026-12-30: **a studio picture for each built-in drink, shown only where the household has no photo** (§4d), against the glass alone.
 18. **The evening in Home Assistant.** Decided 2026-12-31: **triggers and conditions of Swizzle's own, a switch and two sensors for each bar, and order notifications with buttons** (§8d), against leaving automations to the stock sensors and two events. Guests' names stay out of all of it.
 19. **Batches.** Decided 2026-12-31: **a drink can be mixed by the bottle, with the water the ice would have added and a word on whether it freezes, and the bottle is then in the bar** (§7d), against a calculator alone, which would leave the gin bottle fuller than it is.
+20. **Temperatures.** Decided 2026-12-31: **a place can have a sensor Home Assistant already has, and Swizzle says how cold a thing stands and whether that suits it** (§6c), against showing the figure alone. What is settled in §6c beyond that is Claude's proposal, not yet reviewed.
 
 ---
 
@@ -974,6 +1059,7 @@ None are open. Q18 and Q19 were settled on 2026-12-31. On 2026-12-29 the maintai
 | After 9 | The Ingredients page, and pictures of the ingredients (§4c, §7) | Every ingredient has its page and its picture |
 | After 9 | Studio pictures of the built-in drinks (§4d) | Every built-in drink has its picture |
 | After 9 | Collections (§4, §7) | One can be made, filled, put in order, filtered by, made into a menu and deleted |
+| After 9 | Temperatures: a sensor on a place, serving ranges, the freezer advice for the real temperature (§6c, §7d) | A beer in a fridge with a sensor shows the right figure in °C and °F, follows the sensor, and shows nothing when the sensor is silent |
 | 10 | The evening in Home Assistant: triggers, conditions, entities for each bar, order notifications (§8d) | An automation made in the editor, without YAML, pulses a light when a guest asks for a drink; the order is settled from a phone's notification, on an iPhone and on Android; no guest's name is in any state, event, trace or notification |
 | 11 | Batches and the freezer bottle (§7d) | A 700 ml bottle of Negroni is worked out, made, poured from until it is empty and undone once, and the tracked bottles and the log are right at each step |
 

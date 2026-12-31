@@ -84,6 +84,8 @@ def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
         for pour in data["pours"].values():
             pour.setdefault("batch_id", None)
             pour.setdefault("batch_at", None)
+    # Not only from before 16: 15 and 17 were made beside it, so a store can have come past without this.
+    bars.fill_in(data)
     return data
 
 
@@ -142,12 +144,14 @@ class SwizzleData:
         self._matches: dict[str, Any] | None = None
         self._day: date | None = None  # the day they were worked out
         self.looks: dict[str, Any] = {}  # files that were looked at and may be imported (incoming.py)
+        self.temperatures: dict[str, float] = {}  # in °C, by place (thermometers.py); never kept in the file
         self.orders = Orders()  # what guests asked for (orders.py); never kept in the file
 
     async def async_load(self) -> None:
         """Load from disk, creating a fresh store on first run."""
         stored = await self._store.async_load()
         self.data = empty_data() if stored is None else stored
+        bars.fill_in(self.data)
         # A home always has a bar, also one whose store is older than bars.
         if bars.ensure_start(self.data, self.hass.config.language) or stored is None:
             await self._store.async_save(self.data)

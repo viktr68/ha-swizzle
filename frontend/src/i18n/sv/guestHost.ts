@@ -8,6 +8,8 @@ export default {
   menu: "Vad som är på den",
   makeable: "Allt som kan göras",
   drop: "Utelämna det som inte kan göras, i stället för att markera det",
+  cold: "Visa hur kallt det är",
+  coldHint: "På öl, vin och läsk, enligt sensorn där de står. Bara medan det är lagom.",
   bar: "Vid vilken bar",
   eachBar: "Varje bar kan ha en egen gästsida, med en egen kod.",
   isOn: "på",

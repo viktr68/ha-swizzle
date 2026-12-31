@@ -18,7 +18,7 @@ def store(loaded_entry):
     return loaded_entry.runtime_data.store
 
 
-KEYS = ("ready", "one_short", "low", "out", "past_best")
+KEYS = ("ready", "one_short", "low", "out", "past_best", "too_warm")
 
 
 def _state(hass: HomeAssistant, key: str):

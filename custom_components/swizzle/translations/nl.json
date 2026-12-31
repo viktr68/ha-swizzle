@@ -113,6 +113,9 @@
     "scale_nothing": {
       "message": "De weegschaal geeft niets aan. Zet de fles erop en probeer het opnieuw"
     },
+    "not_a_thermometer": {
+      "message": "Kies een sensor die de temperatuur meet"
+    },
     "photo_unreadable": {
       "message": "Dat is geen foto die Swizzle kan lezen. Gebruik een JPEG, PNG of WebP"
     },
@@ -269,6 +272,10 @@
       },
       "past_best": {
         "name": "Beste tijd voorbij",
+        "unit_of_measurement": "items"
+      },
+      "too_warm": {
+        "name": "Te warm om te serveren",
         "unit_of_measurement": "items"
       }
     }

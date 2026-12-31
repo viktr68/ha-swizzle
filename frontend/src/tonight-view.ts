@@ -24,6 +24,7 @@ import { logServed, usualServing } from "./pour-parts";
 import type { OnOffer } from "./readiness";
 import type { Drink } from "./recipes";
 import { shared } from "./styles";
+import "./temperature";
 import { dismissFirst, firstRow, firstStyles } from "./use-first";
 
 /** Kept while a drink is open, so back returns to the same list. */
@@ -178,11 +179,12 @@ class TonightView extends LitElement {
   }
 
   private offer({ id, name, about, glass, photo }: OnOffer, choice: string) {
+    const item = this.app.data.items.find((one) => one.id === id);
     const inside = html`${picture(this.app.hass, photo, glass, 56)}
-      <span class="what"><span>${name}</span>${about ? html`<span class="muted">${about}</span>` : nothing}</span>`;
-    if (!id) return html`<div class="row">${inside}</div>`;
-    const path = toPath("bar", "item", id);
-    const item = this.app.data.items.find((one) => one.id === id)!;
+      <span class="what"><span>${name}</span>${about ? html`<span class="muted">${about}</span>` : nothing}
+        ${item?.location ? html`<swizzle-item-temperature .app=${this.app} .place=${item.location} .item=${item}></swizzle-item-temperature>` : nothing}</span>`;
+    if (!item) return html`<div class="row">${inside}</div>`;
+    const path = toPath("bar", "item", item.id);
     const serving = usualServing(this.app, item);
     return html`<div class="offer">
       <a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${inside}</a>

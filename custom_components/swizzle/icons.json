@@ -15,6 +15,9 @@
       },
       "past_best": {
         "default": "mdi:timer-sand-complete"
+      },
+      "too_warm": {
+        "default": "mdi:thermometer-high"
       }
     }
   },

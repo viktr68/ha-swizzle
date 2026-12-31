@@ -28,7 +28,10 @@ import { beginItem, canPour, logServed, pastPours, pourStyles, usualServing } fr
 import { OTHER } from "./recipes";
 import { addToList, offersList } from "./shopping-list";
 import { spareOffer, statusButtons, statusStyles } from "./status-parts";
+import { coldFields, coldFrom } from "./serve-fields";
+import { degreesOf } from "./serving.ts";
 import { shared } from "./styles";
+import "./temperature";
 
 const SHARED = "shared";
 
@@ -99,6 +102,7 @@ class ItemView extends LitElement {
     return html`
       ${isNew ? nothing : this.now(item)}
       ${!isNew && item.serve && canPour(this.app, item) ? this.pourButtons(item) : nothing}
+      ${isNew ? nothing : html`<swizzle-item-temperature card .app=${this.app} .place=${item.status === "out" ? null : item.location} .item=${item}></swizzle-item-temperature>`}
       ${this.freshness(item)}
       <form class="card" @submit=${this.save}>
         ${isNew ? html`<h2>${itemName(item, catalog)}</h2>` : nothing}
@@ -144,6 +148,7 @@ class ItemView extends LitElement {
             ${day("best_before", t("item.bestBefore"))}
           </div>
           ${keepsFields(catalog, this._ingredient)}
+          ${coldFields(catalog, this._ingredient, degreesOf(this.app.hass))}
           ${show.abv ? number("abv", t("item.abv"), { max: 100, step: "0.1", placeholder: usual == null ? "" : String(usual) }) : nothing}
           ${!isNew && (show.serve || item.serve)
             ? html`<label class="check">
@@ -314,6 +319,11 @@ class ItemView extends LitElement {
     }
     const keeps = keepsFrom(form, this.app.catalog, this._ingredient);
     if (keeps !== undefined && (await run(api.setFresh(hass, this._ingredient, keeps))) === undefined) {
+      this._busy = false;
+      return;
+    }
+    const cold = coldFrom(form, this.app.catalog, this._ingredient, degreesOf(hass));
+    if (cold !== undefined && (await run(api.setServing(hass, this._ingredient, cold))) === undefined) {
       this._busy = false;
       return;
     }

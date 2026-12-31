@@ -14,7 +14,7 @@ import voluptuous as vol
 
 from homeassistant.util import dt as dt_util
 
-from . import access, bars, blinds, can_make, catalog, menus, orders, photos, recipes, strength
+from . import access, bars, blinds, can_make, catalog, menus, orders, photos, recipes, serving, strength, thermometers
 from .fields import stars
 from .guest import GuestError
 from .matching import GROUPS, WATER
@@ -36,6 +36,8 @@ OPTIONS = vol.Schema(
         vol.Optional("leave_out", default=list): vol.All([vol.In([*GROUPS, WATER])], vol.Unique()),
         # What can no longer be made drops off instead of being marked.
         vol.Optional("drop", default=False): bool,
+        # Show how cold it is where what is served as it is stands (SPEC §6c).
+        vol.Optional("cold", default=False): bool,
         # What guests may do besides looking, and whether they are handed the link to Vitola's page.
         vol.Optional("orders", default=False): bool,
         vol.Optional("blind", default=False): bool,
@@ -192,11 +194,25 @@ class DrinkMenu:
 
     def _entries(self, options: dict[str, Any], names: Names) -> list[dict[str, Any]]:
         entries = [self._entry(one, options["bar_id"], names) for one in self._shown(options)]
+        # A page that was on before there was such a choice hasn't got it.
+        if options.get("cold"):
+            for entry in entries:
+                entry["temperature"] = self._temperature(entry["id"])
         if options["menu_id"] is None:
             # Nobody has put these in an order: by name, tap water last as before.
             order = ["drink", *GROUPS]
             entries.sort(key=lambda one: (order.index(one["group"]), one["id"] == WATER, one["name"].casefold()))
         return entries
+
+    def _temperature(self, entry_id: str) -> str | None:
+        """How cold it is, as it is written: only while that is just right, and never which sensor says so."""
+        data = self.store.data
+        if (item := data["items"].get(entry_id)) is None or (at := self.store.temperatures.get(item["location"])) is None:
+            return None
+        best = serving.best(data, item["ingredient_id"])
+        if best is None or serving.suits(best, at) != serving.RIGHT:
+            return None
+        return thermometers.shown(self.store.hass, at)
 
     def facts(self, options: dict[str, Any], language: str | None) -> list[dict[str, Any]]:
         """What can be had from the page's menu, for Vitola's picker. The names of the fields are a
@@ -222,7 +238,7 @@ class DrinkMenu:
         data = self.store.data
         # Every entry says the same things, so that none stands out by what it lacks.
         entry: dict[str, Any] = {
-            **dict.fromkeys(("id", "name", "photo_id", "group", "glass", "glass_name", "abv", "producer", "style", "vintage")),
+            **dict.fromkeys(("id", "name", "photo_id", "group", "glass", "glass_name", "abv", "producer", "style", "vintage", "temperature")),
             **{"alcohol": False, "ingredients": [], "families": [], "occasions": [], "unavailable": not one["can"]},
             "group": one["group"],
         }

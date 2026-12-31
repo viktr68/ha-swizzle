@@ -18,6 +18,7 @@ import { amountText } from "./recipes";
 import { beginItem } from "./pour-parts";
 import { spareOffer, statusButtons, statusStyles } from "./status-parts";
 import { shared } from "./styles";
+import "./temperature";
 import { fromMl } from "./units";
 
 class BarView extends LitElement {
@@ -95,7 +96,7 @@ class BarView extends LitElement {
     const path = makePath({ kind: "place", id: place.id });
     const batches = data.batches.filter((one) => one.left && one.location === place.id && !data.bars.find((bar) => bar.id === one.bar_id)?.away);
     return html`
-      <h1>${place.name}</h1>
+      <h1>${place.name} <swizzle-temperature .app=${this.app} .place=${place.id}></swizzle-temperature></h1>
       ${sections.map((one) => this.section(inUse(data).length > 1 ? one : { items: one.items }, "kind"))}
       ${batchCard(this.app, batches, ALL)}
       ${sections.length || batches.length ? nothing : html`<div class="card"><p class="muted">${t("bar.placeEmpty")}</p></div>`}
@@ -136,7 +137,7 @@ class BarView extends LitElement {
       ${bar === undefined ? nothing : html`<h2>${bar ? bar.name : t("common.shared")}</h2>`}
       ${groups.map(
         (group) => html`<section class="card list">
-          <h3>${title(group.key)}</h3>
+          <h3>${title(group.key)}${by === "place" && group.key ? html` <swizzle-temperature .app=${this.app} .place=${group.key}></swizzle-temperature>` : nothing}</h3>
           ${group.items.map((item) => this.row(item))}
         </section>`,
       )}
@@ -164,6 +165,7 @@ class BarView extends LitElement {
         <span class="what">
           <span class="name">${name}</span>
           ${about.length ? html`<span class="muted">${about.join(" · ")}</span>` : nothing}
+          ${item.serve && item.status !== "out" && item.location ? html`<swizzle-item-temperature .app=${this.app} .place=${item.location} .item=${item}></swizzle-item-temperature>` : nothing}
           ${why ? html`<span class=${fresh.state!}>${t(fresh.state === "past" ? "fresh.past" : "fresh.close", { reason: reason(item, fresh, catalog) })}</span>` : nothing}
         </span>
       </a>

@@ -10,7 +10,7 @@ from collections.abc import Collection
 from datetime import date, timedelta
 from math import floor
 
-from . import amounts, bars, catalog, fresh, strength
+from . import amounts, bars, catalog, fresh, serving, strength
 from .records import Data, Record
 
 # Where a line of the recipe goes.
@@ -29,9 +29,9 @@ COLD = 0.2  # at the least, for what is poured cold: as for what is stirred
 FULL = 0.95  # so there is room for what freezes
 MOST = 200  # drinks
 
-# From how many % a bottle does what in a freezer at about -18 °C.
+# What becomes of a bottle in a freezer: °C from where it begins to freeze. At -18 °C that is 35 and 25 %.
 LIQUID, ICY, FRIDGE = "liquid", "icy", "fridge"
-STAYS_LIQUID, GETS_ICY = 35, 25
+TO_SPARE, SLUSH = 1, 6
 
 _NOT_MIXED = frozenset({"blend", "heat"})
 _KEEPS_IN = strength.ALCOHOLIC | {"bitters", "syrup"}
@@ -103,11 +103,12 @@ def percent(data: Data, version: Record, put: Collection[int], added: float) -> 
     return alcohol / (volume * (1 + added)) if volume else None
 
 
-def in_the_freezer(abv: float | None) -> str | None:
-    """What becomes of it there. None: nobody knows how strong it is."""
+def in_the_freezer(abv: float | None, at: float = serving.FREEZER) -> str | None:
+    """What becomes of it at a temperature. None: nobody knows how strong it is."""
     if abv is None:
         return None
-    return LIQUID if abv >= STAYS_LIQUID else ICY if abv >= GETS_ICY else FRIDGE
+    colder = at - serving.freezes_at(abv)
+    return LIQUID if colder >= TO_SPARE else ICY if colder >= -SLUSH else FRIDGE
 
 
 def keeps(data: Data, version: Record, put: Collection[int]) -> int | None:

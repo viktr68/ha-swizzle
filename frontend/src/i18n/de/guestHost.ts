@@ -7,6 +7,8 @@ export default {
   menu: "Was darauf steht",
   makeable: "Alles, was sich mixen lässt",
   drop: "Weglassen, was sich nicht mixen lässt, statt es zu markieren",
+  cold: "Zeigen, wie kalt es ist",
+  coldHint: "Bei Bier, Wein und Alkoholfreiem, nach dem Sensor an ihrem Platz. Nur solange es genau richtig ist.",
   bar: "An welcher Bar",
   eachBar: "Jede Bar kann ihre eigene Gästeseite haben, mit eigenem Code.",
   isOn: "läuft",

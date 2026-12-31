@@ -51,6 +51,7 @@ export default {
   set_shopping_list: "inköpslistan",
   set_shopping_low: "vad som erbjuds till inköpslistan",
   set_glass_ml: "hur mycket ett glas rymmer",
+  set_thermometers: "platsernas temperatursensorer",
   people: "Personer som inte finns här",
   peopleHint: "Säg vilka de är här, så följer deras drinkar, betyg och favoriter med.",
   who: "{name} är",

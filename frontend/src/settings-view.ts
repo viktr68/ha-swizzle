@@ -13,6 +13,7 @@ import { t } from "./i18n/index.ts";
 import { inUse, type Ingredient } from "./model";
 import { follow, toPath } from "./nav";
 import { shared } from "./styles";
+import "./temperature";
 import { setSwaps } from "./swap-form";
 import { parseAmount, showNumber, toMl, toStep } from "./units";
 
@@ -69,13 +70,14 @@ class SettingsView extends LitElement {
       ${this.measuring()}
       <section class="card">
         <h2>${t("settings.places")}</h2>
-        <p class="muted">${t("settings.placesHint")}</p>
+        <p class="muted">${t("settings.placesHint")} ${t(this.thermometers().length ? "temperature.sensorHint" : "temperature.sensorNone")}</p>
         ${locations.map(
-          (place) => html`<div class="line">
+          (place) => html`<div class="line place">
             <input aria-label=${t("settings.placeName")} maxlength="80" ?disabled=${!canEdit} .value=${place.name} @change=${(ev: Event) => this.renamePlace(place, ev.target as HTMLInputElement)} />
             ${canEdit
               ? this.removePlace(place)
               : nothing}
+            ${this.thermometer(place)}
           </div>`,
         )}
         ${canEdit
@@ -257,6 +259,41 @@ class SettingsView extends LitElement {
     if (await this.app.run(api.saveBar(this.app.hass, { name, icon: this._icon }, bar?.id))) this._open = "";
   }
 
+  private thermometers(): string[] {
+    const states = this.app.hass.states ?? {};
+    return Object.keys(states).filter((id) => id.startsWith("sensor.") && states[id].attributes.device_class === "temperature");
+  }
+
+  /** Which sensor says how cold it is there, and what it shows (SPEC §6c). */
+  private thermometer(place: Place) {
+    const { data, canEdit } = this.app;
+    const states = this.app.hass.states ?? {};
+    const name = (id: string) => String(states[id]?.attributes.friendly_name ?? id);
+    const sensors = this.thermometers().sort((a, b) => name(a).localeCompare(name(b)));
+    const picked = place.sensor;
+    if (picked && !sensors.includes(picked)) sensors.unshift(picked);
+    if (!sensors.length) return nothing;
+    const bars = new Set(data.items.filter((item) => item.location === place.id && item.bar_id).map((item) => item.bar_id));
+    return html`<div class="sensor">
+      <select aria-label=${t("temperature.sensor", { place: place.name })} ?disabled=${!canEdit} @change=${(ev: Event) => this.pickSensor(place, ev.target as HTMLSelectElement)}>
+        <option value="" ?selected=${!picked}>${t("temperature.noSensor")}</option>
+        ${sensors.map((id) => html`<option value=${id} ?selected=${id === picked}>${name(id)}</option>`)}
+      </select>
+      ${!picked
+        ? nothing
+        : states[picked]
+          ? html`<swizzle-temperature checking .app=${this.app} .place=${place.id}></swizzle-temperature>`
+          : html`<span class="hint bad" role="alert">${t("temperature.sensorGone")}</span>`}
+      ${picked && bars.size > 1 ? html`<p class="hint">${t("temperature.manyBars")}</p>` : nothing}
+    </div>`;
+  }
+
+  private async pickSensor(place: Place, select: HTMLSelectElement) {
+    const sensor = select.value || null;
+    const saved = await this.savePlaces(this.app.data.settings.locations.map((one) => (one.id === place.id ? { ...one, sensor } : one)));
+    if (!saved) select.value = place.sensor ?? "";
+  }
+
   private savePlaces(places: Partial<Place>[]) {
     return this.app.run(api.savePlaces(this.app.hass, places));
   }
@@ -348,6 +385,28 @@ class SettingsView extends LitElement {
         align-items: center;
         gap: 8px;
         margin-bottom: 8px;
+      }
+      .place + .place {
+        border-top: 1px solid var(--divider-color);
+        padding-top: 8px;
+      }
+      .sensor {
+        flex: 1 1 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 12px;
+      }
+      .sensor select {
+        flex: 1 1 200px;
+        width: auto;
+        min-width: 0;
+      }
+      .sensor .hint {
+        margin: 0;
+      }
+      .sensor p {
+        flex: 1 1 100%;
       }
       .line input {
         flex: 1 1 140px;

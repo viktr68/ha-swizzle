@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 import json
 from pathlib import Path
 from typing import Any
@@ -35,6 +36,16 @@ def _started(data: dict[str, Any]) -> dict[str, Any]:
     ]
     assert [p["name"] for p in data["settings"].pop("locations")] == ["Shelf", "Fridge", "Freezer"]
     return {**data, "bars": {}}
+
+
+def _with_16(old: dict[str, Any]) -> dict[str, Any]:
+    """What minor version 16 adds to what was there, and nothing else (SPEC §6c)."""
+    new = deepcopy(old)
+    for place in new["settings"]["locations"]:
+        place["sensor"] = None
+    for one in new["ingredients"].values():
+        one["serve_c"] = None
+    return new
 
 
 NEW_IN_6 = ("size_ml", "remaining_ml", "empty_g", "full_g", "amount_at", "photo_ids")
@@ -115,7 +126,7 @@ async def test_migrates_an_older_store(
         **empty_data(),
         "items": {"i1": RYE},
         "ingredients": {
-            "g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin", "glass": None, "density": None, **NEW_IN_7, "photo_ids": []}
+            "g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin", "glass": None, "density": None, **NEW_IN_7, "photo_ids": [], "serve_c": None}
         },
     }
     assert _started(entry.runtime_data.store.data) == expected
@@ -180,6 +191,7 @@ async def test_nothing_is_lost_from_a_store_of_phase_3(
     text = (Path(__file__).parent / "fixtures" / "store_phase_3.json").read_text(encoding="utf-8")
     old = json.loads(text)["data"]
     hass_storage[STORAGE_KEY] = json.loads(text)
+    old = _with_16(old)
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
@@ -248,6 +260,7 @@ async def test_nothing_is_lost_from_a_store_of_phase_5(
         "versions": 3, "pours": 4, "menus": 0, "wants": 3, "photos": 2, "bottles": 1, "favourites": 2, "settings": 7,
     }
     hass_storage[STORAGE_KEY] = json.loads(text)
+    old = _with_16(old)
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
@@ -284,6 +297,7 @@ async def test_nothing_is_lost_from_a_store_of_phase_6(
         "favourites": 2, "settings": 7,
     }
     hass_storage[STORAGE_KEY] = json.loads(text)
+    old = _with_16(old)
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
@@ -309,6 +323,7 @@ async def test_nothing_is_lost_from_a_store_of_phase_7(hass: HomeAssistant, hass
         "items": 12, "versions": 4, "pours": 7, "menus": 2, "evenings": 2, "wants": 3, "photos": 4,
     }  # fmt: skip
     hass_storage[STORAGE_KEY] = json.loads(text)
+    old = _with_16(old)
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
@@ -353,7 +368,7 @@ async def test_a_guest_page_that_is_on_goes_on_at_its_bar(
     """The link that was scanned or printed before the update still opens it, and nothing else is lost."""
     freezer.move_to("2026-12-30T12:30:00+00:00")
     hass_storage[STORAGE_KEY] = _phase_9()
-    old = _phase_9()["data"]
+    old = _with_16(_phase_9()["data"])
     page, tests = old.pop("guest_page"), old.pop("blind_tests")
     bar_id = page["options"]["bar_id"]
     entry = await _setup(hass)

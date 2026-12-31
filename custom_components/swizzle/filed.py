@@ -15,7 +15,7 @@ import voluptuous as vol
 
 from . import bars, batches, blinds, bottling, catalog, collected, evenings, menus, pours, recipes
 from .const import COLLECTIONS, STORAGE_MINOR_VERSION, STORAGE_VERSION
-from .fields import ABV, GLASS, GRAMS, KEEPS, LEFT, SIZE, above_zero, amount, day, moment, stars, whole
+from .fields import ABV, GLASS, GRAMS, KEEPS, LEFT, SERVE_C, SIZE, THERMOMETER, above_zero, amount, day, moment, stars, whole
 from .messages import SwizzleError
 from .records import Data, Record
 from .storage import empty_data, upgrade
@@ -129,6 +129,7 @@ INGREDIENT_CHECKS = {
     "fresh_days": _or_none(KEEPS),
     "substitutes": IDS,
     "photo_ids": IDS,
+    "serve_c": _or_none(SERVE_C),
 }
 _VERSION = {**catalog.VERSION_DEFAULTS, "name": ..., "glass": ..., "lines": ...}
 _ITEM_CHECKS = {
@@ -226,7 +227,7 @@ RECORDS: dict[str, vol.Schema] = {
         {"name": _named, "icon": vol.All(str, vol.Match(r"^mdi:[a-z0-9-]{1,60}\Z")), "away": _flag, "notes": _words},
     ),
     "ingredients": _record({**bars.INGREDIENT_DEFAULTS, "name": ..., "kind": ...}, INGREDIENT_CHECKS),
-    "ingredient_overrides": _override({key: INGREDIENT_CHECKS[key] for key in ("glass", "density", "fresh_days", "substitutes")}),
+    "ingredient_overrides": _override({key: INGREDIENT_CHECKS[key] for key in ("glass", "density", "fresh_days", "substitutes", "serve_c")}),
     "items": _record({**bars.ITEM_DEFAULTS, "ingredient_id": ...}, _ITEM_CHECKS),
     "drinks": _record(
         {**catalog.DRINK_DEFAULTS, "name": ..., "house_version_id": None}, {**DRINK_CHECKS, "house_version_id": _or_none(ID)}
@@ -302,7 +303,10 @@ RECORDS: dict[str, vol.Schema] = {
         {"ingredient_id": ID, "label": _named, "size_ml": SIZE, "empty_g": _or_none(GRAMS), "full_g": _or_none(GRAMS)},
     ),
 }
-_PLACE = vol.Schema({vol.Required("id"): ID, vol.Required("name"): _named}, extra=vol.REMOVE_EXTRA)
+_PLACE = vol.Schema(
+    {vol.Required("id"): ID, vol.Required("name"): _named, vol.Optional("sensor", default=None): _or_none(THERMOMETER)},
+    extra=vol.REMOVE_EXTRA,
+)
 # The guest page's settings aren't here, so they never come in by a file (SPEC §7b).
 SETTINGS = vol.Schema(
     {

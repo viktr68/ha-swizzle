@@ -113,6 +113,9 @@
     "scale_nothing": {
       "message": "La báscula no marca nada. Pon la botella encima e inténtalo de nuevo"
     },
+    "not_a_thermometer": {
+      "message": "Elige un sensor que mida la temperatura"
+    },
     "photo_unreadable": {
       "message": "Swizzle no puede leer esa foto. Usa un JPEG, PNG o WebP"
     },
@@ -269,6 +272,10 @@
       },
       "past_best": {
         "name": "Pasó su mejor momento",
+        "unit_of_measurement": "cosas"
+      },
+      "too_warm": {
+        "name": "Demasiado caliente para servir",
         "unit_of_measurement": "cosas"
       }
     }

@@ -3,7 +3,7 @@
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { api, type Batch } from "./api";
 import type { App } from "./app";
-import { batchName, freezerText, mlText, percentText, strengthIn, toAdd } from "./batch.ts";
+import { batchName, mlText, percentText, strengthIn, toAdd } from "./batch.ts";
 import { keepsLine, whereLeft } from "./batch-parts";
 import { define } from "./define";
 import "./delete-button";
@@ -18,6 +18,7 @@ import { follow, leavePage, toPath } from "./nav";
 import { logBatch, logged } from "./pour-parts";
 import { lineRows } from "./recipe-parts";
 import { recipeStyles, shared } from "./styles";
+import "./temperature";
 
 class BatchView extends LitElement {
   static properties = { app: { attribute: false }, batchId: { attribute: false }, orderId: { attribute: false }, _many: { state: true }, _busy: { state: true } };
@@ -45,7 +46,6 @@ class BatchView extends LitElement {
     const units = data.settings.units;
     const to = drink && toPath("drinks", "drink", drink.id);
     const { lines, garnish } = toAdd(batch);
-    const freezer = freezerText(strengthIn(batch, batch.put, batch.water, catalog));
     const { until, state } = ready.matches.batches[batch.id] ?? {};
     const many = Math.min(this._many, batch.left);
     const pictured = { hass, side: 36 };
@@ -85,7 +85,7 @@ class BatchView extends LitElement {
           ${lineRows(batch.put.map((i) => ({ ...batch.lines[i], optional: false })), book, units, batch.drinks / batch.serves, undefined, pictured)}
           ${batch.water ? html`<li><span class="nopic"></span><span class="amount">${mlText((batch.ml * batch.drinks * batch.water) / (1 + batch.water), units)}</span><span class="what">${t("batch.addWater")}</span></li>` : nothing}
         </ul>
-        <p class="advice"><ha-icon icon="mdi:snowflake"></ha-icon><span>${[freezer.strength, freezer.advice].filter(Boolean).join(" · ")}</span></p>
+        <swizzle-freezer-advice .app=${this.app} .place=${batch.location} .abv=${strengthIn(batch, batch.put, batch.water, catalog)}></swizzle-freezer-advice>
       </div>
       ${canEdit && !this.orderId ? this.edit(batch, name) : nothing}
     `;

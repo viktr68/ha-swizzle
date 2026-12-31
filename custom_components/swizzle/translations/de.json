@@ -113,6 +113,9 @@
     "scale_nothing": {
       "message": "Die Waage zeigt nichts. Stell die Flasche darauf und versuche es erneut"
     },
+    "not_a_thermometer": {
+      "message": "Wähle einen Sensor, der die Temperatur misst"
+    },
     "photo_unreadable": {
       "message": "Dieses Foto kann Swizzle nicht lesen. Nimm ein JPEG, PNG oder WebP"
     },
@@ -269,6 +272,10 @@
       },
       "past_best": {
         "name": "Nicht mehr frisch",
+        "unit_of_measurement": "Artikel"
+      },
+      "too_warm": {
+        "name": "Zu warm zum Servieren",
         "unit_of_measurement": "Artikel"
       }
     }

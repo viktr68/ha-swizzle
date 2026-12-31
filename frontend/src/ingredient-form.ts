@@ -9,6 +9,8 @@ import { t } from "./i18n/index.ts";
 import { chosen, flavouredField, ingredientOptions, placed } from "./ingredient-select";
 import { keepsFields, keepsFrom } from "./keeps";
 import type { Ingredient } from "./model";
+import { coldFields, coldFrom } from "./serve-fields";
+import { degreesOf } from "./serving.ts";
 import { shared } from "./styles";
 
 class IngredientForm extends LitElement {
@@ -38,6 +40,7 @@ class IngredientForm extends LitElement {
       </label>
       ${flavouredField(catalog, this._under, this.one?.flavoured)}
       ${this.one ? keepsFields(catalog, this.one.id) : nothing}
+      ${this.one ? coldFields(catalog, this.one.id, degreesOf(this.app.hass)) : nothing}
       <div class="actions">
         <button class="primary" ?disabled=${this._busy}>${this.save || t("common.save")}</button>
         <button type="button" @click=${() => this.dispatchEvent(new CustomEvent("cancelled"))}>${t("common.cancel")}</button>
@@ -51,12 +54,14 @@ class IngredientForm extends LitElement {
     const form = new FormData(ev.target as HTMLFormElement);
     const { app: { catalog, hass, run }, one } = this;
     const keeps = one && keepsFrom(form, catalog, one.id);
+    const cold = one && coldFrom(form, catalog, one.id, degreesOf(hass));
     const values = { name: String(form.get("name")).trim(), ...chosen(String(form.get("under"))), flavoured: form.has("flavoured") };
     this._busy = true;
     const saved = await run(api.saveIngredient(hass, values, one?.id));
     const kept = !saved || keeps === undefined || (await run(api.setFresh(hass, saved.id, keeps))) !== undefined;
+    const chilled = !saved || cold === undefined || (await run(api.setServing(hass, saved.id, cold))) !== undefined;
     this._busy = false;
-    if (saved && kept) this.dispatchEvent(new CustomEvent<RawIngredient>("saved", { detail: saved }));
+    if (saved && kept && chilled) this.dispatchEvent(new CustomEvent<RawIngredient>("saved", { detail: saved }));
   };
 
   static styles = shared;
