@@ -1,0 +1,88 @@
+blueprint:
+  name: "Swizzle: say what to use first"
+  description: >-
+    Sends a message on the days you pick, with what is close to its last good day in Swizzle. If nothing is, it
+    sends nothing.
+  domain: automation
+  author: viktr68
+  source_url: https://github.com/viktr68/ha-swizzle/blob/main/blueprints/automation/swizzle_use_first.yaml
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    tell:
+      name: Who to tell
+      description: Your phone from the Home Assistant app, or anything else that sends messages. You can pick several.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: notify
+    days:
+      name: Days
+      description: Pick at least one.
+      default:
+        - fri
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Monday
+              value: mon
+            - label: Tuesday
+              value: tue
+            - label: Wednesday
+              value: wed
+            - label: Thursday
+              value: thu
+            - label: Friday
+              value: fri
+            - label: Saturday
+              value: sat
+            - label: Sunday
+              value: sun
+    time:
+      name: Time
+      default: "16:00:00"
+      selector:
+        time:
+    title:
+      name: Title
+      description: What the message starts with. Write it in your own language if you like.
+      default: Use these first
+      selector:
+        text:
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input time
+    weekday: !input days
+
+variables:
+  title: !input title
+  items: "{{ state_attr('sensor.swizzle_past_best', 'close') or [] }}"
+  # Each bar in use has a switch for the evening. With only one, its name says nothing.
+  several_bars: "{{ integration_entities('swizzle') | select('match', 'switch\\.') | select('has_value') | list | count > 1 }}"
+
+conditions:
+  - condition: template
+    value_template: "{{ items | count > 0 }}"
+
+actions:
+  # One at a time, so that one that can't be reached doesn't keep it from the others.
+  - repeat:
+      for_each: !input tell
+      sequence:
+        - action: notify.send_message
+          continue_on_error: true
+          target:
+            entity_id: "{{ repeat.item }}"
+          data:
+            title: "{{ title }}"
+            message: >-
+              {# Not everything can show a title. Then it is in the message. #}
+              {%- if not (state_attr(repeat.item, 'supported_features') or 0) | bitwise_and(1) %}{{ title }}: {% endif -%}
+              {% for one in items -%}
+              {{ one.name }}{% if several_bars and one.bar %} ({{ one.bar }}){% endif %}{{ '' if loop.last else ', ' }}
+              {%- endfor %}

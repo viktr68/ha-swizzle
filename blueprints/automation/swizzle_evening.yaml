@@ -1,0 +1,105 @@
+blueprint:
+  name: "Swizzle: when an evening starts and ends"
+  description: >-
+    Turn on a scene, play music or anything else when an evening starts in Swizzle. When it is over, the lights you
+    pick go back to how they were, and whatever else you choose is done.
+  domain: automation
+  author: viktr68
+  source_url: https://github.com/viktr68/ha-swizzle/blob/main/blueprints/automation/swizzle_evening.yaml
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    at_the_start:
+      name: When it starts
+      description: What to do, such as turning on a scene.
+      default: []
+      selector:
+        action:
+    lights:
+      name: Lights to put back
+      description: >-
+        When the evening is over, these go back to how they were before it. If Home Assistant restarts during the
+        evening, they stay as they are.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: light
+    at_the_end:
+      name: When it is over
+      description: What to do then. It is done after the lights are put back.
+      default: []
+      selector:
+        action:
+    bar:
+      name: Bar
+      description: >-
+        The name of one of your bars in Swizzle, for evenings at that one only. Leave it empty for all of them. If
+        evenings are on at several, it is over when the last one is.
+      default: ""
+      selector:
+        text:
+
+# The end stops what is still being done from the start.
+mode: restart
+
+triggers:
+  - trigger: swizzle.evening_started
+    id: start
+    options:
+      bar: !input bar
+  - trigger: swizzle.evening_ended
+    id: end
+    options:
+      bar: !input bar
+
+conditions:
+  - condition: or
+    conditions:
+      - condition: trigger
+        id: start
+      - condition: not
+        conditions:
+          - condition: swizzle.evening_is_on
+            options:
+              bar: !input bar
+
+variables:
+  picked: !input lights
+  before: "swizzle_evening_{{ this.entity_id.split('.')[1] }}"
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: start
+        sequence:
+          - variables:
+              # One that can't be reached has nothing to go back to.
+              lights: "{{ picked | select('has_value') | list }}"
+          - if:
+              # Kept already when an evening is on at another bar. An evening lasts a day at the most, so what is older
+              # was left behind.
+              - condition: template
+                value_template: >-
+                  {% set kept = states['scene.' ~ before] %}
+                  {{ lights | count > 0 and (kept is none or now() - kept.last_changed > timedelta(hours=24)) }}
+            then:
+              - action: scene.create
+                data:
+                  scene_id: "{{ before }}"
+                  snapshot_entities: "{{ lights }}"
+          - sequence: !input at_the_start
+    default:
+      - if:
+          - condition: template
+            value_template: "{{ states['scene.' ~ before] is not none }}"
+        then:
+          - action: scene.turn_on
+            target:
+              entity_id: "scene.{{ before }}"
+          - action: scene.delete
+            target:
+              entity_id: "scene.{{ before }}"
+      - sequence: !input at_the_end

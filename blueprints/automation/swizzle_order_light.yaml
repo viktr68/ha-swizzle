@@ -1,0 +1,77 @@
+blueprint:
+  name: "Swizzle: blink a light when a guest asks for something"
+  description: >-
+    The lights go bright and off a few times when somebody asks for a drink on Swizzle's guest page.
+    Then they are as they were.
+  domain: automation
+  author: viktr68
+  source_url: https://github.com/viktr68/ha-swizzle/blob/main/blueprints/automation/swizzle_order_light.yaml
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    lights:
+      name: Lights
+      description: The lights that blink.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: light
+    times:
+      name: How many times
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 10
+          mode: slider
+    bar:
+      name: Bar
+      description: The name of one of your bars in Swizzle, to blink for that one only. Leave it empty for all of them.
+      default: ""
+      selector:
+        text:
+
+# What is asked for while they blink sets off no second round.
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: swizzle.order_received
+    options:
+      bar: !input bar
+
+variables:
+  picked: !input lights
+  # One that can't be reached has nothing to go back to.
+  lights: "{{ picked | select('has_value') | list }}"
+  before: "swizzle_order_light_{{ this.entity_id.split('.')[1] }}"
+
+actions:
+  - condition: template
+    value_template: "{{ lights | count > 0 }}"
+  - action: scene.create
+    data:
+      scene_id: "{{ before }}"
+      snapshot_entities: "{{ lights }}"
+  - repeat:
+      count: !input times
+      sequence:
+        - action: light.turn_on
+          target:
+            entity_id: "{{ lights }}"
+          data:
+            brightness_pct: 100
+        - delay:
+            seconds: 1
+        - action: light.turn_off
+          target:
+            entity_id: "{{ lights }}"
+        - delay:
+            seconds: 1
+  - action: scene.turn_on
+    target:
+      entity_id: "scene.{{ before }}"
+  - action: scene.delete
+    target:
+      entity_id: "scene.{{ before }}"

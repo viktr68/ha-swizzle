@@ -1,0 +1,88 @@
+blueprint:
+  name: "Swizzle: a drink you want can be made"
+  description: Sends a message when a drink on your Want to make list in Swizzle can be made with what you have.
+  domain: automation
+  author: viktr68
+  source_url: https://github.com/viktr68/ha-swizzle/blob/main/blueprints/automation/swizzle_want_ready.yaml
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    tell:
+      name: Who to tell
+      description: Your phone from the Home Assistant app, or anything else that sends messages. You can pick several.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: notify
+    title:
+      name: Title
+      description: What the message starts with. Write it in your own language if you like.
+      default: You can make this now
+      selector:
+        text:
+    quiet:
+      name: Quiet hours
+      icon: mdi:sleep
+      collapsed: true
+      input:
+        quiet_enabled:
+          name: Use quiet hours
+          description: A message due then waits until they end. It isn't sent if the drink can't be made by then.
+          default: false
+          selector:
+            boolean:
+        quiet_start:
+          name: Quiet from
+          default: "22:00:00"
+          selector:
+            time:
+        quiet_end:
+          name: Quiet until
+          default: "07:00:00"
+          selector:
+            time:
+
+# One bottle can make several drinks possible at once.
+mode: parallel
+max: 50
+
+triggers:
+  - trigger: swizzle.want_ready
+
+variables:
+  title: !input title
+  quiet_enabled: !input quiet_enabled
+  # Each bar in use has a switch for the evening. With only one, its name says nothing.
+  several_bars: "{{ integration_entities('swizzle') | select('match', 'switch\\.') | select('has_value') | list | count > 1 }}"
+
+actions:
+  - alias: Wait for the end of quiet hours
+    if:
+      - condition: template
+        value_template: "{{ quiet_enabled }}"
+      - condition: time
+        after: !input quiet_start
+        before: !input quiet_end
+    then:
+      - wait_for_trigger:
+          - trigger: time
+            at: !input quiet_end
+  - condition: template
+    value_template: >-
+      {% set bars = state_attr('sensor.swizzle_ready', 'bars') or [] %}
+      {{ wait is not defined or trigger.drink in bars | map(attribute='drinks') | sum(start=[]) }}
+  # One at a time, so that one that can't be reached doesn't keep it from the others.
+  - repeat:
+      for_each: !input tell
+      sequence:
+        - action: notify.send_message
+          continue_on_error: true
+          target:
+            entity_id: "{{ repeat.item }}"
+          data:
+            title: "{{ title }}"
+            message: >-
+              {# Not everything can show a title. Then it is in the message. #}
+              {%- if not (state_attr(repeat.item, 'supported_features') or 0) | bitwise_and(1) %}{{ title }}: {% endif -%}
+              {{ trigger.drink }}{% if several_bars %} ({{ trigger.bars | map(attribute='bar') | join(', ') }}){% endif %}

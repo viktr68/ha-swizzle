@@ -1,0 +1,71 @@
+blueprint:
+  name: "Swizzle: an evening or a guest page is still on"
+  description: >-
+    Sends a message late at night if an evening or a guest page in Swizzle is still on, so that you can end it.
+  domain: automation
+  author: viktr68
+  source_url: https://github.com/viktr68/ha-swizzle/blob/main/blueprints/automation/swizzle_still_on.yaml
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    look_at:
+      name: Evenings and guest pages
+      description: The ones to look at.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: switch
+              integration: swizzle
+            - domain: binary_sensor
+              integration: swizzle
+    tell:
+      name: Who to tell
+      description: Your phone from the Home Assistant app, or anything else that sends messages. You can pick several.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: notify
+    time:
+      name: Time
+      default: "01:00:00"
+      selector:
+        time:
+    title:
+      name: Title
+      description: What the message starts with. Write it in your own language if you like.
+      default: Still on
+      selector:
+        text:
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input time
+
+variables:
+  title: !input title
+  look_at: !input look_at
+  still_on: "{{ look_at | select('is_state', 'on') | map('state_attr', 'friendly_name') | list }}"
+
+conditions:
+  - condition: template
+    value_template: "{{ still_on | count > 0 }}"
+
+actions:
+  # One at a time, so that one that can't be reached doesn't keep it from the others.
+  - repeat:
+      for_each: !input tell
+      sequence:
+        - action: notify.send_message
+          continue_on_error: true
+          target:
+            entity_id: "{{ repeat.item }}"
+          data:
+            title: "{{ title }}"
+            message: >-
+              {# Not everything can show a title. Then it is in the message. #}
+              {%- if not (state_attr(repeat.item, 'supported_features') or 0) | bitwise_and(1) %}{{ title }}: {% endif -%}
+              {{ still_on | join(', ') }}
