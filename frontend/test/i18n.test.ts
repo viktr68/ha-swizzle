@@ -62,9 +62,9 @@ test("the measuring tool is a bar measure in every language", () => {
   for (const code of ["en", ...CODES]) assert.deepEqual(said(code).filter((text) => /jigger/i.test(text)), [], code);
 });
 
-// US spellings that must not reach a user of UK English, and the other way round.
+// US spellings that must not reach a user of UK English, and the other way round. A Greyhound is a name.
 const US = /color|flavor|favorite|\bgray|\baging|\bcenter|\bcatalog\b|\b(milli|centi)?meters?\b|\bliters?\b|\btoward\b|\bdialog\b|canceled|labeled|\w(iz|yz)(e|ed|es|ing|ation)\b/i;
-const UK = /colour|flavour|favourite|\bgrey|\bageing|\bcentre|\bcatalogue\b|\b(milli|centi)?metres?\b|\blitres?\b|\btowards\b|\bdialogue\b|cancelled|labelled/i;
+const UK = /colour|flavour|favourite|\bgrey(?!hound)|\bageing|\bcentre|\bcatalogue\b|\b(milli|centi)?metres?\b|\blitres?\b|\btowards\b|\bdialogue\b|cancelled|labelled/i;
 
 test("each English has its own spelling", () => {
   const uk = TRANSLATED["en-GB"].areas;

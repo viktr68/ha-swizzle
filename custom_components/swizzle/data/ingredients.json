@@ -88,6 +88,7 @@
   {"id": "coffee_liqueur", "kind": "liqueur", "abv": 20, "density": 1.1, "aliases": ["Kahlúa", "Tia Maria"], "tastes": {"sweet": 3, "bitter": 2}, "picture": "brown_liqueur"},
   {"id": "amaretto", "kind": "liqueur", "abv": 28, "density": 1.08, "aliases": ["Disaronno"], "tastes": {"sweet": 3, "fruity": 1}, "picture": "golden_liqueur"},
   {"id": "hazelnut_liqueur", "kind": "liqueur", "abv": 20, "density": 1.07, "aliases": ["Frangelico"], "tastes": {"sweet": 3}, "picture": "golden_liqueur"},
+  {"id": "butterscotch_liqueur", "kind": "liqueur", "abv": 15, "aliases": ["Butterscotch schnapps", "Buttershots"], "tastes": {"sweet": 3}, "picture": "golden_liqueur"},
   {"id": "ginger_liqueur", "kind": "liqueur", "abv": 28, "tastes": {"sweet": 2, "spicy": 3}, "picture": "golden_liqueur"},
   {"id": "coconut_liqueur", "kind": "liqueur", "abv": 21, "density": 1.04, "aliases": ["Malibu"], "tastes": {"sweet": 3, "fruity": 1, "creamy": 1}, "picture": "clear_liqueur"},
   {"id": "allspice_dram", "kind": "liqueur", "abv": 22, "tastes": {"sweet": 2, "spicy": 3}, "picture": "brown_liqueur"},

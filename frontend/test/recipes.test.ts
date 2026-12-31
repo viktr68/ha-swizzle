@@ -28,7 +28,7 @@ const hits = (found: Hit[]) => found.map(({ drink }) => drink.name);
 
 test("every built-in drink and word has a text", () => {
   const b = book();
-  assert.equal(b.drinks.length, 150);
+  assert.equal(b.drinks.length, 200);
   for (const drink of b.drinks) {
     assert.notEqual(drink.name, drink.id);
     for (const version of drink.versions) assert.ok(version.name !== classic("negroni").name && version.source!.length > 5);
@@ -139,7 +139,7 @@ test("a version is found by its own name, and all of them by the drink's", () =>
   assert.deepEqual(found("grand", { spirit: "gin" }), []);
   assert.deepEqual(book({ versions: [grand], drink_overrides: [{ id: "old_fashioned", hidden: true }] }).search("grand old"), []);
   // With nothing typed it is a list of drinks, and no version is meant.
-  assert.ok(b.search("").length === 150 && b.search("").every((one) => !one.version));
+  assert.ok(b.search("").length === 200 && b.search("").every((one) => !one.version));
 });
 
 test("a brand or a bottle finds what it can go in", () => {
@@ -174,7 +174,7 @@ test("a drink is found by its name, another name, or what is in it", () => {
   assert.ok(hits(b.search("campari")).includes("Negroni"));
   assert.equal(hits(b.search("pina"))[0], "Piña Colada");
   assert.deepEqual(b.search("sidecar"), []);
-  assert.equal(b.search("").length, 149);
+  assert.equal(b.search("").length, 199);
   const without = hits(b.search("", { family: "non_alcoholic" }));
   assert.ok(without.length === 16 && without.includes("Virgin Mojito") && !without.includes("Mojito"), String(without));
   assert.equal(hits(b.search("bucks fizz"))[0], "Mimosa");
@@ -189,7 +189,7 @@ test("a drink is found by its name, another name, or what is in it", () => {
 test("a welcome drink is an occasion, not a family: it has both, and a filter of its own", () => {
   const b = book({ drinks: [{ id: "own", name: "Door Opener", aliases: [], families: ["sour"], occasions: ["welcome"], riff_of: null }], versions: [mine("negroni", { drink_id: "own", based_on: null })] });
   const welcome = hits(b.search("", { occasion: "welcome" }));
-  assert.equal(welcome.length, 33);
+  assert.equal(welcome.length, 37);
   for (const name of ["Bellini", "Glögg", "Virgin Bellini", "Door Opener"]) assert.ok(welcome.includes(name), name);
   assert.ok(!welcome.includes("Negroni") && !welcome.includes("Jägerbomb"));
   assert.deepEqual(b.drink("bellini")!.families, ["spritz"]);
@@ -204,7 +204,7 @@ test("a welcome drink is an occasion, not a family: it has both, and a filter of
 });
 
 test("a riff knows what it is a riff of, and the other way round", () => {
-  assert.deepEqual(names(book().riffs("negroni")), ["Boulevardier", "Negroni Sbagliato"]);
+  assert.deepEqual(names(book().riffs("negroni")), ["Boulevardier", "Cardinale", "Negroni Sbagliato"]);
 });
 
 // --- Differences ---
@@ -385,7 +385,8 @@ test("the strength is a fair estimate", () => {
   for (const drink of b.drinks) for (const version of drink.versions) {
     const n = strength(version, b)!;
     if (drink.families.includes("non_alcoholic")) assert.equal(strengthText(version, b), "without alcohol");
-    else assert.ok(n > 4 && n <= 40, `${version.id}: ${n}`);
+    // The strongest is a Ti' Punch: rhum agricole with a spoon of syrup.
+    else assert.ok(n > 4 && n <= 45, `${version.id}: ${n}`);
   }
 });
 

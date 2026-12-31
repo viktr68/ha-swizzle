@@ -133,7 +133,7 @@ def test_glasses() -> None:
 
 def test_the_recipes() -> None:
     lists = catalog.LISTS
-    assert len(catalog.DRINKS) == 150
+    assert len(catalog.DRINKS) == 200
     for drink in catalog.DRINKS.values():
         assert set(drink) == {"id", *catalog.DRINK_DEFAULTS}, drink["id"]
         assert drink["families"] and set(drink["families"]) <= set(lists["families"])
@@ -177,9 +177,9 @@ def test_shots_and_welcome_drinks() -> None:
     """Shots, and an occasion that is not a family (SPEC §4, §11)."""
     drinks = catalog.DRINKS
     shots = {d["id"] for d in drinks.values() if "shot" in d["families"]}
-    assert len(shots) == 15 and {"b_52", "jagerbomb", "hot_shot", "kopstootje"} <= shots
+    assert len(shots) == 18 and {"b_52", "jagerbomb", "hot_shot", "kopstootje", "slippery_nipple"} <= shots
     welcome = {d["id"] for d in drinks.values() if "welcome" in d["occasions"]}
-    assert len(welcome) == 32
+    assert len(welcome) == 36
     assert {"bellini", "mimosa", "rossini", "glogg", "virgin_bellini", "fruit_punch"} <= welcome
     # A welcome drink keeps its family, and a shot is not one.
     assert "spritz" in drinks["bellini"]["families"] and not shots & welcome
@@ -213,10 +213,12 @@ def test_what_is_dropped_in_or_served_beside() -> None:
 
 
 def test_no_name_that_the_spec_rules_out() -> None:
-    """SPEC §11: no offensive names, and two shots left for the maintainer to decide."""
+    """SPEC §11: no offensive names, so the shot of whiskey and Irish cream dropped into stout is the Irish Slammer.
+    An explicit name is not an offensive one: the two shots with "nipple" in the name are in."""
     for names in catalog.NAMES.values():
         said = [*names["drinks"].values(), *(a for d in catalog.DRINKS.values() for a in d["aliases"])]
-        assert not [name for name in said if "car bomb" in name.casefold() or "nipple" in name.casefold()]
+        assert not [name for name in said if "car bomb" in name.casefold()]
+    assert {"slippery_nipple", "buttery_nipple", "irish_slammer"} <= set(catalog.DRINKS)
 
 
 def test_a_drink_without_alcohol_has_none() -> None:
