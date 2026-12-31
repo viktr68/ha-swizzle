@@ -41,6 +41,7 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 - **Your own version**: change anything in a recipe and save it as a version of your own. The original stays, and Swizzle shows what differs. Every version can have its own photos, the built-in ones too.
 - **Make**: the recipe in large type for a phone or tablet at the bar, for one or several drinks, in ml, cl or oz.
 - **More like this**: on a drink's page, other drinks like it and why. The same for a beer or a wine you have at home, and "Something like…" in Tonight's filter.
+- **Collections**: your own groups of drinks, such as "Christmas" or "Dad's favourites". See which of them you can make now, filter Tonight and Drinks by one, or make a menu from it.
 - **Menus**: a list of drinks, beers and wines for guests. Say how many are coming, and Swizzle tells you what it takes and what to buy. A menu can belong to one of your bars.
 - **Evenings**: start one when guests come, and what you log at that bar is kept together, with photos and notes. It never counts drinks per person.
 - **A guest page**: tonight's menu on your guests' phones or on a TV, by a QR code and without a login. See [below](#the-guest-page).

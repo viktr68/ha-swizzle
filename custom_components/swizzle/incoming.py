@@ -57,6 +57,7 @@ SORTS = {
     "pours": "pours",
     "wants": "wants",
     "menus": "menus",
+    "collections": "collections",
     "evenings": "evenings",
     "blind_tests": "blind_tests",
 }
@@ -116,12 +117,15 @@ def _places(new: Data, theirs: Data) -> list[str]:
 
 
 def _with_theirs(ours: Record, theirs: Record) -> Record:
-    """A record that is here, as the file has it. Photos and ratings are only ever added to."""
+    """A record that is here, as the file has it. Photos, ratings and the drinks of a collection
+    are only ever added to."""
     merged = {**theirs}
     if "photo_ids" in ours or "photo_ids" in theirs:
         merged["photo_ids"] = list(dict.fromkeys([*theirs.get("photo_ids", ()), *ours.get("photo_ids", ())]))
         if not merged["photo_ids"] and "photo_ids" not in ours:
             del merged["photo_ids"]
+    if "drink_ids" in ours:
+        merged["drink_ids"] = list(dict.fromkeys([*theirs["drink_ids"], *ours["drink_ids"]]))
     if "ratings" in ours:
         merged["ratings"] = {**theirs["ratings"], **ours["ratings"]}
     return merged

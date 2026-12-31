@@ -35,6 +35,7 @@ export default {
   pours: { one: "{count} entrée au journal", other: "{count} entrées au journal" },
   wants: { one: "{count} dans la liste « À essayer »", other: "{count} dans la liste « À essayer »" },
   menus: { one: "{count} carte", other: "{count} cartes" },
+  collections: { one: "{count} collection", other: "{count} collections" },
   evenings: { one: "{count} soirée", other: "{count} soirées" },
   blind_tests: { one: "{count} dégustation à l'aveugle", other: "{count} dégustations à l'aveugle" },
   places: "Lieux : {names}",
@@ -69,4 +70,4 @@ export default {
 } satisfies Translated<typeof en>;
 
 /** Keys whose French is intentionally the same as the English. */
-export const same: string[] = ["bars", "versions", "photos"];
+export const same: string[] = ["bars", "versions", "photos", "collections"];

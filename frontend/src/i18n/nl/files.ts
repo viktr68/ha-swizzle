@@ -35,6 +35,7 @@ export default {
   pours: { one: "{count} item in het logboek", other: "{count} items in het logboek" },
   wants: { one: "{count} op de lijst “Wil ik maken”", other: "{count} op de lijst “Wil ik maken”" },
   menus: { one: "{count} drankkaart", other: "{count} drankkaarten" },
+  collections: { one: "{count} collectie", other: "{count} collecties" },
   evenings: { one: "{count} avond", other: "{count} avonden" },
   blind_tests: { one: "{count} blindproeverij", other: "{count} blindproeverijen" },
   places: "Plekken: {names}",

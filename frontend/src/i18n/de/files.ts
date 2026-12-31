@@ -35,6 +35,7 @@ export default {
   pours: { one: "{count} Eintrag im Logbuch", other: "{count} Einträge im Logbuch" },
   wants: { one: "{count} auf der Wunschliste", other: "{count} auf der Wunschliste" },
   menus: { one: "{count} Karte", other: "{count} Karten" },
+  collections: { one: "{count} Sammlung", other: "{count} Sammlungen" },
   evenings: { one: "{count} Abend", other: "{count} Abende" },
   blind_tests: { one: "{count} Blindverkostung", other: "{count} Blindverkostungen" },
   places: "Plätze: {names}",

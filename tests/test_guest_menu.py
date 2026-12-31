@@ -14,7 +14,7 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from custom_components.swizzle import bars, catalog, evenings, menus, outgoing, photos, pours, recipes, wants
+from custom_components.swizzle import bars, catalog, collected, evenings, menus, outgoing, photos, pours, recipes, wants
 from custom_components.swizzle.const import DOMAIN
 
 from .pages import OnePage
@@ -83,6 +83,7 @@ def house(hass: HomeAssistant, loaded_entry, tmp_path, monkeypatch) -> dict[str,
     pour = pours.log(data, {"version_id": "negroni.classic", "bar_id": home, "notes": SECRET, "for": SECRET}, U, dt_util.utcnow())
     ids["night"] = _photo(store, ("pour", pour["id"]))
     wants.add(data, {"text": SECRET, "note": SECRET}, U)
+    collected.save(data, {"name": SECRET, "note": SECRET, "drink_ids": ["negroni", ids["own"]]}, None, U)
     ids["menu"] = menus.save(
         data,
         {

@@ -25,6 +25,8 @@ export interface Filter {
   strong?: string;
   favourite?: boolean;
   unmade?: boolean;
+  /** One of the household's collections, by id. */
+  collection?: string;
 }
 
 /** What a search found: a drink, and which version of it when something was typed. */
@@ -194,7 +196,8 @@ export class Cookbook {
   }
 
   /** The drinks that fit some filters, and whether one version does on what is in it. */
-  private fitting({ family = "", occasion = "", spirit = "", strong = "", favourite = false, unmade = false }: Filter) {
+  private fitting({ family = "", occasion = "", spirit = "", strong = "", favourite = false, unmade = false, collection = "" }: Filter) {
+    const collected = collection ? new Set(this.data.collections.find((one) => one.id === collection)?.drink_ids) : undefined;
     const suits = (of: Pick<Drink, "versions">): boolean =>
       (!spirit || this.spirits(of).some((one) => one.id === spirit)) && (!strong || of.versions.some((version) => strongOrLight(version, this) === strong));
     const drinks = this.drinks.filter(
@@ -202,6 +205,7 @@ export class Cookbook {
         !drink.hidden &&
         (!favourite || this.data.favourites.includes(drink.id)) &&
         (!unmade || !this.made.has(drink.id)) &&
+        (!collected || collected.has(drink.id)) &&
         (!family || drink.families.includes(family)) &&
         (!occasion || drink.occasions.includes(occasion)) &&
         suits(drink),

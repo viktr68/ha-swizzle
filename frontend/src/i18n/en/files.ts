@@ -34,6 +34,7 @@ export default {
   pours: { one: "{count} entry in the log", other: "{count} entries in the log" },
   wants: { one: "{count} on the Want to make list", other: "{count} on the Want to make list" },
   menus: { one: "{count} menu", other: "{count} menus" },
+  collections: { one: "{count} collection", other: "{count} collections" },
   evenings: { one: "{count} evening", other: "{count} evenings" },
   blind_tests: { one: "{count} blind taste test", other: "{count} blind taste tests" },
   places: "Places: {names}",

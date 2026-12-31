@@ -4,6 +4,8 @@ import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { live } from "lit/directives/live.js";
 import { api, STATES } from "./api";
 import type { App } from "./app";
+import { collectionsOf, collectionsWith } from "./collections.ts";
+import { putInCollection } from "./collection-view";
 import { define } from "./define";
 import "./delete-button";
 import { rememberedBar } from "./device.ts";
@@ -25,18 +27,21 @@ import { shown } from "./units";
 import type { Line, LineMatch } from "./api";
 
 class DrinkView extends LitElement {
-  static properties = { app: { attribute: false }, drinkId: { attribute: false }, _version: { state: true }, _other: { state: true }, _busy: { state: true } };
+  static properties = { app: { attribute: false }, drinkId: { attribute: false }, _version: { state: true }, _other: { state: true }, _busy: { state: true }, _collecting: { state: true } };
   app!: App;
   drinkId = "";
   _version = "";
   /** The version shown beside it. */
   _other = "";
   _busy = false;
+  /** The collections to put it in are shown. */
+  _collecting = false;
 
   protected willUpdate(changed: PropertyValues) {
     if (!changed.has("drinkId")) return;
     this._version = openedVersion(this.drinkId);
     this._other = "";
+    this._collecting = false;
   }
 
   private pick(version: Version) {
@@ -65,6 +70,7 @@ class DrinkView extends LitElement {
     const want = ready.want(drink.id);
     const riffOf = book.drink(drink.riff_of);
     const riffs = book.riffs(drink.id);
+    const collections = collectionsWith(data, drink.id);
     const units = data.settings.units;
     const base = book.version(version.based_on);
     const changes = base ? differences(base, version, book, units) : [];
@@ -105,6 +111,7 @@ class DrinkView extends LitElement {
         ${also.length ? html`<p class="muted">${t("drinks.alsoCalled", { names: also.join(", ") })}</p>` : nothing}
         ${riffOf ? html`<p class="muted">${t("drinks.riffOf")} ${this.link(riffOf)}</p>` : nothing}
         ${riffs.length ? html`<p class="muted">${t("drinks.riffs")}${colon()} ${riffs.map((one, i) => html`${i ? ", " : ""}${this.link(one)}`)}</p>` : nothing}
+        ${collections.length ? html`<p class="muted">${t("collections.title")}${colon()} ${collections.map((one, i) => html`${i ? ", " : ""}${this.link(one, "collection")}`)}</p>` : nothing}
         ${drink.versions.length > 1
           ? html`<div class="choices versions" role="group" aria-label=${t("drinks.which")}>
               ${drink.versions.map(
@@ -156,9 +163,11 @@ class DrinkView extends LitElement {
             : want
               ? wantMark()
               : nothing}
+          ${canEdit ? html`<button aria-expanded=${this._collecting} @click=${() => (this._collecting = !this._collecting)}><ha-icon icon="mdi:bookmark-multiple-outline"></ha-icon>${t("collections.title")}</button>` : nothing}
           ${canEdit ? this.go("tweak", version.id, t("drinks.tweak")) : nothing}
           ${canEdit && version !== drink.house ? html`<button @click=${() => this.setHouse(version)}>${t("drinks.setHouse")}</button>` : nothing}
         </div>
+        ${canEdit && this._collecting ? this.collect(drink) : nothing}
       </div>
 
       ${base
@@ -237,9 +246,21 @@ class DrinkView extends LitElement {
     this._busy = false;
   }
 
-  private link(drink: Drink) {
-    const path = toPath("drinks", "drink", drink.id);
-    return html`<a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${drink.name}</a>`;
+  /** Every collection, with those it is in marked. A tap puts it in or takes it out. */
+  private collect(drink: Drink) {
+    const add = toPath("drinks", "collection-edit", "new", drink.id);
+    return html`<div class="choices collect" role="group" aria-label=${t("collections.title")}>
+      ${collectionsOf(this.app.data).map((one) => {
+        const inside = one.drink_ids.includes(drink.id);
+        return html`<button aria-pressed=${inside} @click=${() => putInCollection(this.app, one, drink, !inside)}>${one.name}</button>`;
+      })}
+      <a class="button" href=${add} @click=${(ev: MouseEvent) => follow(ev, add)}><ha-icon icon="mdi:plus"></ha-icon>${t("collections.add")}</a>
+    </div>`;
+  }
+
+  private link({ id, name }: { id: string; name: string }, page = "drink") {
+    const path = toPath("drinks", page, id);
+    return html`<a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${name}</a>`;
   }
 
   private go(page: string, id: string, text: string) {
@@ -413,6 +434,15 @@ class DrinkView extends LitElement {
       }
       .main {
         margin-top: 16px;
+      }
+      .collect {
+        margin-top: 12px;
+      }
+      .collect button {
+        overflow-wrap: anywhere;
+      }
+      .collect .button {
+        min-height: 36px;
       }
       .allow {
         margin-top: 12px;
