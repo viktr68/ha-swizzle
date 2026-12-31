@@ -43,6 +43,11 @@ export interface BarConfig extends CardConfig {
 export interface FirstConfig extends CardConfig {
   rows?: number;
 }
+export interface EveningConfig extends CardConfig {
+  /** What guests asked for, with their names. */
+  show_orders?: boolean;
+  show_made?: boolean;
+}
 export const PICKS = ["day", "week"] as const;
 export interface DrinkConfig extends FilterConfig {
   /** A new one each day or week, in place of `drink`. */
@@ -105,6 +110,12 @@ export function turnOf(ids: string[], period: number): string | undefined {
     last = best;
   }
   return last;
+}
+
+/** What there is of a bar, or of every bar in use, such as evenings and orders. */
+export function atBar<T extends { bar_id: string | null }>(data: SwizzleData, choice: string, all: T[]): T[] {
+  const used = new Set(inUse(data).map((bar) => bar.id));
+  return all.filter((one) => one.bar_id !== null && (choice === ALL ? used.has(one.bar_id) : one.bar_id === choice));
 }
 
 /** The bar a card is for: what to look at, or why there is nothing to show. */

@@ -59,6 +59,14 @@ export default {
   ofDay: "Dagens drink",
   ofWeek: "Veckans drink",
   collectionGone: "Samlingen som kortet gällde finns inte längre. Välj en annan i kortets inställningar.",
+  eveningName: "Swizzle: Kvällen",
+  eveningAbout: "Kvällen som pågår, vad gästerna har beställt och vad som gjordes senast",
+  eveningTitle: "Kvällen",
+  eveningNone: "Ingen kväll pågår, och ingen är förberedd.",
+  madeLast: "Senast gjort",
+  showOrders: "Visa vad gästerna har beställt",
+  showOrdersHint: "Med deras förnamn, så lägg kortet där värden tittar, inte gästerna.",
+  showMade: "Visa vad som gjordes senast",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

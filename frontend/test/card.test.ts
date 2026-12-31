@@ -1,9 +1,10 @@
 // What the dashboard cards' settings mean (SPEC §7a). Run: npm test.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { Bar, Item } from "../src/api.ts";
-import { cut, filterOf, on, periodOf, placeOf, statusItems, turnOf } from "../src/card-options.ts";
+import type { Bar, Item, Plan } from "../src/api.ts";
+import { atBar, cut, filterOf, on, periodOf, placeOf, statusItems, turnOf } from "../src/card-options.ts";
 import { ALL } from "../src/model.ts";
+import { comingPlans } from "../src/plans.ts";
 import { dataWith } from "./fixtures.ts";
 
 const bar = (id: string, away = false) => ({ id, name: id.toUpperCase(), icon: "mdi:sofa", away }) as unknown as Bar;
@@ -71,4 +72,17 @@ test("the drink of the day is the same everywhere, never twice in a row, and eve
   // One more to pick from seldom changes whose turn it is.
   const changed = days.filter((day, i) => ![picked[i], "new"].includes(turnOf([...ids, "new"], day)));
   assert.ok(changed.length < days.length / 10, `${changed.length}`);
+});
+
+test("evenings and orders are told for the card's bar, or for every bar in use", () => {
+  const data = dataWith({ bars: [bar("a"), bar("b"), bar("c", true)] });
+  const all = ["a", "b", "c", null].map((bar_id) => ({ bar_id }));
+  assert.deepEqual(atBar(data, "a", all), [{ bar_id: "a" }]);
+  assert.deepEqual(atBar(data, ALL, all), [{ bar_id: "a" }, { bar_id: "b" }]);
+});
+
+test("a prepared evening that nobody started is over the day after", () => {
+  const now = new Date(2027, 0, 10, 21, 0);
+  const plan = (id: string, day: number, hour: number) => ({ id, starts_at: new Date(2027, 0, day, hour).toISOString() }) as unknown as Plan;
+  assert.deepEqual(comingPlans([plan("old", 9, 22), plan("today", 10, 19), plan("next", 12, 19)], now).map((one) => one.id), ["today", "next"]);
 });

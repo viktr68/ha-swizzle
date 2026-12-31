@@ -58,4 +58,12 @@ export default {
   ofDay: "Drink of the day",
   ofWeek: "Drink of the week",
   collectionGone: "The collection this card was for is gone. Pick another one in the card's settings.",
+  eveningName: "Swizzle: The evening",
+  eveningAbout: "The evening that is on, what guests have ordered, and what was made last",
+  eveningTitle: "The evening",
+  eveningNone: "No evening is on, and none is prepared.",
+  madeLast: "Made last",
+  showOrders: "Show what guests have ordered",
+  showOrdersHint: "With their first names, so put this card where the host looks, not the guests.",
+  showMade: "Show what was made last",
 };

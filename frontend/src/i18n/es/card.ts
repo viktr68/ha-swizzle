@@ -59,6 +59,14 @@ export default {
   ofDay: "Cóctel del día",
   ofWeek: "Cóctel de la semana",
   collectionGone: "La colección de esta tarjeta ya no existe. Elige otra en la configuración de la tarjeta.",
+  eveningName: "Swizzle: La velada",
+  eveningAbout: "La velada en curso, lo que han pedido los invitados y lo último que se preparó",
+  eveningTitle: "La velada",
+  eveningNone: "No hay ninguna velada en curso ni preparada.",
+  madeLast: "Lo último preparado",
+  showOrders: "Mostrar lo que han pedido los invitados",
+  showOrdersHint: "Con sus nombres, así que pon esta tarjeta donde mire el anfitrión, no los invitados.",
+  showMade: "Mostrar lo último que se preparó",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Spanish is intentionally the same as the English. */

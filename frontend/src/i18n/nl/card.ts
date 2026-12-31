@@ -59,6 +59,14 @@ export default {
   ofDay: "Drankje van de dag",
   ofWeek: "Drankje van de week",
   collectionGone: "De collectie van deze kaart bestaat niet meer. Kies een andere in de instellingen van de kaart.",
+  eveningName: "Swizzle: De avond",
+  eveningAbout: "De avond die bezig is, wat gasten hebben besteld en wat het laatst is gemaakt",
+  eveningTitle: "De avond",
+  eveningNone: "Er is geen avond bezig, en er is er geen voorbereid.",
+  madeLast: "Laatst gemaakt",
+  showOrders: "Toon wat gasten hebben besteld",
+  showOrdersHint: "Met hun voornamen, dus zet deze kaart waar de gastheer kijkt, niet de gasten.",
+  showMade: "Toon wat het laatst is gemaakt",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Dutch is intentionally the same as the English. */

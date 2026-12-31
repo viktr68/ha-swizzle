@@ -59,6 +59,14 @@ export default {
   ofDay: "Drink des Tages",
   ofWeek: "Drink der Woche",
   collectionGone: "Die Sammlung für diese Karte gibt es nicht mehr. Wähle in den Karteneinstellungen eine andere.",
+  eveningName: "Swizzle: Der Abend",
+  eveningAbout: "Der laufende Abend, was Gäste bestellt haben und was zuletzt gemixt wurde",
+  eveningTitle: "Der Abend",
+  eveningNone: "Gerade läuft kein Abend, und keiner ist vorbereitet.",
+  madeLast: "Zuletzt gemixt",
+  showOrders: "Bestellungen der Gäste zeigen",
+  showOrdersHint: "Mit ihren Vornamen. Die Karte gehört also dorthin, wo der Gastgeber hinschaut, nicht die Gäste.",
+  showMade: "Zeigen, was zuletzt gemixt wurde",
 } satisfies Translated<typeof en>;
 
 /** Keys whose German is intentionally the same as the English. */

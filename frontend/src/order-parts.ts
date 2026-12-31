@@ -33,11 +33,12 @@ function made(app: App, order: Order, one: OnMenu | undefined) {
   });
 }
 
-function row(app: App, order: Order) {
+/** One order, with its buttons. `where`: say at which bar, when there are several. */
+export function orderRow(app: App, order: Order, where = true) {
   const { hass, data, run } = app;
   const one = thing(app, order);
   // Where it has to be made: at each bar somebody else may be looking at the same list.
-  const bar = data.bars.length > 1 ? data.bars.find((some) => some.id === order.bar_id) : undefined;
+  const bar = where && data.bars.length > 1 ? data.bars.find((some) => some.id === order.bar_id) : undefined;
   // The bottle it is in, or else the recipe, opened for this order.
   const path = one?.bottle ? toPath("drinks", "batch", one.bottle.batch.id, order.id) : one?.version ? toPath("drinks", "make", one.version.id, order.id) : "";
   const inside = html`${one ? picture(hass, one.photo, one.glass, IN_LIST) : nothing}
@@ -60,7 +61,7 @@ function row(app: App, order: Order) {
 export const orderCard = (app: App, orders: Order[]) =>
   orders.length
     ? html`<h2 class="orders">${t("orders.title")} <span class="muted">${orders.length}</span></h2>
-        <div class="card list">${orders.map((order) => row(app, order))}</div>`
+        <div class="card list">${orders.map((order) => orderRow(app, order))}</div>`
     : nothing;
 
 export const orderStyles = css`

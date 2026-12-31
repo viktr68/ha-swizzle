@@ -2,7 +2,7 @@
 // page has, the frame of a card, and the frame of its settings form. The cards only read.
 
 import { LitElement, css, html, nothing, type CSSResultGroup, type TemplateResult } from "lit";
-import { api, type Builtin, type Hass, type SwizzleData } from "./api";
+import { api, type Builtin, type Hass, type Order, type SwizzleData } from "./api";
 import type { App } from "./app";
 import { filterOf, placeOf, type CardConfig, type FilterConfig } from "./card-options.ts";
 import { collectionsOf, isGone } from "./collections.ts";
@@ -55,6 +55,10 @@ class Source {
   private hass?: Hass;
   private stop?: Promise<() => void>;
   private timer?: ReturnType<typeof setTimeout>;
+  /** What guests asked for, with their names: only asked for while a card shows it (SPEC §7a). */
+  orders: Order[] = [];
+  private ordered = new Set<Listener>();
+  private asked = 0;
 
   /** Named in the language of now, so it is made again when that changes. */
   get now(): Home | undefined {
@@ -68,12 +72,16 @@ class Source {
     return this.home;
   }
 
-  attach(hass: Hass, listener: Listener): () => void {
+  attach(hass: Hass, listener: Listener, orders: boolean): () => void {
     this.hass = hass;
     this.listeners.add(listener);
+    if (orders) this.ordered.add(listener);
     if (this.listeners.size === 1) this.start();
+    else if (orders && this.ordered.size === 1) void this.loadOrders();
     return () => {
       this.listeners.delete(listener);
+      this.ordered.delete(listener);
+      if (!this.ordered.size) this.orders = [];
       if (!this.listeners.size) this.end();
     };
   }
@@ -86,7 +94,7 @@ class Source {
 
   private subscribe() {
     if (this.stop) return;
-    const stop = this.hass!.connection?.subscribeMessage<{ orders?: boolean }>((event) => !event?.orders && this.soon(), { type: "swizzle/subscribe" });
+    const stop = this.hass!.connection?.subscribeMessage<{ orders?: boolean }>((event) => void (event?.orders ? this.loadOrders() : this.soon()), { type: "swizzle/subscribe" });
     this.stop = stop;
     stop?.catch(() => (this.stop = undefined));
   }
@@ -103,6 +111,22 @@ class Source {
     this.timer = setTimeout(() => void this.load(), SETTLE_MS);
   };
 
+  /** After a change made here: at once, orders and all. */
+  refresh(): Promise<void> {
+    return this.load();
+  }
+
+  private async loadOrders() {
+    if (!this.ordered.size) return;
+    const asked = ++this.asked;
+    // A read-only user doesn't see the queue (SPEC §7b).
+    const orders = this.data?.access.read_only === false ? await api.orders(this.hass!).catch(() => undefined) : [];
+    // Two on their way at once: the later one knows more. And the card may be gone by now.
+    if (!orders || asked !== this.asked || !this.ordered.size) return;
+    this.orders = orders;
+    for (const listener of this.ordered) listener();
+  }
+
   private async load() {
     try {
       this.builtin ??= await api.builtin(this.hass!);
@@ -116,6 +140,8 @@ class Source {
       if (this.listeners.size) this.timer = setTimeout(() => void this.load(), RETRY_MS);
     }
     for (const listener of this.listeners) listener();
+    // The other cards don't wait for these.
+    if (!this.error) await this.loadOrders();
   }
 }
 const source = new Source();
@@ -134,6 +160,8 @@ abstract class OnHome<C extends CardConfig> extends LitElement {
   _tick = 0;
   private _detach?: () => void;
   private _drawn = "";
+  /** Whether it shows what guests asked for. */
+  protected showsOrders = false;
 
   setConfig(config: C) {
     if (!config) throw new Error("No configuration");
@@ -167,12 +195,18 @@ abstract class OnHome<C extends CardConfig> extends LitElement {
   }
 
   private follow() {
-    if (this.hass && this.isConnected) this._detach ??= source.attach(this.hass, () => this._tick++);
+    if (this.hass && this.isConnected) this._detach ??= source.attach(this.hass, () => this._tick++, this.showsOrders);
   }
 
   /** What there is to draw from, or a line about why there is nothing. */
   protected get home(): Home | undefined {
     return source.now;
+  }
+  protected get orders(): Order[] {
+    return source.orders;
+  }
+  protected refresh(): Promise<void> {
+    return source.refresh();
   }
   protected get problem(): string {
     return source.error ? problem(source.error) : "";
@@ -425,7 +459,7 @@ export abstract class SwizzleCardEditor<C extends CardConfig> extends OnHome<C> 
     `;
   }
 
-  static styles = css`
+  static styles: CSSResultGroup = css`
     :host {
       display: block;
     }

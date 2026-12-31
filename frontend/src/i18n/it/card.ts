@@ -59,6 +59,14 @@ export default {
   ofDay: "Drink del giorno",
   ofWeek: "Drink della settimana",
   collectionGone: "La raccolta di questa scheda non c'è più. Scegline un'altra nelle impostazioni della scheda.",
+  eveningName: "Swizzle: La serata",
+  eveningAbout: "La serata in corso, che cosa hanno ordinato gli ospiti e gli ultimi drink fatti",
+  eveningTitle: "La serata",
+  eveningNone: "Nessuna serata è in corso o preparata.",
+  madeLast: "Ultimi fatti",
+  showOrders: "Mostra che cosa hanno ordinato gli ospiti",
+  showOrdersHint: "Con i loro nomi: metti questa scheda dove guarda chi ospita, non gli ospiti.",
+  showMade: "Mostra gli ultimi drink fatti",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */

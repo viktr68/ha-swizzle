@@ -59,6 +59,14 @@ export default {
   ofDay: "Cocktail du jour",
   ofWeek: "Cocktail de la semaine",
   collectionGone: "La collection de cette carte n'existe plus. Choisissez-en une autre dans les paramètres de la carte.",
+  eveningName: "Swizzle : la soirée",
+  eveningAbout: "La soirée en cours, ce que les invités ont commandé et ce qui a été préparé en dernier",
+  eveningTitle: "La soirée",
+  eveningNone: "Aucune soirée n'est en cours ni préparée.",
+  madeLast: "Derniers préparés",
+  showOrders: "Afficher les commandes des invités",
+  showOrdersHint: "Avec leurs prénoms : placez cette carte là où regarde l'hôte, pas les invités.",
+  showMade: "Afficher ce qui a été préparé en dernier",
 } satisfies Translated<typeof en>;
 
 /** Keys whose French is intentionally the same as the English. */

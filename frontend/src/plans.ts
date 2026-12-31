@@ -21,6 +21,9 @@ export const planBar = (plan: Plan, data: SwizzleData): string => data.bars.find
 /** The next one first. */
 export const plansOf = (data: SwizzleData): Plan[] => [...data.plans].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
 
+/** Those that are for today or later: one that nobody started is over. */
+export const comingPlans = (plans: Plan[], now = new Date()): Plan[] => plans.filter((one) => isToday(one, now) || Date.parse(one.starts_at) > now.getTime());
+
 export const isToday = (plan: Plan, now = new Date()): boolean => dayOf(plan.starts_at) === dayOf(now.toISOString());
 
 /** What a new one starts with, for a date and time field: the next seven o'clock in the evening. */
