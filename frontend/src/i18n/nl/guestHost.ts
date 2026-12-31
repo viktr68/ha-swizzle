@@ -8,6 +8,8 @@ export default {
   menu: "Wat erop staat",
   makeable: "Alles wat je kunt maken",
   drop: "Laat weg wat je niet kunt maken, in plaats van het te markeren",
+  cold: "Laten zien hoe koud het is",
+  coldHint: "Bij bier, wijn en frisdrank, volgens de sensor waar ze staan. Alleen zolang het precies goed is.",
   bar: "Aan welke bar",
   eachBar: "Elke bar kan een eigen gastenpagina hebben, met een eigen code.",
   isOn: "actief",

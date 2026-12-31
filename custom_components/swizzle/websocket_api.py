@@ -39,10 +39,11 @@ from . import (
     shopping,
     stats,
     tags,
+    thermometers,
     wants,
     websocket_guest,
 )
-from .const import COLLECTIONS, DOMAIN, SIGNAL_CHANGED, SIGNAL_ORDERS, UNSENT
+from .const import COLLECTIONS, DOMAIN, SIGNAL_CHANGED, SIGNAL_ORDERS, SIGNAL_TEMPERATURES, UNSENT
 from .fields import (
     ABV,
     BATCH_FIELDS,
@@ -61,8 +62,10 @@ from .fields import (
     PLAN_FIELDS,
     POUR_FIELDS,
     SCORES,
+    SERVE_C,
     SIZE,
     SWAPS,
+    THERMOMETER,
     VERSION_FIELDS,
     above_zero,
     stars,
@@ -209,6 +212,23 @@ def ws_subscribe(hass: HomeAssistant, connection: Connection, msg: Msg) -> None:
 
     connection.subscriptions[msg["id"]] = stop
     connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/temperatures"})
+@callback
+@access.reads
+def ws_temperatures(hass: HomeAssistant, connection: Connection, msg: Msg) -> None:
+    """How cold it is at each place with a sensor, in °C, now and whenever that is another (SPEC §6c). Apart
+    from the data, which a fridge that hums along is no reason to send again."""
+
+    @callback
+    def tell() -> None:
+        store = _store(hass)
+        connection.send_event(msg["id"], {"places": store.temperatures if store else {}})
+
+    connection.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_TEMPERATURES, tell)
+    connection.send_result(msg["id"])
+    tell()
 
 
 # --- Stats (SPEC §7c) --------------------------------------------------------
@@ -487,7 +507,7 @@ def ws_ingredient_delete(store: SwizzleData, connection: Connection, msg: Msg) -
     {
         vol.Required("type"): f"{DOMAIN}/locations/save",
         vol.Required("locations"): vol.All(
-            [{vol.Optional("id"): ID, vol.Required("name"): NAME}], vol.Length(max=50)
+            [{vol.Optional("id"): ID, vol.Required("name"): NAME, vol.Optional("sensor"): vol.Any(None, THERMOMETER)}], vol.Length(max=50)
         ),
     }
 )
@@ -495,7 +515,12 @@ def ws_ingredient_delete(store: SwizzleData, connection: Connection, msg: Msg) -
 @access.shared
 @_changes
 def ws_locations_save(store: SwizzleData, connection: Connection, msg: Msg) -> list[Msg]:
-    """The places in a bar, in the user's order."""
+    """The places in a bar, in the user's order, each with the sensor that says how cold it is there."""
+    had = {one["id"]: one["sensor"] for one in store.data["settings"]["locations"]}
+    for one in msg["locations"]:
+        # One that was picked before may be away just now, and stays.
+        if (sensor := one.get("sensor")) and sensor != had.get(one.get("id")):
+            thermometers.check(store.hass, sensor)
     return bars.save_locations(store.data, msg["locations"])
 
 
@@ -542,6 +567,21 @@ def ws_ingredient_density(store: SwizzleData, connection: Connection, msg: Msg) 
 def ws_ingredient_fresh(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
     """How many days it keeps, also a built-in one. 0: it just keeps. None: as Swizzle has it."""
     return fresh.set_days(store.data, msg["ingredient_id"], msg["days"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/ingredient/serving",
+        vol.Required("ingredient_id"): ID,
+        vol.Required("serve_c"): vol.Any(None, SERVE_C),
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_ingredient_serving(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """How cold it is best served, also a built-in one: from and to, in °C. None: as Swizzle has it."""
+    return bars.set_serving(store.data, msg["ingredient_id"], msg["serve_c"])
 
 
 @websocket_api.websocket_command(
@@ -1276,6 +1316,7 @@ COMMANDS = (
     ws_data,
     ws_builtin,
     ws_subscribe,
+    ws_temperatures,
     ws_stats,
     ws_year,
     ws_tag_link,
@@ -1298,6 +1339,7 @@ COMMANDS = (
     ws_ingredient_glass,
     ws_ingredient_density,
     ws_ingredient_fresh,
+    ws_ingredient_serving,
     ws_ingredient_swaps,
     ws_drink_add,
     ws_drink_save,

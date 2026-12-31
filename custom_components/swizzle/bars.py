@@ -70,6 +70,7 @@ INGREDIENT_DEFAULTS: Record = {
     "fresh_days": None,  # as what is above it, else its kind (SPEC §6b)
     "substitutes": [],  # what may stand in for it (SPEC §5, rule 5)
     "photo_ids": [],  # the first goes before the shared picture (SPEC §4c)
+    "serve_c": None,  # how cold it is best served, from and to in °C (SPEC §6c)
 }
 # What a recipe that is shared leaves out: it is about the home it comes from.
 INGREDIENT_OF_THE_HOME = ("substitutes", "photo_ids")
@@ -87,9 +88,20 @@ def ensure_start(data: Data, language: str) -> bool:
         data["bars"][bar["id"]] = bar
         added = True
     if "locations" not in data["settings"]:
-        data["settings"]["locations"] = [{"id": uuid4().hex, "name": n} for n in names["locations"]]
+        data["settings"]["locations"] = [{"id": uuid4().hex, "name": n, "sensor": None} for n in names["locations"]]
         added = True
     return added
+
+
+def fill_in(data: Data) -> bool:
+    """What minor version 16 added, where it isn't there yet (SPEC §6c). True when there was any."""
+    places = [one for one in data["settings"].get("locations", ()) if "sensor" not in one]
+    ingredients = [one for one in data["ingredients"].values() if "serve_c" not in one]
+    for place in places:
+        place["sensor"] = None
+    for one in ingredients:
+        one["serve_c"] = None
+    return bool(places or ingredients)
 
 
 # --- Bars ------------------------------------------------------------------
@@ -222,6 +234,11 @@ def set_glass(data: Data, ingredient_id: str, glass: str | None) -> Record:
 def set_density(data: Data, ingredient_id: str, density: float | None) -> Record:
     """Grams per ml, for weighing (SPEC §6a). None: as built in, or as what is above it says."""
     return say(data, ingredient_id, "density", density)
+
+
+def set_serving(data: Data, ingredient_id: str, serve_c: list[float] | None) -> Record:
+    """How cold it is best served, from and to in °C (SPEC §6c). None: as built in, or as what is above it says."""
+    return say(data, ingredient_id, "serve_c", serve_c)
 
 
 def swaps_for(data: Data, ingredient_id: str) -> list[str]:
@@ -616,13 +633,20 @@ def move_item(
 
 def save_locations(data: Data, places: list[Record]) -> list[Record]:
     """The household's short list of places. One taken off the list is taken off its items
-    and batches."""
-    known = {place["id"] for place in data["settings"]["locations"]}
+    and batches. A place keeps its sensor unless another one, or none, is sent along."""
+    known = {place["id"]: place for place in data["settings"]["locations"]}
     if any(place.get("id") is not None and place["id"] not in known for place in places):
         raise SwizzleError("not_found")
     if any(not place["name"] for place in places):
         raise SwizzleError("name_missing")
-    saved = [{"id": place.get("id") or uuid4().hex, "name": place["name"]} for place in places]
+    saved = [
+        {
+            "id": place.get("id") or uuid4().hex,
+            "name": place["name"],
+            "sensor": place.get("sensor", known.get(place.get("id"), {}).get("sensor")),
+        }
+        for place in places
+    ]
     kept = {place["id"] for place in saved}
     if len(kept) != len(saved):
         raise SwizzleError("not_found")

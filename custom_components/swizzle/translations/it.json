@@ -113,6 +113,9 @@
     "scale_nothing": {
       "message": "La bilancia non segna nulla. Mettici sopra la bottiglia e riprova"
     },
+    "not_a_thermometer": {
+      "message": "Scegli un sensore che misura la temperatura"
+    },
     "photo_unreadable": {
       "message": "Swizzle non riesce a leggere questa foto. Usa un file JPEG, PNG o WebP"
     },
@@ -269,6 +272,10 @@
       },
       "past_best": {
         "name": "Non più al meglio",
+        "unit_of_measurement": "prodotti"
+      },
+      "too_warm": {
+        "name": "Troppo caldo da servire",
         "unit_of_measurement": "prodotti"
       }
     }

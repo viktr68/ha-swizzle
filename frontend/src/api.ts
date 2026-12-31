@@ -7,7 +7,7 @@ export interface Hass {
   fetchWithAuth(path: string, init?: RequestInit): Promise<Response>;
   /** Where Home Assistant was opened, for a link that somebody else can follow. */
   auth?: { data?: { hassUrl?: string } };
-  config?: { internal_url?: string | null; external_url?: string | null; components?: string[]; time_zone?: string };
+  config?: { internal_url?: string | null; external_url?: string | null; components?: string[]; time_zone?: string; unit_system?: { temperature?: string } };
   states?: Record<string, { state: string; attributes: Record<string, unknown> }>;
   connection?: {
     subscribeMessage<T = unknown>(callback: (event: T) => void, msg: Record<string, unknown>): Promise<() => void>;
@@ -77,6 +77,9 @@ export interface Item extends ItemFields {
 }
 
 /** An ingredient as the server keeps it. A built-in one has no name: that is in the language files. */
+/** From and to, in °C. */
+export type Range = [number, number];
+
 export interface RawIngredient {
   id: string;
   kind: string;
@@ -98,6 +101,8 @@ export interface RawIngredient {
   flavoured?: boolean;
   /** How many days it keeps; 0: it just keeps. Else as what is above it, or its kind (SPEC §6b). */
   fresh_days?: number | null;
+  /** How cold it is best served; else as what is above it (SPEC §6c). */
+  serve_c?: Range | null;
   /** What may stand in for it, the first choice first (SPEC §5). */
   substitutes?: string[];
   /** What it can be made from, and how: a key to `made.ts` in the language files. */
@@ -195,6 +200,8 @@ export type Measure = (typeof MEASURES)[number];
 export interface Place {
   id: string;
   name: string;
+  /** The temperature sensor in Home Assistant that says how cold it is there, by entity id (SPEC §6c). */
+  sensor: string | null;
 }
 
 export const WEIGHTS = ["g", "oz"] as const;
@@ -637,7 +644,7 @@ export interface SwizzleData {
   drinks: RawDrink[];
   versions: RawVersion[];
   /** What the user changed on built-in ones. */
-  ingredient_overrides: { id: string; glass?: string; density?: number; fresh_days?: number; substitutes?: string[] }[];
+  ingredient_overrides: { id: string; glass?: string; density?: number; fresh_days?: number; substitutes?: string[]; serve_c?: Range }[];
   drink_overrides: { id: string; house_version_id?: string; hidden?: boolean; photo_ids?: string[]; off_menu?: boolean; occasions?: string[] }[];
   version_overrides: { id: string; photo_ids?: string[] }[];
   settings: Settings;
@@ -753,6 +760,7 @@ export const api = {
   deleteIngredient: ws<null, [string]>("ingredient/delete", (ingredient_id) => ({ ingredient_id })),
   setGlass: ws<unknown, [string, string | null]>("ingredient/glass", (ingredient_id, glass) => ({ ingredient_id, glass })),
   setFresh: ws<unknown, [string, number | null]>("ingredient/fresh", (ingredient_id, days) => ({ ingredient_id, days })),
+  setServing: ws<unknown, [string, Range | null]>("ingredient/serving", (ingredient_id, serve_c) => ({ ingredient_id, serve_c })),
   setSwaps: ws<unknown, [string, string[]]>("ingredient/swaps", (ingredient_id, substitutes) => ({ ingredient_id, substitutes })),
   addDrink: ws<RawDrink, [DrinkFields, VersionFields]>("drink/add", (values, version) => ({ ...values, version })),
   saveDrink: ws<RawDrink, [string, DrinkFields]>("drink/save", (drink_id, values) => ({ ...values, drink_id })),

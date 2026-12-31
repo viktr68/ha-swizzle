@@ -7,6 +7,8 @@ export default {
   menu: "What is on it",
   makeable: "Whatever can be made",
   drop: "Leave out what can't be made, instead of marking it",
+  cold: "Show how cold it is",
+  coldHint: "On beers, wines and soft drinks, by the sensor where they stand. Only while it is just right.",
   bar: "At which bar",
   eachBar: "Each bar can have a guest page of its own, with its own code.",
   isOn: "on",

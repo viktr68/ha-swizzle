@@ -15,8 +15,9 @@ STORAGE_VERSION: Final = 1
 # version; 8: menus, evenings, the guest page, and what is kept off the guest menu; 9: blind tests, and what
 # guests may do on the guest page; 10: what Home Assistant's tags are on; 11: a guest page for each bar, and
 # the bar of a menu and of a blind test; 12: photos of the user's own ingredients;
-# 13: collections; 14: batches; 15: evenings that are prepared, and what an evening serves beside its menu
-STORAGE_MINOR_VERSION: Final = 15
+# 13: collections; 14: batches; 15: evenings that are prepared, and what an evening serves beside its menu;
+# 16: a sensor on a place, and how cold an ingredient is served
+STORAGE_MINOR_VERSION: Final = 16
 
 # Record collections kept in the store (SPEC §4). Each is a dict keyed by UUID.
 # Only what the user wrote: built-in ingredients and recipes ship as files (SPEC §3).
@@ -59,6 +60,9 @@ SIGNAL_CHANGED: Final = f"{DOMAIN}_changed"
 
 # What guests have asked for changed (SPEC §7b).
 SIGNAL_ORDERS: Final = f"{DOMAIN}_orders"
+
+# It is warmer or colder where things stand (SPEC §6c).
+SIGNAL_TEMPERATURES: Final = f"{DOMAIN}_temperatures"
 
 # Something on the Want to make list can be made now (SPEC §7c, §8).
 EVENT_WANT_READY: Final = f"{DOMAIN}_want_ready"

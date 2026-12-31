@@ -113,6 +113,9 @@
     "scale_nothing": {
       "message": "Vågen visar ingenting. Ställ flaskan på den och försök igen"
     },
+    "not_a_thermometer": {
+      "message": "Välj en sensor som mäter temperatur"
+    },
     "photo_unreadable": {
       "message": "Det är inte ett foto som Swizzle kan läsa. Använd JPEG, PNG eller WebP"
     },
@@ -269,6 +272,10 @@
       },
       "past_best": {
         "name": "Passerat bästa tiden",
+        "unit_of_measurement": "saker"
+      },
+      "too_warm": {
+        "name": "För varmt för att servera",
         "unit_of_measurement": "saker"
       }
     }

@@ -56,6 +56,7 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 - **Labels**: a QR code for a bottle, a shelf or a bar. See [below](#labels-and-nfc-tags).
 - **Use these first**: what won't keep much longer, and what to make with it. Swizzle tells you what is past its best and why, and still lets you use it. The days are a hint about taste, not food-safety advice, and you can change them.
 - **Swaps**: say once that bourbon will do for rye. Swizzle then counts it, and always says so.
+- **How cold it is**: pick the temperature sensor in your fridge or freezer for a place in Settings, and Swizzle shows how cold the beers and wines there are, and whether that suits each of them. You can change what suits it. The sensor measures the air, so something just put in isn't that cold yet.
 - **How much is left**, if you want to know: type it, set it by eye, or weigh the bottle, also with a scale in Home Assistant. Drinks you log lower it.
 - **Who may only look**: an admin can pick people at home who see everything and log their own drinks, but change nothing else.
 
@@ -145,6 +146,7 @@ data:
 | `sensor.swizzle_one_short` | Drinks one purchase away; the best purchases in `buy_next` |
 | `sensor.swizzle_low`, `sensor.swizzle_out` | How many things are running low or out; their names in `items` |
 | `sensor.swizzle_past_best` | How many things are past their best; their names in `items`, and what is close to it in `close` |
+| `sensor.swizzle_too_warm` | How many of the beers, wines and soft drinks you serve stand too warm, by the temperature sensor on their place; their names in `items` |
 | Event `swizzle_pour_logged` | Something was logged: `drink` and `version`, or `item`; `servings`, `bar`, `who` |
 | Event `swizzle_want_ready` | A drink on the Want to make list can now be made: `drink`, `drink_id`, `bars` |
 

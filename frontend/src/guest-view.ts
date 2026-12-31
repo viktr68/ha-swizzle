@@ -24,6 +24,8 @@ interface MenuOptions {
   leave_out: string[];
   /** What can no longer be made drops off instead of being marked. */
   drop: boolean;
+  /** Shows how cold it is where a beer or a wine stands (SPEC §6c). */
+  cold: boolean;
   /** What guests may do besides looking, and whether they are handed the link to Vitola's page. */
   orders: boolean;
   blind: boolean;
@@ -33,7 +35,7 @@ interface MenuOptions {
 type Page = GuestPage<MenuOptions>;
 /** Which page it is: another one started at the same bar is another. */
 const idOf = (page: Page | undefined): string => (page ? `${page.place} ${page.started_at}` : "");
-const NOTHING_CHOSEN: MenuOptions = { bar_id: null, menu_id: null, leave_out: [], drop: false, orders: false, blind: false, vitola: false };
+const NOTHING_CHOSEN: MenuOptions = { bar_id: null, menu_id: null, leave_out: [], drop: false, cold: false, orders: false, blind: false, vitola: false };
 
 /** What a menu or an evening asked for, taken once. */
 let asked: { bar_id?: string; menu_id?: string } | undefined;
@@ -337,6 +339,10 @@ class GuestView extends LitElement {
         </select>
       </label>
       <label class="check"><input type="checkbox" .checked=${drop} @change=${(ev: Event) => this.choose({ drop: (ev.target as HTMLInputElement).checked })} /><span>${t("guestHost.drop")}</span></label>
+      ${data.settings.locations.some((one) => one.sensor)
+        ? html`<label class="check"><input type="checkbox" .checked=${!!options.cold} @change=${(ev: Event) => this.choose({ cold: (ev.target as HTMLInputElement).checked })} />
+            <span>${t("guestHost.cold")}<span class="hint">${t("guestHost.coldHint")}</span></span></label>`
+        : nothing}
       <h3>${t("guestHost.leaveOut")}</h3>
       <div class="checks">
         ${groups.map(

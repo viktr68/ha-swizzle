@@ -51,6 +51,7 @@ export default {
   set_shopping_list: "de boodschappenlijst",
   set_shopping_low: "wat er voor de boodschappenlijst wordt voorgesteld",
   set_glass_ml: "hoeveel er in een glas gaat",
+  set_thermometers: "de temperatuursensoren van de plekken",
   people: "Personen die hier niet zijn",
   peopleHint: "Geef aan wie ze hier zijn, dan gaan hun drankjes, beoordelingen en favorieten mee.",
   who: "{name} is",

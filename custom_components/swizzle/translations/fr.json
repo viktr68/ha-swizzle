@@ -113,6 +113,9 @@
     "scale_nothing": {
       "message": "La balance n'affiche rien. Posez la bouteille dessus et réessayez"
     },
+    "not_a_thermometer": {
+      "message": "Choisissez un capteur qui mesure la température"
+    },
     "photo_unreadable": {
       "message": "Ce n'est pas une photo que Swizzle peut lire. Utilisez un fichier JPEG, PNG ou WebP"
     },
@@ -269,6 +272,10 @@
       },
       "past_best": {
         "name": "Meilleur moment passé",
+        "unit_of_measurement": "produits"
+      },
+      "too_warm": {
+        "name": "Trop chaud pour servir",
         "unit_of_measurement": "produits"
       }
     }

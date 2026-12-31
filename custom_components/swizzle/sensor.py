@@ -10,9 +10,9 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import SwizzleConfigEntry, can_make, catalog, fresh
-from .const import DOMAIN, NAME, SIGNAL_CHANGED
-from .matching import SHORT
+from . import SwizzleConfigEntry, can_make, catalog, fresh, serving
+from .const import DOMAIN, NAME, SIGNAL_CHANGED, SIGNAL_TEMPERATURES
+from .matching import SHORT, on_hand
 from .naming import Names
 from .storage import SwizzleData
 
@@ -25,7 +25,8 @@ async def async_setup_entry(
 ) -> None:
     """Add the sensors."""
     store = entry.runtime_data.store
-    async_add_entities(kind(store, entry) for kind in (ReadySensor, OneShortSensor, LowSensor, OutSensor, PastBestSensor))
+    kinds = (ReadySensor, OneShortSensor, LowSensor, OutSensor, PastBestSensor, TooWarmSensor)
+    async_add_entities(kind(store, entry) for kind in kinds)
 
 
 class SwizzleSensor(SensorEntity):
@@ -184,3 +185,37 @@ class PastBestSensor(ItemsSensor):
         past = those(fresh.PAST)
         self._attr_native_value = len(past)
         self._attr_extra_state_attributes = {"items": past, "close": those(fresh.CLOSE)}
+
+
+class TooWarmSensor(ItemsSensor):
+    """What is served as it is and stands too warm for that, by the sensor on its place (SPEC §6c). How warm
+    isn't told: that is the other sensor's to say, and would write this one anew with every tenth."""
+
+    _attr_translation_key = "too_warm"
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL_TEMPERATURES, self._warmer_or_colder))
+
+    @callback
+    def _warmer_or_colder(self) -> None:
+        before = self._attr_extra_state_attributes
+        self._refresh()
+        if self._attr_extra_state_attributes != before:
+            self.async_write_ha_state()
+
+    def _items(self) -> list[dict[str, Any]]:
+        data, now = self._store.data, self._store.temperatures
+        in_use = (None, *self._store.matches["bars"])
+
+        def is_too_warm(item: dict[str, Any]) -> bool:
+            if not item["serve"] or not on_hand(item) or item["bar_id"] not in in_use or item["location"] not in now:
+                return False
+            best = serving.best(data, item["ingredient_id"])
+            return best is not None and serving.too_warm(best, now[item["location"]])
+
+        return [one for one in data["items"].values() if is_too_warm(one)]
+
+    def _told(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        places = {one["id"]: one["name"] for one in self._store.data["settings"]["locations"]}
+        return [{**told, "place": places[item["location"]]} for told, item in zip(super()._told(items), items, strict=True)]

@@ -4,6 +4,7 @@
 import type { Batch, Item, Line, Measure, ServedHow } from "./api.ts";
 import { language, t, type Key } from "./i18n/index.ts";
 import type { Catalog } from "./model.ts";
+import { degrees, FREEZER, freezesAt, type Degrees } from "./serving.ts";
 import { ALCOHOLIC, amountText, DILUTION, WITH_ICE, type Cookbook, type Version } from "./recipes.ts";
 import { fromMl, roughMl } from "./units.ts";
 
@@ -96,8 +97,12 @@ export function tooLittle({ lines, serves }: Recipe, put: number[], drinks: numb
   });
 }
 
-/** What becomes of it in a freezer at about -18 °C. */
-export const inFreezer = (abv: number): "liquid" | "icy" | "fridge" => (abv >= 35 ? "liquid" : abv >= 25 ? "icy" : "fridge");
+/** What becomes of it at a temperature: °C from where it begins to freeze. At -18 °C that is 35 and 25 %. */
+const [TO_SPARE, SLUSH] = [1, 6];
+export function inFreezer(abv: number, at = FREEZER): "liquid" | "icy" | "fridge" {
+  const colder = at - freezesAt(abv);
+  return colder >= TO_SPARE ? "liquid" : colder >= -SLUSH ? "icy" : "fridge";
+}
 
 // --- In words ---------------------------------------------------------------
 
@@ -108,10 +113,15 @@ export const sizeUnit = (to: Measure): "ml" | "cl" => (to === "cl" ? "cl" : "ml"
 
 export const percentText = (part: number): string => part.toLocaleString(language(), { style: "percent", maximumFractionDigits: 1 });
 
-/** How strong it is in the bottle and what the freezer does to it, or that nobody knows. */
-export function freezerText(abv: number | undefined): { strength: string; advice: string } {
+/** How strong it is in the bottle and what the freezer does to it, or that nobody knows. `real`: what the sensor
+ * on its place shows, which is named then (SPEC §6c). Only below 0 °C: in a fridge the question is still what a
+ * freezer would do. */
+export function freezerText(abv: number | undefined, real?: { at: number; unit: Degrees }): { strength: string; advice: string } {
   if (abv === undefined) return { strength: "", advice: t("batch.unknown") };
-  return { strength: t("batch.strength", { percent: Math.round(abv) }), advice: t(`batch.${inFreezer(abv)}` as Key) };
+  if (real && real.at >= 0) real = undefined;
+  const what = inFreezer(abv, real?.at);
+  const advice = real ? t(`batch.${what}At` as Key, { temperature: degrees(real.at, real.unit) }) : t(`batch.${what}` as Key);
+  return { strength: t("batch.strength", { percent: Math.round(abv) }), advice };
 }
 
 /** What is added for one drink from a batch: the lines that aren't in the bottle, for one. */

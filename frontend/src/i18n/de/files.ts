@@ -51,6 +51,7 @@ export default {
   set_shopping_list: "die Einkaufsliste",
   set_shopping_low: "was für die Einkaufsliste angeboten wird",
   set_glass_ml: "wie viel in einem Glas ist",
+  set_thermometers: "die Temperatursensoren der Plätze",
   people: "Personen, die es hier nicht gibt",
   peopleHint: "Gib an, wer sie hier sind, dann kommen ihre Drinks, Bewertungen und Favoriten mit.",
   who: "{name} ist",

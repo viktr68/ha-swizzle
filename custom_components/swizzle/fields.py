@@ -230,5 +230,21 @@ BLIND_FIELDS = {
 }
 SCORES = vol.All([stars], vol.Length(max=max(blinds.MOST.values())))
 
+
+def _degrees(value: Any) -> float:
+    if not isinstance(value, int | float) or isinstance(value, bool) or not -10 <= value <= 80:
+        raise vol.Invalid("expected °C from -10 to 80")
+    return round(float(value), 1)
+
+
+def _from_and_to(value: list[float]) -> list[float]:
+    if value[0] > value[1]:
+        raise vol.Invalid("expected the lower one first")
+    return value
+
+
+# How cold something is served, from and to in °C. Up to what sake is warmed to, and then some.
+SERVE_C = vol.All([_degrees], vol.Length(min=2, max=2), _from_and_to)
+THERMOMETER = vol.All(str, vol.Match(r"^sensor\.[a-z0-9_]{1,200}\Z"))
 KEEPS = whole(0, 3650)  # days; 0: it just keeps
 SWAPS = vol.All([ID], vol.Length(max=20), vol.Unique())

@@ -21,6 +21,8 @@ export interface MenuEntry extends GuestEntry {
   producer: string | null;
   style: string | null;
   vintage: number | null;
+  /** How cold it is, as the server writes it: "4 °C". Only when the host shows it and it is just right (SPEC §6c). */
+  temperature: string | null;
 }
 
 export interface MenuData extends GuestData<MenuEntry> {

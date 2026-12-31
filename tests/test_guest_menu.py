@@ -26,7 +26,7 @@ BASE = f"/api/{DOMAIN}/guest"
 ANSWER = {"title", "entries", "link", "other", "ordering", "orders", "blind"}
 ENTRY = {
     "id", "name", "photo_id", "group", "glass", "glass_name", "ingredients", "abv", "alcohol", "families", "occasions",
-    "producer", "style", "vintage", "unavailable",
+    "producer", "style", "vintage", "unavailable", "temperature",
 }  # fmt: skip
 
 # Every private thing in the store below holds this word or this number, so one search finds any that got out.
@@ -290,7 +290,7 @@ async def test_a_bar_that_is_put_away_has_no_page(house, hass_ws_client, page) -
 async def test_one_bar_is_always_said(house, page) -> None:
     await page.start({})
     assert page.running()["options"] == {
-        "bar_id": house["home"], "menu_id": None, "leave_out": [], "drop": False, "orders": False, "blind": False, "vitola": False,
+        "bar_id": house["home"], "menu_id": None, "leave_out": [], "drop": False, "cold": False, "orders": False, "blind": False, "vitola": False,
     }  # fmt: skip
 
 

@@ -43,7 +43,7 @@ export function strengthLine(entry: Pick<MenuEntry, "abv" | "alcohol" | "group">
 export function facts(entry: MenuEntry): string {
   const alcohol = strengthLine(entry);
   // Soft drinks are under "Alcohol-free" already.
-  return [entry.style, entry.vintage, entry.group === "soft" ? "" : alcohol, entry.glass_name].filter(Boolean).join(" · ");
+  return [entry.style, entry.vintage, entry.group === "soft" ? "" : alcohol, entry.glass_name, entry.temperature].filter(Boolean).join(" · ");
 }
 
 export function entryText(entry: MenuEntry): TemplateResult {

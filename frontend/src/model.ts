@@ -1,6 +1,6 @@
 // What the server sent, made easy to show: names, the ingredient tree, search, and groups. No drawing here.
 
-import type { Bar, Builtin, Item, RawIngredient, SwizzleData } from "./api.ts";
+import type { Bar, Builtin, Item, Range, RawIngredient, SwizzleData } from "./api.ts";
 import { builtinName, keepsCapital, language, oneName } from "./i18n/index.ts";
 
 export interface Ingredient extends RawIngredient {
@@ -60,6 +60,8 @@ export class Catalog {
   private kindDays: Record<string, number>;
   /** Built-in ones as they are built in, where the user changed how long they keep. */
   private builtinDays = new Map<string, number | null>();
+  /** The same for how cold they are served. */
+  private builtinRange = new Map<string, Range | null>();
   private all = new Map<string, Ingredient>();
   private below = new Map<string | null, Ingredient[]>();
 
@@ -69,11 +71,12 @@ export class Catalog {
     this.kindDays = builtin.lists.kind_fresh_days;
     for (const raw of builtin.ingredients) this.all.set(raw.id, { ...raw, name: builtinName(raw.id), builtin: true });
     for (const raw of own) this.all.set(raw.id, { ...raw, name: raw.name ?? "", builtin: false });
-    for (const { id, glass, fresh_days, substitutes } of overrides) {
+    for (const { id, glass, fresh_days, substitutes, serve_c } of overrides) {
       const one = this.all.get(id);
       if (!one) continue;
       if (fresh_days != null) this.builtinDays.set(id, one.fresh_days ?? null);
-      this.all.set(id, { ...one, ...(glass && { glass }), ...(fresh_days != null && { fresh_days }), ...(substitutes && { substitutes }) });
+      if (serve_c) this.builtinRange.set(id, one.serve_c ?? null);
+      this.all.set(id, { ...one, ...(glass && { glass }), ...(fresh_days != null && { fresh_days }), ...(substitutes && { substitutes }), ...(serve_c && { serve_c }) });
     }
     for (const one of this.all.values()) {
       const parent = one.parent_id ?? null;
@@ -252,6 +255,27 @@ export class Catalog {
   private nearestDays(line: Ingredient[]): number | null {
     const said = line.find((one) => one.fresh_days != null)?.fresh_days;
     return said === undefined ? (this.kindDays[line[0]?.kind] ?? null) : said || null;
+  }
+
+  /** How cold it is best served (SPEC §6c), as serving.py has it. Null: nobody has said. */
+  serves(id: string): Range | null {
+    return this.line(id).find((one) => one.serve_c)?.serve_c ?? null;
+  }
+  /** What the user said of this very ingredient, if anything. */
+  saidServes(id: string): Range | undefined {
+    const one = this.all.get(id);
+    return one && (!one.builtin || this.builtinRange.has(id)) ? (one.serve_c ?? undefined) : undefined;
+  }
+  /** The same as `serves`, had the user said nothing of this one. */
+  usuallyServes(id: string): Range | null {
+    const [one, ...above] = this.line(id);
+    const own = !one?.builtin ? null : this.builtinRange.has(id) ? this.builtinRange.get(id) : one.serve_c;
+    return own ?? above.find((other) => other.serve_c)?.serve_c ?? null;
+  }
+  /** Whether it is something that is served as it is (SPEC §4a), or is known to be best at some temperature. */
+  isServed(id: string): boolean {
+    const line = this.line(id);
+    return !!line.length && (fieldsFor(line[0].kind).serve || !!this.serves(id));
   }
 
   /** What may stand in for it, the first choice first (SPEC §5). */

@@ -46,7 +46,8 @@ def fill_in(data: dict[str, Any]) -> bool:
     old = [one for one in data["evenings"].values() if "serves" not in one]  # 15
     for evening in old:
         evening["serves"] = []
-    return bool(new or old)
+    placed = bars.fill_in(data)  # 16
+    return bool(new or old or placed)
 
 
 def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
@@ -154,6 +155,7 @@ class SwizzleData:
         self._matches: dict[str, Any] | None = None
         self._day: date | None = None  # the day they were worked out
         self.looks: dict[str, Any] = {}  # files that were looked at and may be imported (incoming.py)
+        self.temperatures: dict[str, float] = {}  # in °C, by place (thermometers.py); never kept in the file
         self.orders = Orders()  # what guests asked for (orders.py); never kept in the file
 
     async def async_load(self) -> None:

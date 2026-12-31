@@ -98,24 +98,31 @@ def _as_people_here(data: Data, people: dict[str, str]) -> None:
     data["settings"]["read_only_users"] = [who(one) for one in data["settings"]["read_only_users"]]
 
 
-def _places(new: Data, theirs: Data) -> list[str]:
+def _places(new: Data, theirs: Data, take_sensors: bool) -> tuple[list[str], bool]:
     """Add the places that aren't here. Every home starts with a Shelf and a Fridge of its own, so one
-    by the same name is the same place. Returns the names of the new ones."""
+    by the same name is the same place. What is here already keeps its sensor (SPEC §6c) unless they are to be
+    taken. Returns the names of the new ones, and whether a sensor in the file is another than the one here."""
     here = new["settings"].setdefault("locations", [])
     ids, named = {one["id"] for one in here}, {one["name"].strip().casefold(): one["id"] for one in here}
     is_here: dict[str, str] = {}
-    added = []
+    added, sensors = [], {}
     for place in theirs["settings"]["locations"]:
         if place["id"] in ids:
+            sensors[place["id"]] = place["sensor"]
             continue
         if (same := named.get(place["name"].strip().casefold())) is not None:
             is_here[place["id"]] = same
+            sensors.setdefault(same, place["sensor"])
         else:
             here.append(place)
             added.append(place["name"])
     for one in (*theirs["items"].values(), *theirs["batches"].values()):
         one["location"] = is_here.get(one["location"], one["location"])
-    return added
+    others = [one for one in here if sensors.get(one["id"]) and sensors[one["id"]] != one.get("sensor")]
+    if take_sensors:
+        for one in others:
+            one["sensor"] = sensors[one["id"]]
+    return added, bool(others)
 
 
 def _with_theirs(ours: Record, theirs: Record) -> Record:
@@ -177,7 +184,7 @@ def merge(
     new["guest_pages"] = {}
     new["settings"].pop(access.GUEST_REMOTE, None)
     _as_people_here(given, people or {})
-    places = _places(new, given)
+    places, other_sensors = _places(new, given, theirs)
 
     # A drink is on the Want to make list once.
     wanted = {one["drink_id"]: one["id"] for one in new["wants"].values() if one["drink_id"]}
@@ -239,7 +246,7 @@ def merge(
 
     settings, ours_settings = given["settings"], new["settings"]
     chosen = [key for key in CHOICES if key in settings and settings[key] != (in_use or ours_settings).get(key)]
-    if theirs or empty:
+    if theirs or empty:  # the sensors of the places went with the places
         ours_settings |= {key: settings[key] for key in (CHOICES if empty else chosen) if key in settings}
     can_be = {one["id"]: one["name"] for one in users or () if not one["admin"]}
     limited = list(ours_settings.get(access.SETTING) or ())
@@ -252,7 +259,7 @@ def merge(
         **said,
         "places": places,
         "favourites": marked,
-        "settings": [] if empty else chosen,
+        "settings": [] if empty else [*chosen, *(["thermometers"] if other_sensors else [])],
         "read_only": [can_be[one] for one in more_limited],
         "photos": {"new": len(wants_photo), "missing": len(missing)},
     }

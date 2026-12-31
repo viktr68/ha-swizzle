@@ -4,7 +4,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { live } from "lit/directives/live.js";
 import { api, type ServedHow } from "./api";
 import type { App } from "./app";
-import { bottleFor, canBatch, drinksIn, freezerText, goesIn, mlText, MOST_DRINKS, MOST_WATER, ofOne, percentText, sameDay, SERVED, sizeUnit, SIZES, strengthIn, tooLittle, usualServed, usualWater, where } from "./batch.ts";
+import { bottleFor, canBatch, drinksIn, goesIn, mlText, MOST_DRINKS, MOST_WATER, ofOne, percentText, sameDay, SERVED, sizeUnit, SIZES, strengthIn, tooLittle, usualServed, usualWater, where } from "./batch.ts";
 import { batchPath } from "./batch-parts";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
@@ -14,6 +14,7 @@ import { leavePage, replacePage } from "./nav";
 import { lineRows } from "./recipe-parts";
 import { amountText, lineName, listOf, type Version } from "./recipes";
 import { recipeStyles, shared } from "./styles";
+import "./temperature";
 import { parseAmount } from "./units";
 
 class BatchForm extends LitElement {
@@ -77,7 +78,6 @@ class BatchForm extends LitElement {
     const sums = this.sums(version);
     const { put, served, water, pure, drinks, total, bottle, bar } = sums;
     const times = drinks / version.serves;
-    const freezer = freezerText(strengthIn(version, put, water, catalog));
     const may = version.lines.flatMap((line, i) => (where(line, catalog) === "may" ? [{ line, i }] : []));
     const waits = version.lines.filter((_, i) => !put.includes(i));
     const wants = sameDay(version.lines[put.find((i) => sameDay(version.lines[i], catalog)) ?? -1] ?? { ingredient_id: "" }, catalog);
@@ -129,7 +129,7 @@ class BatchForm extends LitElement {
             </ul>
             ${short.length ? html`<p class="warn">${t("batch.short", { list: listOf(short.map(({ id, left }) => t("batch.shortOne", { name: catalog.inline(id), left: mlText(left, units) }))) })}</p>` : nothing}
             ${wants ? html`<p class="warn">${t("batch.sameDay")}</p>` : nothing}
-            <p class="advice"><ha-icon icon="mdi:snowflake"></ha-icon><span>${[freezer.strength, freezer.advice].filter(Boolean).join(" · ")}</span></p>
+            <swizzle-freezer-advice .app=${this.app} .place=${this._place || null} .abv=${strengthIn(version, put, water, catalog)}></swizzle-freezer-advice>
           </div>
           ${waits.length || version.garnish.length
             ? html`<div class="card">
@@ -225,11 +225,6 @@ class BatchForm extends LitElement {
         margin: 8px 0 0;
         color: var(--error-color, #db4437);
         font-size: 14px;
-      }
-      .advice {
-        display: flex;
-        gap: 8px;
-        margin: 12px 0 0;
       }
       ha-icon {
         flex: none;

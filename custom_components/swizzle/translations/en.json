@@ -113,6 +113,9 @@
     "scale_nothing": {
       "message": "The scale shows nothing. Put the bottle on it and try again"
     },
+    "not_a_thermometer": {
+      "message": "Pick a sensor that measures temperature"
+    },
     "photo_unreadable": {
       "message": "That isn't a photo Swizzle can read. Use a JPEG, PNG or WebP"
     },
@@ -269,6 +272,10 @@
       },
       "past_best": {
         "name": "Past its best",
+        "unit_of_measurement": "things"
+      },
+      "too_warm": {
+        "name": "Too warm to serve",
         "unit_of_measurement": "things"
       }
     }
