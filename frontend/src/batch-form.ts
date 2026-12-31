@@ -18,11 +18,14 @@ import { parseAmount } from "./units";
 
 class BatchForm extends LitElement {
   static properties = {
-    app: { attribute: false }, versionId: { attribute: false }, _by: { state: true }, _size: { state: true }, _own: { state: true }, _drinks: { state: true },
+    app: { attribute: false }, versionId: { attribute: false }, drinks: { attribute: false }, barId: { attribute: false }, _by: { state: true }, _size: { state: true }, _own: { state: true }, _drinks: { state: true },
     _served: { state: true }, _water: { state: true }, _hand: { state: true }, _bar: { state: true }, _place: { state: true }, _busy: { state: true },
   };
   app!: App;
   versionId = "";
+  /** How many it is for and where, when an evening that is prepared asks for it. */
+  drinks = "";
+  barId = "";
   _by: "size" | "drinks" = "size";
   /** In ml; what was typed when that is another. */
   _size = 700;
@@ -37,9 +40,13 @@ class BatchForm extends LitElement {
   _busy = false;
 
   protected willUpdate(changed: PropertyValues) {
-    if (!changed.has("versionId")) return;
+    if (!["versionId", "drinks", "barId"].some((one) => changed.has(one))) return;
     this._served = this._water = undefined;
     this._hand = [];
+    this._bar = this.barId;
+    if (!this.drinks) return;
+    this._by = "drinks";
+    this._drinks = this.drinks;
   }
 
   /** Everything worked out from what is picked. */

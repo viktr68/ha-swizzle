@@ -11,13 +11,14 @@ import { isGone } from "./collections.ts";
 import { define } from "./define";
 import { rememberBar, rememberClosed, rememberedBar, rememberedClosed } from "./device.ts";
 import { drinkRow, filterFields, listStyles, NO_FILTERS, stateStyles, type Filters } from "./drink-parts";
-import { eveningRow } from "./evening-parts";
+import { eveningRow, planRow } from "./evening-parts";
 import { openGuestPage } from "./guest-view";
 import { t } from "./i18n/index.ts";
 import { likeFilter } from "./like";
 import { eveningsOf, isOn } from "./menus";
 import { ALL } from "./model";
 import { follow, replacePage, toPath } from "./nav";
+import { isToday, plansOf } from "./plans.ts";
 import { orderCard, orderStyles } from "./order-parts";
 import { picture } from "./photo";
 import { logServed, usualServing } from "./pour-parts";
@@ -104,6 +105,7 @@ class TonightView extends LitElement {
     const served = ready.served(choice).filter(({ group }) => !filtered || (group === "soft" && this._filters.family === "non_alcoholic" && !this._filters.spirit && !this._filters.favourite && !this._filters.unmade && !this._filters.collection && !like && this._filters.strong !== "strong"));
     const tests = toScore(data);
     const evenings = eveningsOf(data).filter((one) => isOn(one) && (choice === ALL || one.bar_id === choice));
+    const plans = plansOf(data).filter((one) => isToday(one) && (choice === ALL || one.bar_id === choice));
     const empty = !data.items.some((item) => !data.bars.find((bar) => bar.id === item.bar_id)?.away);
     return html`
       ${this.at && (!this.scanned || this.scanned.away) ? html`<div class="card"><p>${this.scanned ? t("tonight.barAway", { name: this.scanned.name }) : t("tonight.barGone")}</p></div>` : nothing}
@@ -115,6 +117,7 @@ class TonightView extends LitElement {
           </div>`
         : nothing}
       ${tests.length ? html`<div class="card list">${tests.map((one) => blindRow(this.app, one))}</div>` : nothing}
+      ${plans.length ? html`<div class="card list">${plans.map((one) => planRow(this.app, one))}</div>` : nothing}
       ${evenings.length ? html`<div class="card list">${evenings.map((one) => eveningRow(this.app, one))}</div>` : nothing}
       ${first.length
         ? html`<h2>${t("fresh.title")}</h2>

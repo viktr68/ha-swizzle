@@ -60,6 +60,7 @@ SORTS = {
     "menus": "menus",
     "collections": "collections",
     "evenings": "evenings",
+    "plans": "evenings",
     "blind_tests": "blind_tests",
 }
 CHOICES = ("units", "weights", "scale", "shopping_list", "shopping_low", "glass_ml")
@@ -277,6 +278,8 @@ def _name(names: Names, collection: str, record: Record) -> str | None:
         return names.drink(record["drink_id"]) if record["drink_id"] else (record["gone"] or {}).get("drink")
     if collection == "evenings":
         return record["name"] or record["started_at"][:10]
+    if collection == "plans":
+        return record["name"] or record["starts_at"][:10]
     if collection == "blind_tests":
         return record["name"] or record["revealed_at"][:10]
     return record.get("name")

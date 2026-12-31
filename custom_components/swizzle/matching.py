@@ -133,6 +133,14 @@ class Stock:
         items = self._at[place].get(ingredient_id, ())
         return next((one for one in items if self.enough(one, need, taken)), None)
 
+    def all_for(self, ingredient_id: str, place: str | None) -> tuple[str, ...]:
+        """Every item in one place (None: shared) that is this ingredient or a kind of it, the best first."""
+        return tuple(self._at[place].get(ingredient_id, ()))
+
+    def make(self, ingredient_id: str, bar_id: str) -> Way | None:
+        """How to make it from what is on hand, whatever there is of the thing itself."""
+        return self._make(ingredient_id, bar_id, frozenset(), frozenset())
+
     def assumed(self, ingredient_id: str, bar_id: str) -> bool:
         """Whether it is a staple that isn't marked out, at this bar or for all of them."""
         return bool(bars.ingredient(self.data, ingredient_id).get("staple")) and not (
@@ -291,7 +299,7 @@ def _ways(
     return ways, taken
 
 
-def _shown(line: Record, way: Way | None, stock: Stock, bar_id: str) -> Record | None:
+def said_of(line: Record, way: Way | None, stock: Stock, bar_id: str) -> Record | None:
     """What there is to say about a line. Nothing, when it is simply there."""
     if way is None:
         buy = stock.purchase(line["ingredient_id"], bar_id)
@@ -330,7 +338,7 @@ def match(stock: Stock, version: Record, bar_id: str) -> Record:
         needed.append(({**catalog.LINE_DEFAULTS, "ingredient_id": ICE, "unit": None}, stock.find(ICE, bar_id)))
     buy = _to_buy(stock, [line for line, way in needed if way is None], bar_id, taken)
     fetch = _distinct(way.fetch for _, way in needed if way)
-    shown = [_shown(line, way, stock, bar_id) for line, way in zip(lines, ways, strict=True)]
+    shown = [said_of(line, way, stock, bar_id) for line, way in zip(lines, ways, strict=True)]
     swaps = [{"for": line["ingredient_id"], "use": way.swap} for line, way in needed if way and way.swap]
     # Every item in it, and whether it has to be there.
     uses: dict[str, bool] = {}
@@ -395,54 +403,6 @@ def poured_from(
         used = _used(way or stock.find(line["ingredient_id"], bar_id, line["item_id"], swaps=True))
         found.append(used[0] if used else None)
     return found
-
-
-def plan(data: Data, wanted: Iterable[tuple[str, int]], bar_id: str, today: date | None = None) -> list[Record]:
-    """What so many of some versions take together at a bar, and whether it is there (SPEC §7, For guests).
-
-    `wanted` are versions and how many drinks of each. The lines of all of them are met as those of one
-    recipe are, so two drinks that want the same bottle share what is left in it. Each ingredient is
-    told once for each way it is met: how much of it in ml, how many of what isn't measured, by unit,
-    and how it is met, as `_shown` says it; None when it is there.
-    """
-    stock = Stock(data, bar_id, today)
-    lines: list[Record] = []
-    needs: list[float | None] = []
-    pours: list[tuple[float | None, str, float]] = []
-    iced = False
-    for version_id, servings in wanted:
-        version = catalog.VERSIONS.get(version_id) or data["versions"][version_id]
-        times = servings / version["serves"]
-        iced = iced or uses_ice(version)
-        for line in (*version["lines"], *version["garnish"]):
-            lines.append(line)
-            needs.append(None if (need := amounts.needed(line)) is None else need * times)
-            pours.append((amounts.poured(line, times), line["unit"], (line["amount"] or 1) * times))
-    if iced:
-        lines.append({**catalog.LINE_DEFAULTS, "ingredient_id": ICE, "unit": None})
-        needs.append(None)
-        pours.append((None, "", 0))
-    ways, _ = _ways(stock, lines, bar_id, needs)
-    told: dict[Any, Record] = {}
-    for line, way, (ml, unit, count) in zip(lines, ways, pours, strict=True):
-        shown = _shown(line, way, stock, bar_id)
-        how = None if shown is None or shown["how"] == "there" else shown
-        # A bottle that is named is another thing than any bottle of it.
-        met = (how["how"], how.get("item_id"), how.get("use"), how.get("made")) if how else None
-        key = (line["ingredient_id"], line["item_id"], met)
-        one = told.setdefault(
-            key,
-            {"ingredient_id": line["ingredient_id"], "item_id": line["item_id"], "ml": None, "units": {}, "optional": True, "state": how},
-        )
-        one["optional"] = one["optional"] and line["optional"]
-        if ml is not None:
-            one["ml"] = (one["ml"] or 0) + ml
-        elif unit:
-            one["units"][unit] = one["units"].get(unit, 0) + count
-    for one in told.values():
-        one["ml"] = None if one["ml"] is None else round(one["ml"], 2)
-        one["units"] = {unit: round(count, 2) for unit, count in one["units"].items()}
-    return list(told.values())
 
 
 def can_serve(data: Data, matches: Record, item_id: str) -> bool:

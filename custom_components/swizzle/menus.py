@@ -31,7 +31,7 @@ def entry(key: str, value: str) -> Record:
     return {**dict.fromkeys(KEYS), key: value}
 
 
-def _checked(data: Data, raw: Record) -> Record:
+def checked(data: Data, raw: Record) -> Record:
     """An entry as it will be kept, or the reason why not."""
     said = {key: raw.get(key) for key in KEYS if raw.get(key) is not None}
     if len(said) != 1:
@@ -53,7 +53,7 @@ def save(data: Data, values: Record, menu_id: str | None, user_id: str | None) -
     if values.get("bar_id") is not None:
         records.get(data["bars"], values["bar_id"])
     if "entries" in values:
-        kept = [_checked(data, one) for one in values["entries"]]
+        kept = [checked(data, one) for one in values["entries"]]
         values = {**values, "entries": [one for n, one in enumerate(kept) if one not in kept[:n]]}
     if menu_id is not None:
         return records.changed(records.get(data["menus"], menu_id), values)

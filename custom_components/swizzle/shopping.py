@@ -21,6 +21,7 @@ _LOGGER = logging.getLogger(__name__)
 
 TODO = "todo"
 CAN_ADD = 1  # TodoListEntityFeature.CREATE_TODO_ITEM; `todo` isn't imported, since it may not be set up
+CAN_DESCRIBE = 64  # SET_DESCRIPTION_ON_ITEM
 
 
 def list_of(store: SwizzleData) -> str:
@@ -51,6 +52,12 @@ def text_for(names: Names, *, item_id: str | None = None, ingredient_id: str | N
     return item["label"] if style.casefold() in item["label"].casefold() else f"{item['label']} ({style})"
 
 
+def _is_waiting(text: str, waiting: set[str]) -> bool:
+    """Whether it is there already, with an amount after it or without."""
+    text = text.casefold()
+    return any(one == text or one.startswith(f"{text} (") for one in waiting)
+
+
 async def _waiting(hass: HomeAssistant, entity_id: str, context: Context) -> set[str]:
     """What is on the list and not ticked off, to compare."""
     found: Any = await hass.services.async_call(
@@ -64,19 +71,24 @@ async def _waiting(hass: HomeAssistant, entity_id: str, context: Context) -> set
     return {one["summary"].strip().casefold() for one in found.get(entity_id, {}).get("items", []) if one.get("summary")}
 
 
-async def async_add(store: SwizzleData, texts: list[str], context: Context) -> dict[str, list[str]]:
-    """Put these on the list, each once: what is waiting there already stays as it is."""
+async def async_add(
+    store: SwizzleData, texts: list[str], context: Context, *, amounts: dict[str, str] | None = None
+) -> dict[str, list[str]]:
+    """Put these on the list, each once: what is waiting there already stays as it is. `amounts`, by text, is how
+    much to buy: it goes in the description, or after the text on a list that has none."""
     entity_id, hass = list_of(store), store.hass
+    describes = hass.states.get(entity_id).attributes[ATTR_SUPPORTED_FEATURES] & CAN_DESCRIBE
     done: dict[str, list[str]] = {"added": [], "already": []}
     try:
         waiting = await _waiting(hass, entity_id, context)
         for text in dict.fromkeys(texts):
-            if text.casefold() in waiting:
+            if _is_waiting(text, waiting):
                 done["already"].append(text)
                 continue
-            await hass.services.async_call(
-                TODO, "add_item", {ATTR_ENTITY_ID: entity_id, "item": text}, blocking=True, context=context
-            )
+            what = {"item": text}
+            if amount := (amounts or {}).get(text):
+                what = {"item": text, "description": amount} if describes else {"item": f"{text} ({amount})"}
+            await hass.services.async_call(TODO, "add_item", {ATTR_ENTITY_ID: entity_id, **what}, blocking=True, context=context)
             done["added"].append(text)
     except HomeAssistantError as err:
         _LOGGER.warning("Couldn't add to %s: %s", entity_id, err)
@@ -85,15 +97,16 @@ async def async_add(store: SwizzleData, texts: list[str], context: Context) -> d
 
 
 async def async_add_things(
-    store: SwizzleData, item_ids: list[str], ingredient_ids: list[str], context: Context
+    store: SwizzleData, item_ids: list[str], ingredient_ids: list[str], context: Context, *, amounts: dict[str, str] | None = None
 ) -> dict[str, list[str]]:
-    """The same for items at a bar, and for ingredients that no bar has."""
+    """The same for items at a bar, and for ingredients that no bar has. `amounts` is by id."""
     names = Names(store.data, store.hass.config.language)
     for item_id in item_ids:
         if item_id not in store.data["items"]:
             raise SwizzleError("not_found")
     for ingredient_id in ingredient_ids:
         bars.ingredient(store.data, ingredient_id)
-    texts = [text_for(names, item_id=one) for one in item_ids]
-    texts += [text_for(names, ingredient_id=one) for one in ingredient_ids]
-    return await async_add(store, texts, context)
+    texts = {one: text_for(names, item_id=one) for one in item_ids}
+    texts |= {one: text_for(names, ingredient_id=one) for one in ingredient_ids}
+    how_much = {text: amounts[one] for one, text in texts.items() if amounts and amounts.get(one)}
+    return await async_add(store, list(texts.values()), context, amounts=how_much)

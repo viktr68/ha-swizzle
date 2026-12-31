@@ -26,10 +26,11 @@ from . import (
     evenings,
     fresh,
     incoming,
-    matching,
     menus,
     orders,
     photos,
+    planning,
+    plans,
     pour_logged,
     pours,
     recipes,
@@ -57,6 +58,7 @@ from .fields import (
     MENU_FIELDS,
     NAME,
     PART_WATER,
+    PLAN_FIELDS,
     POUR_FIELDS,
     SCORES,
     SIZE,
@@ -429,6 +431,7 @@ def ws_item_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None
         vol.Required("type"): f"{DOMAIN}/shopping/add",
         vol.Optional("item_ids", default=list): vol.All([ID], vol.Length(max=100)),
         vol.Optional("ingredient_ids", default=list): vol.All([ID], vol.Length(max=100)),
+        vol.Optional("amounts", default=dict): {ID: vol.All(text(60), vol.NotIn([None]))},
     }
 )
 @websocket_api.async_response
@@ -439,7 +442,7 @@ async def ws_shopping_add(hass: HomeAssistant, connection: Connection, msg: Msg)
         send_error(connection, msg["id"], "not_loaded", "not_loaded")
         return
     try:
-        done = await shopping.async_add_things(store, msg["item_ids"], msg["ingredient_ids"], connection.context(msg))
+        done = await shopping.async_add_things(store, msg["item_ids"], msg["ingredient_ids"], connection.context(msg), amounts=msg["amounts"])
     except SwizzleError as err:
         send_error(connection, msg["id"], err.key, err.key, **err.placeholders)
         return
@@ -724,11 +727,54 @@ def ws_menu_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None
 @callback
 @access.reads
 @_with_store
-def ws_menu_plan(store: SwizzleData, connection: Connection, msg: Msg) -> list[Msg]:
-    """What so many of some drinks take, and whether the bar has it. Nothing is kept."""
+def ws_menu_plan(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """What so many of some drinks take, whether the bar has it, and what to buy. Nothing is kept."""
     records.get(store.data["bars"], msg["bar_id"])
     wanted = [(recipes.version(store.data, one["version_id"])["id"], one["servings"]) for one in msg["drinks"]]
-    return matching.plan(store.data, wanted, msg["bar_id"], dt_util.now().date())
+    return planning.plan(store.data, wanted, msg["bar_id"], dt_util.now().date())
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan/save", vol.Optional("plan_id"): ID, **PLAN_FIELDS})
+@callback
+@access.shared
+@_changes
+def ws_plan_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Prepare an evening, or change one that is prepared (SPEC §7e)."""
+    return plans.save(store.data, _given(msg, PLAN_FIELDS), msg.get("plan_id"), connection.user.id)
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan/needs", vol.Required("plan_id"): ID})
+@callback
+@access.reads
+@_with_store
+def ws_plan_needs(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """What a prepared evening takes, as its bar is now, and what to buy for it. Nothing is kept."""
+    plan = records.get(store.data["plans"], msg["plan_id"])
+    records.get(store.data["bars"], plan["bar_id"])
+    drinks, served = plans.wanted(plan)
+    today = dt_util.now().date()
+    then = dt_util.as_local(dt_util.parse_datetime(plan["starts_at"], raise_on_error=True)).date()
+    return planning.plan(store.data, drinks, plan["bar_id"], max(today, then), served)
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/plan/start", vol.Required("plan_id"): ID, vol.Optional("menu_name"): NAME}
+)
+@callback
+@access.shared
+@_changes
+def ws_plan_start(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """A prepared evening begins now: an ordinary one, with its menu."""
+    return plans.start(store.data, msg["plan_id"], msg.get("menu_name"), connection.user.id, dt_util.utcnow())
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/plan/delete", vol.Required("plan_id"): ID})
+@callback
+@access.shared
+@_changes
+def ws_plan_delete(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """Delete a prepared evening."""
+    plans.delete(store.data, msg["plan_id"])
 
 
 @websocket_api.websocket_command(
@@ -1266,6 +1312,10 @@ COMMANDS = (
     ws_menu_save,
     ws_menu_delete,
     ws_menu_plan,
+    ws_plan_save,
+    ws_plan_needs,
+    ws_plan_start,
+    ws_plan_delete,
     ws_evening_save,
     ws_evening_end,
     ws_evening_delete,

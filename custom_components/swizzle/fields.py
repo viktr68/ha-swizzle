@@ -8,7 +8,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from . import bars, blinds, bottling, catalog, collected, menus, pours, recipes
+from . import bars, blinds, bottling, catalog, collected, menus, plans, pours, recipes
 
 
 def text(longest: int) -> Callable[[Any], str | None]:
@@ -200,6 +200,23 @@ EVENING_FIELDS = {
     vol.Optional("menu_id"): vol.Any(None, ID),
     vol.Optional("started_at"): vol.All(moment, vol.NotIn([None])),
     vol.Optional("ended_at"): moment,
+    vol.Optional("notes"): text(5000),
+}
+PLAN_FIELDS = {
+    vol.Optional("name"): NAME,
+    vol.Optional("bar_id"): ID,
+    vol.Optional("starts_at"): vol.All(moment, vol.NotIn([None])),
+    vol.Optional("guests"): whole(1, plans.MOST_GUESTS),
+    vol.Optional("entries"): vol.All(
+        [
+            {
+                **{vol.Optional(key): vol.Any(None, ID) for key in menus.KEYS},
+                vol.Optional("count"): vol.Any(None, whole(0, plans.MOST_OF_ONE)),
+                vol.Optional("on_menu"): bool,
+            }
+        ],
+        vol.Length(max=menus.MOST),
+    ),
     vol.Optional("notes"): text(5000),
 }
 

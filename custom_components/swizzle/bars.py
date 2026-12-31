@@ -138,7 +138,7 @@ def delete_bar(data: Data, bar_id: str) -> None:
         raise SwizzleError("bar_has_items")
     if any(batch["bar_id"] == bar_id and batch["left"] for batch in data["batches"].values()):
         raise SwizzleError("bar_has_items")
-    for one in (*data["pours"].values(), *data["evenings"].values()):
+    for one in (*data["pours"].values(), *data["evenings"].values(), *data["plans"].values()):
         if one["bar_id"] == bar_id:
             one["bar_id"] = None
             one["gone"] = {**(one["gone"] or {}), "bar": bar["name"]}
@@ -282,6 +282,7 @@ def delete_ingredient(data: Data, ingredient_id: str) -> None:
     for other in [*data["ingredients"], *data["ingredient_overrides"]]:
         if ingredient_id in (swaps := swaps_for(data, other)):
             set_swaps(data, other, [one for one in swaps if one != ingredient_id])
+    on_menus(data, "ingredient_id", ingredient_id, None)
     del data["ingredients"][ingredient_id]
 
 
@@ -474,15 +475,18 @@ def delete_item(data: Data, item_id: str) -> None:
 
 
 def on_menus(data: Data, key: str, old: str, new: str | None) -> None:
-    """Put another version or item in the place of one that goes, on every menu that has it. Without
-    another, or with one that is there already, it is simply taken off."""
-    for menu in data["menus"].values():
-        if not any(one[key] == old for one in menu["entries"]):
+    """Put another version or item in the place of one that goes, on every menu that has it, and in what an
+    evening serves or one that is prepared. Without another, or with one that is there already, it is simply
+    taken off."""
+    lists = [(one, "entries") for name in ("menus", "plans") for one in data[name].values()]
+    lists += [(one, "serves") for one in data["evenings"].values()]
+    for record, name in lists:
+        if not any(one[key] == old for one in record[name]):
             continue
-        there = any(one[key] == new for one in menu["entries"])
-        menu["entries"] = [
+        there = any(one[key] == new for one in record[name])
+        record[name] = [
             {**one, key: new} if one[key] == old else one
-            for one in menu["entries"]
+            for one in record[name]
             if one[key] != old or (new is not None and not there)
         ]
 

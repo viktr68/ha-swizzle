@@ -92,6 +92,8 @@ export interface RawIngredient {
   fizzy?: boolean;
   /** Shaken without ice first. */
   foams?: boolean;
+  /** Whether it starts out served as it is; else as what is above it, or its kind (SPEC §4a). */
+  serve?: boolean | null;
   /** Counts only for a line that asks for it (SPEC §5). */
   flavoured?: boolean;
   /** How many days it keeps; 0: it just keeps. Else as what is above it, or its kind (SPEC §6b). */
@@ -356,9 +358,34 @@ export interface EveningFields {
 export interface Evening extends EveningFields {
   id: string;
   photo_ids: string[];
+  /** What only the host serves, and isn't on its menu. */
+  serves: MenuEntry[];
   created_by: string | null;
   /** What its bar and its menu were called, once those are deleted. */
   gone: { bar?: string; menu?: string } | null;
+}
+
+/** Something that will be served. `ingredient_id` can also be a kind of beer, wine or soft drink. */
+export interface PlanEntry extends MenuEntry {
+  /** Null: one for each guest. */
+  count: number | null;
+  /** Guests see it, and may ask for it. Else only the host serves it. */
+  on_menu: boolean;
+}
+/** An evening that is prepared and hasn't begun (SPEC §7e). */
+export interface PlanFields {
+  name: string | null;
+  bar_id: string | null;
+  /** A moment in UTC. */
+  starts_at: string;
+  guests: number;
+  entries: PlanEntry[];
+  notes: string | null;
+}
+export interface Plan extends PlanFields {
+  id: string;
+  /** What its bar was called, once that is deleted. */
+  gone: { bar?: string } | null;
 }
 
 /** One of the glasses in a blind taste test: a version, or something served as it is. `gone`: what it was, once that is deleted. */
@@ -410,7 +437,7 @@ export interface Order {
   at: string;
 }
 
-/** What so many drinks take of one ingredient (SPEC §7, For guests): in ml, and by unit what isn't measured in it. */
+/** What so many drinks take of one ingredient (SPEC §7e): in ml, and by unit what isn't measured in it. */
 export interface Need {
   ingredient_id: string;
   item_id: string | null;
@@ -418,6 +445,41 @@ export interface Need {
   units: Record<string, number>;
   optional: boolean;
   state: LineMatch | null;
+  /** What it is taken from is past its best by that day. */
+  past: boolean;
+}
+/** One thing to buy, as a shop sells it. */
+export interface Buy {
+  ingredient_id: string;
+  /** That very bottle or beer. */
+  item_id: string | null;
+  /** How many bottles, cans or fruit; of `size_ml` when that is known. */
+  count: number | null;
+  size_ml: number | null;
+  /** For what has no such size. */
+  ml: number | null;
+  grams: number | null;
+  units: Record<string, number>;
+  /** What there is of it already. */
+  left_ml: number | null;
+  left_count: number | null;
+  optional: boolean;
+  /** It is at home, and may well be enough. */
+  maybe: boolean;
+  /** What it is for. */
+  versions: string[];
+}
+/** Everything that so many drinks take together, worked out for a bar as it is now. */
+export interface Needs {
+  needs: Need[];
+  buy: Buy[];
+  /** Poured from what is mixed already. */
+  bottled: { batch_id: string; version_id: string; servings: number }[];
+  /** What can be mixed by the bottle. */
+  ahead: { version_id: string; servings: number }[];
+  /** What is made from something else: syrups, juice. */
+  make: { ingredient_id: string; ml: number }[];
+  ice_g: number | null;
 }
 
 // --- What can be made (SPEC §5), as the server worked it out in matching.py ---
@@ -436,7 +498,7 @@ export interface Fetch {
 export type LineMatch = { past?: string[] } & (
   | { how: "missing"; buy: string }
   /** It is there, but there is less left than the recipe takes. In ml. */
-  | { how: "not_enough"; item_id: string; left: number; buy: string }
+  | { how: "not_enough"; item_id: string; left: number | null; buy: string }
   | { how: "fetch"; fetch: Fetch[]; made: string | null }
   | { how: "made"; made: string }
   | { how: "other_bottle"; item_id: string | null }
@@ -586,6 +648,7 @@ export interface SwizzleData {
   menus: Menu[];
   collections: Collection[];
   evenings: Evening[];
+  plans: Plan[];
   blind_tests: BlindTest[];
   /** The viewer's own, by drink id. */
   favourites: string[];
@@ -717,7 +780,12 @@ export const api = {
   saveMenu: ws<Menu, [Partial<MenuFields>, string?]>("menu/save", (values, menu_id) => ({ ...values, ...(menu_id && { menu_id }) })),
   deleteMenu: ws<null, [string]>("menu/delete", (menu_id) => ({ menu_id })),
   /** What so many drinks take at a bar. Nothing is kept. */
-  planMenu: ws<Need[], [string, { version_id: string; servings: number }[]]>("menu/plan", (bar_id, drinks) => ({ bar_id, drinks })),
+  planMenu: ws<Needs, [string, { version_id: string; servings: number }[]]>("menu/plan", (bar_id, drinks) => ({ bar_id, drinks })),
+  savePlan: ws<Plan, [Partial<PlanFields>, string?]>("plan/save", (values, plan_id) => ({ ...values, ...(plan_id && { plan_id }) })),
+  planNeeds: ws<Needs, [string]>("plan/needs", (plan_id) => ({ plan_id })),
+  /** It begins now. `menu_name`: what to call its menu when it has no name. */
+  startPlan: ws<Evening, [string, string]>("plan/start", (plan_id, menu_name) => ({ plan_id, menu_name })),
+  deletePlan: ws<null, [string]>("plan/delete", (plan_id) => ({ plan_id })),
   makeBatch: ws<Batch, [BatchMake]>("batch/make", (values) => values),
   saveBatch: ws<Batch, [string, Partial<Pick<Batch, "left" | "bar_id" | "location" | "notes">>]>("batch/save", (batch_id, values) => ({ batch_id, ...values })),
   undoBatch: ws<null, [string]>("batch/undo", (batch_id) => ({ batch_id })),
@@ -745,7 +813,7 @@ export const api = {
   deleteBlind: ws<null, [string]>("blind/delete", (test_id) => ({ test_id })),
   setFavourite: ws<string[], [string, boolean]>("drink/favourite", (drink_id, on) => ({ drink_id, on })),
   setPhotos: ws<null, [PhotosOf, string, string[]]>("photos/set", (of, id_of, photo_ids) => ({ of, id_of, photo_ids })),
-  addToList: ws<{ added: string[]; already: string[] }, [{ item_ids?: string[]; ingredient_ids?: string[] }]>("shopping/add", (wanted) => wanted),
+  addToList: ws<{ added: string[]; already: string[] }, [{ item_ids?: string[]; ingredient_ids?: string[]; amounts?: Record<string, string> }]>("shopping/add", (wanted) => wanted),
   saveSettings: ws<null, [Partial<Omit<Settings, "locations" | "glass_ml">> & { guest_remote?: boolean; glass_ml?: Partial<Settings["glass_ml"]> }]>("settings/save", (values) => values),
   savePlaces: ws<Place[], [Partial<Place>[]]>("locations/save", (locations) => ({ locations })),
   users: ws<{ people: (Person & { admin: boolean })[]; read_only_users: string[] }, []>("access/users", () => ({})),

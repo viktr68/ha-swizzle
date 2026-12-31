@@ -1,7 +1,7 @@
 # Swizzle — spec
 
 **Swizzle: home bar, recipes and drink log for Home Assistant.**
-Status: v0.1 draft, 2026-12-29. Owner: viktr68. Phases 0 to 9 (§13), the skeleton, the Bar, the Drinks, matching, the log with amounts, Home Assistant (shopping list, actions, Assist, dashboard cards), freshness, swaps, read-only users and export and import, and menus, evenings, the guest page, print, More like this and all of Vitola's languages, guests' orders, blind tastings and the link to Vitola's guest page, stats, your taste, your year and labels, and the Ingredients page with pictures (§4c, §7), are built and not yet reviewed. Phase 11, batches (§7d), and collections (§4) are built. Phase 10, the evening in Home Assistant (§8d), is written and not built. Nothing is released; how to is in `docs/RELEASING.md`. No questions are open: the name and nine others in §12 were settled on 2026-12-29, and several bars in one home (Q11), weighing bottles (Q12), the guest page (Q6, changed), beer and wine served as they are (Q13, changing Q4), nine ideas from Vitola (Q14), glasses (Q15), every language Vitola has by 1.0 (Q9, firmed up) soft drinks and water served as they are (Q13, widened) and pictures of the ingredients with a page for them (Q16) on 2026-12-30. This file is still the thing to mark up.
+Status: v0.1 draft, 2026-12-29. Owner: viktr68. Phases 0 to 9 (§13), the skeleton, the Bar, the Drinks, matching, the log with amounts, Home Assistant (shopping list, actions, Assist, dashboard cards), freshness, swaps, read-only users and export and import, and menus, evenings, the guest page, print, More like this and all of Vitola's languages, guests' orders, blind tastings and the link to Vitola's guest page, stats, your taste, your year and labels, and the Ingredients page with pictures (§4c, §7), are built and not yet reviewed. Phase 11, batches (§7d), collections (§4) and preparing an evening (§7e) are built. Phase 10, the evening in Home Assistant (§8d), is written and not built. Nothing is released; how to is in `docs/RELEASING.md`. No questions are open: the name and nine others in §12 were settled on 2026-12-29, and several bars in one home (Q11), weighing bottles (Q12), the guest page (Q6, changed), beer and wine served as they are (Q13, changing Q4), nine ideas from Vitola (Q14), glasses (Q15), every language Vitola has by 1.0 (Q9, firmed up) soft drinks and water served as they are (Q13, widened) and pictures of the ingredients with a page for them (Q16) on 2026-12-30. This file is still the thing to mark up.
 
 ---
 
@@ -458,7 +458,8 @@ Built in Phase 6. Nothing here stops anybody from using anything (Q8).
   **On a drink's page** are the collections it is in, and a button that puts it in one, takes it out, or starts a new one with it.
   **As a filter** it is beside the others in Tonight and Drinks, once there is a collection.
 - **Menus** — build a menu, for one bar or any (§4); print it (§7c); see what it needs that the bar picked lacks; scale it for a number of guests. The same screen has the evenings and the blind tests (§7c).
-  **For guests:** a number of guests gives one of each drink for everybody, and the number of each can be changed. Swizzle then adds up what all of it takes, with drinks that share a bottle sharing what is left in it, and says for each ingredient how much is needed, and whether it is there, there but too little, at another bar, or has to be bought. What has to be bought can go on the shopping list (§8a). Whether there is enough can only be said of what is kept track of (§6). A version for a bowl or a jug (`serves`) counts as that many. The numbers aren't kept.
+  **For guests:** a number of guests gives one of each drink for everybody, and the number of each can be changed. Swizzle then adds up what all of it takes, as for a prepared evening (§7e, *What to buy*). The numbers aren't kept; those of a prepared evening are.
+  **At the top is Prepare an evening** (§7e), with the ones that are prepared.
 - **Settings** — labels (§7c), the guest page (§7b), units, the shopping list entity and whether running low is offered to it too, the scale (§6a), bars, locations, a link to the household's own ingredients (they were changed here before they had pages) and the swaps it allows (§5), read-only users (§10), export and import (§11a).
 
 Non-alcoholic drinks are first-class: their own filter and family, not an afterthought. Each version shows an estimated strength ("about 24 %"), worked out from the ingredients and the method's usual dilution, and labelled as an estimate.
@@ -589,7 +590,7 @@ Settled while building it (Phase 7): each of the four counts from 0 to 1 and the
 
 **Want to make.** One list for the household: drinks to try, and beers and wines to try, which can be just a name. Fields: `drink_id` or `text`, `note`, `done_on`; who added it is the record's `created_by`. A drink is on it once: adding it again when it is done puts it back. Deleting a drink takes it off. Read-only users see the list and can't change it (§10). "Buy next" puts purchases that make one of them ready first (§5), and Swizzle says when one becomes ready: a mark in Tonight and the event `swizzle_want_ready`. The event is sent once, when a drink on the list goes from ready at no bar to ready at one: not for one that was ready already when it was added or when Home Assistant started, and not for one that needs a fetch. It waits for ten quiet seconds, so a tap that is undone sends nothing. Until logging exists (Phase 4) it is ticked off by hand; then logging it does so.
 
-**An evening with guests.** A record of one evening: `name`, `bar_id`, `menu_id`, `started_at`, `ended_at`, `notes`, `photo_ids`. While one is on, pours at that bar join it by themselves. Its page shows the menu, what was made and for whom (the pour's own "for"), ratings and photos. Starting one offers to start the guest page at that bar (§7b), and what a guest asks for there joins the evening once the host confirms it, still without keeping the guest's name. It never adds up drinks per person.
+**An evening with guests.** A record of one evening: `name`, `bar_id`, `menu_id`, `serves` (what the host serves that isn't on the menu, §7e), `started_at`, `ended_at`, `notes`, `photo_ids`. One that lies ahead is prepared as in §7e. While one is on, pours at that bar join it by themselves. Its page shows the menu, what was made and for whom (the pour's own "for"), ratings and photos. Starting one offers to start the guest page at that bar (§7b), and what a guest asks for there joins the evening once the host confirms it, still without keeping the guest's name. It never adds up drinks per person.
 
 Settled while building it (Phase 7):
 
@@ -724,6 +725,47 @@ A mixture of water and alcohol begins to freeze at about −9 °C at 20 %, −15
 
 **Left out:** clarified drinks, carbonating, and labels with a drawing of their own. A batch can have an ordinary label (§7c) later.
 
+### 7e. Preparing an evening
+
+Pick what will be served, and get the list of what to buy. (Added 2026-12-31.)
+
+**Where.** "Prepare an evening" is the first button on the Menus screen, and is on a menu's page, where it starts with what is on that menu. The ones that are prepared are listed under it, the next one first. On the day itself it is also at the top of Tonight.
+
+**What is said:** when, at which bar (asked only when there are several), how many guests, a name and notes if wanted, and what is served. That is picked one by one from every drink, with the search and the filters of Drinks (collections and occasions among them), or taken from a saved menu, or both. A drink that can't be made now can be picked like any other: the list of purchases is for that. So can a beer, a wine or a soft drink that isn't in the bar yet, by its kind ("Lager", "Sparkling wine").
+
+**A record of its own** (`plans`), not an evening that hasn't started: `name`, `bar_id`, `starts_at`, `guests`, `entries`, `notes`, `gone`. Whatever asks about evenings (which one is on, which pours are in it, Stats, Your year, and later §8d) never meets one that is only planned. An entry has one of the three ids of a menu's (§4), where `ingredient_id` can also be a kind of beer, wine or soft drink, and:
+
+- `count`: how many of it, or nothing for one for each guest, which then follows the number of guests.
+- `on_menu`: whether it is on the guests' menu.
+
+**Served by the host, asked for by guests, or both** is that one switch. On, which is how it starts: guests see it, and can ask for it on a guest page that takes orders (§7b). Off: only the host serves it, such as a welcome drink handed out at the door, and guests aren't told of it. The host can always serve everything, so there is no third choice. Whether guests may order at all is still chosen when the guest page is started.
+
+How many of each and that switch are on the evening's own page, and are saved as they are changed.
+
+**Taken from a menu** means copied: from then on neither changes the other.
+
+**What to buy.** Worked out anew each time it is opened, for the bar as it is then, and never stored.
+
+- **Everything together.** The lines of all the drinks and all that is served as it is are poured from the same bottles, one after the other. Two half bottles add up here, unlike in a single recipe (§5). What isn't at the bar is made from something there, swapped as the household allows, or fetched from another bar, in the order of §5. The rest is to buy.
+- **From a bottle mixed ahead** (§7d): as many of a drink as are left in it are poured from it, the oldest first, and take only what is added when they are served. What is in it isn't asked for again.
+- **As it is bought.** What is missing is said in what a shop sells: bottles ("2 × 700 ml", in the size the household had last, else the usual one for its kind), cans, and whole fruit and eggs. A lemon is about 40 ml of juice, a lime 25, an orange 70 and a grapefruit 150; one gives 6 slices or wedges, or 6 twists of peel, and the same fruit gives juice and peel. These are on the careful side. Whatever has no such size is told in ml, or as the recipe says it ("16 sprigs"). Up is the only way it is rounded.
+- **What is counted** (§4, `count`) is compared here, which a single recipe doesn't do: with two lemons at home and six needed it says to buy four.
+- **Beer, wine and soft drinks** count by the can or small bottle, or by the glass (§4a) from a big one. Tonic that is both drunk as it is and mixed with gin comes from the same bottles.
+- **Garnish** is on the list too, and says that it can be left out.
+- **Ice** gets a weight: about 150 g for each drink that is shaken or stirred, 150 g in each glass with ice and 250 g with crushed ice. It is taken to be at home like any staple, so from a kilo and up it is on the list without being ticked.
+- **Running low,** for something whose amount nobody keeps track of, is on the list too, unticked.
+- **Each row can be ticked or not,** and says which drinks it is for. One tap puts the ticked ones on the shopping list, each with its amount (§8a). What was on the list already keeps the amount it had, and Swizzle says so.
+- **Below it** is what is at another bar, what is in a bottle already, and what there is. Of what isn't kept track of Swizzle can't say whether there is enough, so it says how much it takes. What will be past its best by that day (§6b) is marked.
+
+**What can be done ahead.** Drinks that can be mixed by the bottle (§7d) when there are four or more of them, with a link that has the number filled in; the syrups to make; the ice. And for the day itself, the juice to squeeze.
+
+**Starting it** begins an ordinary evening (§7c) now, at its bar, with its name and notes, and the prepared one is gone. What is on the guests' menu becomes the evening's menu: a saved menu that has just that is used, else one is made with the evening's name, or its date. A kind of beer, wine or soft drink becomes what the bar has of it, however many that is; what there is none of is left out of the menu. What only the host serves, and what was left out, is kept with the evening (`serves`) and shown on its page. When an evening is on at that bar already, it says so and nothing changes. The guest page is started from the evening's page, as before.
+
+- It isn't started by the clock, and nothing happens when its time passes: it stays until somebody starts or deletes it.
+- **What is deleted:** a version, an item or one of the household's own ingredients leaves it as it leaves a menu. When its bar goes it keeps that bar's name and asks for another.
+- **Who:** like evenings (§10). A read-only user sees it, the list too, and changes nothing. Guests are never told of it.
+- It is in the full backup (§11a), counted among the evenings.
+
 ---
 
 ## 8. Home Assistant entities
@@ -741,7 +783,8 @@ Off until the user picks a to-do list entity in Settings. After that, "add to th
 
 - **Where it is offered:** after marking something out in the Bar (or low, with the setting for that), on the item's page, on every row that is out in Shopping, and on "buy next". By voice it goes on the list by itself (§8b).
 - **What is written** is what to look for in the shop, in Home Assistant's language: the ingredient ("Limes"), or the label and what it is ("Tanqueray (London dry gin)").
-- **Never twice.** What is already waiting on the list isn't added again, and the answer says so. What has been ticked off there can be added anew.
+- **How much** is said when the list is worked out for guests (§7e): "2 × 700 ml". It goes in the entry's description, so its name stays the same. A list that has no descriptions, such as Home Assistant's own Shopping list, gets it after the name: "Limes (8)".
+- **Never twice.** What is already waiting on the list isn't added again, with whatever amount, and the answer says so. What has been ticked off there can be added anew.
 - **A list that is gone or silent.** The list is looked up before anything is written, because Home Assistant passes over a list that no longer exists without a word. Then the user is told: no list is picked, it no longer exists, it isn't answering, or it can't be added to. Settings marks a list that is gone.
 - Adding to it follows §10: a read-only user can't.
 
@@ -867,7 +910,7 @@ A household setting: **ml, cl or oz**, defaulting from HA's unit system (metric 
 
 ## 10. Who can edit
 
-Vitola's rule, carried over: an admin can make chosen HA users read-only. A read-only user sees everything and can log their own pours and rate them; they can score a blind test, but not set one up; they can't change bars, items, ingredients, recipes, menus, collections, the Want to make list, evenings or settings. Enforced in one place on the server, with a test that fails when a new write command forgets to declare its access.
+Vitola's rule, carried over: an admin can make chosen HA users read-only. A read-only user sees everything and can log their own pours and rate them; they can score a blind test, but not set one up; they can't change bars, items, ingredients, recipes, menus, collections, the Want to make list, evenings, those that are prepared (§7e) or settings. Enforced in one place on the server, with a test that fails when a new write command forgets to declare its access.
 
 Ratings and favourites are per user. A read-only user rates only their own pours, and marks no favourites (settled in Phase 4: "log and rate their own pours and nothing else"). Their pours lower bottles and tick off the Want to make list like anyone's, since that is what happened. Everybody else can correct any pour, but gives only their own rating. Recipes, versions and every bar are the household's: there are no private bars.
 
@@ -921,6 +964,7 @@ Built in Phase 6. Two kinds of file, both JSON with `format` (`swizzle`), `kind`
 - **Read-only users** can be added by a backup, never let loose by one: those in the file who are users here stay or become read-only.
 - **People.** When the file has users that this Home Assistant doesn't, the panel names them, and the admin can say who each one is here. Their pours, ratings and favourites then belong to that user. Left alone, they stay under the old id, as those of a user who was deleted do. Where both have rated the same pour, the rating that is here stays.
 - **The Want to make list** has a drink once: one that is on it here already isn't added again.
+- **Prepared evenings** (§7e) are in it, and are counted among the evenings.
 - **Collections** (§4) come along like menus. When one is here but says something else and the file's is taken, the drinks that are only in the one here stay in it, after the file's.
 - **Photos** come along with what is added. Each is checked and made anew as an upload is (§3). A photo that is missing from the file is left out, and the panel says how many.
 - **Pours that are imported take nothing** from any bottle: that was done where they were logged.
@@ -976,5 +1020,6 @@ None are open. Q18 and Q19 were settled on 2026-12-31. On 2026-12-29 the maintai
 | After 9 | Collections (§4, §7) | One can be made, filled, put in order, filtered by, made into a menu and deleted |
 | 10 | The evening in Home Assistant: triggers, conditions, entities for each bar, order notifications (§8d) | An automation made in the editor, without YAML, pulses a light when a guest asks for a drink; the order is settled from a phone's notification, on an iPhone and on Android; no guest's name is in any state, event, trace or notification |
 | 11 | Batches and the freezer bottle (§7d) | A 700 ml bottle of Negroni is worked out, made, poured from until it is empty and undone once, and the tracked bottles and the log are right at each step |
+| After 11 | Preparing an evening (§7e) | Drinks picked days ahead give a list that goes on a to-do list; on the day it is started, and a guest orders from its menu |
 
 Phases 1 to 3 are the product; if Tonight isn't trustworthy by the end of Phase 3, nothing after it matters.

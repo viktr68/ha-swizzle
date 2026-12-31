@@ -1,0 +1,45 @@
+import type en from "../en/plan.ts";
+import type { Translated } from "../types.ts";
+
+export default {
+  prepare: "Förbered en kväll",
+  title: "Förberett",
+  hint: "Välj vad som ska serveras och se vad som behöver köpas. Du startar kvällen när gästerna kommer.",
+  when: "När",
+  guests: { one: "{count} gäst", other: "{count} gäster" },
+  served: "Det här serveras",
+  none: "Inget är valt än.",
+  search: "Lägg till något att dricka",
+  anyKind: "Vilken som helst",
+  fromMenu: "Ta från en meny",
+  pickMenu: "Välj en meny",
+  fromMenuHint: "Det som står på menyn läggs till här. Menyn själv ändras inte.",
+  save: "Spara och se vad som behöver köpas",
+  onMenu: "På gästernas meny",
+  onMenuOne: "{name} på gästernas meny",
+  onMenuHint: "Siffran är hur många av varje: en per gäst tills du ändrar den. Gästerna ser det som står på deras meny, och kan be om det om gästsidan tar emot beställningar. Resten serverar bara du.",
+  hostOnly: "Serveras bara av värden",
+  alsoServed: "Serveras också, men står inte på menyn",
+  start: "Starta kvällen",
+  startSure: "Starta den nu?",
+  barGone: "{name} finns inte längre. Redigera kvällen och välj en annan bar för att se vad som behöver köpas.",
+  buyNone: "Allt finns hemma.",
+  left: "{amount} hemma",
+  low: "börjar ta slut, räcker kanske inte",
+  muchIce: "om du inte har så mycket",
+  add: { one: "Lägg {count} sak på inköpslistan", other: "Lägg {count} saker på inköpslistan" },
+  noList: "Välj en att göra-lista i Inställningar, så kan du lägga det här på den med ett tryck.",
+  already: "Stod redan där, med samma mängd som förut: {names}",
+  bottled: "Redan på flaska",
+  ahead: "Det här kan göras i förväg",
+  batch: "Blanda {name} på flaska",
+  ice: "Is",
+  about: "ungefär {amount}",
+  onTheDay: "Samma dag",
+  thereHint: "Där ingen håller reda på hur mycket som är kvar får du själv kolla att det räcker.",
+  past: "över sin bästa tid då",
+  for: "till {list}",
+} satisfies Translated<typeof en>;
+
+/** Keys whose Swedish is intentionally the same as the English. */
+export const same: string[] = [];

@@ -1,0 +1,45 @@
+import type en from "../en/plan.ts";
+import type { Translated } from "../types.ts";
+
+export default {
+  prepare: "Prepara una serata",
+  title: "In preparazione",
+  hint: "Scegli che cosa servire e guarda che cosa comprare. Avvii la serata quando arrivano gli ospiti.",
+  when: "Quando",
+  guests: { one: "{count} ospite", other: "{count} ospiti" },
+  served: "Che cosa si serve",
+  none: "Non hai ancora scelto nulla.",
+  search: "Aggiungi qualcosa da bere",
+  anyKind: "Uno qualsiasi",
+  fromMenu: "Prendi da un menu",
+  pickMenu: "Scegli un menu",
+  fromMenuHint: "Quello che c'è nel menu viene aggiunto qui. Il menu resta com'è.",
+  save: "Salva e guarda che cosa comprare",
+  onMenu: "Nel menu degli ospiti",
+  onMenuOne: "Nel menu degli ospiti: {name}",
+  onMenuHint: "Il numero indica quanti per tipo: uno per ospite finché non lo cambi. Gli ospiti vedono ciò che è nel loro menu e possono chiederlo se la pagina degli ospiti accetta ordini. Il resto lo servi solo tu.",
+  hostOnly: "Servito solo da chi ospita",
+  alsoServed: "Si serve anche, ma non è nel menu",
+  start: "Avvia la serata",
+  startSure: "Avviarla ora?",
+  barGone: "{name} non c'è più. Modifica la serata e scegli un altro bar per vedere che cosa comprare.",
+  buyNone: "Hai tutto.",
+  left: "in casa: {amount}",
+  low: "sta finendo, potrebbe non bastare",
+  muchIce: "se non ne hai così tanto",
+  add: { one: "Aggiungi {count} cosa alla lista della spesa", other: "Aggiungi {count} cose alla lista della spesa" },
+  noList: "Scegli una lista di cose da fare nelle impostazioni e potrai aggiungere tutto con un tocco.",
+  already: "Già presente, con la quantità di prima: {names}",
+  bottled: "Già in bottiglia",
+  ahead: "Che cosa si può fare prima",
+  batch: "Prepara in bottiglia: {name}",
+  ice: "Ghiaccio",
+  about: "circa {amount}",
+  onTheDay: "Il giorno stesso",
+  thereHint: "Dove nessuno tiene il conto di quanto resta, controlla che basti.",
+  past: "per allora avrà passato il suo momento migliore",
+  for: "per {list}",
+} satisfies Translated<typeof en>;
+
+/** Keys whose Italian is intentionally the same as the English. */
+export const same: string[] = [];

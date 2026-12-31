@@ -44,6 +44,7 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 - **More like this**: on a drink's page, other drinks like it and why. The same for a beer or a wine you have at home, and "Something like…" in Tonight's filter.
 - **Collections**: your own groups of drinks, such as "Christmas" or "Dad's favourites". See which of them you can make now, filter Tonight and Drinks by one, or make a menu from it.
 - **Menus**: a list of drinks, beers and wines for guests. Say how many are coming, and Swizzle tells you what it takes and what to buy. A menu can belong to one of your bars.
+- **Prepare an evening**: pick the drinks, days ahead if you like, from all recipes or from a menu, and say how many are coming. Swizzle adds it all up, looks at what you have, and lists what to buy, such as "2 × 700 ml" of gin and 8 limes, for your shopping list in one tap. It also says what you can do ahead. When the guests come, you start the evening from there.
 - **Evenings**: start one when guests come, and what you log at that bar is kept together, with photos and notes. It never counts drinks per person.
 - **A guest page**: tonight's menu on your guests' phones or on a TV, by a QR code and without a login. See [below](#the-guest-page).
 - **Blind taste tests**: versions of a drink, or a few beers or wines, as #1, #2 and so on. Everyone scores them, and then you reveal which was which.

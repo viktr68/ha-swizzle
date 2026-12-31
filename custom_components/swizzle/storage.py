@@ -36,12 +36,24 @@ def empty_data() -> dict[str, Any]:
     return data
 
 
+def fill_in(data: dict[str, Any]) -> bool:
+    """Put in what is new and starts out empty, whatever version the data says it is. True when there was any.
+
+    Also done each time the store is loaded, so that it doesn't matter in which order versions that were made
+    side by side reach a home: one that was at 16 already when 15 came gets what is new in 15 all the same."""
+    new = [name for name in empty_data() if name not in data]
+    data |= {name: empty for name, empty in empty_data().items() if name in new}
+    old = [one for one in data["evenings"].values() if "serves" not in one]  # 15
+    for evening in old:
+        evening["serves"] = []
+    return bool(new or old)
+
+
 def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
     """Every step from an older minor version to the present one, in order. For the store, and for a
     file that is imported (SPEC §11a)."""
     # Every minor step: make sure every collection and settings exist.
-    for name, empty in empty_data().items():
-        data.setdefault(name, empty)
+    fill_in(data)
     if old_minor_version < 3:
         for item in data["items"].values():
             item.setdefault("glass", None)
@@ -148,8 +160,9 @@ class SwizzleData:
         """Load from disk, creating a fresh store on first run."""
         stored = await self._store.async_load()
         self.data = empty_data() if stored is None else stored
+        filled = fill_in(self.data)
         # A home always has a bar, also one whose store is older than bars.
-        if bars.ensure_start(self.data, self.hass.config.language) or stored is None:
+        if bars.ensure_start(self.data, self.hass.config.language) or filled or stored is None:
             await self._store.async_save(self.data)
 
     @property

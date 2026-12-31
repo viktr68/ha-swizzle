@@ -147,6 +147,7 @@ export class Readiness {
   line(found: LineMatch, asked: string): string {
     if (found.how === "missing") return found.buy === asked ? t("ready.missing") : t("ready.missingBuy", { name: this.catalog.inline(found.buy) });
     if (found.how === "not_enough") {
+      if (found.left === null) return "";
       const unit = this.data.settings.units;
       return t("ready.notEnough", { left: amountText({ amount: fromMl(found.left, unit), unit }) });
     }

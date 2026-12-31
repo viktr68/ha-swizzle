@@ -13,7 +13,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from . import bars, batches, blinds, bottling, catalog, collected, evenings, menus, pours, recipes
+from . import bars, batches, blinds, bottling, catalog, collected, evenings, menus, plans, pours, recipes
 from .const import COLLECTIONS, STORAGE_MINOR_VERSION, STORAGE_VERSION
 from .fields import ABV, GLASS, GRAMS, KEEPS, LEFT, SIZE, above_zero, amount, day, moment, stars, whole
 from .messages import SwizzleError
@@ -201,6 +201,15 @@ _POUR_CHECKS = {
 
 _ENTRY = vol.Schema({vol.Optional(key, default=None): _or_none(ID) for key in menus.KEYS}, extra=vol.REMOVE_EXTRA)
 
+_PLANNED = vol.Schema(
+    {
+        **_ENTRY.schema,
+        vol.Optional("count", default=None): _or_none(whole(0, plans.MOST_OF_ONE)),
+        vol.Optional("on_menu", default=True): _flag,
+    },
+    extra=vol.REMOVE_EXTRA,
+)
+
 
 _NUMBERED = vol.Schema(
     _with(
@@ -275,11 +284,24 @@ RECORDS: dict[str, vol.Schema] = {
             "name": _words,
             "bar_id": _or_none(ID),
             "menu_id": _or_none(ID),
+            "serves": vol.All([_ENTRY], vol.Length(max=1000)),
             "started_at": WHEN,
             "ended_at": moment,
             "notes": _words,
             "photo_ids": IDS,
             "gone": _or_none(vol.Schema({vol.Optional(key): _words for key in ("bar", "menu")}, extra=vol.REMOVE_EXTRA)),
+        },
+    ),
+    "plans": _record(
+        {**plans.PLAN_DEFAULTS, "starts_at": ...},
+        {
+            "name": _words,
+            "bar_id": _or_none(ID),
+            "starts_at": WHEN,
+            "guests": whole(1, plans.MOST_GUESTS),
+            "entries": vol.All([_PLANNED], vol.Length(max=1000)),
+            "notes": _words,
+            "gone": _or_none(vol.Schema({vol.Optional("bar"): _words}, extra=vol.REMOVE_EXTRA)),
         },
     ),
     "blind_tests": _record(
@@ -442,7 +464,7 @@ def _hangs_together(data: Data) -> None:
     _no_loops(own)
     if not data["bars"] or all(one["away"] for one in data["bars"].values()):
         raise SwizzleError("import_damaged")
-    at_a_bar = (*items, *(one for name in ("pours", "batches", "evenings", "menus", "blind_tests") for one in data[name].values()))
+    at_a_bar = (*items, *(one for name in ("pours", "batches", "evenings", "plans", "menus", "blind_tests") for one in data[name].values()))
     _known((one["bar_id"] for one in at_a_bar), data["bars"])
     _known((one["menu_id"] for one in data["evenings"].values()), data["menus"])
     _known((one["evening_id"] for one in data["pours"].values()), data["evenings"])
@@ -460,10 +482,13 @@ def _hangs_together(data: Data) -> None:
     of = {**{one: v["drink_id"] for one, v in catalog.VERSIONS.items()}, **{one: v["drink_id"] for one, v in versions.items()}}
     _known((one["version_id"] for one in (*pours_, *mixed, *numbers)), of)
     on_menus = [one for menu in data["menus"].values() for one in menu["entries"]]
-    if any(sum(one[key] is not None for key in menus.KEYS) != 1 for one in on_menus):
+    planned = [one for plan in data["plans"].values() for one in plan["entries"]]
+    planned += [one for evening in data["evenings"].values() for one in evening["serves"]]
+    if any(sum(one[key] is not None for key in menus.KEYS) != 1 for one in (*on_menus, *planned)):
         raise SwizzleError("import_damaged")
-    _known((one["version_id"] for one in on_menus), of)
-    _known((one["item_id"] for one in on_menus), data["items"])
+    _known((one["version_id"] for one in (*on_menus, *planned)), of)
+    _known((one["item_id"] for one in (*on_menus, *planned)), data["items"])
+    _ingredients((one["ingredient_id"] for one in planned if one["ingredient_id"]), own)
     _known((one["ingredient_id"] for one in on_menus), menus.ALWAYS)
     if any(one["ended_at"] and one["ended_at"] <= one["started_at"] for one in data["evenings"].values()):
         raise SwizzleError("import_damaged")

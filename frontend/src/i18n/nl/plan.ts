@@ -1,0 +1,45 @@
+import type en from "../en/plan.ts";
+import type { Translated } from "../types.ts";
+
+export default {
+  prepare: "Bereid een avond voor",
+  title: "Voorbereid",
+  hint: "Kies wat je gaat schenken en zie wat je moet kopen. Je start de avond als de gasten komen.",
+  when: "Wanneer",
+  guests: { one: "{count} gast", other: "{count} gasten" },
+  served: "Wat er wordt geschonken",
+  none: "Er is nog niets gekozen.",
+  search: "Voeg iets te drinken toe",
+  anyKind: "Maakt niet uit welke",
+  fromMenu: "Neem over van een drankkaart",
+  pickMenu: "Kies een drankkaart",
+  fromMenuHint: "Wat op de drankkaart staat, komt hier bij. De drankkaart zelf blijft zoals hij is.",
+  save: "Bewaar en zie wat je moet kopen",
+  onMenu: "Op de kaart van de gasten",
+  onMenuOne: "{name} op de kaart van de gasten",
+  onMenuHint: "Het getal is hoeveel van elk: één per gast tot je het wijzigt. Gasten zien wat op hun kaart staat, en kunnen erom vragen als de gastenpagina bestellingen aanneemt. De rest schenk alleen jij.",
+  hostOnly: "Alleen de gastheer schenkt dit",
+  alsoServed: "Wordt ook geschonken, maar staat niet op de kaart",
+  start: "Start de avond",
+  startSure: "Nu starten?",
+  barGone: "{name} is er niet meer. Wijzig de avond en kies een andere bar om te zien wat je moet kopen.",
+  buyNone: "Je hebt alles.",
+  left: "{amount} in huis",
+  low: "raakt op, misschien niet genoeg",
+  muchIce: "als je niet zoveel hebt",
+  add: { one: "Zet {count} ding op de boodschappenlijst", other: "Zet {count} dingen op de boodschappenlijst" },
+  noList: "Kies een takenlijst bij Instellingen, dan zet je dit er met één tik op.",
+  already: "Stond er al op, met de oude hoeveelheid: {names}",
+  bottled: "Al in een fles",
+  ahead: "Wat je vooraf kunt doen",
+  batch: "Maak een fles {name}",
+  ice: "IJs",
+  about: "ongeveer {amount}",
+  onTheDay: "Op de dag zelf",
+  thereHint: "Waar niemand bijhoudt hoeveel er nog is, kijk je zelf of het genoeg is.",
+  past: "dan over zijn beste tijd heen",
+  for: "voor {list}",
+} satisfies Translated<typeof en>;
+
+/** Keys whose Dutch is intentionally the same as the English. */
+export const same: string[] = [];
