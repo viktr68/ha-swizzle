@@ -1003,17 +1003,18 @@ Six automations for a home bar as Home Assistant's own **blueprints**, on what ย
 |---|---|---|
 | `swizzle_order_light` | A guest asks for something: the lights picked go bright and off a few times, and are then as they were | Lights; how many times (3); bar |
 | `swizzle_evening` | An evening starts: do what was chosen. It is over: put the lights picked back as they were before it, then do what was chosen for that | What to do at the start; lights to put back; what to do at the end; bar |
-| `swizzle_use_first` | On chosen days, at a chosen time: name what is close to its last good day, if anything is | Phones; days (Friday); time (16:00); title |
-| `swizzle_want_ready` | A drink on the Want to make list can be made: name it, and with several bars where | Phones; title |
-| `swizzle_too_warm` | Something served as it is has stood too warm for a while: name it and its place | Phones; for how long (30 minutes); title |
-| `swizzle_still_on` | Late at night an evening or a guest page is still on: name it | Which of them to look at; phones; time (01:00); title |
+| `swizzle_use_first` | On chosen days, at a chosen time: name what is close to its last good day, if anything is | Who to tell; days (Friday); time (16:00); title |
+| `swizzle_want_ready` | A drink on the Want to make list can be made: name it, and with several bars where | Who to tell; title; quiet hours |
+| `swizzle_too_warm` | Something served as it is has stood too warm for a while: name it and its place | Who to tell; for how long (30 minutes); title; quiet hours |
+| `swizzle_still_on` | Late at night an evening or a guest page is still on: name it | Which of them to look at; who to tell; time (01:00); title |
 
 **The form**
 
-- **Required** is only what the automation can't do without: a light, a phone, what to look at. The rest has a default or can be left empty. Of the evening's four fields none is required.
+- **Required** is only what the automation can't do without: a light, who to tell, what to look at. The rest has a default or can be left empty. Of the evening's four fields none is required.
 - **The bar** is typed, by name or id, as in the triggers they use (ยง8d), and empty means every bar. A name that fits nothing is in the automation's trace. Only the two that go by such a trigger have it. The others tell of the whole home and name the bar when there are several, except the last, where what to look at is picked from a list.
-- **Phones** are the notify entities of the Home Assistant app, so several can be picked. A tap on the notification opens the app and not a page in Swizzle: such an entity can't be given an address.
-- **The title** is the only sentence of ours in a notification. The rest is names, which are in Home Assistant's language already. So a household can have it all in its own language by typing one title.
+- **Who to tell** is any notify entity, as in Vitola: the phones with the Home Assistant app, and other notifiers. Several can be picked, and one that can't be reached doesn't keep the message from the others. What can't show a title gets it at the start of the message. A tap on the notification opens the app and not a page in Swizzle: such an entity can't be given an address.
+- **Quiet hours** (22:00 to 07:00, off to begin with, as in Vitola) are in the two that can come at any hour. A message due then waits until they end, and isn't sent if it is no longer so by then. The wait is lost if Home Assistant restarts.
+- **The title** is the only sentence of ours in a message. The rest is names, which are in Home Assistant's language already. So a household can have it all in its own language by typing one title.
 
 **How they behave**
 
@@ -1028,7 +1029,7 @@ Six automations for a home bar as Home Assistant's own **blueprints**, on what ย
 **How they reach the user.** They are files in `blueprints/automation/` in the repository, and the readme has a button for each that opens Home Assistant's own import with the file's address. Home Assistant saves it in the household's `blueprints/automation/viktr68/`. This works once the repository is public: Home Assistant fetches the file without a login. Until then, and for whoever prefers it, the file is copied there by hand.
 
 - **The integration writes no blueprints**, weighed and left out. Home Assistant has no way for an integration to bring them (its developer documentation, read 2026-12-31): its own are copied once, when the folder doesn't exist. Copying ours at each start would mean files in the household's folder that nobody asked for, that come back when they are deleted, and a guess at each update whether somebody changed one. With the import the household asks for each file, and only the household replaces it: **Re-import blueprint**, or an import that says **Override blueprint**.
-- **An update of Swizzle doesn't update them.** So an input that has been published keeps its name and meaning, and a new one gets a default.
+- **An update of Swizzle doesn't update them.** Each file holds its own address (`source_url`), so one that was copied by hand can be imported again too. An input that has been published keeps its name and meaning, and a new one gets a default.
 - **English only.** Home Assistant can't translate the texts of a blueprint: there is one name and one description for each input, and no key to look up (its source, 2026.11.0 and 2026.12.4). A copy for each language would be six files times seven. Once saved, an automation can have any name.
 - **`min_version`** is 2026.11.0, as in `hacs.json`. The two versions check a blueprint alike. An input can be hidden by another one (`visible`) in both, but no form here is long enough to need it.
 
