@@ -1,0 +1,43 @@
+blueprint:
+  name: "Swizzle: a drink you want can be made"
+  description: Sends a notification when a drink on your Want to make list in Swizzle can be made with what you have.
+  domain: automation
+  author: viktr68
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    phones:
+      name: Phones
+      description: Phones with the Home Assistant app. You can pick several.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: notify
+              integration: mobile_app
+    title:
+      name: Title
+      description: The first line of the notification. Write it in your own language if you like.
+      default: You can make this now
+      selector:
+        text:
+
+# One bottle can make several drinks possible at once.
+mode: parallel
+max: 50
+
+triggers:
+  - trigger: swizzle.want_ready
+
+variables:
+  # Each bar in use has a switch for the evening. With only one, its name says nothing.
+  several_bars: "{{ integration_entities('swizzle') | select('match', 'switch\\.') | select('has_value') | list | count > 1 }}"
+
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: !input phones
+    data:
+      title: !input title
+      message: >-
+        {{ trigger.drink }}{% if several_bars %} ({{ trigger.bars | map(attribute='bar') | join(', ') }}){% endif %}

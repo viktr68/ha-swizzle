@@ -1,0 +1,55 @@
+blueprint:
+  name: "Swizzle: something is too warm"
+  description: >-
+    Sends a notification when a beer, a wine or a soft drink has been too warm for a while, such as when the fridge
+    isn't closed. Swizzle needs a temperature sensor for the fridge: pick one at the place in Swizzle's settings.
+  domain: automation
+  author: viktr68
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    phones:
+      name: Phones
+      description: Phones with the Home Assistant app. You can pick several.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: notify
+              integration: mobile_app
+    how_long:
+      name: For how long
+      description: An open door warms the air for a moment, so give it some time.
+      default:
+        minutes: 30
+      selector:
+        duration:
+          enable_second: false
+    title:
+      name: Title
+      description: The first line of the notification. Write it in your own language if you like.
+      default: Too warm
+      selector:
+        text:
+
+mode: single
+
+triggers:
+  # Not by its number: that would miss what is too warm already when Home Assistant starts.
+  - trigger: template
+    value_template: "{{ states('sensor.swizzle_too_warm') | int(0) > 0 }}"
+    for: !input how_long
+
+variables:
+  items: "{{ state_attr('sensor.swizzle_too_warm', 'items') or [] }}"
+
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: !input phones
+    data:
+      title: !input title
+      message: >-
+        {% for one in items -%}
+        {{ one.name }} ({{ one.place }}){{ '' if loop.last else ', ' }}
+        {%- endfor %}

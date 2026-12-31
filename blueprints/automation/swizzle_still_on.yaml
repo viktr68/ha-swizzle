@@ -1,0 +1,62 @@
+blueprint:
+  name: "Swizzle: an evening or a guest page is still on"
+  description: >-
+    Sends a notification late at night if an evening or a guest page in Swizzle is still on, so that you can end it.
+  domain: automation
+  author: viktr68
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    look_at:
+      name: Evenings and guest pages
+      description: The ones to look at.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: switch
+              integration: swizzle
+            - domain: binary_sensor
+              integration: swizzle
+    phones:
+      name: Phones
+      description: Phones with the Home Assistant app. You can pick several.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: notify
+              integration: mobile_app
+    time:
+      name: Time
+      default: "01:00:00"
+      selector:
+        time:
+    title:
+      name: Title
+      description: The first line of the notification. Write it in your own language if you like.
+      default: Still on
+      selector:
+        text:
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input time
+
+variables:
+  look_at: !input look_at
+  still_on: "{{ look_at | select('is_state', 'on') | map('state_attr', 'friendly_name') | list }}"
+
+conditions:
+  - condition: template
+    value_template: "{{ still_on | count > 0 }}"
+
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: !input phones
+    data:
+      title: !input title
+      message: "{{ still_on | join(', ') }}"

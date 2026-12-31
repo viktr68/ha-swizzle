@@ -1,0 +1,80 @@
+blueprint:
+  name: "Swizzle: say what to use first"
+  description: >-
+    Sends a notification on the days you pick, with what is close to its last good day in Swizzle. If nothing is, it
+    sends nothing.
+  domain: automation
+  author: viktr68
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    phones:
+      name: Phones
+      description: Phones with the Home Assistant app. You can pick several.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: notify
+              integration: mobile_app
+    days:
+      name: Days
+      description: Pick at least one.
+      default:
+        - fri
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Monday
+              value: mon
+            - label: Tuesday
+              value: tue
+            - label: Wednesday
+              value: wed
+            - label: Thursday
+              value: thu
+            - label: Friday
+              value: fri
+            - label: Saturday
+              value: sat
+            - label: Sunday
+              value: sun
+    time:
+      name: Time
+      default: "16:00:00"
+      selector:
+        time:
+    title:
+      name: Title
+      description: The first line of the notification. Write it in your own language if you like.
+      default: Use these first
+      selector:
+        text:
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input time
+    weekday: !input days
+
+variables:
+  items: "{{ state_attr('sensor.swizzle_past_best', 'close') or [] }}"
+  # Each bar in use has a switch for the evening. With only one, its name says nothing.
+  several_bars: "{{ integration_entities('swizzle') | select('match', 'switch\\.') | select('has_value') | list | count > 1 }}"
+
+conditions:
+  - condition: template
+    value_template: "{{ items | count > 0 }}"
+
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: !input phones
+    data:
+      title: !input title
+      message: >-
+        {% for one in items -%}
+        {{ one.name }}{% if several_bars and one.bar %} ({{ one.bar }}){% endif %}{{ '' if loop.last else ', ' }}
+        {%- endfor %}
