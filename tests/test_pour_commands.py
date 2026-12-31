@@ -87,7 +87,7 @@ async def test_a_pour_is_logged_and_told_once(hass, admin, store, home, hass_adm
     assert [event.data for event in told] == [
         {
             "pour_id": pour["id"], "drink_id": "negroni", "drink": "Negroni", "version_id": "negroni.classic",
-            "version": "Classic", "item_id": None, "item": None, "serving": None, "servings": 1,
+            "version": "Classic", "item_id": None, "item": None, "batch_id": None, "serving": None, "servings": 1,
             "bar_id": home, "bar": "Bar", "made_on": pour["made_on"],
             "user_id": hass_admin_user.id, "who": hass_admin_user.name,
         }

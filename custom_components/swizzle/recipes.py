@@ -117,10 +117,10 @@ def delete_drink(data: Data, drink_id: str) -> None:
         on_menus(data, "version_id", one["id"], None)
         in_blind_tests(data, "version_id", one["id"], None, {"version": one["name"]})
     in_blind_tests(data, "drink_id", drink_id, None, {"drink": name})
-    for pour in data["pours"].values():
-        if pour["drink_id"] == drink_id:
-            pour["drink_id"] = None
-            pour["gone"] = {**(pour["gone"] or {}), "drink": name}
+    for one in (*data["pours"].values(), *data["batches"].values()):
+        if one["drink_id"] == drink_id:
+            one["drink_id"] = None
+            one["gone"] = {**(one["gone"] or {}), "drink": name}
     del data["drinks"][drink_id]
     data["wants"] = {k: w for k, w in data["wants"].items() if w["drink_id"] != drink_id}
     for collection in data["collections"].values():
@@ -133,7 +133,11 @@ def delete_drink(data: Data, drink_id: str) -> None:
 
 def _leave_the_log(data: Data, gone: Record) -> None:
     """What was made stays in the log when its version goes: the pour keeps the recipe, and its
-    name (SPEC §4, Pour)."""
+    name (SPEC §4, Pour). So does a batch, which has the recipe already (SPEC §7d)."""
+    for batch in data["batches"].values():
+        if batch["version_id"] == gone["id"]:
+            batch["version_id"] = None
+            batch["gone"] = {**(batch["gone"] or {}), "version": gone["name"]}
     for pour in data["pours"].values():
         if pour["version_id"] != gone["id"]:
             continue

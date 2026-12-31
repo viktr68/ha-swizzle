@@ -32,6 +32,7 @@ export default {
   drinks: { one: "{count} drink", other: "{count} drinks" },
   versions: { one: "{count} version", other: "{count} versions" },
   pours: { one: "{count} entry in the log", other: "{count} entries in the log" },
+  batches: { one: "{count} batch", other: "{count} batches" },
   wants: { one: "{count} on the Want to make list", other: "{count} on the Want to make list" },
   menus: { one: "{count} menu", other: "{count} menus" },
   collections: { one: "{count} collection", other: "{count} collections" },

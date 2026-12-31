@@ -4,6 +4,8 @@
 import { LitElement, html, css, nothing } from "lit";
 import { api, type Bar, type Item } from "./api";
 import type { App } from "./app";
+import { batchCard } from "./batch-parts";
+import { stateStyles } from "./drink-parts";
 import { define } from "./define";
 import { rememberBar, rememberedBar, rememberedGroup, rememberGroup } from "./device.ts";
 import { beginText, reason, showDate } from "./freshness.ts";
@@ -70,6 +72,7 @@ class BarView extends LitElement {
               <div class="actions">${this.ingredients()}${canEdit ? this.addLink(t("bar.add")) : nothing}</div>
             </div>
             ${sections.map((section) => this.section(section))}`}
+      ${batchCard(this.app, data.batches.filter((one) => choice === ALL ? !data.bars.find((other) => other.id === one.bar_id)?.away : [choice, null].includes(one.bar_id)), choice)}
       ${away.length && !bar?.away
         ? html`<h2 class="away">${t("bar.awayTitle")}</h2>
             <div class="card list">
@@ -90,10 +93,12 @@ class BarView extends LitElement {
     if (!place) return html`<div class="card"><p class="muted">${t("bar.placeGone")}</p></div>`;
     const sections = sectionsFor(data, ALL).map((one) => ({ ...one, items: one.items.filter((item) => item.location === place.id) })).filter((one) => one.items.length);
     const path = makePath({ kind: "place", id: place.id });
+    const batches = data.batches.filter((one) => one.left && one.location === place.id && !data.bars.find((bar) => bar.id === one.bar_id)?.away);
     return html`
       <h1>${place.name}</h1>
       ${sections.map((one) => this.section(inUse(data).length > 1 ? one : { items: one.items }, "kind"))}
-      ${sections.length ? nothing : html`<div class="card"><p class="muted">${t("bar.placeEmpty")}</p></div>`}
+      ${batchCard(this.app, batches, ALL)}
+      ${sections.length || batches.length ? nothing : html`<div class="card"><p class="muted">${t("bar.placeEmpty")}</p></div>`}
       <a class="button" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}><ha-icon icon="mdi:qrcode"></ha-icon>${t("labels.make")}</a>
     `;
   }
@@ -181,7 +186,17 @@ class BarView extends LitElement {
     shared,
     statusStyles,
     picStyles,
+    stateStyles,
     css`
+      a.row {
+        flex-wrap: nowrap;
+        gap: 12px;
+        color: inherit;
+        text-decoration: none;
+      }
+      a.row:focus-visible {
+        outline-offset: -2px;
+      }
       .pick {
         margin-bottom: 12px;
       }

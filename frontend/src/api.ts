@@ -241,16 +241,59 @@ export interface Pour extends PourFields {
   photo_ids: string[];
   /** The evening it was made in (SPEC §7c). */
   evening_id: string | null;
-  /** What it was, once that is deleted. */
+  /** The bottle it was poured from (SPEC §7d). */
+  batch_id: string | null;
+  /** What it was, once that is deleted. `batch`: what was added to a drink from a bottle that is thrown away. */
   gone: {
     drink?: string;
     version?: string;
     bar?: string;
+    batch?: Line[];
     ingredient_id?: string;
     label?: string | null;
     producer?: string | null;
     vintage?: number | null;
   } | null;
+}
+/** How a drink is served from a batch: cold as it is, over ice, or shaken or stirred with ice as usual. */
+export type ServedHow = "straight" | "ice" | "usual";
+/** A drink mixed ahead by the bottle, and what is left of it (SPEC §7d). It has the recipe as it was. */
+export interface Batch {
+  id: string;
+  version_id: string | null;
+  drink_id: string | null;
+  /** Null: shared by all bars. */
+  bar_id: string | null;
+  location: string | null;
+  /** YYYY-MM-DD */
+  made_on: string;
+  drinks: number;
+  left: number;
+  size_ml: number | null;
+  /** One drink from the bottle, water included. */
+  ml: number;
+  served: ServedHow;
+  /** As a part of the rest. */
+  water: number;
+  lines: Line[];
+  garnish: Line[];
+  /** Which of the lines are in the bottle. */
+  put: number[];
+  serves: number;
+  method: string;
+  ice: string;
+  notes: string | null;
+  gone: { drink?: string; version?: string } | null;
+}
+export interface BatchMake {
+  version_id: string;
+  bar_id: string;
+  drinks: number;
+  served: ServedHow;
+  water: number;
+  by_hand: number[];
+  size_ml: number | null;
+  location: string | null;
 }
 /** What the panel says next to a bottle with a size. `empty_g` is weighed, or worked out from a full one. */
 export interface Weighing {
@@ -436,13 +479,15 @@ export interface Served {
 }
 export interface Matches {
   /** By bar in use. `drinks`: each drink's most ready version there. */
-  bars: Record<string, { versions: Record<string, Match>; drinks: Record<string, string>; served: Served[]; first: UseFirst[] }>;
+  bars: Record<string, { versions: Record<string, Match>; drinks: Record<string, string>; served: Served[]; first: UseFirst[]; batches: Record<string, Match> }>;
   /** Each drink at its best, and where. */
   drinks: Record<string, { state: State; short: number; hidden: boolean; at: { bar_id: string; version_id: string }[] }>;
   /** What one purchase would open up, the best first. `away`: only a bar that is put away has it. */
   buy_next: { ingredient_id: string; versions: string[]; wanted: string[]; away: { item_id: string; bar_id: string }[] }[];
   /** What is used up, and what other bars have of it. No bar: shared. */
   out: { item_id: string; elsewhere: { item_id: string; bar_id: string | null }[] }[];
+  /** How long each batch with something left keeps. Whether one can be served is in its bar's own `batches`. */
+  batches: Record<string, { until: string | null; state: "past" | "close" | null }>;
 }
 
 /** What there is to say about how long an item keeps (SPEC §6b). */
@@ -531,6 +576,7 @@ export interface SwizzleData {
   access: Access;
   wants: Want[];
   pours: Pour[];
+  batches: Batch[];
   menus: Menu[];
   collections: Collection[];
   evenings: Evening[];
@@ -564,7 +610,7 @@ export interface Person {
 }
 
 /** What a file is (SPEC §11a), once the server has looked at it. */
-export const SORTS = ["bars", "items", "ingredients", "changes", "drinks", "versions", "pours", "wants", "menus", "collections", "evenings", "blind_tests"] as const;
+export const SORTS = ["bars", "items", "ingredients", "changes", "drinks", "versions", "pours", "batches", "wants", "menus", "collections", "evenings", "blind_tests"] as const;
 type Told = Record<(typeof SORTS)[number], { count: number; names: string[] }>;
 interface LookAt {
   /** What to import it by, for a quarter of an hour. */
@@ -656,7 +702,7 @@ export const api = {
   weigh: ws<Item, [string, number, Weighed]>("item/amount", (item_id, grams, weighed) => ({ item_id, grams, weighed })),
   readScale: ws<{ grams: number }, []>("scale/read", () => ({})),
   setDensity: ws<unknown, [string, number | null]>("ingredient/density", (ingredient_id, density) => ({ ingredient_id, density })),
-  logPour: ws<Pour, [{ bar_id: string; version_id?: string; item_id?: string; servings?: number; serving?: string }]>("pour/log", (values) => values),
+  logPour: ws<Pour, [{ bar_id: string; version_id?: string; item_id?: string; batch_id?: string; servings?: number; serving?: string }]>("pour/log", (values) => values),
   savePour: ws<Pour, [string, Partial<PourFields>]>("pour/save", (pour_id, values) => ({ ...values, pour_id })),
   ratePour: ws<Pour, [string, number | null]>("pour/rate", (pour_id, rating) => ({ pour_id, rating })),
   deletePour: ws<null, [string]>("pour/delete", (pour_id) => ({ pour_id })),
@@ -666,6 +712,10 @@ export const api = {
   deleteMenu: ws<null, [string]>("menu/delete", (menu_id) => ({ menu_id })),
   /** What so many drinks take at a bar. Nothing is kept. */
   planMenu: ws<Need[], [string, { version_id: string; servings: number }[]]>("menu/plan", (bar_id, drinks) => ({ bar_id, drinks })),
+  makeBatch: ws<Batch, [BatchMake]>("batch/make", (values) => values),
+  saveBatch: ws<Batch, [string, Partial<Pick<Batch, "left" | "bar_id" | "location" | "notes">>]>("batch/save", (batch_id, values) => ({ batch_id, ...values })),
+  undoBatch: ws<null, [string]>("batch/undo", (batch_id) => ({ batch_id })),
+  deleteBatch: ws<null, [string]>("batch/delete", (batch_id) => ({ batch_id })),
   saveCollection: ws<Collection, [Partial<CollectionFields>, string?]>("collection/save", (values, collection_id) => ({ ...values, ...(collection_id && { collection_id }) })),
   putInCollection: ws<Collection, [string, string, boolean]>("collection/drink", (collection_id, drink_id, inside) => ({ collection_id, drink_id, inside })),
   deleteCollection: ws<null, [string]>("collection/delete", (collection_id) => ({ collection_id })),

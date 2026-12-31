@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 from typing import Any
 
-from . import amounts, bars, catalog, fresh
+from . import amounts, bars, bottling, catalog, fresh
 from .records import Data, Record
 
 # A version's state at a bar, the best first.
@@ -563,6 +563,15 @@ def _used_up(stock: Stock) -> list[Record]:
     return found
 
 
+def _batches(stock: Stock, bar_id: str) -> dict[str, Record]:
+    """For each batch at a bar with something left: whether what is added when it is served is there (SPEC §7d)."""
+    return {
+        batch["id"]: match(stock, bottling.to_add(batch), bar_id)
+        for batch in stock.data["batches"].values()
+        if batch["left"] and batch["bar_id"] in (bar_id, None)
+    }
+
+
 def matches(data: Data, today: date | None = None) -> Record:
     """Everything the panel and the sensors ask, for every bar in use.
 
@@ -570,6 +579,7 @@ def matches(data: Data, today: date | None = None) -> Record:
       house version on a tie), `served` (what is served as it is) and `first` (what to use first).
     - `drinks`: how ready each drink is at its best, and at which bars, with which version.
     - `buy_next`, and `out` (what is used up).
+    - `batches`: until when each batch keeps. Whether one can be served is in its bar's own `batches`.
 
     A drink the user has hidden has its matches, for its own page, but is in none of the lists.
     """
@@ -592,9 +602,10 @@ def matches(data: Data, today: date | None = None) -> Record:
         found = {version_id: match(stock, version, bar_id) for version_id, version in versions.items()}
         best = {drink_id: min(own, key=lambda one: rank(found[one])) for drink_id, own in of_drink.items()}
         first = _use_first(stock, shown, found, bar_id)
-        for one in found.values():
+        batches = _batches(stock, bar_id)
+        for one in (*found.values(), *batches.values()):
             del one["uses"]  # only for this, and far too much to send
-        by_bar[bar_id] = {"versions": found, "drinks": best, "served": _served(stock, bar_id), "first": first}
+        by_bar[bar_id] = {"versions": found, "drinks": best, "served": _served(stock, bar_id), "first": first, "batches": batches}
 
     drinks: dict[str, Record] = {}
     for drink_id in of_drink:
@@ -617,4 +628,7 @@ def matches(data: Data, today: date | None = None) -> Record:
         "drinks": drinks,
         "buy_next": _buy_next(stock, shown, by_bar[stock.bars[0]]["versions"], wanted),
         "out": _used_up(stock),
+        "batches": {
+            one["id"]: bottling.freshness(data, one, today) for one in data["batches"].values() if today and one["left"]
+        },
     }

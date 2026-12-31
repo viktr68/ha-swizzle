@@ -15,8 +15,8 @@ STORAGE_VERSION: Final = 1
 # version; 8: menus, evenings, the guest page, and what is kept off the guest menu; 9: blind tests, and what
 # guests may do on the guest page; 10: what Home Assistant's tags are on; 11: a guest page for each bar, and
 # the bar of a menu and of a blind test; 12: photos of the user's own ingredients;
-# 13: collections
-STORAGE_MINOR_VERSION: Final = 13
+# 13: collections; 14: batches
+STORAGE_MINOR_VERSION: Final = 14
 
 # Record collections kept in the store (SPEC §4). Each is a dict keyed by UUID.
 # Only what the user wrote: built-in ingredients and recipes ship as files (SPEC §3).
@@ -30,6 +30,7 @@ COLLECTIONS: Final = (
     "versions",
     "version_overrides",  # the photos of a built-in one, by its id
     "pours",
+    "batches",  # drinks mixed ahead by the bottle
     "menus",
     "collections",  # the household's own groups of drinks
     "evenings",

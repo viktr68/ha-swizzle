@@ -4,6 +4,7 @@ import { LitElement, css, html, nothing } from "lit";
 import { live } from "lit/directives/live.js";
 import { api, type Pour, type PourFields } from "./api";
 import type { App } from "./app";
+import { batchPath } from "./batch-parts";
 import { showDate } from "./freshness.ts";
 import { define } from "./define";
 import "./delete-button";
@@ -15,6 +16,7 @@ import { eveningName } from "./menus";
 import { itemName } from "./model";
 import { follow, leavePage, toPath } from "./nav";
 import "./photos";
+import { fromBatch } from "./pour-parts";
 import { lineRows } from "./recipe-parts";
 import { amountText, differences } from "./recipes";
 import { starsOf } from "./stars";
@@ -42,6 +44,8 @@ class PourView extends LitElement {
     const facts = [`${showDate(dayOf(pour.made_on))} ${at}`, data.bars.length > 1 ? log.barName(pour) : "", log.howMany(pour), pour.made_by ? t("drinks.by", { name: log.person(pour.made_by) }) : ""];
     const evening = data.evenings.find((one) => one.id === pour.evening_id);
     const there = evening ? eveningPath(evening.id) : "";
+    const mixed = fromBatch(pour);
+    const bottle = pour.batch_id ? batchPath(pour.batch_id) : "";
     return html`
       <div class="card">
         <div class="top">
@@ -49,6 +53,7 @@ class PourView extends LitElement {
             <h2>${to ? html`<a href=${to} @click=${(ev: MouseEvent) => follow(ev, to)}>${log.name(pour)}</a>` : log.name(pour)}</h2>
             <p class="muted">${[log.versionName(pour), thing?.label ? this.app.catalog.name(thing.ingredient_id) : "", thing?.producer].filter(Boolean).join(" · ")}</p>
             <p class="muted">${facts.filter(Boolean).join(" · ")}</p>
+            ${mixed ? html`<p class="muted">${bottle ? html`<a href=${bottle} @click=${(ev: MouseEvent) => follow(ev, bottle)}>${t("batch.from")}</a>` : t("batch.from")}</p>` : nothing}
             ${evening ? html`<p class="muted">${t("evening.partOf")} <a href=${there} @click=${(ev: MouseEvent) => follow(ev, there)}>${eveningName(evening)}</a></p>` : nothing}
           </div>
           ${showGlass(log.glass(pour), 96)}
@@ -63,7 +68,7 @@ class PourView extends LitElement {
           : nothing}
       </div>
       ${can ? this.form(pour) : this.told(pour)}
-      ${thing ? nothing : this.recipe(pour, can)}
+      ${thing ? nothing : this.recipe(pour, can && !mixed)}
       ${this.took(pour)}
       ${can
         ? html`<div class="card">
@@ -85,7 +90,7 @@ class PourView extends LitElement {
 
   private form(pour: Pour) {
     const { data, book, log } = this.app;
-    const versions = pour.version_id ? (book.drink(pour.drink_id)?.versions ?? []) : [];
+    const versions = pour.version_id && !fromBatch(pour) ? (book.drink(pour.drink_id)?.versions ?? []) : [];
     const bars = data.bars.filter((bar) => !bar.away || bar.id === pour.bar_id);
     const served = !!log.thing(pour);
     return html`<form class="card" @submit=${this.save}>

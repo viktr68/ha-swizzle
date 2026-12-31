@@ -1,7 +1,7 @@
 // What can be made, in words. The server has worked it out (matching.py, SPEC §5); here it is only
 // looked up for the bar the user looks at, and named. No drawing here.
 
-import { STATES, type Bar, type Fetch, type Item, type LineMatch, type Match, type Matches, type Served, type SwizzleData, type Swap, type Want } from "./api.ts";
+import { STATES, type Bar, type Batch, type Fetch, type Item, type LineMatch, type Match, type Matches, type Served, type SwizzleData, type Swap, type Want } from "./api.ts";
 import { pastList } from "./freshness.ts";
 import { language, t, type Key } from "./i18n/index.ts";
 import { ALL, inUse, itemName, pickBarInUse, type Catalog } from "./model.ts";
@@ -77,6 +77,15 @@ export class Readiness {
     const best = Math.min(...ids.map((bar) => STATES.indexOf(of(bar).state)));
     const at = ids.filter((bar) => STATES.indexOf(of(bar).state) === best);
     return { version: this.book.version(id)!, match: of(at[0]), bar: this.bar(at[0]), bars: at.map((bar) => this.bar(bar)) };
+  }
+
+  /** Whether what waits for a batch is there, at a bar or where it is best (SPEC §7d). Undefined: it is empty, or not there. */
+  batch({ id }: Batch, choice: string): { match: Match; bar: Bar } | undefined {
+    const at = (choice === ALL ? this.used : this.used.filter((bar) => bar.id === choice)).flatMap((bar) => {
+      const match = this.matches.bars[bar.id].batches[id];
+      return match ? [{ match, bar }] : [];
+    });
+    return at.sort((a, b) => STATES.indexOf(a.match.state) - STATES.indexOf(b.match.state))[0];
   }
 
   /** What an item or a staple at another bar is called inside a sentence. */

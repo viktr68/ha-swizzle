@@ -238,6 +238,15 @@
     },
     "blind_enough": {
       "message": "Il n'y a plus de place pour d'autres notes dans cette dégustation à l'aveugle"
+    },
+    "batch_nothing": {
+      "message": "Rien dans cette recette ne se prépare à l'avance en bouteille"
+    },
+    "batch_too_few": {
+      "message": "Il ne reste pas autant de cocktails dans la bouteille"
+    },
+    "batch_poured": {
+      "message": "On s'est déjà servi de cette bouteille. Jetez-la plutôt"
     }
   },
   "entity": {

@@ -13,7 +13,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from . import bars, blinds, catalog, collected, evenings, menus, pours, recipes
+from . import bars, batches, blinds, bottling, catalog, collected, evenings, menus, pours, recipes
 from .const import COLLECTIONS, STORAGE_MINOR_VERSION, STORAGE_VERSION
 from .fields import ABV, GLASS, GRAMS, KEEPS, LEFT, SIZE, above_zero, amount, day, moment, stars, whole
 from .messages import SwizzleError
@@ -177,13 +177,15 @@ _GONE = vol.Schema(
     {
         **{vol.Optional(key): _words for key in ("bar", "drink", "version", "label", "producer")},
         vol.Optional("serves"): whole(1, 1000),
+        vol.Optional("batch"): LINES,
         vol.Optional("ingredient_id"): ID,
         vol.Optional("vintage"): _or_none(whole(0, 9999)),
     },
     extra=vol.REMOVE_EXTRA,
 )
 _POUR_CHECKS = {
-    **{key: _or_none(ID) for key in ("version_id", "drink_id", "item_id", "bar_id", "made_by", "want_id", "evening_id")},
+    **{key: _or_none(ID) for key in ("version_id", "drink_id", "item_id", "bar_id", "made_by", "want_id", "evening_id", "batch_id")},
+    "batch_at": moment,
     "made_on": WHEN,
     "servings": whole(1, 10_000),
     "serving": vol.In([None, *pours.SERVINGS]),
@@ -235,6 +237,24 @@ RECORDS: dict[str, vol.Schema] = {
     "versions": _record({**_VERSION, "drink_id": ..., "photo_ids": []}, {**VERSION_CHECKS, "drink_id": ID, "photo_ids": IDS}),
     "version_overrides": _override({"photo_ids": IDS}),
     "pours": _record({**pours.POUR_DEFAULTS, "made_on": ...}, _POUR_CHECKS),
+    "batches": _record(
+        {**batches.BATCH_DEFAULTS, "made_on": ..., "lines": ..., "put": ..., "ml": ...},
+        {
+            **{key: _or_none(ID) for key in ("version_id", "drink_id", "bar_id", "location")},
+            "made_on": vol.All(day, vol.NotIn([None])),
+            "drinks": whole(1, 10_000),
+            "left": whole(0, 10_000),
+            "left_at": moment,
+            "size_ml": _or_none(SIZE),
+            "ml": above_zero(100_000),
+            "served": vol.In(bottling.SERVED),
+            "water": vol.Any(0, above_zero(bottling.MOST_WATER)),
+            **{key: VERSION_CHECKS[key] for key in ("lines", "garnish", "serves", "method", "ice", "notes")},
+            "put": vol.All([whole(0, 199)], vol.Length(min=1), vol.Unique()),
+            "items_used": [_USED],
+            "gone": _or_none(_GONE),
+        },
+    ),
     "menus": _record(
         {**menus.MENU_DEFAULTS, "name": ...},
         {
@@ -396,7 +416,12 @@ def _is_a_number(one: Record) -> bool:
 def _hangs_together(data: Data) -> None:
     own, drinks, versions = data["ingredients"], data["drinks"], data["versions"]
     lines = [line for one in versions.values() for line in (*one["lines"], *one["garnish"])]
+    mixed = data["batches"].values()
+    lines += [line for one in mixed for line in (*one["lines"], *one["garnish"])]
+    if any(one["left"] > one["drinks"] or max(one["put"]) >= len(one["lines"]) for one in mixed):
+        raise SwizzleError("import_damaged")
     poured = [one["changes"] for one in data["pours"].values() if one["changes"]]
+    lines += [line for one in data["pours"].values() for line in (one["gone"] or {}).get("batch") or ()]
     lines += [line for made in poured for line in (*made["lines"], *made["garnish"])]
     items = data["items"].values()
     numbers = [one for test in data["blind_tests"].values() for one in test["numbers"]]
@@ -417,22 +442,23 @@ def _hangs_together(data: Data) -> None:
     _no_loops(own)
     if not data["bars"] or all(one["away"] for one in data["bars"].values()):
         raise SwizzleError("import_damaged")
-    at_a_bar = (*items, *(one for name in ("pours", "evenings", "menus", "blind_tests") for one in data[name].values()))
+    at_a_bar = (*items, *(one for name in ("pours", "batches", "evenings", "menus", "blind_tests") for one in data[name].values()))
     _known((one["bar_id"] for one in at_a_bar), data["bars"])
     _known((one["menu_id"] for one in data["evenings"].values()), data["menus"])
     _known((one["evening_id"] for one in data["pours"].values()), data["evenings"])
-    _known((one["location"] for one in items), (place["id"] for place in data["settings"]["locations"]))
+    _known((one["batch_id"] for one in data["pours"].values()), data["batches"])
+    _known((one["location"] for one in (*items, *mixed)), (place["id"] for place in data["settings"]["locations"]))
     for name, built_in in (("ingredients", catalog.INGREDIENTS), ("drinks", catalog.DRINKS), ("versions", catalog.VERSIONS)):
         if not built_in.keys().isdisjoint(data[name]):
             raise SwizzleError("import_damaged")
     _known(data["drink_overrides"], catalog.DRINKS)
     _known(data["version_overrides"], catalog.VERSIONS)
     pours_ = data["pours"].values()
-    speaks_of = [one["drink_id"] for one in (*versions.values(), *data["wants"].values(), *pours_, *numbers)]
+    speaks_of = [one["drink_id"] for one in (*versions.values(), *data["wants"].values(), *pours_, *mixed, *numbers)]
     speaks_of += [drink_id for one in data["collections"].values() for drink_id in one["drink_ids"]]
     _known([*speaks_of, *(one["riff_of"] for one in drinks.values())], drinks, catalog.DRINKS)
     of = {**{one: v["drink_id"] for one, v in catalog.VERSIONS.items()}, **{one: v["drink_id"] for one, v in versions.items()}}
-    _known((one["version_id"] for one in (*pours_, *numbers)), of)
+    _known((one["version_id"] for one in (*pours_, *mixed, *numbers)), of)
     on_menus = [one for menu in data["menus"].values() for one in menu["entries"]]
     if any(sum(one[key] is not None for key in menus.KEYS) != 1 for one in on_menus):
         raise SwizzleError("import_damaged")
@@ -447,7 +473,7 @@ def _hangs_together(data: Data) -> None:
             raise SwizzleError("import_damaged")
     if set(drinks) - set(of.values()):
         raise SwizzleError("import_damaged")  # a drink always has a version
-    used = (use["item_id"] for one in pours_ for use in one["items_used"])
+    used = (use["item_id"] for one in (*pours_, *mixed) for use in one["items_used"])
     _known([*(line["item_id"] for line in lines), *(one["item_id"] for one in (*pours_, *numbers)), *used], data["items"])
     if any((one["drink_id"] is None) == (one["text"] is None) for one in data["wants"].values()):
         raise SwizzleError("import_damaged")

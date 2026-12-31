@@ -1,0 +1,125 @@
+// Mixing a drink by the bottle: what goes in, how much, the water, and whether it freezes (SPEC §7d). The same
+// sums as bottling.py: tests/fixtures/batches.json is what both must give. No drawing here.
+
+import type { Batch, Item, Line, Measure, ServedHow } from "./api.ts";
+import { language, t, type Key } from "./i18n/index.ts";
+import type { Catalog } from "./model.ts";
+import { ALCOHOLIC, amountText, DILUTION, WITH_ICE, type Cookbook, type Version } from "./recipes.ts";
+import { fromMl, roughMl } from "./units.ts";
+
+/** What the sums need of a recipe: a version has it, and so has a batch. */
+export type Recipe = Pick<Version, "lines" | "serves" | "method" | "ice">;
+
+/** The bottles to pick from, in ml. */
+export const SIZES = [500, 700, 750, 1000];
+export const SERVED: ServedHow[] = ["straight", "ice", "usual"];
+export const MOST_WATER = 0.4;
+export const MOST_DRINKS = 200;
+/** How full a bottle gets, so there is room for what freezes. */
+const FULL = 0.95;
+
+const FRESH = ["juice", "mixer", "fresh", "pantry"];
+const WATER = "water";
+
+/** Whether a line goes in the bottle, waits, or waits unless somebody puts it in. */
+export function where(line: Line, catalog: Catalog): "in" | "may" | "waits" {
+  const measured = !["top_up", "rinse"].includes(line.unit) && roughMl({ amount: 1, unit: line.unit }) > 0;
+  if ((line.how && line.how !== "muddle") || !measured || catalog.is(line.ingredient_id, "fizzy")) return "waits";
+  const kind = catalog.get(line.ingredient_id)?.kind ?? "";
+  if (ALCOHOLIC.includes(kind) || ["bitters", "syrup"].includes(kind) || line.ingredient_id === WATER) return line.optional ? "may" : "in";
+  return FRESH.includes(kind) ? "may" : "waits";
+}
+
+/** Whether a bottle with this in it is for the same day. */
+export const sameDay = (line: Line, catalog: Catalog): boolean => FRESH.includes(catalog.get(line.ingredient_id)?.kind ?? "");
+
+/** Which lines go in the bottle, by their place in the recipe. */
+export const goesIn = (recipe: Recipe, catalog: Catalog, byHand: number[] = []): number[] =>
+  recipe.lines.flatMap((line, i) => {
+    const place = where(line, catalog);
+    return place === "in" || (place === "may" && byHand.includes(i)) ? [i] : [];
+  });
+
+/** Whether there is anything to mix ahead: two things or more, since one alone has a bottle already. */
+export function canBatch(recipe: Recipe, catalog: Catalog): boolean {
+  if (["blend", "heat"].includes(recipe.method)) return false;
+  return new Set(goesIn(recipe, catalog).map((i) => recipe.lines[i].ingredient_id).filter((id) => id !== WATER)).size > 1;
+}
+
+/** How many ml of one drink are in the bottle, before the water. */
+export const ofOne = ({ lines, serves }: Recipe, put: number[]): number => put.reduce((sum, i) => sum + roughMl(lines[i]), 0) / serves;
+
+/** How much water to begin with, as a part of what is in the bottle: what the ice would have added. */
+export function usualWater({ ice, method }: Recipe, served: ServedHow): number {
+  if (served === "usual" || (ice === "none" && !WITH_ICE.includes(method))) return 0;
+  return DILUTION[method] / (served === "ice" ? 2 : 1);
+}
+
+/** How it is served, to begin with: shaken when something waits that has to be shaken with it, else as the recipe has it. */
+export function usualServed(recipe: Recipe, put: number[], catalog: Catalog): ServedHow {
+  const waits = recipe.lines.some((line, i) => !put.includes(i) && !line.optional && !line.how && where(line, catalog) !== "in" && line.unit !== "top_up" && !catalog.is(line.ingredient_id, "fizzy"));
+  if (waits && WITH_ICE.includes(recipe.method)) return "usual";
+  return recipe.ice === "none" ? "straight" : "ice";
+}
+
+/** How many whole drinks a bottle holds, with the water in them. */
+export const drinksIn = (size: number, each: number): number => (each ? Math.min(MOST_DRINKS, Math.floor((FULL * size) / each + 1e-6)) : 0);
+/** The smallest bottle that holds so much; undefined when none of them does. */
+export const bottleFor = (ml: number): number | undefined => SIZES.find((size) => FULL * size >= ml - 1e-6);
+
+/** How strong it is in the bottle, water included. Undefined when that of something in it isn't known. */
+export function strengthIn({ lines }: Recipe, put: number[], water: number, catalog: Catalog): number | undefined {
+  let [volume, alcohol] = [0, 0];
+  for (const line of put.map((i) => lines[i])) {
+    const abv = catalog.abv(line.ingredient_id);
+    if (abv === null && ALCOHOLIC.includes(catalog.get(line.ingredient_id)?.kind ?? "")) return undefined;
+    const ml = roughMl(line);
+    volume += ml;
+    alcohol += ml * (abv ?? 0);
+  }
+  return volume ? alcohol / (volume * (1 + water)) : undefined;
+}
+
+/** What there is less of at a bar than the bottle takes, as far as is known, and how many ml of it there are. */
+export function tooLittle({ lines, serves }: Recipe, put: number[], drinks: number, items: Item[], bar: string, catalog: Catalog): { id: string; left: number }[] {
+  return put.flatMap((i) => {
+    const { ingredient_id: id, item_id } = lines[i];
+    const counts = new Set([id, ...catalog.beneath(id).counts.map((one) => one.id)]);
+    const there = items.filter((one) => one.status !== "out" && [bar, null].includes(one.bar_id) && (item_id ? one.id === item_id : counts.has(one.ingredient_id)));
+    // One that isn't kept track of may hold enough.
+    if (!there.length || there.some((one) => one.remaining_ml === null)) return [];
+    const left = there.reduce((sum, one) => sum + one.remaining_ml! + one.spares * (one.size_ml ?? 0), 0);
+    return left < (roughMl(lines[i]) * drinks) / serves ? [{ id, left }] : [];
+  });
+}
+
+/** What becomes of it in a freezer at about -18 °C. */
+export const inFreezer = (abv: number): "liquid" | "icy" | "fridge" => (abv >= 35 ? "liquid" : abv >= 25 ? "icy" : "fridge");
+
+// --- In words ---------------------------------------------------------------
+
+/** ml as the household measures: "94 ml", "3.2 oz". */
+export const mlText = (ml: number, to: Measure): string => amountText({ amount: fromMl(ml, to), unit: to });
+/** A bottle is sold in ml or cl, also where drinks are measured in ounces. */
+export const sizeUnit = (to: Measure): "ml" | "cl" => (to === "cl" ? "cl" : "ml");
+
+export const percentText = (part: number): string => part.toLocaleString(language(), { style: "percent", maximumFractionDigits: 1 });
+
+/** How strong it is in the bottle and what the freezer does to it, or that nobody knows. */
+export function freezerText(abv: number | undefined): { strength: string; advice: string } {
+  if (abv === undefined) return { strength: "", advice: t("batch.unknown") };
+  return { strength: t("batch.strength", { percent: Math.round(abv) }), advice: t(`batch.${inFreezer(abv)}` as Key) };
+}
+
+/** What is added for one drink from a batch: the lines that aren't in the bottle, for one. */
+export function toAdd(batch: Pick<Batch, "lines" | "garnish" | "put" | "serves">): { lines: Line[]; garnish: Line[] } {
+  const one = (line: Line): Line => (line.amount === null ? line : { ...line, amount: line.amount / batch.serves });
+  return { lines: batch.lines.filter((_, i) => !batch.put.includes(i)).map(one), garnish: batch.garnish.map(one) };
+}
+
+/** What a batch is called: its drink, with the version when there is more than one. */
+export function batchName(batch: Batch, book: Cookbook): { name: string; version: string } {
+  const drink = book.drink(batch.drink_id);
+  const version = book.version(batch.version_id);
+  return { name: drink?.name ?? batch.gone?.drink ?? "", version: version ? (drink!.versions.length > 1 ? version.name : "") : (batch.gone?.version ?? "") };
+}

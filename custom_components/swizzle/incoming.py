@@ -55,6 +55,7 @@ SORTS = {
     "version_overrides": "changes",
     "versions": "versions",
     "pours": "pours",
+    "batches": "batches",
     "wants": "wants",
     "menus": "menus",
     "collections": "collections",
@@ -111,8 +112,8 @@ def _places(new: Data, theirs: Data) -> list[str]:
         else:
             here.append(place)
             added.append(place["name"])
-    for item in theirs["items"].values():
-        item["location"] = is_here.get(item["location"], item["location"])
+    for one in (*theirs["items"].values(), *theirs["batches"].values()):
+        one["location"] = is_here.get(one["location"], one["location"])
     return added
 
 
@@ -272,6 +273,8 @@ def _name(names: Names, collection: str, record: Record) -> str | None:
         return f"{names.drink(version['drink_id'])}: {names.version(version)}"
     if collection == "wants":
         return record["text"] or names.drink(record["drink_id"])
+    if collection == "batches":
+        return names.drink(record["drink_id"]) if record["drink_id"] else (record["gone"] or {}).get("drink")
     if collection == "evenings":
         return record["name"] or record["started_at"][:10]
     if collection == "blind_tests":

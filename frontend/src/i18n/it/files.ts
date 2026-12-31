@@ -33,6 +33,7 @@ export default {
   drinks: { one: "{count} drink", other: "{count} drink" },
   versions: { one: "{count} versione", other: "{count} versioni" },
   pours: { one: "{count} voce nel diario", other: "{count} voci nel diario" },
+  batches: { one: "{count} bottiglia preparata in anticipo", other: "{count} bottiglie preparate in anticipo" },
   wants: { one: "{count} nella lista Da provare", other: "{count} nella lista Da provare" },
   menus: { one: "{count} menu", other: "{count} menu" },
   collections: { one: "{count} raccolta", other: "{count} raccolte" },
