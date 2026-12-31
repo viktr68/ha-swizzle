@@ -35,7 +35,7 @@ export function haveLink(ingredient_id: string, name: string, bar_id?: string) {
   return html`<a class="pill" href=${path} aria-label=${`${t("ready.haveIt")}: ${name}`} @click=${(ev: MouseEvent) => follow(ev, path)}>${t("ready.haveIt")}</a>`;
 }
 
-/** The ingredients with their pictures; `links`: a name leads to the ingredient's page. */
+/** The ingredients with their pictures; `links`: a name and its picture lead to the ingredient's page. */
 export interface Pictured {
   hass: Hass;
   side: number;
@@ -50,8 +50,9 @@ export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times 
     const about = [line.how ? t(`how.${line.how}` as Key) : "", book.bottle(line), line.note, line.optional ? t("recipe.optional") : ""].filter(Boolean);
     const name = lineName(line, book.catalog, amount.amount);
     const path = ingredientPath(line.ingredient_id);
+    const pic = pictured ? ingredientPic(pictured.hass, book.catalog, line.ingredient_id, pictured.side) : nothing;
     return html`<li>
-      ${pictured ? ingredientPic(pictured.hass, book.catalog, line.ingredient_id, pictured.side) : nothing}
+      ${pictured?.links ? html`<a class="tap" href=${path} aria-hidden="true" tabindex="-1" @click=${(ev: MouseEvent) => follow(ev, path)}>${pic}</a>` : pic}
       <span class="amount">${amountText(amount)}</span>
       <span class="what">${pictured?.links ? html`<a class="ingredient" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${name}</a>` : name}${about.length ? html` <span class="about">${about.join(" · ")}</span>` : nothing}
         ${found && found.how !== "there" ? html`<span class="atbar ${found.how}">${at!.ready.line(found, line.ingredient_id)}</span>` : nothing}

@@ -13,6 +13,7 @@ import { rememberBar, rememberClosed, rememberedBar, rememberedClosed } from "./
 import { drinkRow, filterFields, listStyles, NO_FILTERS, stateStyles, type Filters } from "./drink-parts";
 import { eveningRow, planRow } from "./evening-parts";
 import { openGuestPage } from "./guest-view";
+import { IN_LIST } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { likeFilter } from "./like";
 import { eveningsOf, isOn } from "./menus";
@@ -188,7 +189,7 @@ class TonightView extends LitElement {
 
   private offer({ id, name, about, glass, photo }: OnOffer, choice: string) {
     const item = this.app.data.items.find((one) => one.id === id);
-    const inside = html`${picture(this.app.hass, photo, glass, 56)}
+    const inside = html`${picture(this.app.hass, photo, glass, IN_LIST)}
       <span class="what"><span>${name}</span>${about ? html`<span class="muted">${about}</span>` : nothing}
         ${item?.location ? html`<swizzle-item-temperature .app=${this.app} .place=${item.location} .item=${item}></swizzle-item-temperature>` : nothing}</span>`;
     if (!item) return html`<div class="row">${inside}</div>`;

@@ -9,6 +9,8 @@ export default {
   ofDrink: "Questa foto è del drink. Questa versione non ne ha una sua.",
   studio: "Questa immagine è inclusa in Swizzle. Una tua foto ne prende il posto.",
   studioOf: "Questa immagine è di {name} ed è inclusa in Swizzle. Questa versione non ha una foto sua.",
+  of: "Questa foto è di: {name}.",
+  shared: "Questa immagine è inclusa in Swizzle.",
   delete: "Elimina la foto",
   adding: "Aggiunta…",
   open: "Apri la foto {n} di {all}",

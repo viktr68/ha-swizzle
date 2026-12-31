@@ -4,6 +4,7 @@ import { LitElement, css, html, nothing } from "lit";
 import type { RawIngredient } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
+import { IN_LIST } from "./glass-view";
 import { t, type Key } from "./i18n/index.ts";
 import "./ingredient-form";
 import { ingredientPic, picStyles } from "./ingredient-pic";
@@ -137,7 +138,7 @@ class IngredientsView extends LitElement {
       follow(ev, path);
     };
     return html`<a class="row" href=${path} style=${`padding-inline-start: ${12 + Math.min(depth, 3) * 20}px`} @click=${go}>
-      ${ingredientPic(hass, catalog, one.id, 40)}
+      ${ingredientPic(hass, catalog, one.id, IN_LIST)}
       <span class="what"><span>${alias ?? one.name}</span>${about ? html`<span class="muted">${about}</span>` : nothing}</span>
       ${home.has(one.id) && which !== "home" ? html`<ha-icon class="there" icon="mdi:check" title=${t("ingredients.home")}></ha-icon><span class="sr">${t("ingredients.home")}</span>` : nothing}
     </a>`;

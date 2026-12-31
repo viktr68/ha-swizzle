@@ -5,6 +5,7 @@ import { LitElement, css, html, nothing } from "lit";
 import { api, type Bought } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
+import { IN_LIST } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { ingredientPic, itemPic, picStyles } from "./ingredient-pic";
 import { itemName } from "./model";
@@ -40,7 +41,7 @@ class BoughtList extends LitElement {
     const path = toPath("bar", "item", item.id);
     return html`<div class="row">
       <a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
-        ${itemPic(hass, catalog, item, 40)}
+        ${itemPic(hass, catalog, item, IN_LIST)}
         <span class="what"><span>${name}</span><span class="muted">${t("shopping.tickedBack")}${data.bars.length > 1 ? ` · ${this.bar(item.bar_id)}` : ""}</span></span>
       </a>
       ${canEdit ? html`<button aria-label=${`${t("common.undo")}: ${name}`} @click=${() => run(api.undoBought(hass, one.id))}>${t("common.undo")}</button>` : nothing}
@@ -54,7 +55,7 @@ class BoughtList extends LitElement {
     const [about, form] = [ingredientPath(ingredient_id), toPath("bar", "new", ingredient_id)];
     return html`<div class="row">
       <a href=${about} @click=${(ev: MouseEvent) => follow(ev, about)}>
-        ${ingredientPic(hass, catalog, ingredient_id, 40)}
+        ${ingredientPic(hass, catalog, ingredient_id, IN_LIST)}
         <span class="what"><span>${name}</span><span class="muted">${t("shopping.tickedNew")}</span></span>
       </a>
       <a class="pill" href=${form} aria-label=${`${t("shopping.tickedAdd")}: ${name}`} @click=${(ev: MouseEvent) => follow(ev, form)}>${t("shopping.tickedAdd")}</a>
@@ -68,7 +69,7 @@ class BoughtList extends LitElement {
     const items = one.which.map((id) => this.item(id));
     const name = itemName(items[0], catalog);
     return html`<div class="row">
-      ${itemPic(hass, catalog, items[0], 40)}
+      ${itemPic(hass, catalog, items[0], IN_LIST)}
       <span class="what">
         <span>${name}</span><span class="muted">${t("shopping.tickedWhich")}</span>
         <span class="which">${items.map((item) => html`<button aria-label=${`${t("shopping.bought")}: ${name}, ${this.bar(item.bar_id)}`} @click=${() => markBought(this.app, item)}>${this.bar(item.bar_id)}</button>`)}</span>

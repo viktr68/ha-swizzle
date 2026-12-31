@@ -2,6 +2,7 @@
 
 import type { Bar, Builtin, Item, Range, RawIngredient, SwizzleData } from "./api.ts";
 import { builtinName, keepsCapital, language, oneName } from "./i18n/index.ts";
+import { sharedPicture } from "./studio.ts";
 
 export interface Ingredient extends RawIngredient {
   name: string;
@@ -294,6 +295,18 @@ export class Catalog {
   /** The photo that goes before its picture: the household's of this one, else of the nearest one above. */
   photo(id: string): string | undefined {
     return this.line(id).find((one) => one.photo_ids?.length)?.photo_ids![0];
+  }
+
+  /** What to show of it: that photo and whose it is, else the picture that ships with Swizzle, which is nobody's. */
+  lead(id: string): { id: string; of: Ingredient | null } | undefined {
+    const photo = this.photo(id);
+    if (photo) return { id: photo, of: this.line(id).find((one) => one.photo_ids?.length)! };
+    const picture = sharedPicture(this.picture(id));
+    return picture ? { id: picture, of: null } : undefined;
+  }
+  /** The same for something in a bar: a bottle's own photo goes first. */
+  cover(item: Pick<Item, "ingredient_id" | "photo_ids">): string | undefined {
+    return item.photo_ids[0] ?? this.lead(item.ingredient_id)?.id;
   }
 
   /** What it is served in: its own glass, else the nearest one's up the tree, else its kind's (SPEC §4b). */

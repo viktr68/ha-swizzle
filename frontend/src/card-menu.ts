@@ -5,6 +5,7 @@ import { css, html, nothing } from "lit";
 import { listStyles, offer, SwizzleCard, SwizzleCardEditor, type Home } from "./card-base";
 import { cut, on, type MenuConfig } from "./card-options.ts";
 import { define } from "./define";
+import { IN_LIST } from "./glass-view";
 import { language, t } from "./i18n/index.ts";
 import { menuBar } from "./menu-bar.ts";
 import { aboutOf, groupName, guestGroups, type OnMenu } from "./menus";
@@ -60,7 +61,7 @@ class MenuCard extends SwizzleCard<MenuConfig> {
     const where = !one.can || !several ? "" : (one.bottle ?? one.found) ? listOf((one.bottle ?? one.found)!.bars.map((bar) => bar.name)) : (ready.used.find((bar) => bar.id === one.item?.bar_id)?.name ?? "");
     const path = one.drink ? toPath("drinks", "drink", one.drink.id) : one.item ? toPath("bar", "item", one.item.id) : "";
     const kind = `${tile ? "tile" : "row"}${one.can ? "" : " out"}`;
-    const inside = html`${picture(this.hass, one.photo, one.glass, tile ? 240 : 48)}
+    const inside = html`${picture(this.hass, one.photo, one.glass, tile ? 240 : IN_LIST)}
       <span class="what">
         <span>${one.name}</span>
         ${about ? html`<span class="muted">${about.charAt(0).toLocaleUpperCase(language()) + about.slice(1)}</span>` : nothing}

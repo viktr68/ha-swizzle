@@ -345,7 +345,7 @@ async def test_a_studio_picture_goes_through_the_guest_address(house, page, visi
     pictures = {one["name"]: one["photo_id"] for one in (await _data(page, visitor))["entries"]}
     # The household's photo wins, and a drink of its own has none.
     assert pictures == {
-        "House drink": None, "Negroni": house["cover"], "Daiquiri": "studio-daiquiri", "Hop Garden": house["label"], "Water": None,
+        "House drink": None, "Negroni": house["cover"], "Daiquiri": "studio-daiquiri", "Hop Garden": house["label"], "Water": "ingredient-water",
     }  # fmt: skip
     response = await visitor.get(f"{BASE}/{code}/photo/studio-daiquiri")
     assert (response.status, response.content_type, response.headers["Cache-Control"]) == (200, "image/webp", "no-store")
@@ -361,6 +361,37 @@ async def test_a_studio_picture_goes_through_the_guest_address(house, page, visi
     assert (await visitor.get(f"{BASE}/{code}/photo/studio-negroni")).status == 200
     await page.end()
     assert (await visitor.get(f"{BASE}/{code}/photo/studio-daiquiri")).status == 404
+
+
+async def test_what_is_served_as_it_is_has_its_ingredients_picture(house, page, visitor) -> None:
+    """SPEC §4c: after the item's own photo and that of what it is, and only for what is in this view."""
+    store = house["store"]
+    data = store.data
+    await page.start({})
+    code = page.running()["code"]
+
+    def shown() -> dict[str, str | None]:
+        return {one["name"]: one["photo_id"] for one in _view(page) if one["group"] != "drink"}
+
+    assert shown() == {
+        "Hop Garden": house["label"], "House red": "ingredient-red_wine", "Cola": "ingredient-cola", "Water": "ingredient-water",
+    }  # fmt: skip
+    response = await visitor.get(f"{BASE}/{code}/photo/ingredient-red_wine")
+    assert (response.status, response.content_type) == (200, "image/webp")
+    assert await response.read() == (catalog.INGREDIENT_DIR / "red_wine.webp").read_bytes()
+    # Of a beer with a photo of its own, of what isn't served, and no way to another folder.
+    for photo_id in ("ingredient-beer", "ingredient-gin", "red_wine", "ingredient-", "ingredient-red_wine.webp", "studio-red_wine"):
+        assert (await visitor.get(f"{BASE}/{code}/photo/{photo_id}")).status == 404, photo_id
+    assert page.product.photo(page.running()["options"], "ingredient-../red_wine") is None
+
+    # One of the household's own, first without anything above it and then with a photo.
+    own = bars.save_ingredient(data, {"name": "Fog", "kind": "beer_cider", "parent_id": None}, None, U)["id"]
+    data["items"][house["beer"]] |= {"ingredient_id": own, "photo_ids": []}
+    store.async_changed()
+    assert shown()["Hop Garden"] is None
+    photo = _photo(store, ("ingredient", own))
+    assert shown()["Hop Garden"] == photo
+    assert (await visitor.get(f"{BASE}/{code}/photo/{photo}")).status == 200
 
 
 # ----- the card, exports and restores -----------------------------------------------------------------

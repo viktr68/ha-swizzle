@@ -9,6 +9,7 @@ import { define } from "./define";
 import "./delete-button";
 import { rememberBar, rememberedBar } from "./device.ts";
 import { drinkRow, listStyles, NO_FILTERS, stateStyles } from "./drink-parts";
+import { IN_LIST } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { ALL } from "./model";
 import { follow, leavePage, toPath } from "./nav";
@@ -81,7 +82,7 @@ class CollectionView extends LitElement {
     return html`<div class="found">
       ${hits.map(
         (drink) => html`<div class="row">
-          ${picture(hass, book.cover(drink), drink.house.glass, 40)}
+          ${picture(hass, book.cover(drink), drink.house.glass, IN_LIST)}
           <span class="what"><span>${drink.name}</span></span>
           <button type="button" class="icon" aria-label=${t("menus.addOne", { name: drink.name })} @click=${() => putInCollection(this.app, collection, drink, true)}><ha-icon icon="mdi:plus"></ha-icon></button>
         </div>`,

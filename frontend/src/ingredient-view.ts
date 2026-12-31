@@ -8,12 +8,13 @@ import { define } from "./define";
 import "./delete-button";
 import { rememberedBar } from "./device.ts";
 import { drinkRow, listStyles, stateStyles } from "./drink-parts";
+import { IN_LIST } from "./glass-view";
 import { colon, t, type Key } from "./i18n/index.ts";
 import "./ingredient-form";
 import { ingredientPic, itemPic, picStyles } from "./ingredient-pic";
+import { leadPicture, leadStyles, morePhotos } from "./lead-picture";
 import { byName, itemName, onHand, type Ingredient } from "./model";
 import { follow, ingredientPath, leavePage, toPath } from "./nav";
-import "./photos";
 import { shared } from "./styles";
 
 /** As many drinks as are shown at first. */
@@ -37,21 +38,27 @@ class IngredientView extends LitElement {
     const one = catalog.get(this.ingredientId);
     if (!one) return html`<div class="card"><p class="muted">${t("ingredients.gone")}</p></div>`;
     const above = catalog.line(one.id).slice(1).reverse();
+    const photos = one.photo_ids ?? [];
+    const lead = leadPicture(this.app, "ingredient", one.id, photos, one.id);
     return html`
-      <div class="card top">
-        ${ingredientPic(hass, catalog, one.id, 112)}
-        <div>
-          <p class="muted">${t(`kind.${one.kind}` as Key)}${above.map((up) => html` › ${this.link(up)}`)}</p>
-          <h2>${one.name}</h2>
-          ${one.builtin ? nothing : html`<p class="muted">${t("ingredients.yours")}</p>`}
-          ${one.aliases?.length ? html`<p class="muted">${t("ingredients.onBottles", { names: one.aliases.join(", ") })}</p>` : nothing}
-          ${one.flavoured && above.length ? html`<p class="muted">${t("ingredients.notAs", { name: catalog.inline(above.at(-1)!.id) })}</p>` : nothing}
+      <div class="card">
+        ${lead}
+        <div class="top">
+          ${lead === nothing ? ingredientPic(hass, catalog, one.id, 112) : nothing}
+          <div>
+            <p class="muted">${t(`kind.${one.kind}` as Key)}${above.map((up) => html` › ${this.link(up)}`)}</p>
+            <h2>${one.name}</h2>
+            ${one.builtin ? nothing : html`<p class="muted">${t("ingredients.yours")}</p>`}
+            ${one.aliases?.length ? html`<p class="muted">${t("ingredients.onBottles", { names: one.aliases.join(", ") })}</p>` : nothing}
+            ${one.flavoured && above.length ? html`<p class="muted">${t("ingredients.notAs", { name: catalog.inline(above.at(-1)!.id) })}</p>` : nothing}
+          </div>
         </div>
+        ${one.builtin ? nothing : morePhotos(this.app, "ingredient", one.id, photos)}
       </div>
       ${this.home(one)}
       ${this.counts(one)}
       ${this.drinks(one)}
-      ${!one.builtin && (canEdit || one.photo_ids?.length) ? this.own(one) : nothing}
+      ${!one.builtin && canEdit ? this.own(one) : nothing}
     `;
   }
 
@@ -79,7 +86,7 @@ class IngredientView extends LitElement {
           t(`bar.${item.status}`),
         ];
         return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
-          ${itemPic(hass, catalog, item, 40)}
+          ${itemPic(hass, catalog, item, IN_LIST)}
           <span class="what"><span>${itemName(item, catalog)}</span><span class="muted">${about.filter(Boolean).join(" · ")}</span></span>
         </a>`;
       })}
@@ -135,16 +142,12 @@ class IngredientView extends LitElement {
     this._all = true;
   };
 
-  /** The household's own: its photos, changing it, deleting it. */
+  /** The household's own: changing it, deleting it. */
   private own(one: Ingredient) {
-    const { canEdit } = this.app;
     return html`<div class="card">
-      <swizzle-photos .app=${this.app} .of=${"ingredient"} .idOf=${one.id} .ids=${one.photo_ids ?? []} .can=${canEdit}></swizzle-photos>
-      ${!canEdit
-        ? nothing
-        : this._editing
-          ? html`<swizzle-ingredient-form class="edit" .app=${this.app} .one=${one} @saved=${this.saved} @cancelled=${() => (this._editing = false)}></swizzle-ingredient-form>`
-          : html`<div class="actions edit">
+      ${this._editing
+          ? html`<swizzle-ingredient-form .app=${this.app} .one=${one} @saved=${this.saved} @cancelled=${() => (this._editing = false)}></swizzle-ingredient-form>`
+          : html`<div class="actions">
               <button @click=${() => (this._editing = true)}><ha-icon icon="mdi:pencil"></ha-icon>${t("settings.editBar", { name: one.name })}</button>
               <swizzle-delete-button @confirmed=${() => this.discard(one)}></swizzle-delete-button>
             </div>
@@ -169,6 +172,7 @@ class IngredientView extends LitElement {
     listStyles,
     stateStyles,
     picStyles,
+    leadStyles,
     css`
       .top {
         display: flex;
@@ -225,8 +229,8 @@ class IngredientView extends LitElement {
         border-radius: 0;
         min-height: 48px;
       }
-      .edit {
-        margin: 16px 0 8px;
+      .actions {
+        margin-bottom: 8px;
       }
       .button ha-icon,
       button ha-icon {

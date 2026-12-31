@@ -75,7 +75,8 @@ export class Log {
   /** Its own photo, else the one of what it is of. */
   photo(pour: Pour): string | undefined {
     if (pour.photo_ids.length) return pour.photo_ids[0];
-    if (this.thing(pour)) return this.item(pour)?.photo_ids[0];
+    const thing = this.thing(pour);
+    if (thing) return this.catalog.cover({ ingredient_id: thing.ingredient_id, photo_ids: this.item(pour)?.photo_ids ?? [] });
     const drink = this.book.drink(pour.drink_id);
     return drink && this.book.cover(drink, this.book.version(pour.version_id));
   }

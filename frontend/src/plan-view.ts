@@ -9,6 +9,7 @@ import { define } from "./define";
 import "./delete-button";
 import { listStyles, stateLine, stateStyles } from "./drink-parts";
 import { eveningPath } from "./evening-parts";
+import { IN_LIST } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { entryKey, onMenu, type OnMenu } from "./menus";
 import { ALL } from "./model";
@@ -75,7 +76,7 @@ class PlanView extends LitElement {
     const change = (values: Partial<PlanEntry>) => this.change({ entries: plan.entries.map((other) => (entryKey(other) === one.key ? { ...other, ...values } : other)) });
     const choice = plan.bar_id ?? ALL;
     return html`<div class="row">
-      ${picture(hass, one.photo, one.glass, 56)}
+      ${picture(hass, one.photo, one.glass, IN_LIST)}
       <span class="what">
         ${path ? html`<a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${one.name}</a>` : html`<span>${one.name}</span>`}
         ${one.bottle ? bottleLine(this.app, one.bottle.batch) : one.found ? stateLine(this.app, one.found, choice) : nothing}

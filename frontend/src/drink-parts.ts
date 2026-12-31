@@ -3,6 +3,7 @@
 import { css, html, nothing } from "lit";
 import type { App } from "./app";
 import { collectionsOf } from "./collections.ts";
+import { IN_LIST } from "./glass-view";
 import { colon, language, t, type Key } from "./i18n/index.ts";
 import { ALL, byName } from "./model";
 import { follow, toPath } from "./nav";
@@ -121,7 +122,7 @@ export function drinkRow(app: App, drink: Drink, choice: string, { only, quiet =
     follow(ev, path);
   };
   return html`<a class="row" href=${path} @click=${go}>
-    ${picture(hass, book.cover(drink, version), version.glass, 56)}
+    ${picture(hass, book.cover(drink, version), version.glass, IN_LIST)}
     <span class="what">
       ${only && other
         ? html`<span>${version.name}</span><span class="muted">${t("drinks.versionOf", { name: drink.name })}</span>`

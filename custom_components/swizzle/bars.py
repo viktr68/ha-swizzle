@@ -182,6 +182,12 @@ def line_up(data: Data, ingredient_id: str | None) -> list[str]:
     return line
 
 
+def shared_picture(data: Data, ingredient_id: str) -> str | None:
+    """The name of the picture that ships with Swizzle for it, where that is there (SPEC §4c)."""
+    name = inherited(data, ingredient_id, "picture")
+    return name if name in catalog.INGREDIENT_PICTURES else None
+
+
 def inherited(data: Data, ingredient_id: str, key: str) -> Any:
     """What an ingredient says, or else the nearest one above it that does. None: nobody has said."""
     said = (ingredient(data, one).get(key) for one in line_up(data, ingredient_id))

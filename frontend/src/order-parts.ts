@@ -8,6 +8,7 @@ import { bottleLine } from "./batch-parts";
 import { t } from "./i18n/index.ts";
 import { clock, entryOf, onMenu, type OnMenu } from "./menus";
 import { follow, toPath } from "./nav";
+import { IN_LIST } from "./glass-view";
 import { picture } from "./photo";
 import { logged, usualServing } from "./pour-parts";
 
@@ -39,7 +40,7 @@ function row(app: App, order: Order) {
   const bar = data.bars.length > 1 ? data.bars.find((some) => some.id === order.bar_id) : undefined;
   // The bottle it is in, or else the recipe, opened for this order.
   const path = one?.bottle ? toPath("drinks", "batch", one.bottle.batch.id, order.id) : one?.version ? toPath("drinks", "make", one.version.id, order.id) : "";
-  const inside = html`${one ? picture(hass, one.photo, one.glass, 56) : nothing}
+  const inside = html`${one ? picture(hass, one.photo, one.glass, IN_LIST) : nothing}
     <span class="what">
       <span>${one?.name ?? t("orders.gone")}</span>
       ${order.name ? html`<span class="whom">${t("orders.forWhom", { name: order.name })}</span>` : nothing}

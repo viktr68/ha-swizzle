@@ -9,6 +9,8 @@ export default {
   ofDrink: "Fotot är av drinken. Den här versionen har inget eget.",
   studio: "Bilden följer med Swizzle. Ett eget foto tar dess plats.",
   studioOf: "Bilden är av {name} och följer med Swizzle. Den här versionen har inget eget foto.",
+  of: "Fotot är av {name}.",
+  shared: "Bilden följer med Swizzle.",
   delete: "Ta bort fotot",
   adding: "Lägger till…",
   open: "Öppna foto {n} av {all}",

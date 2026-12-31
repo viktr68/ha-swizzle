@@ -6,6 +6,7 @@ import type { Buy, Need, Needs } from "./api";
 import type { App } from "./app";
 import { canBatch } from "./batch.ts";
 import { define } from "./define";
+import { IN_LIST } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { ingredientPic, picStyles } from "./ingredient-pic";
 import { haveOf, needText } from "./menus";
@@ -118,7 +119,7 @@ class NeedsList extends LitElement {
       left ? t("plan.left", { amount: left }) : "",
       buy.maybe ? t(buy.ingredient_id === ICE ? "plan.muchIce" : "plan.low") : "",
     ];
-    const inside = html`${ingredientPic(app.hass, catalog, buy.ingredient_id, 40, item?.photo_ids[0])}
+    const inside = html`${ingredientPic(app.hass, catalog, buy.ingredient_id, IN_LIST, item?.photo_ids[0])}
       <span class="thing"><span>${item ? itemName(item, catalog) : catalog.name(buy.ingredient_id)}</span><span class="muted">${about.filter(Boolean).join(" · ")}</span></span>
       <span class="amount">${buyText(buy, data)}</span>`;
     return list

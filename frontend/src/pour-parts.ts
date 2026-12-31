@@ -4,6 +4,7 @@ import { css, html, nothing } from "lit";
 import { api, type Batch, type Item, type Pour } from "./api";
 import type { App } from "./app";
 import { showDate } from "./freshness.ts";
+import { IN_LIST } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { dayOf } from "./log";
 import { isMeasured, itemName, stock } from "./model";
@@ -85,7 +86,7 @@ export function pourRow(app: App, pour: Pour, { dated = false, named = true } = 
   ].filter(Boolean);
   return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
     ${named || pour.photo_ids.length
-      ? picture(app.hass, log.photo(pour), log.glass(pour), 56)
+      ? picture(app.hass, log.photo(pour), log.glass(pour), IN_LIST)
       : nothing}
     <span class="what">
       ${named ? html`<span>${log.name(pour)}</span>` : nothing}

@@ -4,6 +4,7 @@ import { LitElement, css, html, nothing } from "lit";
 import type { App } from "./app";
 import { define } from "./define";
 import { filterFields, listStyles, NO_FILTERS, stateLine, stateStyles, type Filters } from "./drink-parts";
+import { IN_LIST } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { entryOf, onMenu, WATER, type OnMenu } from "./menus";
 import { ALL, closest, finder } from "./model";
@@ -89,7 +90,7 @@ class Picker extends LitElement {
     const { catalog, hass } = this.app;
     const about = one.kind ? t("plan.anyKind") : one.item?.label ? catalog.name(one.item.ingredient_id) : "";
     return html`<div class="row">
-      ${picture(hass, one.photo, one.glass, 40)}
+      ${picture(hass, one.photo, one.glass, IN_LIST)}
       <span class="what"><span>${one.name}</span>${about ? html`<span class="muted">${about}</span>` : nothing}${one.found ? stateLine(this.app, one.found, this.choice) : nothing}</span>
       <button type="button" class="icon" aria-label=${t("menus.addOne", { name: one.name })} @click=${() => this.dispatchEvent(new CustomEvent("picked", { detail: one.entry }))}><ha-icon icon="mdi:plus"></ha-icon></button>
     </div>`;

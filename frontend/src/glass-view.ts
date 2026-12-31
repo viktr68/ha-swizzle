@@ -6,6 +6,8 @@ declare const __GLASS_FILES__: Record<string, string>;
 
 /** Up to this many CSS pixels, the small file is shown: the glass alone, cropped close so it can be made out. */
 export const SMALL = 56;
+/** The side of every picture in a list, of a drink, an ingredient or a bottle alike. */
+export const IN_LIST = 56;
 
 /** `side` in CSS pixels, at most. */
 export function showGlass(id: string | null, side: number) {

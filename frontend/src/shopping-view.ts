@@ -5,6 +5,7 @@ import type { App } from "./app";
 import "./bought";
 import "./buy-next";
 import { define } from "./define";
+import { IN_LIST } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { itemPic, picStyles } from "./ingredient-pic";
 import { itemName } from "./model";
@@ -34,7 +35,7 @@ class ShoppingView extends LitElement {
               const about = [one.label ? catalog.name(one.ingredient_id) : "", several ? (bar(one.bar_id) ?? t("common.shared")) : ""].filter(Boolean);
               return html`<div class="row">
                 <a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
-                  ${itemPic(hass, catalog, one, 40)}
+                  ${itemPic(hass, catalog, one, IN_LIST)}
                   <span class="what">
                     <span>${itemName(one, catalog)}</span>
                     ${about.length ? html`<span class="muted">${about.join(" · ")}</span>` : nothing}

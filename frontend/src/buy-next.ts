@@ -4,6 +4,7 @@ import { LitElement, css, html, nothing } from "lit";
 import type { App } from "./app";
 import { define } from "./define";
 import { wantMark, stateStyles } from "./drink-parts";
+import { IN_LIST } from "./glass-view";
 import { language, t } from "./i18n/index.ts";
 import { ingredientPic, picStyles } from "./ingredient-pic";
 import { itemName } from "./model";
@@ -36,7 +37,7 @@ class BuyNext extends LitElement {
         const item = put && data.items.find((one) => one.id === put.item_id);
         const about = ingredientPath(ingredient_id);
         return html`<div class="one">
-          ${ingredientPic(hass, catalog, ingredient_id, 40)}
+          <a class="tap" href=${about} aria-hidden="true" tabindex="-1" @click=${(ev: MouseEvent) => follow(ev, about)}>${ingredientPic(hass, catalog, ingredient_id, IN_LIST)}</a>
           <div class="what">
             <a class="name" href=${about} @click=${(ev: MouseEvent) => follow(ev, about)}>${catalog.name(ingredient_id)}</a>
             ${hasList(this.app)
@@ -102,12 +103,12 @@ class BuyNext extends LitElement {
         padding: 0;
         border-radius: 50%;
       }
-      .one a:not(.pill) {
+      .what a:not(.pill) {
         color: var(--primary-color);
         display: inline-block;
         padding: 4px 0;
       }
-      .one a.name {
+      .what a.name {
         padding: 0;
         color: inherit;
         text-decoration: none;

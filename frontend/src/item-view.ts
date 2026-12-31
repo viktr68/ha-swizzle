@@ -11,11 +11,13 @@ import { rememberedBar } from "./device.ts";
 import { listStyles } from "./drink-parts";
 import { showGlass } from "./glass-view";
 import { beginText, reason } from "./freshness.ts";
+import { IN_LIST } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { keepsFields, keepsFrom } from "./keeps";
 import { itemPic, picStyles } from "./ingredient-pic";
 import { ingredientOptions } from "./ingredient-select";
 import { glassOptions } from "./recipe-parts";
+import { leadPicture, leadStyles, morePhotos } from "./lead-picture";
 import { showInLog } from "./log-view";
 import { itemsLike } from "./like";
 import { dayOf } from "./log";
@@ -23,7 +25,6 @@ import { ALL, fieldsFor, inUse, isMeasured, itemName, nowThere, stock } from "./
 import { makePath } from "./labels";
 import { follow, ingredientPath, leavePage, toPath } from "./nav";
 import { picture } from "./photo";
-import "./photos";
 import { beginItem, canPour, logServed, pastPours, pourStyles, usualServing } from "./pour-parts";
 import { OTHER } from "./recipes";
 import { addToList, offersList } from "./shopping-list";
@@ -175,9 +176,6 @@ class ItemView extends LitElement {
           : nothing}
       </form>
       ${!isNew && isMeasured(catalog.get(item.ingredient_id)?.kind) ? html`<swizzle-amount-card .app=${this.app} .item=${item}></swizzle-amount-card>` : nothing}
-      ${!isNew && (canEdit || item.photo_ids.length)
-        ? html`<div class="card"><swizzle-photos .app=${this.app} .of=${"item"} .idOf=${item.id} .ids=${item.photo_ids} .can=${canEdit}></swizzle-photos></div>`
-        : nothing}
       ${pastPours(this.app, past, past.length ? log.what(past[0]) : "", showInLog)}
       ${!isNew && item.serve ? this.alike(item) : nothing}
       ${!isNew && canEdit && data.bars.length > 1 ? this.moveForm(item) : nothing}
@@ -191,16 +189,18 @@ class ItemView extends LitElement {
     `;
   }
 
-  /** Have, low or out comes first, in one tap: this is the page a label on the bottle opens (SPEC §7c). */
+  /** The picture, and then have, low or out in one tap: this is the page a label on the bottle opens (SPEC §7c). */
   private now(item: Item) {
     const { catalog, data, hass } = this.app;
     const path = ingredientPath(item.ingredient_id);
     const bar = data.bars.length > 1 ? (data.bars.find((one) => one.id === item.bar_id)?.name ?? t("common.shared")) : "";
     const place = data.settings.locations.find((one) => one.id === item.location)?.name;
     const where = [bar, place].filter(Boolean).join(" · ");
+    const lead = leadPicture(this.app, "item", item.id, item.photo_ids, item.ingredient_id);
     return html`<div class="card now">
+      ${lead}
       <div class="is">
-        ${itemPic(hass, catalog, item, 56)}
+        ${lead === nothing ? itemPic(hass, catalog, item, IN_LIST) : nothing}
         <div>
           <h2>${itemName(item, catalog)}</h2>
           <p class="muted"><a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${item.label ? catalog.name(item.ingredient_id) : t("ingredients.about")}</a>${where ? ` · ${where}` : ""}</p>
@@ -208,6 +208,7 @@ class ItemView extends LitElement {
       </div>
       ${statusButtons(this.app, item)}
       ${spareOffer(this.app, item)}
+      ${morePhotos(this.app, "item", item.id, item.photo_ids)}
     </div>`;
   }
 
@@ -223,7 +224,7 @@ class ItemView extends LitElement {
       ${some.map(({ one, why }) => {
         const path = toPath("bar", "item", one.id);
         return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
-          ${picture(hass, one.photo_ids[0], one.glass ?? catalog.glass(one.ingredient_id), 56)}
+          ${picture(hass, catalog.cover(one), one.glass ?? catalog.glass(one.ingredient_id), IN_LIST)}
           <span class="what"><span>${itemName(one, catalog)}</span><span class="muted">${why}</span></span>
         </a>`;
       })}
@@ -409,6 +410,7 @@ class ItemView extends LitElement {
     pourStyles,
     statusStyles,
     picStyles,
+    leadStyles,
     css`
       .is {
         display: flex;

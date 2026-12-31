@@ -5,6 +5,7 @@ import type { Batch } from "./api";
 import type { App } from "./app";
 import { batchName, canBatch } from "./batch.ts";
 import { showDate } from "./freshness.ts";
+import { IN_LIST } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { follow, toPath } from "./nav";
 import { picture } from "./photo";
@@ -48,7 +49,7 @@ export function batchRow(app: App, batch: Batch, choice: string) {
   const lacks = found && !["ready", "swap"].includes(found.match.state) && of ? ready.text({ version: of, match: found.match, bar: found.bar, bars: [found.bar] }, choice) : "";
   const path = batchPath(batch.id);
   return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
-    ${picture(hass, drink && book.cover(drink, of), of?.glass ?? null, 56)}
+    ${picture(hass, drink && book.cover(drink, of), of?.glass ?? null, IN_LIST)}
     <span class="what">
       <span>${name}${version ? html` <span class="muted">${version}</span>` : nothing}</span>
       ${bottleLine(app, batch)}

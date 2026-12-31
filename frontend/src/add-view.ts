@@ -5,6 +5,7 @@ import { api, type Item, type RawIngredient } from "./api";
 import type { App } from "./app";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
+import { IN_LIST } from "./glass-view";
 import { t, type Key } from "./i18n/index.ts";
 import "./ingredient-form";
 import { ingredientPic, picStyles } from "./ingredient-pic";
@@ -91,7 +92,7 @@ class AddView extends LitElement {
     const name = alias ?? one.name;
     const there = this.there(one);
     return html`<div class="row" style=${`padding-inline-start: ${12 + depth * 20}px`}>
-      ${ingredientPic(this.app.hass, this.app.catalog, one.id, 40)}
+      ${ingredientPic(this.app.hass, this.app.catalog, one.id, IN_LIST)}
       <div class="what">
         <span>${name}</span>
         ${above || one.staple ? html`<span class="muted">${[above, one.staple ? t("add.staple") : ""].filter(Boolean).join(" · ")}</span>` : nothing}

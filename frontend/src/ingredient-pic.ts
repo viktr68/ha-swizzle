@@ -4,12 +4,9 @@
 import { css, html } from "lit";
 import type { Hass, Item } from "./api";
 import type { Catalog } from "./model";
+import { SMALL } from "./glass-view";
 import "./photo";
-
-declare const __INGREDIENT_FILES__: Record<string, string>;
-
-/** Up to this many CSS pixels, the small file is shown, cropped closer. */
-const SMALL = 56;
+import { isStudio, studioUrl } from "./studio.ts";
 
 /** For what has no picture yet, and for the user's own that stand under a kind alone. */
 export const KIND_ICONS: Record<string, string> = {
@@ -29,25 +26,29 @@ export const KIND_ICONS: Record<string, string> = {
 };
 
 /** `side` in CSS pixels. `photo` goes first: a bottle's own. */
-export function ingredientPic(hass: Hass, catalog: Catalog, id: string, side: number, photo = catalog.photo(id)) {
+export function ingredientPic(hass: Hass, catalog: Catalog, id: string, side: number, photo = catalog.lead(id)?.id) {
   const size = `width: ${side}px; height: ${side}px; --mdc-icon-size: ${Math.round(side * 0.6)}px`;
   const small = side <= SMALL;
-  const name = catalog.picture(id) ?? "";
-  const version = __INGREDIENT_FILES__[name];
   return html`<span class="ipic ${small ? "" : "big"}" style=${size}>${
-    photo
-      ? html`<swizzle-photo .hass=${hass} .photoId=${photo} .small=${small}></swizzle-photo>`
-      : version
-        ? html`<img alt="" loading="lazy" src=${new URL(`./ingredients/${small ? "small/" : ""}${name}.webp?v=${version}`, import.meta.url).href} width=${side} height=${side} />`
-        : html`<ha-icon icon=${`mdi:${KIND_ICONS[catalog.get(id)?.kind ?? "other"] ?? KIND_ICONS.other}`}></ha-icon>`
+    !photo
+      ? html`<ha-icon icon=${`mdi:${KIND_ICONS[catalog.get(id)?.kind ?? "other"] ?? KIND_ICONS.other}`}></ha-icon>`
+      : isStudio(photo)
+        ? html`<img alt="" loading="lazy" src=${studioUrl(photo, small)} width=${side} height=${side} />`
+        : html`<swizzle-photo .hass=${hass} .photoId=${photo} .small=${small}></swizzle-photo>`
   }</span>`;
 }
 
 /** What stands in a bar: a bottle's own photo, else the picture of what it is. */
 export const itemPic = (hass: Hass, catalog: Catalog, item: Pick<Item, "ingredient_id" | "photo_ids">, side: number) =>
-  ingredientPic(hass, catalog, item.ingredient_id, side, item.photo_ids[0] ?? catalog.photo(item.ingredient_id));
+  ingredientPic(hass, catalog, item.ingredient_id, side, catalog.cover(item));
 
 export const picStyles = css`
+  /* A picture that opens what the name beside it does. */
+  .tap {
+    flex: none;
+    align-self: flex-start;
+    line-height: 0;
+  }
   .ipic {
     flex: none;
     display: inline-flex;

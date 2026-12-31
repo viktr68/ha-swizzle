@@ -6,6 +6,7 @@ import type { App } from "./app";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
 import { listStyles } from "./drink-parts";
+import { IN_LIST } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { fromField, toField } from "./log";
 import { menuBar } from "./menu-bar.ts";
@@ -95,7 +96,7 @@ class PlanForm extends LitElement {
 
   private row(one: OnMenu, index: number) {
     return html`<div class="row">
-      ${picture(this.app.hass, one.photo, one.glass, 56)}
+      ${picture(this.app.hass, one.photo, one.glass, IN_LIST)}
       <span class="what"><span>${one.name}</span>${one.off ? html`<span class="muted">${t("menus.offNow")}</span>` : nothing}</span>
       <button type="button" class="icon" aria-label=${t("menus.remove", { name: one.name })} @click=${() => (this._entries = this._entries.filter((_, i) => i !== index))}><ha-icon icon="mdi:close"></ha-icon></button>
     </div>`;

@@ -6,6 +6,7 @@ import type { App } from "./app";
 import { drinksIn } from "./collections.ts";
 import { define } from "./define";
 import { listStyles } from "./drink-parts";
+import { IN_LIST } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { entryKey, entryOf, onMenu, type OnMenu } from "./menus";
 import { ALL } from "./model";
@@ -81,7 +82,7 @@ class MenuForm extends LitElement {
     const versions = one.drink?.versions ?? [];
     const { name } = one;
     return html`<div class="row">
-      ${picture(this.app.hass, one.photo, one.glass, 56)}
+      ${picture(this.app.hass, one.photo, one.glass, IN_LIST)}
       <span class="what">
         <span>${one.drink?.name ?? name}</span>
         ${versions.length > 1

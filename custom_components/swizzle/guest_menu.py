@@ -26,6 +26,8 @@ from .storage import SwizzleData
 STORED = "guest_pages"
 # Before the name of a studio picture (SPEC §4d), where a photo has its id. As in frontend/src/studio.ts.
 STUDIO = "studio-"
+# The same for the picture of an ingredient (SPEC §4c).
+INGREDIENT = "ingredient-"
 
 OPTIONS = vol.Schema(
     {
@@ -277,7 +279,7 @@ class DrinkMenu:
             }
         else:
             glass = self._style_glass(WATER) or catalog.LISTS["kind_glass"].get("mixer")
-            entry |= {"id": WATER, "name": names.ingredient(WATER), "glass": glass, "glass_name": self._glass_name(glass, names)}
+            entry |= {"id": WATER, "name": names.ingredient(WATER), "photo_id": self._photo_id(one), "glass": glass, "glass_name": self._glass_name(glass, names)}
         return entry
 
     def _ingredients(self, version: Record, batch_id: str | None, bar_id: str, names: Names) -> list[str]:
@@ -327,8 +329,15 @@ class DrinkMenu:
                 return photo_id
             name = recipes.studio_picture(recipes.version(data, one["version_id"])["drink_id"])
             return f"{STUDIO}{name}" if name else None
-        photo_id = next(iter(data["items"][one["item_id"]]["photo_ids"]), None) if one["item_id"] else None
-        return photo_id if photo_id in data["photos"] else None
+        # Its own photo, else the nearest one of what it is, else the picture of that. The same as `cover` in model.ts.
+        item = data["items"][one["item_id"]] if one["item_id"] else None
+        ingredient_id = item["ingredient_id"] if item else WATER
+        line = [bars.ingredient(data, up) for up in bars.line_up(data, ingredient_id)]
+        for record in (item or {}, *line):
+            if (photo_id := next(iter(record.get("photo_ids") or ()), None)) in data["photos"]:
+                return photo_id
+        name = bars.shared_picture(data, ingredient_id)
+        return f"{INGREDIENT}{name}" if name else None
 
     def photo(self, options: dict[str, Any], photo_id: str) -> Path | None:
         """The small picture of something, only while that is on the menu."""
@@ -336,6 +345,8 @@ class DrinkMenu:
             return None
         if photo_id.startswith(STUDIO):
             return catalog.STUDIO_DIR / f"{photo_id.removeprefix(STUDIO)}.webp"
+        if photo_id.startswith(INGREDIENT):
+            return catalog.INGREDIENT_DIR / f"{photo_id.removeprefix(INGREDIENT)}.webp"
         name = self.store.data["photos"][photo_id]["thumb"]
         if not name or Path(name).name != name:
             return None

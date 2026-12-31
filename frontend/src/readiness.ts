@@ -184,7 +184,7 @@ export class Readiness {
         fetch: one.state === "fetch",
         off: !!item?.off_menu,
         glass: item ? (item.glass ?? this.catalog.glass(item.ingredient_id)) : this.catalog.glass("still_water"),
-        photo: item?.photo_ids[0],
+        photo: item ? this.catalog.cover(item) : this.catalog.lead("still_water")?.id,
       };
       return { one, offer };
     });

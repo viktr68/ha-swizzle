@@ -321,12 +321,12 @@ export const listStyles = css`
     aspect-ratio: 1;
   }
   .row .pic {
-    min-width: 48px;
+    min-width: 56px;
     text-align: center;
   }
   .row swizzle-photo {
-    width: 48px;
-    height: 48px;
+    width: 56px;
+    height: 56px;
   }
 `;
 

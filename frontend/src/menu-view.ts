@@ -9,6 +9,7 @@ import "./delete-button";
 import { listStyles, stateLine, stateStyles } from "./drink-parts";
 import { startEvening } from "./evening-form";
 import { openGuestPage } from "./guest-view";
+import { IN_LIST } from "./glass-view";
 import { language, t } from "./i18n/index.ts";
 import { menuChoice, pickMenuBar } from "./menu-bar.ts";
 import { aboutOf, groupName, menuGroups, type OnMenu } from "./menus";
@@ -107,7 +108,7 @@ class MenuView extends LitElement {
       : one.can
         ? html`<span class="state ready"><ha-icon icon=${one.fetch ? "mdi:walk" : "mdi:check-circle"}></ha-icon><span>${one.fetch ? t("menus.fetch", { bar: one.fetch.name }) : t("menus.there")}</span></span>`
         : html`<span class="state short"><ha-icon icon="mdi:cart-outline"></ha-icon><span>${t("menus.out")}</span></span>`;
-    const inside = html`${picture(this.app.hass, one.photo, one.glass, 56)}
+    const inside = html`${picture(this.app.hass, one.photo, one.glass, IN_LIST)}
       <span class="what">
         <span>${one.name}</span>
         ${about ? html`<span class="muted">${about.charAt(0).toLocaleUpperCase(language()) + about.slice(1)}</span>` : nothing}

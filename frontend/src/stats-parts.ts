@@ -4,6 +4,7 @@ import { css, html, nothing } from "lit";
 import type { DrinkRef, Rated } from "./api";
 import type { App } from "./app";
 import { openVersion } from "./drink-parts";
+import { IN_LIST } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { follow, toPath } from "./nav";
 import { picture } from "./photo";
@@ -19,7 +20,7 @@ export const ratedText = ({ stars, pours }: Rated) =>
 export function drinkLine(app: App, one: DrinkRef, about: unknown = nothing, end: unknown = nothing, version?: Version) {
   const { book, hass } = app;
   const drink = book.drink(one.drink_id);
-  const inside = html`${picture(hass, drink && book.cover(drink, version), (version ?? drink?.house)?.glass ?? null, 56)}
+  const inside = html`${picture(hass, drink && book.cover(drink, version), (version ?? drink?.house)?.glass ?? null, IN_LIST)}
     <span class="what"><span>${drinkName(one, book)}</span>${about}</span>${end}`;
   if (!drink) return html`<div class="row">${inside}</div>`;
   const path = toPath("drinks", "drink", drink.id);

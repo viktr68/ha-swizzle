@@ -80,12 +80,12 @@ export function onMenu({ data, catalog, book, ready }: Home, entry: MenuEntry, c
     const here = there.some((one) => one.bar_id === null || choice === ALL || one.bar_id === choice);
     const fetch = here ? undefined : ready.used.find((bar) => there.some((one) => one.bar_id === bar.id));
     const group = groupOf(catalog.get(item.ingredient_id)?.kind);
-    return { entry, key, group, name: itemName(item, catalog), glass: item.glass ?? catalog.glass(item.ingredient_id), photo: item.photo_ids[0], can: there.length > 0, off: item.off_menu, item, fetch };
+    return { entry, key, group, name: itemName(item, catalog), glass: item.glass ?? catalog.glass(item.ingredient_id), photo: catalog.cover(item), can: there.length > 0, off: item.off_menu, item, fetch };
   }
   if (entry.ingredient_id !== WATER) return aKind({ data, catalog, ready }, entry, choice);
   const bars = choice === ALL ? ready.used.map((bar) => bar.id) : [choice];
   const can = bars.some((bar) => ready.matches.bars[bar].served.some((one) => one.item_id === null));
-  return { entry, key, group: "soft", name: t("served.tapWater"), glass: catalog.glass(WATER) ?? "highball", can, off: false };
+  return { entry, key, group: "soft", name: t("served.tapWater"), glass: catalog.glass(WATER) ?? "highball", photo: catalog.lead(WATER)?.id, can, off: false };
 }
 
 /** A kind of beer, wine or soft drink (SPEC §7e): whatever the bar has of it. */
@@ -95,7 +95,7 @@ function aKind({ data, catalog, ready }: Omit<Home, "book">, entry: MenuEntry, c
   if (!id || !one) return undefined;
   const bars = new Set<string | null>([null, ...(choice === ALL ? ready.used.map((bar) => bar.id) : [choice])]);
   const can = data.items.some((item) => item.serve && onHand(item) && bars.has(item.bar_id) && catalog.line(item.ingredient_id).some((above) => above.id === id));
-  return { entry, key: id, group: groupOf(one.kind), name: one.name, glass: catalog.glass(id), can, off: false, kind: id };
+  return { entry, key: id, group: groupOf(one.kind), name: one.name, glass: catalog.glass(id), photo: catalog.lead(id)?.id, can, off: false, kind: id };
 }
 
 /** A menu group by group, each in the order it was put in. `guests`: as they are shown it. */

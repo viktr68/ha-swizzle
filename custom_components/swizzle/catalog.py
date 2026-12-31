@@ -107,6 +107,9 @@ DRINKS, VERSIONS = _recipes()
 # The studio pictures of built-in drinks that there are so far, by name (SPEC §4d). These are the small ones.
 STUDIO_DIR = Path(__file__).parent / "frontend" / "drinks" / "small"
 STUDIO_PICTURES = frozenset(file.stem for file in STUDIO_DIR.glob("*.webp"))
+# The same for the pictures that ingredients share (SPEC §4c).
+INGREDIENT_DIR = Path(__file__).parent / "frontend" / "ingredients" / "small"
+INGREDIENT_PICTURES = frozenset(file.stem for file in INGREDIENT_DIR.glob("*.webp"))
 
 
 def names_for(language: str) -> dict[str, Any]:

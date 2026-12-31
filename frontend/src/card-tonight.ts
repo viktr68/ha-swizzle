@@ -4,6 +4,7 @@ import { html, nothing } from "lit";
 import { listStyles, offer, SwizzleCard, SwizzleCardEditor, type Home } from "./card-base";
 import { cut, on, type TonightConfig } from "./card-options.ts";
 import { define } from "./define";
+import { IN_LIST } from "./glass-view";
 import { language, t } from "./i18n/index.ts";
 import { ALL } from "./model";
 import { follow, toPath } from "./nav";
@@ -52,7 +53,7 @@ class TonightCard extends SwizzleCard<TonightConfig> {
     const where = choice === ALL && ready.used.length > 1 ? listOf(bars.map((bar) => bar.name)) : "";
     const about = version.lines.map((line) => catalog.inline(line.ingredient_id)).join(", ");
     return html`<a class=${tile ? "tile" : "row"} href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
-      ${picture(this.hass, book.cover(drink, version), version.glass, tile ? 240 : 48)}
+      ${picture(this.hass, book.cover(drink, version), version.glass, tile ? 240 : IN_LIST)}
       <span class="what">
         <span>${drink.name}</span>
         <span class="muted">${about.charAt(0).toLocaleUpperCase(language()) + about.slice(1)}</span>

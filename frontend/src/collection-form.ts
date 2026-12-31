@@ -6,6 +6,7 @@ import type { App } from "./app";
 import { drinksIn, moved } from "./collections.ts";
 import { define } from "./define";
 import { listStyles } from "./drink-parts";
+import { IN_LIST } from "./glass-view";
 import { t } from "./i18n/index.ts";
 import { leavePage, replacePage, toPath } from "./nav";
 import { picture } from "./photo";
@@ -59,7 +60,7 @@ class CollectionForm extends LitElement {
     const button = (icon: string, label: string, ids: () => string[], disabled = false) =>
       html`<button type="button" class="icon" ?disabled=${disabled} aria-label=${label} @click=${() => this.put(ids())}><ha-icon .icon=${icon}></ha-icon></button>`;
     return html`<div class="row">
-      ${picture(hass, book.cover(drink), drink.house.glass, 56)}
+      ${picture(hass, book.cover(drink), drink.house.glass, IN_LIST)}
       <span class="what"><span>${name}</span></span>
       <span class="order">
         ${button("mdi:arrow-up", t("menus.up", { name }), () => moved(this._ids, id, -1, book), index === 0)}

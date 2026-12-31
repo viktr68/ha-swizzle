@@ -5,6 +5,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import type { Item, RawIngredient, SwizzleData } from "../src/api.ts";
 import { setLanguageCode } from "../src/i18n/index.ts";
 import { atHome, Catalog } from "../src/model.ts";
+import { isStudio, studioUrl } from "../src/studio.ts";
 import { ingredientPath, pageOf } from "../src/nav.ts";
 import { Cookbook } from "../src/recipes.ts";
 import { builtin, dataWith } from "./fixtures.ts";
@@ -51,6 +52,24 @@ test("one of the household's own has its closest one's picture, and its photo go
     ["gin", "p1"],
     [null, undefined],
   ]);
+});
+
+test("what is shown of it is a photo, else the picture that ships with Swizzle, and a bottle's own photo goes first", () => {
+  const files = globalThis as { __INGREDIENT_FILES__?: object };
+  files.__INGREDIENT_FILES__ = { beer: "v1" };
+  try {
+    const catalog = new Catalog(builtin, [own("fog", { kind: "beer_cider", parent_id: "ipa", photo_ids: ["p1"] }), own("below", { kind: "beer_cider", parent_id: "fog" }), own("loose", { kind: "beer_cider" })]);
+    const lead = (id: string) => [catalog.lead(id)?.id, catalog.lead(id)?.of?.id];
+    assert.deepEqual(["ipa", "fog", "below"].map(lead), [["ingredient-beer", undefined], ["p1", "fog"], ["p1", "fog"]]);
+    assert.equal(catalog.cover({ ingredient_id: "ipa", photo_ids: ["bottle"] }), "bottle");
+    assert.equal(catalog.cover({ ingredient_id: "ipa", photo_ids: [] }), "ingredient-beer");
+    // Nothing to show: only then is it the glass.
+    assert.deepEqual([catalog.lead("loose"), catalog.lead("gin")], [undefined, undefined]);
+    assert.ok(isStudio("ingredient-beer"));
+    assert.match(studioUrl("ingredient-beer", true), /\/ingredients\/small\/beer\.webp\?v=v1$/);
+  } finally {
+    delete files.__INGREDIENT_FILES__;
+  }
 });
 
 test("what counts as an ingredient is what stands below it, but not a flavored one", () => {

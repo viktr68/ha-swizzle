@@ -9,6 +9,8 @@ export default {
   ofDrink: "Dieses Foto zeigt den Drink. Diese Version hat kein eigenes.",
   studio: "Dieses Bild ist bei Swizzle dabei. Ein eigenes Foto tritt an seine Stelle.",
   studioOf: "Dieses Bild zeigt: {name}. Es ist bei Swizzle dabei. Diese Version hat kein eigenes Foto.",
+  of: "Dieses Foto zeigt: {name}.",
+  shared: "Dieses Bild ist bei Swizzle dabei.",
   delete: "Foto löschen",
   adding: "Wird hinzugefügt…",
   open: "Foto {n} von {all} öffnen",

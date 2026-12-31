@@ -9,6 +9,7 @@ import { stateStyles } from "./drink-parts";
 import { define } from "./define";
 import { rememberBar, rememberedBar, rememberedGroup, rememberGroup } from "./device.ts";
 import { beginText, reason, showDate } from "./freshness.ts";
+import { IN_LIST } from "./glass-view";
 import { t, type Key } from "./i18n/index.ts";
 import { itemPic, picStyles } from "./ingredient-pic";
 import { ALL, groupItems, inUse, itemName, pickBar, sectionsFor, type Section } from "./model";
@@ -161,7 +162,7 @@ class BarView extends LitElement {
     ].filter(Boolean);
     return html`<div class="row ${item.status}">
       <a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
-        ${itemPic(hass, catalog, item, 40)}
+        ${itemPic(hass, catalog, item, IN_LIST)}
         <span class="what">
           <span class="name">${name}</span>
           ${about.length ? html`<span class="muted">${about.join(" · ")}</span>` : nothing}
@@ -246,7 +247,7 @@ class BarView extends LitElement {
         border-top: 1px solid var(--divider-color);
       }
       .row a {
-        flex: 1 1 120px;
+        flex: 1 1 136px;
         min-width: 0;
         min-height: 44px;
         display: flex;
