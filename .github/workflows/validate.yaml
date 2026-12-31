@@ -45,8 +45,9 @@ jobs:
 
   versions:
     # Home Assistant changes its triggers and conditions often, and the test package follows behind. So a real one,
-    # the lowest that hacs.json allows and the newest, lets automations react (tests/on_a_version/prepare.py).
-    name: Triggers on ${{ matrix.version }} Home Assistant
+    # the lowest that hacs.json allows and the newest, lets automations react, also those from our blueprints
+    # (tests/on_a_version/prepare.py).
+    name: Automations on ${{ matrix.version }} Home Assistant
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

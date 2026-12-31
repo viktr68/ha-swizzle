@@ -134,6 +134,30 @@ For example: when a guest asks for something, pulse the light over the bar.
 
 **A notification for each order:** pick phones under "Tell of orders" in Settings in the panel. It names the drink and has two buttons, Made it and Not this one, that do the same as on Tonight. They need the phone to be unlocked, and Android 12 or later. A guest's name is never in a notification, nor in anything an automation gets.
 
+### Ready-made automations
+
+Six automations where you only fill in a short form: which light, which phone, which bar. Home Assistant calls them blueprints.
+
+| What it does | Add it |
+|---|---|
+| Blinks a light when a guest asks for something, and leaves it as it was | [![Import `swizzle_order_light`](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fviktr68%2Fha-swizzle%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fswizzle_order_light.yaml) |
+| Does what you choose when an evening starts, such as turning on a scene. When it is over, it puts the lights back and does what you choose for that | [![Import `swizzle_evening`](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fviktr68%2Fha-swizzle%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fswizzle_evening.yaml) |
+| On the days you pick, tells your phone what is close to its last good day | [![Import `swizzle_use_first`](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fviktr68%2Fha-swizzle%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fswizzle_use_first.yaml) |
+| Tells your phone when a drink on your Want to make list can be made | [![Import `swizzle_want_ready`](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fviktr68%2Fha-swizzle%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fswizzle_want_ready.yaml) |
+| Tells your phone when a beer, a wine or a soft drink has been too warm for a while. Needs a temperature sensor on its place, picked in Settings | [![Import `swizzle_too_warm`](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fviktr68%2Fha-swizzle%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fswizzle_too_warm.yaml) |
+| Tells your phone late at night if an evening or a guest page is still on | [![Import `swizzle_still_on`](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fviktr68%2Fha-swizzle%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fswizzle_still_on.yaml) |
+
+1. Tap the button and import it. It is then under **Settings → Automations & scenes → Blueprints**.
+2. Tap it there, fill in the form and save. Make as many automations from it as you like, such as one for each bar.
+
+**The buttons work only once this repository is public,** since Home Assistant fetches the file without a login. Until then, copy the files you want from [`blueprints/automation`](blueprints/automation) into `blueprints/automation/viktr68/` in your configuration folder. They show up under Blueprints without a restart. If you replace one there later, reload the automations under **Developer tools → YAML**.
+
+- **In English only:** Home Assistant can't translate the forms. You can write the title of each notification in your own language; the names in it are in Home Assistant's.
+- **They don't update with Swizzle.** To get a newer one, choose **Re-import blueprint** in its menu. That replaces the file, also if you changed it.
+- **For what a guest asks for on your phone,** with buttons, you need none of these: see "A notification for each order" above.
+
+### Actions, sensors and events
+
 | Action | What it does |
 |---|---|
 | `swizzle.what_can_i_make` | Answers with everything that can be had now, the best guess first |
