@@ -230,7 +230,7 @@ RECORDS: dict[str, vol.Schema] = {
         {**catalog.DRINK_DEFAULTS, "name": ..., "house_version_id": None}, {**DRINK_CHECKS, "house_version_id": _or_none(ID)}
     ),
     "drink_overrides": _override(
-        {"hidden": _flag, "house_version_id": _or_none(ID), "photo_ids": IDS, "off_menu": _flag}
+        {**{key: DRINK_CHECKS[key] for key in ("occasions", "photo_ids", "off_menu")}, "hidden": _flag, "house_version_id": _or_none(ID)}
     ),
     "versions": _record({**_VERSION, "drink_id": ..., "photo_ids": []}, {**VERSION_CHECKS, "drink_id": ID, "photo_ids": IDS}),
     "version_overrides": _override({"photo_ids": IDS}),

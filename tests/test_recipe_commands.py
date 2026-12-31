@@ -52,6 +52,14 @@ async def test_a_drink_of_ones_own(send) -> None:  # noqa: F811
     assert data["drinks"] == data["versions"] == []
 
 
+async def test_the_occasions_of_a_built_in_drink(send) -> None:  # noqa: F811
+    await _ok(send("drink/occasions", drink_id="negroni", occasions=["winter"]))
+    assert (await _ok(send("data")))["drink_overrides"] == [{"id": "negroni", "occasions": ["winter"]}]
+    assert not (await send("drink/occasions", drink_id="negroni", occasions=["christmas"]))["success"]
+    await _ok(send("drink/occasions", drink_id="negroni", occasions=["before_dinner"]))
+    assert (await _ok(send("data")))["drink_overrides"] == []
+
+
 async def test_hiding_glasses_and_units(send) -> None:  # noqa: F811
     await _ok(send("drink/hide", drink_id="negroni", hidden=True))
     await _ok(send("ingredient/glass", ingredient_id="stout", glass="mug"))

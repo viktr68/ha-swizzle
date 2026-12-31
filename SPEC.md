@@ -67,7 +67,7 @@ Same shape as Vitola, in its own repository.
 | Entities | §8 | |
 | Frontend | TypeScript + Lit, one JS file, registered with `panel_custom` | Follows the user's theme. |
 
-**Changing a built-in.** A built-in recipe is never edited in place. "Edit" on a built-in version makes a new version of the same drink, based on it (§4). A built-in ingredient can have its name (not built yet), freshness window, substitutes, density and glass overridden; the override is stored in user data and survives updates. A built-in drink or ingredient the user doesn't want is hidden, not deleted.
+**Changing a built-in.** A built-in recipe is never edited in place. "Edit" on a built-in version makes a new version of the same drink, based on it (§4). A built-in ingredient can have its name (not built yet), freshness window, substitutes, density and glass overridden, and a built-in drink its occasions (§4); the override is stored in user data and survives updates. A built-in drink or ingredient the user doesn't want is hidden, not deleted.
 
 ---
 
@@ -131,8 +131,8 @@ The families are stored as fixed keys: `sour`, `stirred_strong`, `highball`, `fi
 - **Only what is well established.** A built-in drink is marked when the drink is known for it, not when it might fit. For before and after dinner that starts from the groups the IBA itself once put its cocktails in. A drink can have several, or none. The version without alcohol has what the drink has when that comes from the drink and not from the alcohol: a Virgin Mary is for brunch too.
 - **About the drink, not the date.** Nothing is hidden, shown or suggested by the calendar or the clock.
 - **Winter, not Christmas** (settled 2026-12-31). The drinks of Christmas (glögg, eggnog, Poinsettia) are under `winter`, which ties them to no holiday. It shares most of its drinks with the family `hot`, but isn't the same: eggnog is served cold, and a Hot Shot is no winter drink.
-- **The user's own drinks** can be marked too.
-- **Where it shows:** on the drink's page beside its families; as an "Occasion" filter wherever the families filter is (Tonight and Drinks, §7); in the form for a drink, under "When it is served"; and, for three of them, in the guest page's picker (§7b).
+- **The user decides.** Their own drinks are marked in the form, and a built-in drink on its page. What they say about a built-in drink is an override (§3), `occasions`: the whole list, also an empty one, takes the place of what the drink came with, there and in the filters and on the guest page. When it is the same again, nothing is kept, and the drink follows Swizzle's updates once more. A recipe that is shared (§11a) goes with the occasions the drink came with.
+- **Where it shows:** on the drink's page beside its families; as an "Occasion" filter wherever the families filter is (Tonight and Drinks, §7); in the form for a drink and on a built-in drink's page, under "When it is served"; and, for three of them, in the guest page's picker (§7b).
 
 A drink always has at least one version, so the last one can't be deleted on its own. Deleting a drink deletes its versions; its riffs stay and are no longer riffs on anything. The house version is the one the user picked, else the first.
 

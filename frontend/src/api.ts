@@ -515,7 +515,7 @@ export interface SwizzleData {
   versions: RawVersion[];
   /** What the user changed on built-in ones. */
   ingredient_overrides: { id: string; glass?: string; density?: number; fresh_days?: number; substitutes?: string[] }[];
-  drink_overrides: { id: string; house_version_id?: string; hidden?: boolean; photo_ids?: string[]; off_menu?: boolean }[];
+  drink_overrides: { id: string; house_version_id?: string; hidden?: boolean; photo_ids?: string[]; off_menu?: boolean; occasions?: string[] }[];
   version_overrides: { id: string; photo_ids?: string[] }[];
   settings: Settings;
   access: Access;
@@ -632,6 +632,7 @@ export const api = {
   saveDrink: ws<RawDrink, [string, DrinkFields]>("drink/save", (drink_id, values) => ({ ...values, drink_id })),
   deleteDrink: ws<null, [string]>("drink/delete", (drink_id) => ({ drink_id })),
   hideDrink: ws<unknown, [string, boolean]>("drink/hide", (drink_id, hidden) => ({ drink_id, hidden })),
+  setOccasions: ws<unknown, [string, string[]]>("drink/occasions", (drink_id, occasions) => ({ drink_id, occasions })),
   setHouse: ws<unknown, [string]>("drink/house", (version_id) => ({ version_id })),
   addVersion: ws<RawVersion, [string, string | null, VersionFields, string?]>("version/add", (drink_id, based_on, values, pour_id) => ({ ...values, drink_id, based_on, ...(pour_id && { pour_id }) })),
   saveVersion: ws<RawVersion, [string, VersionFields]>("version/save", (version_id, values) => ({ ...values, version_id })),

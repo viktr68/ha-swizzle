@@ -201,6 +201,11 @@ test("a welcome drink is an occasion, not a family: it has both, and a filter of
     assert.ok(found >= 5 && found < 50, `${one}: ${found}`);
   }
   assert.ok(hits(b.search("", { occasion: "brunch", family: "non_alcoholic" })).includes("Virgin Mary"));
+  // What the household says of a built-in drink takes the place of what it came with, also when that is nothing.
+  const said = book({ drink_overrides: [{ id: "negroni", occasions: ["winter"] }, { id: "irish_coffee", occasions: [] }, { id: "bellini", hidden: false }] });
+  assert.ok(hits(said.search("", { occasion: "winter" })).includes("Negroni") && !hits(said.search("", { occasion: "before_dinner" })).includes("Negroni"));
+  assert.ok(!hits(said.search("", { occasion: "winter" })).includes("Irish Coffee"));
+  assert.deepEqual(said.drink("bellini")!.occasions, ["welcome", "brunch"]);
   // A drink stored before occasions has none.
   const old = book({ drinks: [{ id: "old", name: "Old", aliases: [], families: [], riff_of: null } as never], versions: [mine("negroni", { drink_id: "old", based_on: null })] });
   assert.deepEqual(old.drink("old")!.occasions, []);
