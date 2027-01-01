@@ -1,7 +1,7 @@
 // What a dashboard card's settings mean (SPEC §7a). An option that isn't set, or that no longer says
 // anything, keeps the card useful. No drawing here.
 
-import type { Item, SwizzleData } from "./api.ts";
+import type { Batch, Item, SwizzleData } from "./api.ts";
 import { ALL, inUse } from "./model.ts";
 import type { Filter } from "./recipes.ts";
 
@@ -10,6 +10,8 @@ export interface CardConfig {
   title?: string;
   /** A bar's id. Not set: every bar in use. */
   bar?: string;
+  /** Everything about a third larger, for a tablet on the wall. */
+  large?: boolean;
 }
 /** Which drinks a card is about; nothing set: all of them. */
 export interface FilterConfig extends CardConfig {
@@ -39,9 +41,14 @@ export interface BarConfig extends CardConfig {
   show_low?: boolean;
   rows?: number;
 }
-/** Use these first. */
+/** Use these first, Buy next, Want to make and Last made. */
 export interface FirstConfig extends CardConfig {
   rows?: number;
+}
+/** In the freezer. */
+export interface FreezerConfig extends CardConfig {
+  /** A place's id, or "none" for the batches alone. Not set: the place that is called a freezer. */
+  place?: string;
 }
 export interface EveningConfig extends CardConfig {
   /** What guests asked for, with their names. */
@@ -126,6 +133,31 @@ export function placeOf(data: SwizzleData, id: string | undefined): Place {
   const bar = data.bars.find((one) => one.id === id);
   if (!bar) return { gone: true };
   return bar.away ? { away: bar.name } : { choice: bar.id };
+}
+
+/** What Swizzle calls the freezer in each of its languages (`locations` in data/names), and words close to those. */
+const FREEZERS = ["freezer", "frys", "frysen", "congelador", "gefrierfach", "gefrierschrank", "tiefkühler", "congélateur", "congelatore", "vriezer", "vriesvak"];
+export const NO_PLACE = "none";
+
+/** The place that is the freezer: the one picked, else the first that is called that (SPEC §7a). A picked one that is gone counts as not picked. */
+export function freezerOf(places: { id: string; name: string }[], picked: string | undefined): string | undefined {
+  if (picked === NO_PLACE) return undefined;
+  return (places.find((one) => one.id === picked) ?? places.find((one) => FREEZERS.includes(one.name.trim().toLocaleLowerCase())))?.id;
+}
+
+/** What is mixed ahead and stands in the freezer, or that nobody has said the place of; without a freezer all of it. The oldest first. */
+export function frozenBatches(data: SwizzleData, choice: string, freezer: string | undefined): Batch[] {
+  const used = new Set(inUse(data).map((bar) => bar.id));
+  return data.batches
+    .filter((one) => one.left && (one.bar_id === null || (choice === ALL ? used.has(one.bar_id) : one.bar_id === choice)) && (!freezer || !one.location || one.location === freezer))
+    .sort((a, b) => a.made_on.localeCompare(b.made_on));
+}
+
+/** The bottles and the rest that stand in the freezer. */
+export function frozenItems(data: SwizzleData, choice: string, freezer: string | undefined): Item[] {
+  if (!freezer) return [];
+  const used = new Set(inUse(data).map((bar) => bar.id));
+  return data.items.filter((one) => one.location === freezer && one.status !== "out" && (one.bar_id === null || (choice === ALL ? used.has(one.bar_id) : one.bar_id === choice)));
 }
 
 /** The first of a list, and how many are left out. One left out would take the same room as saying so. */

@@ -10,6 +10,10 @@ import "./card-first";
 import "./card-drink";
 import "./card-menu";
 import "./card-evening";
+import "./card-next";
+import "./card-freezer";
+import "./card-want";
+import "./card-last";
 
 // The card picker reads the cards' names at once when it opens, so the language has to be here before.
 const page = document.documentElement;
