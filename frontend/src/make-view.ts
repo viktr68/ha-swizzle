@@ -8,12 +8,13 @@ import { batchLink } from "./batch-parts";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
 import { stateLine, stateStyles } from "./drink-parts";
+import { howtoStyles, stepList } from "./howto-parts";
 import { t, type Key } from "./i18n/index.ts";
 import { picStyles } from "./ingredient-pic";
 import { follow, leavePage, replacePage, toPath } from "./nav";
 import { glassBlock, lineRows, toolsBlock } from "./recipe-parts";
 import { logDrink, logged } from "./pour-parts";
-import { steps, strengthText, type Version } from "./recipes";
+import { guided, strengthText, type Version } from "./recipes";
 import { recipeStyles, shared } from "./styles";
 
 const TIMES = [1, 2, 3, 4, 6, 8];
@@ -91,7 +92,7 @@ class MakeView extends LitElement {
       </div>
       <div class="card">
         ${toolsBlock(version, book)}
-        <ol class="steps">${steps(version, book, measure, this._times).map((step) => html`<li>${step}</li>`)}</ol>
+        ${stepList(guided(version, book, measure, this._times))}
         ${version.notes ? html`<p class="notes">${version.notes}</p>` : nothing}
         <p class="muted">${strengthText(version, book)}</p>
       </div>
@@ -145,6 +146,7 @@ class MakeView extends LitElement {
   static styles = [
     shared,
     recipeStyles,
+    howtoStyles,
     stateStyles,
     picStyles,
     css`

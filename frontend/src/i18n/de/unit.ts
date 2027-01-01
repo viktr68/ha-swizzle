@@ -19,7 +19,8 @@ export default {
   pinch: { one: "{n} Prise", other: "{n} Prisen" },
   top_up: "auffüllen",
   rinse: "ausschwenken",
+  g: "{n} g",
 } satisfies Translated<typeof en>;
 
 /** Keys whose German is intentionally the same as the English. */
-export const same: string[] = ["ml", "cl", "oz", "piece"];
+export const same: string[] = ["ml", "cl", "oz", "piece", "g"];

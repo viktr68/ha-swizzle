@@ -103,6 +103,11 @@ def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
     if old_minor_version < 19:
         for drink in data["drinks"].values():
             drink.setdefault("origins", [])
+    if old_minor_version < 20:
+        for item in data["items"].values():
+            item.setdefault("homemade", False)
+        for ingredient in data["ingredients"].values():
+            ingredient.setdefault("homemade", None)
     return data
 
 
@@ -162,6 +167,7 @@ class SwizzleData:
         self._day: date | None = None  # the day they were worked out
         self.looks: dict[str, Any] = {}  # files that were looked at and may be imported (incoming.py)
         self.temperatures: dict[str, float] = {}  # in °C, by place (thermometers.py); never kept in the file
+        self.made: dict[str, dict[str, Any]] = {}  # what was just made at home, to undo it (homemade.py); never kept
         self.orders = Orders()  # what guests asked for (orders.py); never kept in the file
 
     async def async_load(self) -> None:

@@ -204,6 +204,7 @@ class ItemView extends LitElement {
         <div>
           <h2>${itemName(item, catalog)}</h2>
           <p class="muted"><a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${item.label ? catalog.name(item.ingredient_id) : t("ingredients.about")}</a>${where ? ` · ${where}` : ""}</p>
+          ${catalog.get(item.ingredient_id)?.homemade ? html`<p class="muted"><a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${t("homemade.recipe")}</a></p>` : nothing}
         </div>
       </div>
       ${statusButtons(this.app, item)}

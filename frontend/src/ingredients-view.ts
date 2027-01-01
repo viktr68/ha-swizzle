@@ -12,7 +12,7 @@ import { atHome, fold, type Ingredient } from "./model";
 import { follow, ingredientPath, openPage } from "./nav";
 import { shared } from "./styles";
 
-const WHICH = ["all", "home", "own"] as const;
+const WHICH = ["all", "home", "homemade", "own"] as const;
 type Which = (typeof WHICH)[number];
 
 /** Kept with this page in the browser's history, so the list is as it was after looking at one of them. */
@@ -57,7 +57,7 @@ class IngredientsView extends LitElement {
     const typed = this._typed.trim();
     const which = this._which ?? this.only;
     const home = atHome(data, catalog);
-    const fits = (one: Ingredient) => which === "all" || (which === "own" ? !one.builtin : home.has(one.id));
+    const fits = (one: Ingredient) => which === "all" || (which === "own" ? !one.builtin : which === "homemade" ? !!one.homemade : home.has(one.id));
     return html`
       <div class="card">
         <h2>${t("ingredients.title")}</h2>

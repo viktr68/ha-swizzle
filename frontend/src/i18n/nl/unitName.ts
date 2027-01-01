@@ -19,6 +19,7 @@ export default {
   pinch: "snufjes",
   top_up: "aanvullen",
   rinse: "glas omspoelen",
+  g: "gram",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Dutch is intentionally the same as the English. */

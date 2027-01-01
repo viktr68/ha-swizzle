@@ -19,6 +19,7 @@ export default {
   pinch: "Prisen",
   top_up: "auffüllen",
   rinse: "Glas ausschwenken",
+  g: "Gramm",
 } satisfies Translated<typeof en>;
 
 /** Keys whose German is intentionally the same as the English. */

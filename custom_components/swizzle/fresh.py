@@ -36,6 +36,24 @@ def days(data: Data, ingredient_id: str) -> int | None:
     return catalog.LISTS["kind_fresh_days"].get(bars.ingredient(data, ingredient_id)["kind"])
 
 
+def homemade_days(data: Data, ingredient_id: str) -> int | None:
+    """The same for what was made at home (SPEC §6d): the household's own recipe goes first, then what it said of the
+    ingredient, then the built-in recipe."""
+    said = data["ingredient_overrides"].get(ingredient_id, {})
+    recipe = bars.homemade(data, ingredient_id)
+    ours = ingredient_id in data["ingredients"] or said.get("homemade") is not None
+    if recipe is None or recipe["fresh_days"] is None or (not ours and said.get("fresh_days") is not None):
+        return days(data, ingredient_id)
+    return recipe["fresh_days"] or None
+
+
+def _window(data: Data, item: Record) -> tuple[int | None, str]:
+    """How long what is in an item keeps, and from which day that counts."""
+    if item["homemade"]:
+        return homemade_days(data, item["ingredient_id"]), OPENED
+    return days(data, item["ingredient_id"]), counts_from(data, item["ingredient_id"])
+
+
 def counts_from(data: Data, ingredient_id: str) -> str:
     """Whether the days count from when it was opened or from when it was bought."""
     kind = bars.ingredient(data, ingredient_id)["kind"]
@@ -50,7 +68,7 @@ def of(data: Data, item: Record, today: date) -> Record | None:
       `bought`, or its `best_before`.
     - `state`: "past", "close" or None.
     """
-    window, start = days(data, item["ingredient_id"]), counts_from(data, item["ingredient_id"])
+    window, start = _window(data, item)
     if window is None and item["best_before"] is None:
         return None
     since = item[_DAY_OF[start]] if window else None
@@ -83,7 +101,7 @@ def begin(data: Data, item_id: str, today: date) -> Record:
     that was bought since, and what was printed on the last one is forgotten.
     """
     item = records.get(data["items"], item_id)
-    start = counts_from(data, item["ingredient_id"])
+    start = _window(data, item)[1]
     known = item[_DAY_OF[start]] is not None
     if start == OPENED and item["spares"] and (known or item["status"] == "out"):
         return bars.open_spare(data, item_id, today)

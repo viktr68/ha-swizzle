@@ -248,6 +248,12 @@
     "blind_enough": {
       "message": "No caben más puntuaciones en esta cata a ciegas"
     },
+    "homemade_nothing": {
+      "message": "No hay ninguna receta para hacer esto en casa"
+    },
+    "homemade_itself": {
+      "message": "Algo no se puede hacer a partir de sí mismo"
+    },
     "batch_nothing": {
       "message": "En esta receta no hay nada que preparar por adelantado en botella"
     },

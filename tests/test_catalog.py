@@ -19,6 +19,7 @@ def test_the_tree() -> None:
         assert set(record) <= {
             "id", "kind", "parent_id", "abv", "staple", "aliases", "glass", "serve", "fizzy", "foams",
             "from", "made", "flavoured", "density", "fresh_days", "fresh_from", "tastes", "picture", "serve_c",
+            "homemade",
         }, record
         assert record.get("glass", "rocks") in catalog.GLASS_IDS
         assert record["kind"] in catalog.KINDS

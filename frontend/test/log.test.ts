@@ -17,7 +17,7 @@ const POUR: Pour = {
 const negroni = builtin.versions.find((one) => one.drink_id === "negroni")!;
 const item = (values: Partial<Item>): Item => ({
   id: "ipa", ingredient_id: "ipa", bar_id: "b1", status: "have", label: "Fog", producer: "Brewery", vintage: null, spares: 0, count: null, size_ml: null, remaining_ml: null,
-  empty_g: null, full_g: null, amount_at: null, bought_on: null, opened_on: null, best_before: null, abv: null, serve: true, not_first: false, off_menu: false, glass: null, glass_text: null, location: null, notes: null, photo_ids: [],
+  empty_g: null, full_g: null, amount_at: null, bought_on: null, opened_on: null, best_before: null, abv: null, serve: true, not_first: false, homemade: false, off_menu: false, glass: null, glass_text: null, location: null, notes: null, photo_ids: [],
   ...values,
 } as Item);
 
@@ -128,7 +128,7 @@ test("a line there isn't enough for says how much is left", () => {
 
 test("undo puts back the amount and since when it was right", () => {
   const was = item({ size_ml: 700, remaining_ml: 300, amount_at: "2026-12-30T18:00:00+00:00", status: "low", spares: 1 });
-  assert.deepEqual(stock(was), { status: "low", count: null, spares: 1, size_ml: 700, remaining_ml: 300, amount_at: was.amount_at, bought_on: null, opened_on: null, best_before: null, not_first: false });
+  assert.deepEqual(stock(was), { status: "low", count: null, spares: 1, size_ml: 700, remaining_ml: 300, amount_at: was.amount_at, bought_on: null, opened_on: null, best_before: null, not_first: false, homemade: false });
 });
 
 test("a pour without a photo shows the one of what it is of", () => {

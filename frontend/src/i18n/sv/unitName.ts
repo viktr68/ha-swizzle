@@ -19,6 +19,7 @@ export default {
   pinch: "nypor",
   top_up: "fyll upp",
   rinse: "skölj glaset",
+  g: "gram",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

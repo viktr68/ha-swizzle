@@ -28,6 +28,7 @@ export default {
   drinksNone: "Aucune boisson n'en contient.",
   asksFor: "La recette demande : {name}",
   deleteHint: "Un ingrédient utilisé dans un bar ou une recette ne peut pas être supprimé.",
+  homemade: "À faire à la maison",
 } satisfies Translated<typeof en>;
 
 /** Keys whose French is intentionally the same as the English. */

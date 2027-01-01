@@ -18,4 +18,5 @@ export default {
   pinch: "pinches",
   top_up: "top up",
   rinse: "rinse the glass",
+  g: "grams",
 };

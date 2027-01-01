@@ -5,9 +5,11 @@ import add from "./add.ts";
 import card from "./card.ts";
 import drinks from "./drinks.ts";
 import files from "./files.ts";
+import homemade from "./homemade.ts";
+import howto from "./howto.ts";
 import ingredients from "./ingredients.ts";
 import print from "./print.ts";
 import tool from "./tool.ts";
 import year from "./year.ts";
 
-export const enGB = { add, card, drinks, files, ingredients, print, tool, year };
+export const enGB = { add, card, drinks, files, homemade, howto, ingredients, print, tool, year };

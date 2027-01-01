@@ -12,7 +12,7 @@
   <img src="docs/screenshots/stats.jpg" alt="Stats: what was made, by kind of drink and by spirit" width="200">
   <img src="docs/screenshots/guests.jpg" alt="The guest page: the menu on a guest's phone" width="200">
   <br>
-  <img src="docs/screenshots/cards.jpg" alt="The six dashboard cards" width="800">
+  <img src="docs/screenshots/cards.jpg" alt="Six of the dashboard cards" width="800">
 </p>
 
 > **Status: new.** Everything below works. What it does and why is in [SPEC.md](SPEC.md).
@@ -53,6 +53,7 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 - **Drinks**: search by name or ingredient. Filter by kind, by spirit, or by occasion: welcome drinks, before or after dinner, brunch, summer or winter. Each drink has one or more versions, with a picture of the glass, the tools it takes and the steps written out.
 - **Your own version**: change anything in a recipe and save it as a version of your own. The original stays, and Swizzle shows what differs. Every version can have its own photos, the built-in ones too.
 - **Make**: the recipe in large type for a phone or tablet at the bar, for one or several drinks, in ml, cl or oz.
+- **How to**: short pages on shaking, stirring, muddling, a citrus twist and the like. The steps of a recipe link to them.
 - **Batches**: a drink by the bottle, for a party or for the freezer. Say how big the bottle is, or how many drinks you want, and Swizzle works out the amounts, the water that the ice would have added, and whether it stays liquid in the freezer. The bottle then stands in your bar with what is left in it, and you log drinks from it with one tap.
 - **More like this**: on a drink's page, other drinks like it and why. The same for a beer or a wine you have at home, and "Something like…" in Tonight's filter.
 - **Collections**: your own groups of drinks, such as "Christmas" or "Dad's favourites". See which of them you can make now, filter Tonight and Drinks by one, or make a menu from it.
@@ -64,6 +65,7 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 - **On paper, and as an image**: print a menu in one of two styles, or save it as an image. A recipe can be an image too, to send to a friend. Both are made on your own device.
 - **Bar**: have, low or out for everything you keep at home, in one or more bars.
 - **Ingredients**: every ingredient Swizzle knows, each with a page of its own: what counts as it, whether you have it, and what to make with it. Add your own, with photos. The link is in the Bar tab.
+- **Homemade**: recipes for the syrups that are usually made at home, such as ginger syrup, grenadine and orgeat, on their own pages. Change them, or write one for an infusion of your own. Tap Made today, and Swizzle knows how much there is and how long it keeps.
 - **Log**: tap Made it, and give the drink stars, a note and photos. Log a beer or a glass of wine too. Made it differently? Save it as a version.
 - **Stats and your taste**: which drinks you make, which are the best rated and which version won, and what those you rate high have in common. From December also a look back at the year. It never counts how much anybody had.
 - **Labels**: a QR code for a bottle, a shelf or a bar. See [below](#labels-and-nfc-tags).
@@ -105,16 +107,21 @@ A label on a bottle, a shelf or a bar opens its page in Swizzle when you scan it
 
 ## Dashboard cards
 
-Six cards, ready in the card picker as soon as Swizzle is set up. There is no resource to add.
+Eleven cards, ready in the card picker as soon as Swizzle is set up. There is no resource to add.
 
 - **Swizzle: Tonight**: what can be made now, as a list or as tiles. On a tablet by the bar it is a menu for your guests. Narrow it to an occasion, a collection, what is alcohol-free or your favorites, and have more than one.
 - **Swizzle: A menu**: one of your menus, with what can't be made right now dimmed.
 - **Swizzle: Bar status**: what is past its best, what is out and what is running low.
 - **Swizzle: Use these first**: what won't keep much longer, and what to make with it.
 - **Swizzle: A drink**: one recipe that you pick, or a new one each day or week from what you can make.
+- **Swizzle: Drink of the day**: the same card, set to a new drink each day.
+- **Swizzle: Buy next**: the purchases that would open up the most drinks.
+- **Swizzle: In the freezer**: the batches you have mixed, and what stands in the freezer. A place called Freezer is found by itself; if yours has another name, pick it on the card.
+- **Swizzle: Want to make**: the household's list, with what can be made now marked.
+- **Swizzle: Last made**: the latest drinks in the log, with their stars.
 - **Swizzle: The evening**: the evening that is on, what guests have ordered with Made it and Not this one, and what was made last. For the host: guests' first names are on it.
 
-Each has a settings form. With several bars, pick which one the card is for.
+Each has a settings form. With several bars, pick which one the card is for. **Large** makes everything on a card bigger, for a tablet on the wall.
 
 ## Voice
 

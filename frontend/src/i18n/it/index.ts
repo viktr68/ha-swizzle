@@ -18,7 +18,9 @@ import glassGroup, { same as glassGroupSame } from "./glassGroup.ts";
 import guest, { same as guestSame } from "./guest.ts";
 import guestHost, { same as guestHostSame } from "./guestHost.ts";
 import guestMenu, { same as guestMenuSame } from "./guestMenu.ts";
+import homemade, { same as homemadeSame } from "./homemade.ts";
 import how, { same as howSame } from "./how.ts";
+import howto, { same as howtoSame } from "./howto.ts";
 import ice, { same as iceSame } from "./ice.ts";
 import ingredients, { same as ingredientsSame } from "./ingredients.ts";
 import item, { same as itemSame } from "./item.ts";
@@ -53,9 +55,11 @@ import unitOf, { same as unitOfSame } from "./unitOf.ts";
 import want, { same as wantSame } from "./want.ts";
 import year, { same as yearSame } from "./year.ts";
 
-export const it = { access, add, amount, bar, batch, blind, card, collections, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, how, ice, ingredients, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, plan, print, ready, recipe, served, settings, shopping, stats, swap, taste, temperature, tonight, tool, unit, unitName, unitOf, want, year };
+export const it = { access, add, amount, bar, batch, blind, card, collections, common, diff, drinks, edit, evening, family, files, fresh, glassGroup, guest, guestHost, guestMenu, homemade, how, howto, ice, ingredients, item, kind, labels, like, log, made, make, menus, method, nav, occasion, orders, photos, plan, print, ready, recipe, served, settings, shopping, stats, swap, taste, temperature, tonight, tool, unit, unitName, unitOf, want, year };
 
 export const same: Record<string, string[]> = {
+  howto: howtoSame,
+  homemade: homemadeSame,
   access: accessSame,
   add: addSame,
   amount: amountSame,

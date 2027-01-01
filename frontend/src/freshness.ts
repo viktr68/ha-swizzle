@@ -28,7 +28,7 @@ const isMade = (item: Item, catalog: Catalog): boolean => ["syrup", "juice"].inc
 export function reason(item: Item, fresh: Fresh, catalog: Catalog, now?: Date): string {
   if (fresh.why === "best_before") return t("fresh.bestBefore", { date: showDate(fresh.until!) });
   if (fresh.why === "bought") return t("fresh.bought", { ago: ago(item.bought_on!, now) });
-  if (fresh.why === "opened") return t(isMade(item, catalog) ? "fresh.made" : "fresh.opened", { ago: ago(item.opened_on!, now) });
+  if (fresh.why === "opened") return t(item.homemade ? "homemade.ago" : isMade(item, catalog) ? "fresh.made" : "fresh.opened", { ago: ago(item.opened_on!, now) });
   return "";
 }
 
@@ -52,6 +52,6 @@ export function beginText(item: Item, fresh: Fresh | undefined, catalog: Catalog
   if (!fresh?.days || item.status === "out") return undefined;
   const known = fresh.from === "opened" ? item.opened_on : item.bought_on;
   if (known && !fresh.state) return undefined;
-  const key: Key = fresh.from === "bought" ? "fresh.boughtToday" : known && item.spares ? "fresh.openedNew" : isMade(item, catalog) ? "fresh.madeToday" : "fresh.openedToday";
+  const key: Key = fresh.from === "bought" ? "fresh.boughtToday" : known && item.spares ? "fresh.openedNew" : item.homemade ? "homemade.today" : isMade(item, catalog) ? "fresh.madeToday" : "fresh.openedToday";
   return t(key);
 }

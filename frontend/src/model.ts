@@ -63,6 +63,8 @@ export class Catalog {
   private builtinDays = new Map<string, number | null>();
   /** The same for how cold they are served. */
   private builtinRange = new Map<string, Range | null>();
+  /** And how it is made at home as Swizzle has it, where the household does it its own way. */
+  private ownWay = new Map<string, boolean>();
   private all = new Map<string, Ingredient>();
   private below = new Map<string | null, Ingredient[]>();
 
@@ -72,12 +74,13 @@ export class Catalog {
     this.kindDays = builtin.lists.kind_fresh_days;
     for (const raw of builtin.ingredients) this.all.set(raw.id, { ...raw, name: builtinName(raw.id), builtin: true });
     for (const raw of own) this.all.set(raw.id, { ...raw, name: raw.name ?? "", builtin: false });
-    for (const { id, glass, fresh_days, substitutes, serve_c } of overrides) {
+    for (const { id, glass, fresh_days, substitutes, serve_c, homemade } of overrides) {
       const one = this.all.get(id);
       if (!one) continue;
       if (fresh_days != null) this.builtinDays.set(id, one.fresh_days ?? null);
+      if (homemade) this.ownWay.set(id, !!one.homemade);
       if (serve_c) this.builtinRange.set(id, one.serve_c ?? null);
-      this.all.set(id, { ...one, ...(glass && { glass }), ...(fresh_days != null && { fresh_days }), ...(substitutes && { substitutes }), ...(serve_c && { serve_c }) });
+      this.all.set(id, { ...one, ...(glass && { glass }), ...(fresh_days != null && { fresh_days }), ...(substitutes && { substitutes }), ...(serve_c && { serve_c }), ...(homemade && { homemade }) });
     }
     for (const one of this.all.values()) {
       const parent = one.parent_id ?? null;
@@ -237,6 +240,20 @@ export class Catalog {
     return line.find((one) => one.serve != null)?.serve ?? ["fortified_wine", "wine", "beer_cider"].includes(line[0]?.kind);
   }
 
+  /** Whether its homemade recipe is the household's, not Swizzle's (SPEC §6d). */
+  ownHomemade(id: string): boolean {
+    const one = this.all.get(id);
+    return !!one?.homemade && (!one.builtin || this.ownWay.has(id));
+  }
+  /** Whether there is a recipe of Swizzle's behind it to go back to. */
+  swizzlesHomemade(id: string): boolean {
+    return this.ownWay.get(id) ?? false;
+  }
+  /** How many days it keeps when it is made at home, as fresh.py has it. */
+  homemadeKeeps(id: string): number | null {
+    const days = this.all.get(id)?.homemade?.fresh_days;
+    return days == null || (!this.ownHomemade(id) && this.saidKeeps(id) !== undefined) ? this.keeps(id) : days || null;
+  }
   /** How many days it keeps (SPEC §6b), as fresh.py has it. Null: it just keeps, or nobody has said. */
   keeps(id: string): number | null {
     return this.nearestDays(this.line(id));
@@ -330,17 +347,17 @@ export function nowThere(data: SwizzleData, catalog: Catalog, ingredient_id: str
   const kind = catalog.get(ingredient_id)?.kind;
   if (!kind) return undefined;
   const out = data.items.filter((item) => item.ingredient_id === ingredient_id && item.status === "out" && (item.bar_id === bar_id || item.bar_id === null));
-  if (out.length === 1) return { item: { ...out[0], status: "have", bought_on: today, opened_on: null, best_before: null, not_first: false }, again: out[0] };
+  if (out.length === 1) return { item: { ...out[0], status: "have", bought_on: today, opened_on: null, best_before: null, not_first: false, homemade: false }, again: out[0] };
   const blank = {
     label: null, producer: null, vintage: null, abv: null, spares: 0, count: null, size_ml: null, remaining_ml: null, empty_g: null, full_g: null, amount_at: null,
-    opened_on: null, best_before: null, location: null, serve: false, not_first: false, glass: null, glass_text: null, notes: null, photo_ids: [], off_menu: false,
+    opened_on: null, best_before: null, location: null, serve: false, not_first: false, homemade: false, glass: null, glass_text: null, notes: null, photo_ids: [], off_menu: false,
   };
   return { item: { ...blank, id: "", bar_id, ingredient_id, status: "have", bought_on: fieldsFor(kind).opened ? null : today } };
 }
 
 /** What a tap that changes how much there is can lose, to put it back. */
-export const stock = ({ status, count, spares, size_ml, remaining_ml, amount_at, bought_on, opened_on, best_before, not_first }: Item) =>
-  ({ status, count, spares, size_ml, remaining_ml, amount_at, bought_on, opened_on, best_before, not_first });
+export const stock = ({ status, count, spares, size_ml, remaining_ml, amount_at, bought_on, opened_on, best_before, not_first, homemade }: Item) =>
+  ({ status, count, spares, size_ml, remaining_ml, amount_at, bought_on, opened_on, best_before, not_first, homemade });
 
 /** There is some of it, as matching.py has it. */
 export const onHand = ({ status, spares }: Pick<Item, "status" | "spares">): boolean => status !== "out" || spares > 0;

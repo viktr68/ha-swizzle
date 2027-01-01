@@ -13,7 +13,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from . import bars, batches, blinds, bottling, catalog, collected, evenings, menus, plans, pours, recipes
+from . import bars, batches, blinds, bottling, catalog, collected, evenings, homemade, menus, plans, pours, recipes
 from .const import COLLECTIONS, STORAGE_MINOR_VERSION, STORAGE_VERSION
 from .fields import ABV, COUNTRIES, GLASS, GRAMS, KEEPS, LEFT, SERVE_C, SIZE, THERMOMETER, above_zero, amount, day, moment, stars, whole
 from .messages import SwizzleError
@@ -131,6 +131,32 @@ INGREDIENT_CHECKS = {
     "substitutes": IDS,
     "photo_ids": IDS,
     "serve_c": _or_none(SERVE_C),
+    "homemade": _or_none(
+        vol.Schema(
+            _with(
+                {**homemade.DEFAULTS, "lines": ..., "makes_ml": ...},
+                {
+                    "lines": vol.All(
+                        [
+                            vol.Schema(
+                                {
+                                    vol.Required("ingredient_id"): ID,
+                                    vol.Required("amount"): vol.All(amount, vol.NotIn([None])),
+                                    vol.Required("unit"): vol.In(homemade.UNITS),
+                                },
+                                extra=vol.REMOVE_EXTRA,
+                            )
+                        ],
+                        vol.Length(min=1, max=200),
+                    ),
+                    "makes_ml": SIZE,
+                    "fresh_days": _or_none(KEEPS),
+                    "steps": vol.All([_named], vol.Length(max=200)),
+                },
+            ),
+            extra=vol.REMOVE_EXTRA,
+        )
+    ),
 }
 _VERSION = {**catalog.VERSION_DEFAULTS, "name": ..., "glass": ..., "lines": ...}
 _ITEM_CHECKS = {
@@ -152,6 +178,7 @@ _ITEM_CHECKS = {
     "opened_on": day,
     "best_before": day,
     "not_first": _flag,
+    "homemade": _flag,
     "location": _or_none(ID),
     "serve": _flag,
     "glass": vol.In([None, *catalog.GLASS_IDS, recipes.OTHER]),
@@ -237,7 +264,7 @@ RECORDS: dict[str, vol.Schema] = {
         {"name": _named, "icon": vol.All(str, vol.Match(r"^mdi:[a-z0-9-]{1,60}\Z")), "away": _flag, "notes": _words},
     ),
     "ingredients": _record({**bars.INGREDIENT_DEFAULTS, "name": ..., "kind": ...}, INGREDIENT_CHECKS),
-    "ingredient_overrides": _override({key: INGREDIENT_CHECKS[key] for key in ("glass", "density", "fresh_days", "substitutes", "serve_c")}),
+    "ingredient_overrides": _override({key: INGREDIENT_CHECKS[key] for key in ("glass", "density", "fresh_days", "substitutes", "serve_c", "homemade")}),
     "items": _record({**bars.ITEM_DEFAULTS, "ingredient_id": ...}, _ITEM_CHECKS),
     "drinks": _record(
         {**catalog.DRINK_DEFAULTS, "name": ..., "house_version_id": None}, {**DRINK_CHECKS, "house_version_id": _or_none(ID)}
@@ -458,6 +485,12 @@ def _hangs_together(data: Data) -> None:
             *(one["parent_id"] for one in own.values() if one["parent_id"]),
             *(swap for one in (*own.values(), *data["ingredient_overrides"].values()) for swap in one.get("substitutes") or ()),
             *data["ingredient_overrides"],
+            *(
+                line["ingredient_id"]
+                for one in (*own.values(), *data["ingredient_overrides"].values())
+                if one.get("homemade")
+                for line in one["homemade"]["lines"]
+            ),
             *(
                 gone["ingredient_id"]
                 for one in (*data["pours"].values(), *numbers)

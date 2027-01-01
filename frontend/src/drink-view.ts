@@ -11,6 +11,7 @@ import { define } from "./define";
 import "./delete-button";
 import { rememberedBar } from "./device.ts";
 import { drinkRow, listStyles, forgetVersion, openedVersion, openVersion, originField, pastLine, stateLine, stateStyles, wantMark } from "./drink-parts";
+import { howtoStyles, stepList } from "./howto-parts";
 import { colon, type Key, t } from "./i18n/index.ts";
 import { picStyles } from "./ingredient-pic";
 import { moreLike, type Alike } from "./like";
@@ -21,7 +22,7 @@ import { showInLog } from "./log-view";
 import "./photos";
 import { logDrink, pastPours, pourStyles } from "./pour-parts";
 import { glassBlock, lineRows, toolsBlock } from "./recipe-parts";
-import { align, amountText, differences, lineName, listOf, placeName, steps, strengthText, type Borrowed, type Drink, type Version } from "./recipes";
+import { align, amountText, differences, lineName, listOf, placeName, guided, strengthText, type Borrowed, type Drink, type Version } from "./recipes";
 import { isStudio } from "./studio.ts";
 import { recipeStyles, shared } from "./styles";
 import { shown } from "./units";
@@ -186,7 +187,7 @@ class DrinkView extends LitElement {
       <div class="card">
         <h3>${t("recipe.steps")}</h3>
         ${toolsBlock(version, book)}
-        <ol class="steps">${steps(version, book, units).map((step) => html`<li>${step}</li>`)}</ol>
+        ${stepList(guided(version, book, units))}
         ${version.notes ? html`<h4>${t("recipe.notes")}</h4><p class="notes">${version.notes}</p>` : nothing}
         ${version.source || version.by
           ? html`<p class="muted source">${[version.source, version.by ? t("drinks.by", { name: version.by }) : ""].filter(Boolean).join(" · ")}</p>`
@@ -375,6 +376,7 @@ class DrinkView extends LitElement {
   static styles = [
     shared,
     recipeStyles,
+    howtoStyles,
     listStyles,
     stateStyles,
     pourStyles,

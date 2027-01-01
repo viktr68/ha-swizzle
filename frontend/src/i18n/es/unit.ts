@@ -19,7 +19,8 @@ export default {
   pinch: { one: "{n} pizca", other: "{n} pizcas" },
   top_up: "completar",
   rinse: "enjuagar",
+  g: "{n} g",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Spanish is intentionally the same as the English. */
-export const same: string[] = ["ml", "cl", "oz", "piece"];
+export const same: string[] = ["ml", "cl", "oz", "piece", "g"];

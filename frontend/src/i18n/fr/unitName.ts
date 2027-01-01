@@ -19,6 +19,7 @@ export default {
   pinch: "pincées",
   top_up: "pour compléter",
   rinse: "pour rincer le verre",
+  g: "grammes",
 } satisfies Translated<typeof en>;
 
 /** Keys whose French is intentionally the same as the English. */

@@ -28,6 +28,7 @@ export default {
   drinksNone: "Ingen drink använder det.",
   asksFor: "Receptet vill ha {name}",
   deleteHint: "En ingrediens som används i en bar eller ett recept går inte att ta bort.",
+  homemade: "Att göra hemma",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

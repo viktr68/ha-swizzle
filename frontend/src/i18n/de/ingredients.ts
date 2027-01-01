@@ -28,6 +28,7 @@ export default {
   drinksNone: "Kein Drink verwendet das.",
   asksFor: "Das Rezept verlangt: {name}",
   deleteHint: "Eine Zutat, die in einer Bar oder einem Rezept vorkommt, lässt sich nicht löschen.",
+  homemade: "Zum Selbermachen",
 } satisfies Translated<typeof en>;
 
 /** Keys whose German is intentionally the same as the English. */

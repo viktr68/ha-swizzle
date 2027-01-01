@@ -19,7 +19,8 @@ export default {
   pinch: { one: "{n} pizzico", other: "{n} pizzichi" },
   top_up: "a colmare",
   rinse: "per sciacquare",
+  g: "{n} g",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */
-export const same: string[] = ["ml", "cl", "oz", "piece"];
+export const same: string[] = ["ml", "cl", "oz", "piece", "g"];

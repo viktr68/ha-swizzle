@@ -330,7 +330,7 @@ def add_recipe(data: Data, given: Record, user_id: str | None) -> tuple[Data, Re
             None,
         )
         if same is None:
-            of_the_home = {key: list(bars.INGREDIENT_DEFAULTS[key]) for key in bars.INGREDIENT_OF_THE_HOME}
+            of_the_home = {key: deepcopy(bars.INGREDIENT_DEFAULTS[key]) for key in bars.INGREDIENT_OF_THE_HOME}
             made = records.new({**{k: v for k, v in one.items() if k != "id"}, "parent_id": above, **of_the_home}, user_id)
             made["id"] = same = _id_for(one["id"], own)
             own[same] = made

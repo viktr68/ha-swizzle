@@ -3,6 +3,7 @@
 import { html, nothing } from "lit";
 import type { Hass, LineMatch, Measure } from "./api";
 import { showGlass } from "./glass-view";
+import { howtoLink } from "./howto-parts";
 import { t, type Key } from "./i18n/index.ts";
 import { ingredientPic } from "./ingredient-pic";
 import { follow, ingredientPath, toPath } from "./nav";
@@ -64,11 +65,11 @@ export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times 
 
 /** "You need", and the tools the version takes (SPEC §4). Nothing when it takes none: a beer with a shot beside it. */
 export function toolsBlock(version: Version, book: Cookbook) {
-  const names = tools(version, book).map((one) => t(`tool.${one}`));
-  if (!names.length) return nothing;
+  const need = tools(version, book);
+  if (!need.length) return nothing;
   return html`<div class="needs">
     <h4>${t("recipe.tools")}</h4>
-    <ul>${names.map((name) => html`<li>${name}</li>`)}</ul>
+    <ul>${need.map((one) => html`<li>${t(`tool.${one}`)}${one === "bar_measure" ? html` ${howtoLink("measuring")}` : nothing}</li>`)}</ul>
   </div>`;
 }
 

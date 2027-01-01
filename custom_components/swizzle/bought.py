@@ -35,7 +35,7 @@ SHOWN = timedelta(days=7)  # how long Shopping shows what came of a tick
 # What buying something changes, to put it back: `stock` in frontend/src/model.ts.
 STOCK = (
     *("status", "count", "spares", "size_ml", "remaining_ml", "amount_at"),
-    *("bought_on", "opened_on", "best_before", "not_first"),
+    *("bought_on", "opened_on", "best_before", "not_first", "homemade"),
 )
 
 

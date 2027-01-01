@@ -248,6 +248,12 @@
     "blind_enough": {
       "message": "In diese Blindverkostung passen keine weiteren Bewertungen"
     },
+    "homemade_nothing": {
+      "message": "Es gibt kein Rezept, um das selbst zu machen"
+    },
+    "homemade_itself": {
+      "message": "Etwas lässt sich nicht aus sich selbst machen"
+    },
     "batch_nothing": {
       "message": "In diesem Rezept gibt es nichts, was sich in der Flasche vormischen lässt"
     },

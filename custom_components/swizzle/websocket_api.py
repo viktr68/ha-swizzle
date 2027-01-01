@@ -6,6 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from functools import wraps
 from typing import Any
+from uuid import uuid4
 
 import voluptuous as vol
 
@@ -27,6 +28,7 @@ from . import (
     evenings,
     fresh,
     happenings,
+    homemade,
     incoming,
     menus,
     phones,
@@ -55,6 +57,7 @@ from .fields import (
     DRINK_FIELDS,
     EVENING_FIELDS,
     GRAMS,
+    HOMEMADE,
     ID,
     ITEM_FIELDS,
     KEEPS,
@@ -77,6 +80,8 @@ from .fields import (
 )
 from .messages import SwizzleError, send_error
 from .storage import SwizzleData
+
+JUST_MADE = 20  # of what was made at home, how many can still be undone
 
 type Connection = websocket_api.ActiveConnection
 type Msg = dict[str, Any]
@@ -631,6 +636,56 @@ def ws_ingredient_serving(store: SwizzleData, connection: Connection, msg: Msg) 
 def ws_ingredient_swaps(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
     """What may stand in for it, also for a built-in one, the first choice first (SPEC §5)."""
     return bars.set_swaps(store.data, msg["ingredient_id"], msg["substitutes"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/homemade/save",
+        vol.Required("ingredient_id"): ID,
+        vol.Required("recipe"): vol.Any(None, HOMEMADE),
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_homemade_save(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """How the household makes it, also a built-in one (SPEC §6d). None: as Swizzle has it."""
+    return homemade.save(store.data, msg["ingredient_id"], msg["recipe"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/homemade/make",
+        vol.Required("ingredient_id"): ID,
+        vol.Required("bar_id"): vol.Any(None, ID),
+        vol.Required("ml"): SIZE,
+        vol.Optional("times", default=1): above_zero(100),
+        vol.Optional("item_id"): vol.Any(None, ID),
+    }
+)
+@callback
+@access.shared
+@_changes
+def ws_homemade_make(store: SwizzleData, connection: Connection, msg: Msg) -> Msg:
+    """Made today: into a bottle that is there, or a new one."""
+    said = (msg[key] for key in ("ingredient_id", "bar_id", "ml", "times"))
+    item, done = homemade.make(store.data, *said, msg.get("item_id"), connection.user.id, dt_util.now())
+    token = uuid4().hex
+    store.made[token] = done
+    for old in list(store.made)[:-JUST_MADE]:
+        del store.made[old]
+    return {"item": item, "undo": token}
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/homemade/undo", vol.Required("undo"): ID})
+@callback
+@access.shared
+@_changes
+def ws_homemade_undo(store: SwizzleData, connection: Connection, msg: Msg) -> None:
+    """It wasn't made after all. Only for a while: what to put back isn't kept."""
+    if (done := store.made.pop(msg["undo"], None)) is None:
+        raise SwizzleError("not_found")
+    homemade.undo(store.data, done)
 
 
 # --- Drinks and versions ----------------------------------------------------
@@ -1393,6 +1448,9 @@ COMMANDS = (
     ws_shopping_undo,
     ws_shopping_dismiss,
     ws_ingredient_save,
+    ws_homemade_save,
+    ws_homemade_make,
+    ws_homemade_undo,
     ws_ingredient_delete,
     ws_locations_save,
     ws_ingredient_glass,

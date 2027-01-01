@@ -38,6 +38,7 @@ ITEM_DEFAULTS: Record = {
     "opened_on": None,
     "best_before": None,
     "not_first": False,  # left out of Use these first, until it is bought or opened again (SPEC §7c)
+    "homemade": False,  # what is in it was made at home, until it is bought again (SPEC §6d)
     "location": None,
     "serve": False,
     "glass": None,  # as its style says (SPEC §4b)
@@ -54,7 +55,7 @@ IDENTITY = (
     *("size_ml", "empty_g", "full_g", "off_menu"),
 )
 # What was in the bottle that is in use, and when that was known.
-CONTENTS = ("status", "count", "remaining_ml", "amount_at", "bought_on", "opened_on", "best_before", "not_first")
+CONTENTS = ("status", "count", "remaining_ml", "amount_at", "bought_on", "opened_on", "best_before", "not_first", "homemade")
 WEIGHTS = ("empty_g", "full_g")
 
 
@@ -71,9 +72,10 @@ INGREDIENT_DEFAULTS: Record = {
     "substitutes": [],  # what may stand in for it (SPEC §5, rule 5)
     "photo_ids": [],  # the first goes before the shared picture (SPEC §4c)
     "serve_c": None,  # how cold it is best served, from and to in °C (SPEC §6c)
+    "homemade": None,  # how the household makes it (SPEC §6d)
 }
 # What a recipe that is shared leaves out: it is about the home it comes from.
-INGREDIENT_OF_THE_HOME = ("substitutes", "photo_ids")
+INGREDIENT_OF_THE_HOME = ("substitutes", "photo_ids", "homemade")
 
 
 # --- First run -------------------------------------------------------------
@@ -279,6 +281,18 @@ def recipe_lines(data: Data) -> Iterator[Record]:
         yield from version["garnish"]
 
 
+def homemade(data: Data, ingredient_id: str) -> Record | None:
+    """How it is made at home: the household's own recipe, else the built-in one. It isn't passed down the tree."""
+    said = data["ingredient_overrides"].get(ingredient_id, {}).get("homemade")
+    return said or ingredient(data, ingredient_id).get("homemade")
+
+
+def _homemade_lines(data: Data) -> Iterator[Record]:
+    """Every line of how the household makes things itself."""
+    for one in (*data["ingredients"].values(), *data["ingredient_overrides"].values()):
+        yield from (one.get("homemade") or {}).get("lines", ())
+
+
 def _poured_lines(data: Data) -> Iterator[Record]:
     """Every ingredient the log, the batches and the blind tests speak of: what was made another way, what is
     in the bottle, and what is gone from the bar."""
@@ -303,7 +317,7 @@ def delete_ingredient(data: Data, ingredient_id: str) -> None:
     records.get(data["ingredients"], ingredient_id)
     if any(i["ingredient_id"] == ingredient_id for i in data["items"].values()) or any(
         i["parent_id"] == ingredient_id for i in data["ingredients"].values()
-    ) or any(line["ingredient_id"] == ingredient_id for line in (*recipe_lines(data), *_poured_lines(data))):
+    ) or any(line["ingredient_id"] == ingredient_id for line in (*recipe_lines(data), *_poured_lines(data), *_homemade_lines(data))):
         raise SwizzleError("ingredient_in_use")
     # What it stood in for has to do without.
     for other in [*data["ingredients"], *data["ingredient_overrides"]]:
@@ -480,7 +494,7 @@ def set_status(data: Data, item_id: str, status: str, today: date) -> Record:
     item = records.get(data["items"], item_id)
     values: Record = {"status": status}
     if item["status"] == "out" and status != "out":
-        values |= {"bought_on": today.isoformat(), "opened_on": None, "best_before": None, "not_first": False}
+        values |= {"bought_on": today.isoformat(), "opened_on": None, "best_before": None, "not_first": False, "homemade": False}
     return save_item(data, values, item_id, None)
 
 
@@ -498,7 +512,7 @@ def open_spare(data: Data, item_id: str, today: date) -> Record:
     item = records.get(data["items"], item_id)
     if item["spares"] < 1:
         raise SwizzleError("no_spares")
-    values = {"spares": item["spares"] - 1, "status": "have", "opened_on": today.isoformat(), "not_first": False}
+    values = {"spares": item["spares"] - 1, "status": "have", "opened_on": today.isoformat(), "not_first": False, "homemade": False}
     if item["remaining_ml"] is not None:
         values |= {"remaining_ml": item["size_ml"], "amount_at": _said_now()}
     return records.changed(item, values)

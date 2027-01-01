@@ -2,6 +2,15 @@
 
 Each version here is a GitHub release whose tag equals the `version` in `custom_components/swizzle/manifest.json` (no leading `v`).
 
+## 0.6.0
+
+- Five more dashboard cards: Drink of the day, a new drink each day from what you can make; Buy next, the purchases that open up the most drinks; In the freezer, your batches and what stands in a place that is a freezer; Want to make; and Last made.
+- Every Swizzle card has a Large setting, for a tablet on the wall.
+- Make it at home: recipes for 13 syrups, among them simple, honey, ginger and cinnamon syrup, grenadine, orgeat and lime cordial, on the page of each. What goes in, how much it makes, the steps, and how long it keeps, for half, once, twice or three times the recipe. Write your own in its place, or a recipe for an infusion of your own.
+- Made today, under such a recipe: the bottle then holds what you made, what went in is taken from the bottles you keep track of, and how long it keeps counts from that day. There is an Undo.
+- The Ingredients page can show only what can be made at home.
+- How to: short pages on shaking, dry shaking, stirring, muddling, a citrus twist, a salt or sugar rim, layering and measuring. The steps of a recipe link to them, and so does Drinks.
+
 ## 0.5.0
 
 The first public release.

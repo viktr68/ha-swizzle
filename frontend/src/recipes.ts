@@ -2,6 +2,7 @@
 // it is, and how to make it, step by step (SPEC §4, §7). No drawing here.
 
 import type { Builtin, Glass, Line, Lists, Measure, RawVersion, SwizzleData } from "./api.ts";
+import { HOWTO_OF, type Howto } from "./howto.ts";
 import { language, nameOf, t, type Key } from "./i18n/index.ts";
 import { byName, closest, finder, itemName, type Brand, type Catalog, type Ingredient } from "./model.ts";
 import { studioOf } from "./studio.ts";
@@ -471,10 +472,20 @@ function sorted(version: Version, book: Cookbook) {
 }
 
 /** The steps, worked out from the method, the glass, the ice and the lines, so no recipe needs translating (SPEC §4). */
-export function steps(version: Version, book: Cookbook, measure: Measure, times = 1): string[] {
+export const steps = (version: Version, book: Cookbook, measure: Measure, times = 1): string[] => guided(version, book, measure, times).map(({ text }) => text);
+
+/** A step, and the how-to page about it (SPEC §7.1): only on the first step about the same thing. */
+export interface Step {
+  text: string;
+  howto?: Howto;
+}
+
+/** The same steps, each with where to read more. */
+export function guided(version: Version, book: Cookbook, measure: Measure, times = 1): Step[] {
   const { catalog } = book;
   const { method, ice, garnish } = version;
-  const out: string[] = [];
+  const out: Step[] = [];
+  const put = (text: string, howto?: Howto) => out.push({ text, ...(howto && !out.some((one) => one.howto === howto) && { howto }) });
   const names = (some: Line[]) =>
     listOf(
       some.map((line) => {
@@ -483,8 +494,8 @@ export function steps(version: Version, book: Cookbook, measure: Measure, times 
       }),
     );
   const say = (key: Key, some?: Line[]) => {
-    if (!some) out.push(t(key));
-    else if (some.length) out.push(t(key, { list: names(some) }));
+    if (!some) put(t(key), HOWTO_OF[key]);
+    else if (some.length) put(t(key, { list: names(some) }), HOWTO_OF[key]);
   };
 
   const { heated, inGlass, bowl, muddled, rinse, float, rim, drop, beside, top, main, steeped, stirred } = sorted(version, book);
@@ -521,9 +532,10 @@ export function steps(version: Version, book: Cookbook, measure: Measure, times 
   }
   say("make.float", float);
   say("make.drop", drop);
-  if (beside.length) out.push(t("make.beside", { list: listOf(beside.map((line) => lineText(line, catalog, measure, times))) }));
-  const pieces = garnish.filter((line) => line.how !== "rim").map((line) => lineText(line, catalog, measure, times));
-  if (pieces.length) out.push(t("make.garnish", { list: listOf(pieces) }));
+  if (beside.length) put(t("make.beside", { list: listOf(beside.map((line) => lineText(line, catalog, measure, times))) }));
+  const pieces = garnish.filter((line) => line.how !== "rim");
+  const text = listOf(pieces.map((line) => lineText(line, catalog, measure, times)));
+  if (pieces.length) put(t("make.garnish", { list: text }), pieces.some((line) => line.unit === "twist") ? "twist" : undefined);
   return out;
 }
 

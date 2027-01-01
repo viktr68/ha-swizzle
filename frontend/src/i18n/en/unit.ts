@@ -18,4 +18,5 @@ export default {
   pinch: { one: "{n} pinch", other: "{n} pinches" },
   top_up: "top up",
   rinse: "rinse",
+  g: "{n} g",
 };

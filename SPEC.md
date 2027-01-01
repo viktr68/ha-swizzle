@@ -543,14 +543,14 @@ A syrup, a cordial or an infusion the household makes itself: what goes in, how 
 - **Units** are those of a drink, without "top up" and "rinse", and with **grams**: sugar, fruit and nuts are weighed. Grams are shown as grams everywhere, with ounces after them where the household weighs in ounces; an ounce alone would be taken for the bar's.
 - **Built in** for the syrups that are usually made at home (the table below). They are in the built-in file, with their steps as keys and not as text, so that they are in every language. The household can write its own in their place, which is kept with what it changed on built-ins (§3), and go back to Swizzle's.
 - **The household's own steps** are text, one step to a line.
-- **Where:** on the ingredient's page, as "Make it at home", with a choice of half, once, twice or three times the recipe. The Ingredients page can be narrowed to what has a recipe. An infusion is an ingredient of the household's own, under what it is closest to and marked as flavoured, with a recipe written on its page.
+- **Where:** on the ingredient's page, as "Make it at home", with a choice of half, once, twice or three times the recipe. Where there is none yet, writing one is offered for the household's own ingredients and for the kinds that are made at home (not for a built-in spirit, wine or fruit). The Ingredients page can be narrowed to what has a recipe. An infusion is an ingredient of the household's own, under what it is closest to and marked as flavoured, with a recipe written on its page.
 - **When a recipe is shared** (§11a) the household's own ingredients go along without their homemade recipes, since those can speak of still others. A backup has them.
 
 **Made today.** One button under the recipe, with how much it was (what the recipe makes, unless changed) and which bottle it goes in: one that is in the bar already, or a new one. Then:
 
 - The item is *have*, opened today, holds that amount and is that size, is marked `homemade`, and what was printed on the last one (`best_before`, `bought_on`) is forgotten. Without spares only: a bought bottle standing unopened is another thing, so an item with spares isn't offered.
 - **What went in is taken once from the bottles that are kept track of,** as for a batch (§7d): half a litre of tequila for an infusion lowers the tequila. What isn't measured isn't touched.
-- **Undo** puts all of it back, for as long as the message with the button stands there. What to put back is kept in memory only. It is no pour, so it isn't in the log.
+- **Undo** puts all of it back, for as long as the message with the button stands there. What to put back is kept in memory only, for the last twenty. It is no pour, so it isn't in the log.
 - **Freshness** (§6b) counts from that day, with the recipe's `fresh_days`: homemade grenadine keeps two weeks, bought a month. What the user said of the ingredient goes before Swizzle's recipe, and the user's own recipe before both. Buying it again, or opening a spare, makes it a bought one again.
 
 **The built-in recipes** were checked on 2027-01-01 against the sources named, and written anew. The proportions are theirs or between theirs; for how long they keep, the cautious end or the middle was taken, without alcohol added. Sugar in grams, liquids in ml.

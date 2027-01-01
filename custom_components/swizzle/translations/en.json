@@ -248,6 +248,12 @@
     "blind_enough": {
       "message": "No more scores fit in this blind test"
     },
+    "homemade_nothing": {
+      "message": "There is no recipe for making this at home"
+    },
+    "homemade_itself": {
+      "message": "Something can't be made from itself"
+    },
     "batch_nothing": {
       "message": "There is nothing in this recipe to mix ahead by the bottle"
     },
