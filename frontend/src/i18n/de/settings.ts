@@ -30,7 +30,7 @@ export default {
   scale: "Waage",
   scaleHint: "Sie wird nur abgelesen, wenn du auf „Waage ablesen“ tippst.",
   scaleNone: "Home Assistant hat keinen Sensor für Gewicht. Du kannst eingeben, was deine Waage zeigt.",
-  glasses: "Ein Glas von etwas, das unvermischt serviert wird, {unit}",
+  glasses: "Ein Glas von etwas, das pur serviert wird, {unit}",
   glass_wine: "Wein",
   glass_fortified: "Likörwein",
   glass_spirit: "Spirituosen und Liköre",

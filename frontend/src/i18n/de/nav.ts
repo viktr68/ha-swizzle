@@ -8,7 +8,7 @@ export default {
   bar: "Bar",
   shopping: "Einkauf",
   log: "Logbuch",
-  menus: "Karten",
+  menus: "Getränkekarten",
   settings: "Einstellungen",
 } satisfies Translated<typeof en>;
 

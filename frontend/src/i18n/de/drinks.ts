@@ -22,7 +22,7 @@ export default {
   which: "Versionen",
   house: "Hausversion",
   setHouse: "Zur Hausversion machen",
-  houseSet: "Jetzt die Hausversion: {name}",
+  houseSet: "{name} ist jetzt die Hausversion",
   alsoCalled: "Heißt auch {names}",
   riffOf: "Abwandlung von",
   riffs: "Abwandlungen davon",

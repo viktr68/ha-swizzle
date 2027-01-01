@@ -39,7 +39,7 @@ export default {
   saveDrink: "Drink speichern",
   saved: "{name} gespeichert",
   readOnly: "Rezepte ändern kann nur, wer die Bar bearbeiten darf.",
-  howMade: "So wurde gemixt: {name}",
+  howMade: "Wie {name} gemixt wurde",
   howMadeHint: "Ändere, was diesmal anders war. Das Rezept bleibt, wie es ist.",
 } satisfies Translated<typeof en>;
 
