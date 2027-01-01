@@ -7,7 +7,7 @@ export default {
   oz: "{n} oz",
   dash: { one: "{n} golpe", other: "{n} golpes" },
   drop: { one: "{n} gota", other: "{n} gotas" },
-  barspoon: { one: "{n} cucharada de bar", other: "{n} cucharadas de bar" },
+  barspoon: { one: "{n} cucharadita de bar", other: "{n} cucharaditas de bar" },
   tsp: "{n} cdta.",
   tbsp: "{n} cda.",
   piece: "{n}",

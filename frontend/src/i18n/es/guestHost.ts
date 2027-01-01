@@ -4,11 +4,11 @@ import type { Translated } from "../types.ts";
 export default {
   title: "Página de invitados",
   intro:
-    "Las bebidas de esta noche en un televisor y en los teléfonos de tus invitados. Escanean el código y ven el menú, con ayuda para elegir: sin aplicación, cuenta ni inicio de sesión. Nunca ven cantidades, notas, calificaciones, el registro ni personas.",
+    "Las bebidas de esta noche en un televisor y en los teléfonos de tus invitados. Escanean el código y ven el menú, con ayuda para elegir: sin app, cuenta ni inicio de sesión. Nunca ven cantidades, notas, calificaciones, el registro ni personas.",
   menu: "Qué se muestra",
   makeable: "Todo lo que se pueda preparar",
   drop: "Omitir lo que no se puede preparar, en vez de marcarlo",
-  cold: "Mostrar qué tan frío está",
+  cold: "Mostrar a qué temperatura está",
   coldHint: "En cervezas, vinos y refrescos, según el sensor de donde están. Solo mientras está en su punto.",
   bar: "En qué bar",
   eachBar: "Cada bar puede tener su propia página de invitados, con su propio código.",
@@ -55,7 +55,7 @@ export default {
   orders: "Pedir algo del menú",
   ordersHint: "Lo que pidan aparece en Esta noche, con su nombre si lo dan. Nada se registra hasta que digas que está hecho. Los nombres no se guardan.",
   blind: "Calificar una cata a ciegas",
-  blindHint: "La cata que inicies aparece por sí sola, y el resultado sale en la vista grande.",
+  blindHint: "La cata que prepares aparece por sí sola, y el resultado sale en la vista grande.",
   vitola: "Ir a la página de invitados de Vitola",
   vitolaHint: "Un enlace a los puros de esta noche, mientras esa página esté activa.",
 } satisfies Translated<typeof en>;

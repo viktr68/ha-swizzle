@@ -7,7 +7,7 @@ export default {
   oz: "oz",
   dash: "golpes",
   drop: "gotas",
-  barspoon: "cucharadas de bar",
+  barspoon: "cucharaditas de bar",
   tsp: "cdta.",
   tbsp: "cda.",
   piece: "unidades",

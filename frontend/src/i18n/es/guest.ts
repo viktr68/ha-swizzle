@@ -19,7 +19,7 @@ export default {
   skip: "Puedes saltarte cualquier pregunta.",
   surprise: "Sorpréndeme",
   another: "Otra sorpresa",
-  near: "Nada cumple con todas las respuestas. Estos son los más cercanos.",
+  near: "Ninguno cumple con todas las respuestas. Estos son los que más se acercan.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Spanish is intentionally the same as the English. */

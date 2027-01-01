@@ -35,7 +35,7 @@ export default {
   tags: "Etiquetas NFC",
   tagsHint: "Indica dónde está cada una de las etiquetas de Home Assistant. El teléfono que escanee una recibe una notificación que abre la página.",
   tagsHow: "Las etiquetas NFC se agregan en la app de Home Assistant, en Configuración → Etiquetas.",
-  tagsWrite: "Una app que escribe etiquetas NFC también puede poner ahí el enlace de una etiqueta. Entonces la página se abre sin notificación.",
+  tagsWrite: "Una app que graba etiquetas NFC también puede guardar en una de ellas el enlace de una etiqueta. Así la página se abre sin notificación.",
   tagsNone: "Home Assistant aún no tiene etiquetas NFC.",
   tagsOff: "Las etiquetas NFC no están activadas en este Home Assistant.",
   tagsAgain: "Buscar de nuevo",

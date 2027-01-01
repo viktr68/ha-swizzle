@@ -9,7 +9,7 @@ export default {
   ready: "Listo ahora",
   readyNone: "Aquí no se puede preparar nada en este momento.",
   fetch: "Listo si traes algo",
-  short: "Falta una cosa",
+  short: "Falta un ingrediente",
   filter: "Filtrar",
   surprise: "Sorpréndeme",
   how: "¿Qué tal este?",

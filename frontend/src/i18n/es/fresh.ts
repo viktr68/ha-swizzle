@@ -17,7 +17,7 @@ export default {
   opened: "se abrió {ago}",
   made: "se abrió o se preparó {ago}",
   bought: "en casa desde {ago}",
-  bestBefore: "mejor antes del {date}",
+  bestBefore: "consumo preferente antes del {date}",
   openedToday: "Se abrió hoy",
   madeToday: "Se abrió o se preparó hoy",
   boughtToday: "Compra de hoy",

@@ -3,7 +3,7 @@ import type { Translated } from "../types.ts";
 
 export default {
   shake: "Agitado",
-  stir: "Revuelto",
+  stir: "Refrescado",
   build: "Directo en el vaso",
   blend: "Licuado",
   muddle: "Machacado en el vaso",

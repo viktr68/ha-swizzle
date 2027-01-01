@@ -51,7 +51,7 @@ export default {
   barTitle: "Estado del bar",
   barTitleWrong: "Agotado o por agotarse",
   onlyFree: "Solo sin alcohol",
-  onlyFavourites: "Solo los favoritos de quien tiene la sesión iniciada aquí",
+  onlyFavourites: "Solo los favoritos de quien inició sesión aquí",
   pick: "Qué cóctel",
   pickOwn: "Uno que elijas",
   pickDay: "Uno nuevo cada día",
