@@ -295,7 +295,7 @@ Agreed on 2026-12-30: ingredients get pictures too, made the way those of the gl
 
 Agreed on 2026-12-30: the built-in drinks get pictures too, in the style of those of the ingredients (§4c). They are called studio pictures here, to tell them from the household's photos.
 
-- **Each built-in drink gets one,** its own or one it shares (below). The first 215 have theirs, 197 pictures. Of the 40 added on 2027-01-01 seven share one of those, twenty-three have got their own, and the other ten wait for theirs. It shows the drink's classic version in the glass of its recipe. Drinks that the household added have none.
+- **Each built-in drink gets one,** its own or one it shares (below). The first 215 have theirs, 197 pictures. Of the 40 added on 2027-01-01 seven share one of those, and thirty-three have their own: 230 pictures for 255 drinks. It shows the drink's classic version in the glass of its recipe. Drinks that the household added have none.
 - **The household's own photos always win.** A studio picture only fills in where no photo is found and the glass would be shown. So the order is: the photos as in §4, with all their fallbacks; then the studio picture; then the glass.
 - **It is the classic's.** On the drink's page the classic shows it large at the top, and says that it came with Swizzle. Any other version, one of the household's or a second built-in one, borrows it and says that it is the classic's.
 - **It isn't stored,** in no record and no export, and can't be removed. Adding a photo takes its place, and removing the last photo brings it back.
