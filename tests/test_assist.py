@@ -129,7 +129,7 @@ async def test_what_can_i_make(ask, say, add, cellar, store) -> None:
     said, kind = await ask("WhatCanIMake")
     assert (said.startswith("No drink can be made right now."), kind) == (True, ANSWER)
     add("gin", "campari", "sweet_vermouth", "orange")
-    assert await say("WhatCanIMake") == "At Living room you can make 2 drinks: Negroni and Garibaldi."
+    assert await say("WhatCanIMake") == "At Living room you can make 3 drinks: Negroni, Garibaldi and Milano-Torino."
     add("white_rum", "lime", bar=cellar)
     said = await say("WhatCanIMake")
     assert "At Living room you can make" in said and "At Cellar bar you can make" in said

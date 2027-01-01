@@ -29,7 +29,7 @@ const hits = (found: Hit[]) => found.map(({ drink }) => drink.name);
 
 test("every built-in drink and word has a text", () => {
   const b = book();
-  assert.equal(b.drinks.length, 215);
+  assert.equal(b.drinks.length, 248);
   for (const drink of b.drinks) {
     assert.notEqual(drink.name, drink.id);
     for (const version of drink.versions) assert.ok(version.name !== classic("negroni").name && version.source!.length > 5);
@@ -140,7 +140,7 @@ test("a version is found by its own name, and all of them by the drink's", () =>
   assert.deepEqual(found("grand", { spirit: "gin" }), []);
   assert.deepEqual(book({ versions: [grand], drink_overrides: [{ id: "old_fashioned", hidden: true }] }).search("grand old"), []);
   // With nothing typed it is a list of drinks, and no version is meant.
-  assert.ok(b.search("").length === 215 && b.search("").every((one) => !one.version));
+  assert.ok(b.search("").length === 248 && b.search("").every((one) => !one.version));
 });
 
 test("a brand or a bottle finds what it can go in", () => {
@@ -175,9 +175,9 @@ test("a drink is found by its name, another name, or what is in it", () => {
   assert.ok(hits(b.search("campari")).includes("Negroni"));
   assert.equal(hits(b.search("pina"))[0], "Piña Colada");
   assert.deepEqual(b.search("sidecar"), []);
-  assert.equal(b.search("").length, 214);
+  assert.equal(b.search("").length, 247);
   const without = hits(b.search("", { family: "non_alcoholic" }));
-  assert.ok(without.length === 16 && without.includes("Virgin Mojito") && !without.includes("Mojito"), String(without));
+  assert.ok(without.length === 17 && without.includes("Virgin Mojito") && !without.includes("Mojito"), String(without));
   assert.equal(hits(b.search("bucks fizz"))[0], "Mimosa");
   assert.equal(hits(b.search("porto tonico"))[0], "White Port and Tonic");
   assert.equal(hits(b.search("jager bomb"))[0], "Jägerbomb");
@@ -447,6 +447,8 @@ test("the strength is a fair estimate", () => {
     const n = strength(version, b)!;
     if (drink.families.includes("non_alcoholic")) assert.equal(strengthText(version, b), "without alcohol");
     // The strongest is a Ti' Punch: rhum agricole with a spoon of syrup.
+    // The weakest: beer with lemonade, a hot drink that is mostly water, and a soft drink with a few dashes of bitters.
+    else if (["monaco", "canelazo", "lemon_lime_and_bitters"].includes(drink.id)) assert.ok(n > 1 && n < 4, `${version.id}: ${n}`);
     else assert.ok(n > 4 && n <= 45, `${version.id}: ${n}`);
   }
 });

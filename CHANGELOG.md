@@ -8,13 +8,13 @@ The first public release. Not published yet.
 
 - The skeleton: Swizzle can be added to Home Assistant and shows its panel in the sidebar.
 - The Bar: what you have, in one or more bars or shared by them all, with have / low / out on every row, spares, counts, dates, places and notes. Move a bottle, or some of the spares, to another bar; put a bar away for the season and bring it back.
-- Some 290 built-in ingredients, found by name or by a well-known name on the bottle, and your own next to them.
+- Some 300 built-in ingredients, found by name or by a well-known name on the bottle, and your own next to them.
 - Ingredients: a page with all of them, linked from the Bar. Each has a page of its own, with what counts as it, whether it is at home and at which bar, and which drinks it can go in. Add your own there without putting it in a bar, change it, and give it photos.
 - Pictures of the ingredients, at each line of a recipe and wherever they are listed. One of your own that is not a kind of anything built in shows an icon until you add a photo. The picture is large at the top of the page of an ingredient or a bottle, and your own photo goes first.
 - Beer, wine, soft drinks and the like show your photo in every list and on the guest page, else the picture of what they are, and the glass only when there is neither.
-- Pictures of the built-in drinks, large on a drink's page, in the lists, on the cards, on the guest page and on recipe cards. Every built-in drink has one. Your own photo always goes first; a drink you added has only your photos, and shows its glass until there is one.
+- Pictures of the built-in drinks, large on a drink's page, in the lists, on the cards, on the guest page and on recipe cards. All but the 30 newest have one, and those show their glass until then. Your own photo always goes first; a drink you added has only your photos, and shows its glass until there is one.
 - Where a drink is from, on its page and as a filter by country or part of the world, for the built-in drinks whose origin is well established. Change it, or say it for your own.
-- Drinks: 215 built-in recipes, 16 of them without alcohol, to search and follow, and your own next to them. A drink can have several versions, one of them the house version; a search finds each of them by name. Search for a brand or one of your bottles, such as Grand Marnier, to see what it can go in. Hide the built-in drinks you don't want.
+- Drinks: 248 built-in recipes, 17 of them without alcohol, to search and follow, and your own next to them. A drink can have several versions, one of them the house version; a search finds each of them by name. Search for a brand or one of your bottles, such as Grand Marnier, to see what it can go in. Hide the built-in drinks you don't want.
 - Change a recipe and save it as a new version: the original stays, and the drink's page shows what differs. Two versions can be compared side by side.
 - Make: a recipe in large type, for 1 to 8 times the recipe, in ml, cl or oz.
 - Make a batch: a drink by the bottle, from its page or from Make. Pick the size of the bottle or the number of drinks, and how it will be served; Swizzle works out what goes in the bottle, how much water, what waits until you serve it, how strong it gets and whether it stays liquid in the freezer. The water is a starting point: taste it.

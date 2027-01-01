@@ -147,7 +147,7 @@ def test_glasses() -> None:
 
 def test_the_recipes() -> None:
     lists = catalog.LISTS
-    assert len(catalog.DRINKS) == 215
+    assert len(catalog.DRINKS) == 248
     for drink in catalog.DRINKS.values():
         assert set(drink) - {"picture"} == {"id", *catalog.DRINK_DEFAULTS}, drink["id"]
         assert drink["families"] and set(drink["families"]) <= set(lists["families"])
@@ -213,7 +213,7 @@ def test_every_occasion_has_its_drinks() -> None:
         assert drink["occasions"] == [one for one in known if one in drink["occasions"]], drink["id"]
     marked = {one: {d["id"] for d in drinks if one in d["occasions"]} for one in known}
     assert {one: len(ids) for one, ids in marked.items()} == {
-        "welcome": 36, "before_dinner": 31, "after_dinner": 15, "brunch": 12, "summer": 32, "winter": 8
+        "welcome": 36, "before_dinner": 35, "after_dinner": 16, "brunch": 12, "summer": 43, "winter": 11
     }  # fmt: skip
     for family in catalog.LISTS["families"]:
         assert {d["id"] for d in drinks if family in d["families"]} not in marked.values()
@@ -234,7 +234,7 @@ def test_where_drinks_are_from() -> None:
     parts = catalog.LISTS["countries"]
     assert sum(map(len, parts.values())) == len(COUNTRIES) and all(re.fullmatch(r"[A-Z]{2}", one) for one in COUNTRIES)
     assert all(re.fullmatch(r"\d{3}", part) for part in parts)
-    assert (sum(map(bool, from_.values())), len({one for codes in from_.values() for one in codes})) == (152, 33)
+    assert (sum(map(bool, from_.values())), len({one for codes in from_.values() for one in codes})) == (173, 35)
     assert (from_["negroni"], from_["pisco_sour"], from_["moscow_mule"], from_["mimosa"]) == (["IT"], ["CL", "PE"], ["US"], [])
     for drink_id, virgin in (("mojito", "virgin_mojito"), ("glogg", "virgin_glogg"), ("bellini", "virgin_bellini")):
         assert from_[drink_id] == from_[virgin] != []
@@ -242,7 +242,10 @@ def test_where_drinks_are_from() -> None:
 
 def test_a_bowl_or_a_pot_serves_more_than_one() -> None:
     many = {v["drink_id"] for v in catalog.VERSIONS.values() if v["serves"] > 1}
-    assert many == {"rum_punch", "fruit_punch", "glogg", "mulled_wine", "virgin_glogg"}
+    assert many == {
+        "rum_punch", "fruit_punch", "glogg", "mulled_wine", "virgin_glogg",
+        "agua_de_valencia", "cola_de_mono", "navegado", "canelazo", "coquito",
+    }  # fmt: skip
     for version in catalog.VERSIONS.values():
         if version["method"] == "heat":
             assert version["serves"] > 1 and version["ice"] == "none", version["id"]
