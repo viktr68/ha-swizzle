@@ -63,6 +63,9 @@ export default {
   best: "Mest omtyckt",
   blind_over: "Avslöjandet har varit, så betygen kan inte ändras längre.",
   blind_enough: "Fler telefoner får inte plats. Be din värd skriva upp dina betyg.",
+  way_neat: "Ren",
+  way_water: "Med vatten",
+  way_rocks: "Med is",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

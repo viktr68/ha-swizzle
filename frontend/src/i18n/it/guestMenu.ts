@@ -63,6 +63,9 @@ export default {
   best: "Il preferito",
   blind_over: "Sono già stati svelati, quindi i voti non si possono più cambiare.",
   blind_enough: "Non c'è posto per altri telefoni. Chiedi a chi ti ospita di segnare i tuoi voti.",
+  way_neat: "Liscio",
+  way_water: "Con acqua",
+  way_rocks: "Con ghiaccio",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */

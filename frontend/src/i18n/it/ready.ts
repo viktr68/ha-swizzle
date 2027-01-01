@@ -18,6 +18,8 @@ export default {
   strong: "Forti, {percent}% o più",
   light: "Leggeri, meno di {percent}%",
   notEnough: "non basta: restano {left}",
+  youHave: "Hai",
+  keptOut: "Non per i drink",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */

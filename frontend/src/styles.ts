@@ -227,6 +227,10 @@ export const recipeStyles = css`
     font-size: 14px;
     color: var(--secondary-text-color);
   }
+  .lines .atbar a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
   .lines .what .pill {
     display: block;
     width: fit-content;

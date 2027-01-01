@@ -251,7 +251,7 @@ class RecipeForm extends LitElement {
     const name = lineName({ ...line, amount: parseAmount(line.text) ?? 1 }, catalog);
     const change = (values: Partial<Draft>) => this.change(part, line.key, values);
     // Bottles that this line could name: what it is, or anything below that in the tree.
-    const bottles = data.items.filter((item) => item.id === line.item_id || catalog.line(item.ingredient_id).some((one) => one.id === line.ingredient_id));
+    const bottles = data.items.filter((item) => item.id === line.item_id || (!item.unmixed && catalog.line(item.ingredient_id).some((one) => one.id === line.ingredient_id)));
     // The unit is set with .selected: the attribute no longer counts once one was picked by hand, and the switch changes it too.
     return html`<div class="line">
       <div class="first">

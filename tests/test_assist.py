@@ -150,6 +150,9 @@ async def test_what_can_i_make_with_something(say, add, cellar) -> None:
     assert await say("WhatCanIMake", ingredient="gin at the cellar bar") == (
         "No drink with gin can be made at Cellar bar right now."
     )
+    # A bottle that is kept out of drinks goes in none, but it is there.
+    add("bourbon", label="Sunday best", unmixed=True)
+    assert await say("WhatCanIMake", ingredient="Sunday best") == "No drink with Sunday best can be made right now."
     assert await say("WhatCanIMake", ingredient="unobtainium") == "I know nothing called unobtainium."
 
 

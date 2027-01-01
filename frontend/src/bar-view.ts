@@ -154,6 +154,7 @@ class BarView extends LitElement {
     const path = toPath("bar", "item", item.id);
     const about = [
       item.label ? catalog.name(item.ingredient_id) : "",
+      item.unmixed ? t("item.isUnmixed") : "",
       item.count ? t("bar.count", { count: item.count }) : "",
       item.remaining_ml && item.status !== "out" ? t("bar.left", { amount: this.amount(item.remaining_ml) }) : "",
       item.spares && item.status !== "out" ? t("bar.spares", { count: item.spares }) : "",

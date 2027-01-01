@@ -17,4 +17,6 @@ export default {
   strong: "Strong, {percent}% and up",
   light: "Light, under {percent}%",
   notEnough: "not enough: {left} left",
+  youHave: "You have",
+  keptOut: "Kept out of drinks",
 };

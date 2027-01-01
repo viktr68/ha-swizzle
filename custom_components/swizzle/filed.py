@@ -15,7 +15,7 @@ import voluptuous as vol
 
 from . import bars, batches, blinds, bottling, catalog, collected, evenings, menus, plans, pours, recipes
 from .const import COLLECTIONS, STORAGE_MINOR_VERSION, STORAGE_VERSION
-from .fields import ABV, COUNTRIES, GLASS, GRAMS, KEEPS, LEFT, SERVE_C, SIZE, THERMOMETER, above_zero, amount, day, moment, stars, whole
+from .fields import ABV, COUNTRIES, GLASS, GRAMS, KEEPS, LEFT, SERVE_C, SIZE, THERMOMETER, WAYS, above_zero, amount, day, moment, stars, whole
 from .messages import SwizzleError
 from .records import Data, Record
 from .storage import empty_data, upgrade
@@ -159,6 +159,8 @@ _ITEM_CHECKS = {
     "notes": _words,
     "photo_ids": IDS,
     "off_menu": _flag,
+    "unmixed": _flag,
+    "ways": WAYS,
 }
 _NUMBER = vol.All(vol.Any(int, float), vol.Range(-1_000_000, 1_000_000))
 _TOOK = vol.Schema(

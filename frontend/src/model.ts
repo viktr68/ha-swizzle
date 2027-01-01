@@ -186,7 +186,8 @@ export class Catalog {
 
   /**
    * The brands and bottles with what was typed in their name, and what each one is: the user's own first, then
-   * the well-known names. A well-known name that one of the user's bottles already answers for is left out.
+   * the well-known names. A well-known name that one of the user's bottles already answers for is left out, and
+   * so is a bottle that is kept out of drinks: this is about what they can go in.
    */
   brands(typed: string, items: Item[]): Brand[] {
     if (typed.trim().length < 3) return [];
@@ -194,7 +195,7 @@ export class Catalog {
     const byRank = (a: { rank: number; name: string }, b: { rank: number; name: string }) => a.rank - b.rank || byName(a, b);
     const own = items.flatMap((item) => {
       const rank = closest(find, [item.label, item.producer, [item.producer, item.label].filter(Boolean).join(" ")].flatMap((name) => name || []));
-      return rank === undefined ? [] : [{ name: item.label ?? item.producer!, ingredient_id: item.ingredient_id, rank }];
+      return rank === undefined ? [] : [{ name: item.label ?? item.producer!, ingredient_id: item.ingredient_id, rank, unmixed: item.unmixed }];
     });
     const known = [...this.all.values()].flatMap((one) =>
       (one.aliases ?? []).flatMap((name) => {
@@ -203,7 +204,7 @@ export class Catalog {
       }),
     );
     const seen = new Set<string>();
-    return [...own.sort(byRank), ...known.sort(byRank)]
+    return [...own.filter((one) => !one.unmixed).sort(byRank), ...known.sort(byRank)]
       .filter(({ name, ingredient_id }) => {
         const key = `${ingredient_id} ${fold(name)}`;
         return !seen.has(key) && seen.add(key);
@@ -235,6 +236,11 @@ export class Catalog {
   served(id: string): boolean {
     const line = this.line(id);
     return line.find((one) => one.serve != null)?.serve ?? ["fortified_wine", "wine", "beer_cider"].includes(line[0]?.kind);
+  }
+
+  /** How it is usually served as it is (SPEC §4a): its own, else that of the nearest one above. */
+  ways(id: string): string[] {
+    return this.line(id).find((one) => one.ways)?.ways ?? [];
   }
 
   /** How many days it keeps (SPEC §6b), as fresh.py has it. Null: it just keeps, or nobody has said. */
@@ -329,11 +335,12 @@ export function itemName(item: Pick<Item, "label" | "ingredient_id" | "vintage">
 export function nowThere(data: SwizzleData, catalog: Catalog, ingredient_id: string, bar_id: string, today: string): { item: Item; again?: Item } | undefined {
   const kind = catalog.get(ingredient_id)?.kind;
   if (!kind) return undefined;
-  const out = data.items.filter((item) => item.ingredient_id === ingredient_id && item.status === "out" && (item.bar_id === bar_id || item.bar_id === null));
+  const out = data.items.filter((item) => item.ingredient_id === ingredient_id && !item.unmixed && item.status === "out" && (item.bar_id === bar_id || item.bar_id === null));
   if (out.length === 1) return { item: { ...out[0], status: "have", bought_on: today, opened_on: null, best_before: null, not_first: false }, again: out[0] };
   const blank = {
     label: null, producer: null, vintage: null, abv: null, spares: 0, count: null, size_ml: null, remaining_ml: null, empty_g: null, full_g: null, amount_at: null,
     opened_on: null, best_before: null, location: null, serve: false, not_first: false, glass: null, glass_text: null, notes: null, photo_ids: [], off_menu: false,
+    unmixed: false, ways: null,
   };
   return { item: { ...blank, id: "", bar_id, ingredient_id, status: "have", bought_on: fieldsFor(kind).opened ? null : today } };
 }
@@ -344,6 +351,9 @@ export const stock = ({ status, count, spares, size_ml, remaining_ml, amount_at,
 
 /** There is some of it, as matching.py has it. */
 export const onHand = ({ status, spares }: Pick<Item, "status" | "spares">): boolean => status !== "out" || spares > 0;
+
+/** It may go in a drink, and there is some of it (SPEC §5). */
+export const mixes = (item: Pick<Item, "status" | "spares" | "unmixed">): boolean => !item.unmixed && onHand(item);
 
 /** Everything there is some of at a bar in use, by what it counts as: a London dry is there as itself and as gin. */
 export function atHome(data: SwizzleData, catalog: Catalog): Set<string> {

@@ -84,6 +84,7 @@ class IngredientView extends LitElement {
           item.label ? catalog.name(item.ingredient_id) : "",
           data.bars.length > 1 ? (bar(item)?.name ?? t("common.shared")) + (away(item) ? ` (${t("settings.away").toLocaleLowerCase()})` : "") : "",
           t(`bar.${item.status}`),
+          item.unmixed ? t("item.isUnmixed") : "",
         ];
         return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>
           ${itemPic(hass, catalog, item, IN_LIST)}

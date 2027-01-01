@@ -1,10 +1,11 @@
 // Pieces of a recipe that more than one screen shows.
 
 import { html, nothing } from "lit";
-import type { Hass, LineMatch, Measure } from "./api";
+import type { Hass, Item, LineMatch, Measure } from "./api";
 import { showGlass } from "./glass-view";
-import { t, type Key } from "./i18n/index.ts";
+import { colon, t, type Key } from "./i18n/index.ts";
 import { ingredientPic } from "./ingredient-pic";
+import { itemName } from "./model";
 import { follow, ingredientPath, toPath } from "./nav";
 import type { Readiness } from "./readiness";
 import { amountText, lineName, OTHER, tools, type Cookbook, type Version } from "./recipes";
@@ -25,6 +26,8 @@ export function glassOptions(book: Cookbook, selected: string) {
 export interface AtBar {
   ready: Readiness;
   found: (LineMatch | null)[];
+  /** The bar it is about, to name the bottles there. */
+  bar: string;
   /** The bar to say that something missing is there after all, for who may. */
   have?: string;
 }
@@ -42,10 +45,21 @@ export interface Pictured {
   links?: boolean;
 }
 
+/** Some bottles by name, each leading to its page where names do. */
+function bottleNames(items: Item[], book: Cookbook, links?: boolean) {
+  return items.map((item, i) => {
+    const path = toPath("bar", "item", item.id);
+    const name = itemName(item, book.catalog);
+    return html`${i ? ", " : ""}${links ? html`<a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${name}</a>` : name}`;
+  });
+}
+
 /** The ingredients as rows: how much, and of what, and what to know about it at the bar. */
 export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times = 1, at?: AtBar, pictured?: Pictured) {
   return lines.map((line, i) => {
     const found = at?.found[i];
+    const bottles = at?.ready.bottles(line, found ?? null, at.bar) ?? [];
+    const kept = at?.ready.keptOut(line, found ?? null, at.bar) ?? [];
     const amount = shown(line, measure, times);
     const about = [line.how ? t(`how.${line.how}` as Key) : "", book.bottle(line), line.note, line.optional ? t("recipe.optional") : ""].filter(Boolean);
     const name = lineName(line, book.catalog, amount.amount);
@@ -56,6 +70,8 @@ export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times 
       <span class="amount">${amountText(amount)}</span>
       <span class="what">${pictured?.links ? html`<a class="ingredient" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${name}</a>` : name}${about.length ? html` <span class="about">${about.join(" · ")}</span>` : nothing}
         ${found && found.how !== "there" ? html`<span class="atbar ${found.how}">${at!.ready.line(found, line.ingredient_id)}</span>` : nothing}
+        ${bottles.length ? html`<span class="atbar">${t("ready.youHave")}${colon()} ${bottleNames(bottles, book, pictured?.links)}</span>` : nothing}
+        ${kept.length ? html`<span class="atbar">${t("ready.keptOut")}${colon()} ${bottleNames(kept, book, pictured?.links)}</span>` : nothing}
         ${found?.how === "missing" && at!.have ? haveLink(found.buy, book.catalog.name(found.buy), at!.have) : nothing}
         ${found?.past ? html`<span class="atbar">${at!.ready.past(found.past)}</span>` : nothing}</span>
     </li>`;

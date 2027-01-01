@@ -185,6 +185,9 @@ test("something missing that is there after all: a new one, or the one that had 
   assert.deepEqual([again.item.id, again.item.status, again.item.bought_on, again.item.best_before, again.item.location], [limes.id, "have", "2026-02-01", null, "fridge"]);
   assert.ok(there([{ ...limes, bar_id: null }], "b")!.again);
 
+  // Not the good bottle that is kept out of drinks: the recipe would go on missing it.
+  assert.equal(there([{ ...limes, unmixed: true }])!.again, undefined);
+
   // At another bar, or one of several: which is meant can't be told, so it is a new one.
   assert.equal(there([limes], "b")!.again, undefined);
   assert.equal(there([limes, item({ ingredient_id: "lime", status: "out" })])!.again, undefined);

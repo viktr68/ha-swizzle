@@ -20,7 +20,7 @@ const LANGS = ["en", ...CODES].filter((lang) => lang !== "en-GB");
 
 const thing = (id: string, more: Partial<MenuEntry> = {}): MenuEntry => ({
   id, name: id, photo_id: null, group: "drink", glass: "coupe", glass_name: "Coupe", ingredients: [], abv: 18, alcohol: true, families: [],
-  occasions: [], producer: null, style: null, vintage: null, ...more,
+  occasions: [], producer: null, style: null, vintage: null, ways: [], ...more,
 });
 const MENU = [
   thing("sour", { families: ["sour"] }),
@@ -106,6 +106,9 @@ test("strength and facts, as a guest reads them", () => {
   assert.equal(strengthLine(thing("x", { abv: null })), "");
   assert.equal(facts(thing("red", { group: "wine", style: "Red wine", vintage: 2019, abv: 13 })), "Red wine · 2019 · 13% · Coupe");
   assert.equal(facts(thing("cola", { group: "soft", alcohol: false, abv: null })), "Coupe");
+  const dram = (ways: string[]) => facts(thing("dram", { group: "other", style: "Bourbon", abv: 45, glass_name: null, ways }));
+  assert.equal(dram(["neat", "water", "rocks"]), "Bourbon · 45% · Neat, with water, or on the rocks");
+  assert.equal(dram(["neat"]), "Bourbon · 45% · Neat");
   void setLanguageCode("sv");
   assert.equal(strengthLine(MENU[4]), "6,4\u00a0%");
 });
