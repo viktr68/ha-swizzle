@@ -58,6 +58,14 @@ def test_the_studio_pictures(monkeypatch) -> None:
     # It names another drink, that has its own: never one that names a third.
     assert all("picture" not in catalog.DRINKS[name] for name in names)
     assert all(one.get("picture") != one["id"] for one in catalog.DRINKS.values())
+    # Shared only by drinks that look the same: the same glass, ice and garnish.
+    look = {
+        one: (v["glass"], v["ice"], {g["ingredient_id"] for g in v["garnish"]})
+        for one in catalog.DRINKS
+        for v in [catalog.VERSIONS[f"{one}.classic"]]
+    }
+    sharing = {one["id"]: one["picture"] for one in catalog.DRINKS.values() if "picture" in one}
+    assert sharing and all(look[one] == look[other] for one, other in sharing.items())
     assert catalog.STUDIO_PICTURES
     assert catalog.STUDIO_PICTURES <= {one.get("picture", one["id"]) for one in catalog.DRINKS.values()}
 
@@ -141,7 +149,7 @@ def test_the_recipes() -> None:
     lists = catalog.LISTS
     assert len(catalog.DRINKS) == 215
     for drink in catalog.DRINKS.values():
-        assert set(drink) == {"id", *catalog.DRINK_DEFAULTS}, drink["id"]
+        assert set(drink) - {"picture"} == {"id", *catalog.DRINK_DEFAULTS}, drink["id"]
         assert drink["families"] and set(drink["families"]) <= set(lists["families"])
         assert set(drink["occasions"]) <= set(lists["occasions"])
         assert len(drink["occasions"]) == len(set(drink["occasions"]))
