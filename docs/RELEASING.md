@@ -2,11 +2,12 @@
 
 ## Every release
 
-1. Set `version` in `custom_components/swizzle/manifest.json`, and give `CHANGELOG.md` a section with that number.
-2. Run `npm run build` in `frontend/` and commit the built files with the source.
-3. If the stored data has a new minor version, set up a copy of a real `.storage/swizzle.data` in a test Home Assistant first and look through it. Delete the copy afterwards.
-4. Run `pytest` and, in `frontend/`, `npm test`. Check that every job is green on `main`: HACS, Hassfest, Tests, Triggers on the lowest and on the newest Home Assistant, and Panel build is current.
-5. Create a GitHub **release**; a tag alone is not enough for the Marketplace. The tag equals the manifest's `version`, such as `0.5.0`, without a `v`. Paste the changelog section as the notes. The `Release` workflow fails if the tag and the manifest differ.
+1. When a screen in the readme has changed, take the screenshots again: [`tools/demo`](../tools/demo/README.md).
+2. Set `version` in `custom_components/swizzle/manifest.json`, and give `CHANGELOG.md` a section with that number.
+3. Run `npm run build` in `frontend/` and commit the built files with the source.
+4. If the stored data has a new minor version, set up a copy of a real `.storage/swizzle.data` in a test Home Assistant first and look through it. Delete the copy afterwards.
+5. Run `pytest` and, in `frontend/`, `npm test`. Check that every job is green on `main`: HACS, Hassfest, Tests, Triggers on the lowest and on the newest Home Assistant, and Panel build is current.
+6. Create a GitHub **release**; a tag alone is not enough for the Marketplace. The tag equals the manifest's `version`, such as `0.5.0`, without a `v`. Paste the changelog section as the notes. The `Release` workflow fails if the tag and the manifest differ.
 
 From the first release on, these can't be renamed or given a new meaning (SPEC §8c): the domain, the fields `swizzle.what_can_i_make` answers with, the keys of the drink families, and the ids of the built-in ingredients.
 
@@ -23,9 +24,9 @@ To do, in this order:
 
 - [ ] Try it on a Home Assistant 2026.11 or later, the lowest version `hacs.json` allows. The tests run on the version pinned in `requirements_test.txt`; raise that when a newer test package is out.
 - [ ] Try the buttons of an order's notification on a real iPhone and a real Android phone: Made it logs the drink as that phone's user, and the notification goes from the other phone (SPEC §8d).
-- [ ] Take screenshots for the readme, from a made-up bar: Tonight, a drink, the Bar and the cards.
-- [ ] Remove "and not released yet" from the readme's status line, and "Not published yet." from the changelog.
-- [ ] Look through the whole history for anything private before it becomes public. Making the repository public shows every commit, not just the latest.
+- [x] Take screenshots for the readme, from a made-up bar: Tonight, a drink, the Bar and the cards.
+- [x] Remove "and not released yet" from the readme's status line, and "Not published yet." from the changelog.
+- [x] Look through the whole history for anything private before it becomes public. Making the repository public shows every commit, not just the latest.
 - [ ] Add topics: `home-assistant`, `hacs`, `homeassistant-integration`, `cocktails`, `bar`. The HACS check asks for at least one.
 - [ ] Make the repository public. The HACS job, skipped while it is private, runs from then on.
 - [ ] Run Validate by hand and see that the HACS job is green, with nothing ignored.

@@ -4,7 +4,7 @@ Each version here is a GitHub release whose tag equals the `version` in `custom_
 
 ## 0.5.0
 
-The first public release. Not published yet.
+The first public release.
 
 - The skeleton: Swizzle can be added to Home Assistant and shows its panel in the sidebar.
 - The Bar: what you have, in one or more bars or shared by them all, with have / low / out on every row, spares, counts, dates, places and notes. Move a bottle, or some of the spares, to another bar; put a bar away for the season and bring it back.

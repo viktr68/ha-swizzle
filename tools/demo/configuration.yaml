@@ -1,0 +1,21 @@
+# The demo instance for screenshots. Everything here is made up.
+homeassistant:
+  name: Home
+  unit_system: metric
+  time_zone: Europe/Amsterdam
+  currency: EUR
+  country: NL
+  latitude: 52.37
+  longitude: 4.90
+
+http:
+  server_host: 127.0.0.1
+  server_port: __PORT__
+
+frontend:
+config:
+person:
+sun:
+
+logger:
+  default: warning

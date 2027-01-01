@@ -2,7 +2,20 @@
 
 **Home bar, recipes and drink log for Home Assistant.**
 
-> **Status: early, and not released yet.** Everything below works. What comes next, and in which order, is in [SPEC.md](SPEC.md).
+<p>
+  <img src="docs/screenshots/tonight.jpg" alt="Tonight: what to use first, and what can be made now" width="200">
+  <img src="docs/screenshots/drink.jpg" alt="A drink: its picture, its versions and what is a riff on it" width="200">
+  <img src="docs/screenshots/make.jpg" alt="Make: the recipe in large type" width="200">
+  <img src="docs/screenshots/drinks.jpg" alt="Drinks: search and filters, and what is missing for each" width="200">
+  <img src="docs/screenshots/bar.jpg" alt="The Bar: every bottle with have, low or out, and what is left in it" width="200">
+  <img src="docs/screenshots/evening.jpg" alt="An evening that is prepared: what will be served and what to buy" width="200">
+  <img src="docs/screenshots/stats.jpg" alt="Stats: what was made, by kind of drink and by spirit" width="200">
+  <img src="docs/screenshots/guests.jpg" alt="The guest page: the menu on a guest's phone" width="200">
+  <br>
+  <img src="docs/screenshots/cards.jpg" alt="The six dashboard cards" width="800">
+</p>
+
+> **Status: new.** Everything below works. What it does and why is in [SPEC.md](SPEC.md).
 
 Swizzle answers one question at a glance: what can I make right now, and what one purchase would open up the most? It puts three things together:
 

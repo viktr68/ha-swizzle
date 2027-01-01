@@ -283,7 +283,7 @@ export abstract class SwizzleCard<C extends CardConfig> extends OnHome<C> {
     h2 ha-icon {
       --mdc-icon-size: 20px;
       color: var(--secondary-text-color);
-      vertical-align: -3px;
+      vertical-align: 0;
     }
     h2 a:hover {
       text-decoration: underline;
