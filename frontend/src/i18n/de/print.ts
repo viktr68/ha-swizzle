@@ -2,7 +2,7 @@ import type en from "../en/print.ts";
 import type { Translated } from "../types.ts";
 
 export default {
-  title: "Karte drucken",
+  title: "Getränkekarte drucken",
   style: "Stil",
   classic: "Klassisch",
   plain: "Schlicht",

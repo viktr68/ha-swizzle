@@ -17,7 +17,7 @@ export default {
   opened: "Geöffnet",
   bestBefore: "Haltbar bis",
   abv: "Alkoholgehalt, %",
-  serve: "Wird unvermischt serviert",
+  serve: "Wird pur serviert",
   serveHint: "Wie ein Bier, ein Glas Wein oder eine Cola. In einen Drink kann es trotzdem.",
   notes: "Notizen",
   saved: "Gespeichert",

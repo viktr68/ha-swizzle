@@ -7,7 +7,7 @@ export default {
   what: "Was",
   everything: "Alles",
   allDrinks: "Alle Drinks",
-  allServed: "Alles unvermischt Servierte",
+  allServed: "Alles pur Servierte",
   who: "Gemixt von",
   anyone: "Allen",
   rating: "Bewertung",

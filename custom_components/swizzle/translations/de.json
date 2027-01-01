@@ -30,7 +30,7 @@
       "message": "Mindestens eine Bar muss in Gebrauch bleiben"
     },
     "bar_has_items": {
-      "message": "Räume zuerst um, was in dieser Bar ist, teile es oder lösche es"
+      "message": "Räume zuerst um, was in dieser Bar steht, gib es für alle Bars frei oder lösche es"
     },
     "ingredient_in_use": {
       "message": "Diese Zutat wird noch verwendet"
@@ -75,7 +75,7 @@
       "message": "Messen lässt sich nur, was man gießt: Spirituosen, Liköre, Wein, Bier, Sirup, Saft und Filler"
     },
     "counted": {
-      "message": "Das hier wird stückweise gezählt. Leere zuerst die Anzahl, wenn du mitverfolgen willst, wie viel noch in einem ist"
+      "message": "Das hier wird stückweise gezählt. Entferne zuerst die Anzahl, wenn du mitverfolgen willst, wie viel noch in einem ist"
     },
     "size_missing": {
       "message": "Gib zuerst an, wie groß die Flasche ist"
@@ -234,7 +234,7 @@
       "message": "Swizzle kann nicht erkennen, wer auf die Taste getippt hat. Nutze stattdessen „Heute“ in Swizzle"
     },
     "blind_numbers": {
-      "message": "Wähle 2 bis 4 Versionen eines Drinks oder 2 bis 8 Dinge, die so serviert werden, wie sie sind"
+      "message": "Wähle 2 bis 4 Versionen eines Drinks oder 2 bis 8 Artikel, die pur serviert werden"
     },
     "blind_over": {
       "message": "Diese Blindverkostung ist aufgelöst, deshalb lassen sich die Bewertungen nicht mehr ändern"
@@ -255,13 +255,13 @@
       "message": "Etwas lässt sich nicht aus sich selbst machen"
     },
     "batch_nothing": {
-      "message": "In diesem Rezept gibt es nichts, was sich in der Flasche vormischen lässt"
+      "message": "In diesem Rezept gibt es nichts, was sich in der Flasche vormixen lässt"
     },
     "batch_too_few": {
       "message": "So viele Drinks sind nicht mehr in der Flasche"
     },
     "batch_poured": {
-      "message": "Aus dieser Flasche wurde schon ausgeschenkt. Wirf sie stattdessen weg"
+      "message": "Aus dieser Flasche wurde schon eingeschenkt. Schütte sie stattdessen weg"
     }
   },
   "entity": {
@@ -309,7 +309,7 @@
   "services": {
     "what_can_i_make": {
       "name": "Was kann ich mixen",
-      "description": "Listet die Drinks auf, die sich jetzt mixen lassen, was unvermischt serviert werden kann und welche Flaschen da sind. Ändert nichts.",
+      "description": "Listet die Drinks auf, die sich jetzt mixen lassen, was pur serviert werden kann und welche Flaschen da sind. Ändert nichts.",
       "fields": {
         "language": {
           "name": "Sprache",
@@ -337,7 +337,7 @@
     },
     "log_pour": {
       "name": "Drink eintragen",
-      "description": "Trägt einen gemixten Drink ein oder etwas, das unvermischt serviert wurde. Gib entweder den Drink oder den Artikel an.",
+      "description": "Trägt einen gemixten Drink ein oder etwas, das pur serviert wurde. Gib entweder den Drink oder den Artikel an.",
       "fields": {
         "drink": {
           "name": "Drink",
@@ -349,7 +349,7 @@
         },
         "item": {
           "name": "Artikel",
-          "description": "Name oder ID dessen, was unvermischt serviert wurde, zum Beispiel ein Bier."
+          "description": "Name oder ID dessen, was pur serviert wurde, zum Beispiel ein Bier."
         },
         "bar": {
           "name": "Bar",
@@ -471,8 +471,8 @@
       }
     },
     "ran_out": {
-      "name": "Etwas ist leer",
-      "description": "Wenn etwas leer ist und kein Vorrat mehr da ist.",
+      "name": "Etwas ist ausgegangen",
+      "description": "Wenn etwas ausgegangen ist und keine Reserve mehr da ist.",
       "fields": {
         "bar": {
           "name": "Bar",

@@ -24,7 +24,7 @@ export default {
   statusSet: "{name}: {status}",
   emptyTitle: "Diese Bar ist leer",
   emptyText: "Füge hinzu, was du hast: Flaschen, Filler, Limetten. Jeweils einmal tippen.",
-  emptyAdd: "Leg los",
+  emptyAdd: "Erste Artikel hinzufügen",
   awayTitle: "Weggeräumt",
   awayNote: "Diese Bar ist weggeräumt. Was darin steht, zählt nirgends mit, bis sie wieder da ist.",
   bringBack: "Zurückholen",

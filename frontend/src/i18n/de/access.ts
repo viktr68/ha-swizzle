@@ -3,7 +3,7 @@ import type { Translated } from "../types.ts";
 
 export default {
   title: "Wer nur lesen darf",
-  hint: "Wen du anhakst, der sieht alles und kann eigene Drinks eintragen und bewerten, aber sonst nichts ändern.",
+  hint: "Alle, die du anhakst, sehen alles und können eigene Drinks eintragen und bewerten, aber sonst nichts ändern.",
   nobody: "In diesem Home Assistant gibt es nur Administratoren.",
   admins: "Administratoren dürfen immer alles ändern: {names}",
   looking: "Du kannst dir alles ansehen und deine eigenen Drinks eintragen. Wer den Rest ändern darf, entscheidet ein Administrator.",

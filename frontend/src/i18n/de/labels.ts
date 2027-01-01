@@ -15,7 +15,7 @@ export default {
   address: "Adresse",
   here: "Die jetzt geöffnete",
   home: "Zu Hause",
-  away: "Von außen",
+  away: "Unterwegs",
   size: "Größe",
   small: "Klein",
   medium: "Mittel",

@@ -15,7 +15,7 @@ export default {
   gone: "Diese Sammlung gibt es nicht mehr.",
   delete: "Sammlung löschen",
   deleteHint: "Die Drinks bleiben erhalten.",
-  toMenu: "Karte daraus machen",
+  toMenu: "Getränkekarte daraus machen",
   added: "{name} ist jetzt in {collection}",
   removed: "{name} ist nicht mehr in {collection}",
 } satisfies Translated<typeof en>;

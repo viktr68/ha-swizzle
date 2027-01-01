@@ -11,7 +11,7 @@ export default {
   add: "Hinzufügen",
   done: "Erledigt",
   doneOn: "Erledigt am {date}",
-  again: "Nochmal",
+  again: "Noch einmal",
   remove: "{name} von der Liste nehmen",
   removed: "Von der Liste genommen: {name}",
   ticked: "Erledigt: {name}",

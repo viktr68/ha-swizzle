@@ -3,7 +3,7 @@ import type { Translated } from "../types.ts";
 
 export default {
   title: "Wie viel noch da ist",
-  hint: "Wenn du den Überblick behalten willst, gib an, wie groß die Flasche ist. Drinks, die du einträgst, werden dann abgezogen.",
+  hint: "Wenn du den Überblick behalten willst, gib an, wie groß die Flasche ist. Eingetragene Drinks werden dann abgezogen.",
   sizeTitle: "Größe",
   sizeHintCounted: "Wie groß jedes Stück ist, damit für eingetragene Drinks die richtige Anzahl abgezogen wird.",
   size: "Größe der Flasche, {unit}",
