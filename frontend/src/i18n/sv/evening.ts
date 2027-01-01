@@ -32,7 +32,7 @@ export default {
   photos: "Foton",
   delete: "Radera kvällen",
   deleteHint: "Det som gjordes finns kvar i loggen.",
-  deleted: "{name} raderad",
+  deleted: "{name} har raderats",
   partOf: "En del av",
   guestPage: "Gästsida",
 } satisfies Translated<typeof en>;

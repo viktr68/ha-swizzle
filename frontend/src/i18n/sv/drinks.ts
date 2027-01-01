@@ -2,7 +2,7 @@ import type en from "../en/drinks.ts";
 import type { Translated } from "../types.ts";
 
 export default {
-  search: "Sök en drink, en ingrediens eller ett märke",
+  search: "Sök drink, ingrediens eller märke",
   family: "Sorts drink",
   allFamilies: "Alla sorter",
   occasion: "Tillfälle",
@@ -12,7 +12,7 @@ export default {
   spirit: "Görs på",
   allSpirits: "Vilken sprit som helst",
   add: "Ny drink",
-  noMatch: "Ingen drink stämmer.",
+  noMatch: "Ingen drink matchar.",
   found: { one: "{count} drink", other: "{count} drinkar" },
   versions: { one: "{count} version", other: "{count} versioner" },
   versionOf: "Version av {name}",
@@ -33,7 +33,7 @@ export default {
   editDrink: "Ändra namn och sort",
   deleteVersion: "Ta bort versionen",
   deleteDrink: "Ta bort drinken och dess versioner",
-  versionDeleted: "{name} borttagen",
+  versionDeleted: "{name} har tagits bort",
   hide: "Dölj drinken",
   show: "Visa igen",
   isHidden: "{name} är dold",

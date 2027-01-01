@@ -23,7 +23,7 @@ export default {
   manyBars: "Här står saker från mer än en bar. Är det mer än en kyl, ge var och en sin egen plats.",
   serve: "Hur kall den serveras",
   serveFor: "{name} är bäst vid",
-  usual: "Som Swizzle har det: {range}",
+  usual: "Enligt Swizzle: {range}",
   notSaid: "inte känt",
   own: "Något annat",
   from: "Från ({unit})",

@@ -23,7 +23,7 @@ export default {
   openSpare: "Öppna en",
   statusSet: "{name}: {status}",
   emptyTitle: "Baren är tom",
-  emptyText: "Lägg till det du har: flaskor, läsk, limefrukter. Tryck en gång för varje.",
+  emptyText: "Lägg till det du har: flaskor, blanddryck, lime. Tryck en gång för varje.",
   emptyAdd: "Lägg till de första",
   awayTitle: "Undanställda",
   awayNote: "Baren är undanställd. Det som finns i den räknas inte förrän den är tillbaka.",

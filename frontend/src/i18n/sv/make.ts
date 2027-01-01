@@ -38,7 +38,7 @@ export default {
   beside: "Servera {list} bredvid.",
   heat: "Värm {list} försiktigt i en kastrull tills det ryker. Låt det inte koka.",
   steep: "Ta kastrullen från värmen och låt stå en stund, sila sedan.",
-  bowl: "Blanda {list} i en bål eller en kanna.",
+  bowl: "Blanda {list} i en bålskål eller en kanna.",
   bowlTop: "Tillsätt {list} strax före servering.",
   serveMany: "Servera i glasen.",
   serveManyIce: "Servera i glas fyllda med is.",

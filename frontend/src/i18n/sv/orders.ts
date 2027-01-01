@@ -4,13 +4,13 @@ import type { Translated } from "../types.ts";
 export default {
   title: "Gästerna vill ha",
   forWhom: "Till {name}",
-  at: "Önskad {time}",
+  at: "Beställd {time}",
   made: "Gjord",
   served: "Serverad",
   done: "Klart",
   decline: "Inte den här",
   gone: "Något som inte längre finns här",
-  count: { one: "{count} önskan från gästerna", other: "{count} önskningar från gästerna" },
+  count: { one: "{count} beställning från gästerna", other: "{count} beställningar från gästerna" },
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

@@ -17,7 +17,7 @@ export default {
   save: "Spara och se vad som behöver köpas",
   onMenu: "På gästernas meny",
   onMenuOne: "{name} på gästernas meny",
-  onMenuHint: "Siffran är hur många av varje: en per gäst tills du ändrar den. Gästerna ser det som står på deras meny, och kan be om det om gästsidan tar emot beställningar. Resten serverar bara du.",
+  onMenuHint: "Siffran är hur många av varje: en per gäst tills du ändrar den. Gästerna ser det som står på deras meny, och kan beställa det om gästsidan tar emot beställningar. Resten serverar bara du.",
   hostOnly: "Serveras bara av värden",
   alsoServed: "Serveras också, men står inte på menyn",
   start: "Starta kvällen",
@@ -25,7 +25,7 @@ export default {
   barGone: "{name} finns inte längre. Redigera kvällen och välj en annan bar för att se vad som behöver köpas.",
   buyNone: "Allt finns hemma.",
   left: "{amount} hemma",
-  low: "börjar ta slut, räcker kanske inte",
+  low: "håller på att ta slut, räcker kanske inte",
   muchIce: "om du inte har så mycket",
   add: { one: "Lägg {count} sak på inköpslistan", other: "Lägg {count} saker på inköpslistan" },
   noList: "Välj en att göra-lista i Inställningar, så kan du lägga det här på den med ett tryck.",
@@ -37,7 +37,7 @@ export default {
   about: "ungefär {amount}",
   onTheDay: "Samma dag",
   thereHint: "Där ingen håller reda på hur mycket som är kvar får du själv kolla att det räcker.",
-  past: "över sin bästa tid då",
+  past: "har passerat bästa tiden då",
   for: "till {list}",
 } satisfies Translated<typeof en>;
 

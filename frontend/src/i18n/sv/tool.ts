@@ -10,7 +10,7 @@ export default {
   mixing_glass: "Rörglas",
   blender: "Mixer",
   pot: "Kastrull",
-  bowl: "Bål eller kanna",
+  bowl: "Bålskål eller kanna",
   bar_spoon: "Barsked",
   swizzle_stick: "Swizzlepinne",
   strainer: "Sil",
@@ -18,7 +18,7 @@ export default {
   ladle: "Slev",
   ice_crusher: "Iskross",
   saucer: "Assiett eller glasrimmer",
-  peeler: "Skalare eller zestjärn",
+  peeler: "Potatisskalare eller zestjärn",
   grater: "Fint rivjärn",
 } satisfies Translated<typeof en>;
 

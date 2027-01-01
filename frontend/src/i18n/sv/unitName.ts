@@ -13,7 +13,7 @@ export default {
   piece: "stycken",
   slice: "skivor",
   wedge: "klyftor",
-  twist: "bitar skal",
+  twist: "remsor skal",
   leaf: "blad",
   sprig: "kvistar",
   pinch: "nypor",

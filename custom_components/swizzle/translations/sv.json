@@ -7,7 +7,7 @@
       }
     },
     "abort": {
-      "single_instance_allowed": "Swizzle är redan tillagt."
+      "single_instance_allowed": "Swizzle är redan konfigurerat."
     }
   },
   "exceptions": {
@@ -63,7 +63,7 @@
       "message": "Det här är drinkens enda version. Ta bort drinken i stället"
     },
     "want_missing": {
-      "message": "Välj en drink, eller skriv vad ni vill prova"
+      "message": "Välj en drink, eller skriv vad du vill prova"
     },
     "not_yours": {
       "message": "Du kan bara ändra det du själv har loggat"
@@ -165,10 +165,10 @@
       "message": "Ange vilken bar: {list}"
     },
     "which_item": {
-      "message": "{name} kan vara {list}. Ange vilket"
+      "message": "{name} kan vara {list}. Ange vilken"
     },
     "several_alike": {
-      "message": "Det finns flera som heter {name} där. Använd id för den rätta"
+      "message": "Det finns flera som heter {name} där. Använd id:t för den rätta"
     },
     "admins_only": {
       "message": "Det här kan bara en administratör göra"
@@ -240,10 +240,10 @@
       "message": "Det här blindtestet är avslöjat, så poängen kan inte ändras"
     },
     "blind_not_yours": {
-      "message": "Bara den som gjorde i ordning blindtestet kan göra det"
+      "message": "Bara den som startade blindtestet kan göra det"
     },
     "blind_knows": {
-      "message": "Du gjorde i ordning det här blindtestet, så du vet vad numren är"
+      "message": "Du startade det här blindtestet, så du vet vilken som är vilken"
     },
     "blind_enough": {
       "message": "Det får inte plats fler poäng i det här blindtestet"
@@ -383,7 +383,7 @@
     },
     "set_item_status": {
       "name": "Ange status för en vara",
-      "description": "Markerar något i en bar som att det finns, börjar ta slut eller är slut.",
+      "description": "Markerar något i en bar som att det finns hemma, börjar ta slut eller är slut.",
       "fields": {
         "item": {
           "name": "Vara",
@@ -427,8 +427,8 @@
   },
   "triggers": {
     "order_received": {
-      "name": "En gäst bad om något",
-      "description": "När en gäst ber om en drink, eller något annat, på gästsidan. Den säger aldrig vem.",
+      "name": "En gäst beställde något",
+      "description": "När en gäst beställer en drink, eller något annat, på gästsidan. Den säger aldrig vem.",
       "fields": {
         "bar": {
           "name": "Bar",
@@ -481,8 +481,8 @@
       }
     },
     "close_to_best_before": {
-      "name": "Nära sista bra dagen",
-      "description": "När något är nära sin sista bra dag. En gång för varje köp eller öppning.",
+      "name": "Passerar snart bästa tiden",
+      "description": "När något snart passerar bästa tiden. En gång för varje köp eller öppning.",
       "fields": {
         "bar": {
           "name": "Bar",
@@ -491,14 +491,14 @@
       }
     },
     "want_ready": {
-      "name": "En drink du vill göra går att göra",
+      "name": "En drink på listan Vill göra går att göra",
       "description": "När en drink på listan Vill göra går att göra."
     }
   },
   "conditions": {
     "evening_is_on": {
-      "name": "En kväll är på",
-      "description": "Om en kväll är på vid en bar.",
+      "name": "En kväll pågår",
+      "description": "Om en kväll pågår vid en bar.",
       "fields": {
         "bar": {
           "name": "Bar",

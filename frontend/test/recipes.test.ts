@@ -406,7 +406,7 @@ test("a pot is heated and strained, a bowl is mixed, and both serve many", () =>
   assert.ok(how("negroni", mine("negroni", { serves: 1 }))[0].endsWith("into the glass."));
   assert.equal(how("negroni", mine("negroni", { serves: 4 }))[0], "Mix gin, Campari, and sweet vermouth in a bowl or a jug.");
   setLanguageCode("sv");
-  assert.equal(how("fruit_punch")[0], "Blanda ananasjuice och apelsinjuice i en bål eller en kanna.");
+  assert.equal(how("fruit_punch")[0], "Blanda ananasjuice och apelsinjuice i en bålskål eller en kanna.");
 });
 
 test("with nothing under it, the first thing with bubbles is poured, not topped up", () => {
@@ -426,7 +426,7 @@ test("more servings mean more garnish", () => {
 test("in Swedish the steps are Swedish", () => {
   setLanguageCode("sv");
   assert.deepEqual(how("negroni"), ["Häll gin, Campari och söt vermouth i glaset.", "Fyll glaset med is.", "Rör om försiktigt.", "Garnera med ½ skiva apelsin."]);
-  assert.equal(how("sazerac").at(-1), "Garnera med 1 bit citronskal.");
+  assert.equal(how("sazerac").at(-1), "Garnera med 1 remsa citronskal.");
 });
 
 test("the tools follow from how it is made", () => {
