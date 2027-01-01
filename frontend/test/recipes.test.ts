@@ -29,7 +29,7 @@ const hits = (found: Hit[]) => found.map(({ drink }) => drink.name);
 
 test("every built-in drink and word has a text", () => {
   const b = book();
-  assert.equal(b.drinks.length, 248);
+  assert.equal(b.drinks.length, 255);
   for (const drink of b.drinks) {
     assert.notEqual(drink.name, drink.id);
     for (const version of drink.versions) assert.ok(version.name !== classic("negroni").name && version.source!.length > 5);
@@ -140,7 +140,7 @@ test("a version is found by its own name, and all of them by the drink's", () =>
   assert.deepEqual(found("grand", { spirit: "gin" }), []);
   assert.deepEqual(book({ versions: [grand], drink_overrides: [{ id: "old_fashioned", hidden: true }] }).search("grand old"), []);
   // With nothing typed it is a list of drinks, and no version is meant.
-  assert.ok(b.search("").length === 248 && b.search("").every((one) => !one.version));
+  assert.ok(b.search("").length === 255 && b.search("").every((one) => !one.version));
 });
 
 test("a brand or a bottle finds what it can go in", () => {
@@ -178,7 +178,7 @@ test("a drink is found by its name, another name, or what is in it", () => {
   assert.ok(hits(b.search("campari")).includes("Negroni"));
   assert.equal(hits(b.search("pina"))[0], "Piña Colada");
   assert.deepEqual(b.search("sidecar"), []);
-  assert.equal(b.search("").length, 247);
+  assert.equal(b.search("").length, 254);
   const without = hits(b.search("", { family: "non_alcoholic" }));
   assert.ok(without.length === 17 && without.includes("Virgin Mojito") && !without.includes("Mojito"), String(without));
   assert.equal(hits(b.search("bucks fizz"))[0], "Mimosa");
@@ -221,7 +221,7 @@ test("a welcome drink is an occasion, not a family: it has both, and a filter of
 test("drinks can be picked by the country or the part of the world they are from", () => {
   const b = book({ drink_overrides: [{ id: "mimosa", origins: ["FR"] }, { id: "kir", origins: [] }] });
   const from = (origin: string) => hits(b.search("", { origin }));
-  assert.deepEqual(from("PE"), ["Chilcano", "Pisco Sour"]);
+  assert.deepEqual(from("PE"), ["Algarrobina Cocktail", "Chicha Sour", "Chilcano", "Pisco Sour"]);
   assert.ok(from("CL").includes("Pisco Sour") && from("CL").includes("Piscola"));
   // South America has both of them once, and what is from Brazil and Argentina.
   assert.equal(from("005").filter((one) => one === "Pisco Sour").length, 1);
@@ -451,7 +451,7 @@ test("the strength is a fair estimate", () => {
     if (drink.families.includes("non_alcoholic")) assert.equal(strengthText(version, b), "without alcohol");
     // The strongest is a Ti' Punch: rhum agricole with a spoon of syrup.
     // The weakest: beer with lemonade, a hot drink that is mostly water, and a soft drink with a few dashes of bitters.
-    else if (["monaco", "canelazo", "lemon_lime_and_bitters"].includes(drink.id)) assert.ok(n > 1 && n < 4, `${version.id}: ${n}`);
+    else if (["monaco", "refajo", "canelazo", "lemon_lime_and_bitters"].includes(drink.id)) assert.ok(n > 1 && n < 4, `${version.id}: ${n}`);
     else assert.ok(n > 4 && n <= 45, `${version.id}: ${n}`);
   }
 });

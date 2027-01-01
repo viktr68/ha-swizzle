@@ -162,7 +162,7 @@ def test_glasses() -> None:
 
 def test_the_recipes() -> None:
     lists = catalog.LISTS
-    assert len(catalog.DRINKS) == 248
+    assert len(catalog.DRINKS) == 255
     for drink in catalog.DRINKS.values():
         assert set(drink) - {"picture"} == {"id", *catalog.DRINK_DEFAULTS}, drink["id"]
         assert drink["families"] and set(drink["families"]) <= set(lists["families"])
@@ -208,7 +208,7 @@ def test_shots_and_welcome_drinks() -> None:
     """Shots, and an occasion that is not a family (SPEC §4, §11)."""
     drinks = catalog.DRINKS
     shots = {d["id"] for d in drinks.values() if "shot" in d["families"]}
-    assert len(shots) == 19 and {"b_52", "jagerbomb", "hot_shot", "kopstootje", "slippery_nipple"} <= shots
+    assert len(shots) == 20 and {"b_52", "jagerbomb", "hot_shot", "kopstootje", "slippery_nipple"} <= shots
     welcome = {d["id"] for d in drinks.values() if "welcome" in d["occasions"]}
     assert len(welcome) == 36
     assert {"bellini", "mimosa", "rossini", "glogg", "virgin_bellini", "fruit_punch"} <= welcome
@@ -228,7 +228,7 @@ def test_every_occasion_has_its_drinks() -> None:
         assert drink["occasions"] == [one for one in known if one in drink["occasions"]], drink["id"]
     marked = {one: {d["id"] for d in drinks if one in d["occasions"]} for one in known}
     assert {one: len(ids) for one, ids in marked.items()} == {
-        "welcome": 36, "before_dinner": 35, "after_dinner": 16, "brunch": 12, "summer": 43, "winter": 11
+        "welcome": 36, "before_dinner": 36, "after_dinner": 16, "brunch": 12, "summer": 43, "winter": 11
     }  # fmt: skip
     for family in catalog.LISTS["families"]:
         assert {d["id"] for d in drinks if family in d["families"]} not in marked.values()
@@ -249,7 +249,7 @@ def test_where_drinks_are_from() -> None:
     parts = catalog.LISTS["countries"]
     assert sum(map(len, parts.values())) == len(COUNTRIES) and all(re.fullmatch(r"[A-Z]{2}", one) for one in COUNTRIES)
     assert all(re.fullmatch(r"\d{3}", part) for part in parts)
-    assert (sum(map(bool, from_.values())), len({one for codes in from_.values() for one in codes})) == (173, 35)
+    assert (sum(map(bool, from_.values())), len({one for codes in from_.values() for one in codes})) == (177, 35)
     assert (from_["negroni"], from_["pisco_sour"], from_["moscow_mule"], from_["mimosa"]) == (["IT"], ["CL", "PE"], ["US"], [])
     for drink_id, virgin in (("mojito", "virgin_mojito"), ("glogg", "virgin_glogg"), ("bellini", "virgin_bellini")):
         assert from_[drink_id] == from_[virgin] != []
