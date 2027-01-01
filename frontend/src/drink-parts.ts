@@ -170,7 +170,12 @@ export const listStyles = css`
   .filters {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 0 12px;
+    gap: 0 8px;
+  }
+  /* Two side by side on a phone: every bit of room goes to the words. */
+  .filters select {
+    padding: 8px 4px 8px 8px;
+    text-overflow: ellipsis;
   }
   .choices.more {
     margin: 8px 0 4px;

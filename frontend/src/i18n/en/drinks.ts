@@ -1,7 +1,7 @@
 // The Drinks tab and a drink's page (SPEC §7).
 
 export default {
-  search: "Search a drink, an ingredient or a brand",
+  search: "Search a drink, ingredient or brand",
   family: "Kind of drink",
   allFamilies: "All kinds",
   occasion: "Occasion",

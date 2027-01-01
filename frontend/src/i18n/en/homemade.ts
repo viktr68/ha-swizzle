@@ -18,7 +18,7 @@ export default {
   stepsField: "How it is made",
   stepsHint: "One step on each line.",
   back: "Back to Swizzle's recipe",
-  backSure: "Your recipe is lost. Go back to Swizzle's?",
+  backSure: "Your recipe will be lost. Go back to Swizzle's?",
   remove: "Remove the recipe",
   removeSure: "Remove how it is made? The ingredient stays.",
   taken: "What goes in is taken from the bottles you keep track of.",

@@ -2,13 +2,13 @@ import type en from "../en/drinks.ts";
 import type { Translated } from "../types.ts";
 
 export default {
-  search: "Cerca un drink, un ingrediente o una marca",
+  search: "Cerca drink, ingrediente o marca",
   family: "Tipo di drink",
   allFamilies: "Tutti i tipi",
   occasion: "Occasione",
-  allOccasions: "Tutte le occasioni",
+  allOccasions: "Ogni occasione",
   origin: "Origine",
-  allOrigins: "Da tutto il mondo",
+  allOrigins: "Tutti i paesi",
   spirit: "A base di",
   allSpirits: "Tutti i distillati",
   add: "Nuovo drink",

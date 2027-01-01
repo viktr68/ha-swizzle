@@ -4,7 +4,7 @@ import type { Translated } from "../types.ts";
 export default {
   title: "Collections",
   one: "Collection",
-  any: "Toutes les collections",
+  any: "Toute collection",
   hint: "Vos propres groupes de cocktails, dans l'ordre que vous voulez. Les invités ne les voient jamais.",
   none: "Pas encore de collection. Créez-en une pour Noël, pour l'été ou pour les préférés de quelqu'un.",
   add: "Nouvelle collection",

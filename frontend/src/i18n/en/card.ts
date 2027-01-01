@@ -72,7 +72,7 @@ export default {
   nextName: "Swizzle: Buy next",
   nextAbout: "What a single purchase would let you make",
   freezerName: "Swizzle: In the freezer",
-  freezerAbout: "Drinks that are mixed ahead, and what else stands in the freezer",
+  freezerAbout: "Drinks that are mixed ahead, and what else is in the freezer",
   freezerTitle: "In the freezer",
   freezerNone: "Nothing is in the freezer.",
   freezerRest: "Also there",

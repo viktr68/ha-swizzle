@@ -4,7 +4,7 @@ import type { Translated } from "../types.ts";
 export default {
   title: "Sammlungen",
   one: "Sammlung",
-  any: "Alle Sammlungen",
+  any: "Jede Sammlung",
   hint: "Deine eigenen Gruppen von Drinks, in deiner eigenen Reihenfolge. Gäste sehen sie nie.",
   none: "Noch keine Sammlungen. Leg eine an: für Weihnachten, für den Sommer oder mit den Lieblingsdrinks von jemandem.",
   add: "Neue Sammlung",

@@ -201,8 +201,10 @@ class MakeView extends LitElement {
         flex: 1;
         min-width: 0;
       }
+      /* No wider than the glass, or a long text beside it squeezes the amounts. */
       .side {
         flex: none;
+        max-width: 160px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -255,6 +257,9 @@ class MakeView extends LitElement {
         max-width: 160px;
       }
       @media (max-width: 420px) {
+        .side {
+          max-width: 124px;
+        }
         .glassblock {
           max-width: 112px;
         }

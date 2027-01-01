@@ -427,8 +427,8 @@
   },
   "triggers": {
     "order_received": {
-      "name": "Guest asked for something",
-      "description": "When a guest asks for a drink, or something else, on the guest page. It never tells who.",
+      "name": "Guest ordered something",
+      "description": "When a guest orders a drink, or something else, on the guest page. It never tells who.",
       "fields": {
         "bar": {
           "name": "Bar",

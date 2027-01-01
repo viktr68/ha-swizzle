@@ -13,7 +13,7 @@ export default {
   look: "What is in the file",
   isBackup: "A backup",
   isRecipe: "A recipe",
-  again: "Something changed here meanwhile. This is what the file would do now.",
+  again: "Something has changed here in the meantime. This is what the file would do now.",
   doImport: "Import",
   importing: "Importing…",
   done: "Imported.",

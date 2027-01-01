@@ -10,7 +10,7 @@ export default {
   origin: "Ursprung",
   allOrigins: "Jorden runt",
   spirit: "Görs på",
-  allSpirits: "Vilken sprit som helst",
+  allSpirits: "All sprit",
   add: "Ny drink",
   noMatch: "Ingen drink matchar.",
   found: { one: "{count} drink", other: "{count} drinkar" },

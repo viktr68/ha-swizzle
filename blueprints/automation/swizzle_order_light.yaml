@@ -1,7 +1,7 @@
 blueprint:
-  name: "Swizzle: blink a light when a guest asks for something"
+  name: "Swizzle: blink a light when a guest orders something"
   description: >-
-    The lights go bright and off a few times when somebody asks for a drink on Swizzle's guest page.
+    The lights go bright and off a few times when somebody orders a drink on Swizzle's guest page.
     Then they are as they were.
   domain: automation
   author: viktr68

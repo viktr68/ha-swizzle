@@ -82,12 +82,12 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 Your guests scan a QR code and see tonight's menu on their own phones, in their own language: a picture, what is in each drink, the glass and roughly how strong it is. "Help me choose" asks up to three questions and suggests something. On a TV or a tablet it is a menu for the whole room, with the code beside it.
 
 - **To start it:** Menus or Tonight → Guest page. Pick a menu, or "whatever can be made now", and how long it should be there. It ends by itself.
-- **With several bars,** each can have its own guest page at the same time, with its own menu and QR code. What guests ask for says which bar it is for. When a bar is put away, its page ends.
+- **With several bars,** each can have its own guest page at the same time, with its own menu and QR code. What guests order says which bar it is for. When a bar is put away, its page ends.
 - **What guests see** is a short, fixed list. Never what you have at home, your log, ratings, notes or anybody's name. Mark a drink or a bottle "Not on the guest menu" and it is left out.
 - **No login** means that whoever has the link sees the menu until the page ends. The link stops working then, and a new page has a new one. It opens nothing else in Home Assistant.
 - **On your own network only**, unless an admin allows the address you use from outside, in Settings in the panel. Guests need to be on your Wi-Fi.
 - **Let guests do more,** if you want to. Each of these is a switch when you start the page, and off by default:
-  - **Ask for a drink:** "I'd like this one" on their phones puts it in a queue on Tonight, with a first name if they give one. Nothing is logged until you tap Made it, and the names are forgotten.
+  - **Order a drink:** "I'd like this one" on their phones puts it in a queue on Tonight, with a first name if they give one. Nothing is logged until you tap Made it, and the names are forgotten.
   - **Score a blind taste test** on their own phones. The reveal goes up on the large view.
   - **Go to Vitola's guest page,** when you have [Vitola](#related) and its guest page is on.
 - **On a TV:** open the short address the panel shows in the TV's web browser, and type the code it gives you into the panel. On a tablet, open the link's large view.
@@ -148,10 +148,10 @@ If you use an AI agent as your assistant, skip this: it gets the same abilities 
 
 **Pick them by name** in the automation editor, no YAML needed:
 
-- **When:** a guest asked for something, a drink was made, an evening started or ended, something ran out, something is close to its last good day, or a drink you want can be made. Most can be for one bar only.
+- **When:** a guest ordered something, a drink was made, an evening started or ended, something ran out, something is close to its last good day, or a drink you want can be made. Most can be for one bar only.
 - **If:** an evening is on, a drink can be made, or something is in stock.
 
-For example: when a guest asks for something, pulse the light over the bar.
+For example: when a guest orders something, pulse the light over the bar.
 
 **Each bar is a device**, so you can put it in an area. It has a switch for the evening, which a scene can turn on; whether its guest page is live; and how many orders wait. The switch doesn't start the guest page.
 
@@ -163,7 +163,7 @@ Six automations where you only fill in a short form: which light, who to tell, w
 
 | What it does | Add it |
 |---|---|
-| Blinks a light when a guest asks for something, and leaves it as it was | [![Import `swizzle_order_light`](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fviktr68%2Fha-swizzle%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fswizzle_order_light.yaml) |
+| Blinks a light when a guest orders something, and leaves it as it was | [![Import `swizzle_order_light`](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fviktr68%2Fha-swizzle%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fswizzle_order_light.yaml) |
 | Does what you choose when an evening starts, such as turning on a scene. When it is over, it puts the lights back and does what you choose for that | [![Import `swizzle_evening`](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fviktr68%2Fha-swizzle%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fswizzle_evening.yaml) |
 | On the days you pick, tells you what is close to its last good day | [![Import `swizzle_use_first`](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fviktr68%2Fha-swizzle%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fswizzle_use_first.yaml) |
 | Tells you when a drink on your Want to make list can be made. Can wait until quiet hours are over | [![Import `swizzle_want_ready`](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fviktr68%2Fha-swizzle%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fswizzle_want_ready.yaml) |
@@ -178,7 +178,7 @@ Six automations where you only fill in a short form: which light, who to tell, w
 - **Who to tell** can be your phone with the Home Assistant app, or anything else in Home Assistant that sends messages.
 - **In English only:** Home Assistant can't translate the forms. You can write the title of each notification in your own language; the names in it are in Home Assistant's.
 - **They don't update with Swizzle.** To get a newer one, choose **Re-import blueprint** in its menu. That replaces the file, also if you changed it.
-- **For what a guest asks for on your phone,** with buttons, you need none of these: see "A notification for each order" above.
+- **To get guests' orders on your phone,** with buttons, you need none of these: see "A notification for each order" above.
 
 ### Actions, sensors and events
 

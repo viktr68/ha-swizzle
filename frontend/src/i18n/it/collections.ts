@@ -4,7 +4,7 @@ import type { Translated } from "../types.ts";
 export default {
   title: "Raccolte",
   one: "Raccolta",
-  any: "Qualsiasi raccolta",
+  any: "Ogni raccolta",
   hint: "I tuoi gruppi di drink, nell'ordine che vuoi. Gli ospiti non li vedono mai.",
   none: "Ancora nessuna raccolta. Creane una per Natale, per l'estate o per i preferiti di qualcuno.",
   add: "Nuova raccolta",

@@ -9,7 +9,7 @@ export default {
   byPlace: "By place",
   noPlace: "No place set",
   placeGone: "This place no longer exists.",
-  placeEmpty: "Nothing stands here.",
+  placeEmpty: "Nothing is kept here.",
   have: "Have",
   low: "Low",
   out: "Out",

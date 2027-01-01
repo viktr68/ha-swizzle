@@ -2,15 +2,15 @@ import type en from "../en/drinks.ts";
 import type { Translated } from "../types.ts";
 
 export default {
-  search: "Busca un cóctel, un ingrediente o una marca",
+  search: "Busca cóctel, ingrediente o marca",
   family: "Tipo de cóctel",
   allFamilies: "Todos los tipos",
   occasion: "Ocasión",
-  allOccasions: "Cualquier ocasión",
+  allOccasions: "Toda ocasión",
   origin: "Origen",
-  allOrigins: "De todo el mundo",
+  allOrigins: "Cualquier país",
   spirit: "A base de",
-  allSpirits: "Cualquier destilado",
+  allSpirits: "Todo destilado",
   add: "Nuevo cóctel",
   noMatch: "Ningún cóctel coincide.",
   found: { one: "{count} cóctel", other: "{count} cócteles" },

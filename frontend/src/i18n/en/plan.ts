@@ -16,7 +16,7 @@ export default {
   save: "Save and see what to buy",
   onMenu: "On the guests' menu",
   onMenuOne: "{name} on the guests' menu",
-  onMenuHint: "The number is how many of each: one for each guest until you change it. Guests see what is on their menu, and can ask for it if the guest page takes orders. The rest only you serve.",
+  onMenuHint: "The number is how many of each: one for each guest until you change it. Guests see what is on their menu, and can order it if the guest page takes orders. The rest only you serve.",
   hostOnly: "Only served by the host",
   alsoServed: "Also served, not on the menu",
   start: "Start the evening",

@@ -13,7 +13,7 @@ export default {
   deleteBar: "Delete {name}",
   pageEnds: "The guest page at {name} is on, and ends too.",
   places: "Places",
-  placesHint: "Where things stand in a bar. The list is the same for all bars.",
+  placesHint: "Where things are kept in a bar. The list is the same for all bars.",
   placeName: "Place",
   addPlace: "Add a place",
   removePlace: "Remove {name}",
@@ -43,7 +43,7 @@ export default {
   listSilent: "This list isn't answering. Check it in Home Assistant.",
   listLow: "Offer it for what is running low too",
   phones: "Tell of orders",
-  phonesHint: "The phones you tick get a notification when a guest asks for something, with buttons to settle it. It never says who asked. The notification goes through Apple or Google.",
+  phonesHint: "The phones you tick get a notification when a guest orders something, with buttons to settle it. It never says who ordered. The notification goes through Apple or Google.",
   phonesNone: "There is no phone here with the Home Assistant app that belongs to somebody who can edit.",
   phoneSilent: "{name} can't be reached. Notifications may be off in the app, or another phone has the same name.",
 };

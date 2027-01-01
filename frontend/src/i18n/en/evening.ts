@@ -5,7 +5,7 @@ export default {
   none: "Start an evening when guests come: what you make while it is on is kept together, with photos and ratings.",
   start: "Start an evening",
   startHint: "What you make at this bar joins it, until you end it.",
-  past: "Add one that has been",
+  past: "Add a past evening",
   add: "Add",
   edit: "Edit the evening",
   gone: "This evening is no longer here.",

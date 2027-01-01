@@ -1054,7 +1054,7 @@ A bar that is put away has its entities unavailable until it is back; one that i
 
 | Trigger | When | It tells |
 |---|---|---|
-| `swizzle.order_received` | A guest asked for something | `drink` or `item` with its id, or that it was a glass of tap water (`water`); `bar`. **Never the guest's name**, nor which version, whose name can be somebody's |
+| `swizzle.order_received` | A guest ordered something | `drink` or `item` with its id, or that it was a glass of tap water (`water`); `bar`. **Never the guest's name**, nor which version, whose name can be somebody's |
 | `swizzle.drink_made` | A pour is logged; can be narrowed to one drink | The same as the event `swizzle_pour_logged` |
 | `swizzle.evening_started`, `swizzle.evening_ended` | An evening goes on or off now. Not for one that is put in afterwards or has its times corrected | `evening_id`, `name`, `bar` |
 | `swizzle.ran_out` | Something is out, as `sensor.swizzle_out` counts it: not while there is a spare | `item`, `ingredient`, `bar` (none when it is shared) |
@@ -1096,7 +1096,7 @@ Six automations for a home bar as Home Assistant's own **blueprints**, on what Â
 
 | File | What it does | The form |
 |---|---|---|
-| `swizzle_order_light` | A guest asks for something: the lights picked go bright and off a few times, and are then as they were | Lights; how many times (3); bar |
+| `swizzle_order_light` | A guest orders something: the lights picked go bright and off a few times, and are then as they were | Lights; how many times (3); bar |
 | `swizzle_evening` | An evening starts: do what was chosen. It is over: put the lights picked back as they were before it, then do what was chosen for that | What to do at the start; lights to put back; what to do at the end; bar |
 | `swizzle_use_first` | On chosen days, at a chosen time: name what is close to its last good day, if anything is | Who to tell; days (Friday); time (16:00); title |
 | `swizzle_want_ready` | A drink on the Want to make list can be made: name it, and with several bars where | Who to tell; title; quiet hours |
