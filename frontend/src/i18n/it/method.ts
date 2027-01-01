@@ -7,7 +7,7 @@ export default {
   build: "Preparato nel bicchiere",
   blend: "Frullato",
   muddle: "Pestato nel bicchiere",
-  swizzle: "Con lo swizzle",
+  swizzle: "Con lo swizzle stick",
   throw: "Versato tra due shaker",
   heat: "Scaldato in un pentolino",
 } satisfies Translated<typeof en>;

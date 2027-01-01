@@ -57,7 +57,7 @@ export default {
   keep: "Salva come nuova versione",
   took: "Tolto dal bar",
   whole: { one: "{count} pezzo", other: "{count} pezzi" },
-  deleteHint: "Se elimini questa voce, ciò che era stato tolto dal bar ci ritorna.",
+  deleteHint: "Se elimini questa voce, quello che aveva tolto torna nel bar.",
   past: "Nel diario",
   times: { one: "Nel diario {count} volta", other: "Nel diario {count} volte" },
   ratings: { one: "{count} voto", other: "{count} voti" },

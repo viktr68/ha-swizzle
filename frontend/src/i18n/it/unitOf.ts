@@ -4,7 +4,7 @@ import type { Translated } from "../types.ts";
 export default {
   slice: { one: "{n} fettina di {name}", other: "{n} fettine di {name}" },
   wedge: { one: "{n} spicchio di {name}", other: "{n} spicchi di {name}" },
-  twist: { one: "{n} scorza di {name}", other: "{n} scorze di {name}" },
+  twist: { one: "{n} twist di {name}", other: "{n} twist di {name}" },
   leaf: { one: "{n} foglia di {name}", other: "{n} foglie di {name}" },
   sprig: { one: "{n} rametto di {name}", other: "{n} rametti di {name}" },
   measure: "{amount} di {name}",
