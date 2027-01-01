@@ -1,12 +1,13 @@
 // What can be made, in words. The server has worked it out (matching.py, SPEC §5); here it is only
 // looked up for the bar the user looks at, and named. No drawing here.
 
-import { STATES, type Bar, type Batch, type Fetch, type Item, type LineMatch, type Match, type Matches, type Served, type SwizzleData, type Swap, type Want } from "./api.ts";
+import { STATES, type Bar, type Batch, type Fetch, type Item, type LineMatch, type Match, type Matches, type Served, type SwizzleData, type Swap, type Want, type Line } from "./api.ts";
 import { pastList } from "./freshness.ts";
 import { language, t, type Key } from "./i18n/index.ts";
-import { ALL, inUse, itemName, pickBarInUse, type Catalog } from "./model.ts";
+import { ALL, inUse, itemName, mixes, onHand, pickBarInUse, type Catalog } from "./model.ts";
 import { amountText, listOf, type Cookbook, type Drink, type Version } from "./recipes.ts";
-import { fromMl } from "./units.ts";
+import { fromMl, roughMl } from "./units.ts";
+import { waysText } from "./ways.ts";
 
 /** A version as it is at a bar. */
 export interface Found {
@@ -162,6 +163,51 @@ export class Readiness {
     return [t("swap.line", { name: item?.label ? `${use} (${itemName(item, this.catalog)})` : use }), ...how].filter(Boolean).join(" · ");
   }
 
+  /** How an item is served as it is: as it says itself, else as is usual for its style (SPEC §4a). */
+  ways(item: Item): string[] {
+    return item.ways ?? this.catalog.ways(item.ingredient_id);
+  }
+
+  /** What at a bar counts as an ingredient by the tree (SPEC §5), in the order matching.py takes it. */
+  private at(bar: string, ingredient: string): Item[] {
+    const past = ({ id }: Item) => Number(this.data.fresh[id]?.state === "past");
+    return this.data.items
+      .filter((item) => (item.bar_id === bar || item.bar_id === null) && this.catalog.countsAs(item.ingredient_id).has(ingredient))
+      .sort((a, b) => past(a) - past(b) || Number(a.bar_id === null) - Number(b.bar_id === null) || Number(a.status !== "have") - Number(b.status !== "have"));
+  }
+
+  /** The same bottle at the bar and shared by all is one to choose. */
+  private distinct(items: Item[]): Item[] {
+    const names = items.map((item) => itemName(item, this.catalog));
+    return items.filter((_, i) => names.indexOf(names[i]) === i);
+  }
+
+  /**
+   * The bottles at a bar that a line can be poured from, when that says more than the recipe does: not "lemons"
+   * for lemons, nor what is said already of the bottle the line names, or of one that stands in.
+   */
+  bottles(line: Line, found: LineMatch | null, bar: string): Item[] {
+    if (found && !["there", "swap", "other_bottle"].includes(found.how)) return [];
+    if (line.item_id && found?.how !== "other_bottle") return [];
+    const asked = found?.how === "swap" ? found.use : line.ingredient_id;
+    const need = roughMl({ ...line, amount: line.amount ?? 1 });
+    const enough = (item: Item) => {
+      if (item.remaining_ml === null || !item.size_ml) return true;
+      const left = item.remaining_ml + item.spares * item.size_ml;
+      return left > 0 && (line.unit === "top_up" || left >= need);
+    };
+    const there = this.distinct(this.at(bar, asked).filter((item) => mixes(item) && enough(item)));
+    // One that stands in, or that is there instead of another, is named in the line itself.
+    if (found && found.how !== "there" && there.length < 2) return [];
+    return there.some((item) => itemName(item, this.catalog) !== this.catalog.name(asked)) ? there : [];
+  }
+
+  /** What there is at a bar for a line that lacks something, but is kept out of drinks. */
+  keptOut(line: Line, found: LineMatch | null, bar: string): Item[] {
+    if (!found || !["missing", "not_enough"].includes(found.how)) return [];
+    return this.distinct(this.at(bar, line.ingredient_id).filter((item) => item.unmixed && onHand(item)));
+  }
+
   /** What is served as it is, group by group, what is here before what has to be fetched. */
   served(choice: string): { group: Served["group"]; items: OnOffer[] }[] {
     const seen = new Map<string | null, { one: Served; bars: Bar[] }>();
@@ -180,7 +226,7 @@ export class Readiness {
       const offer: OnOffer = {
         id: one.item_id,
         name: item ? itemName(item, this.catalog) : t("served.tapWater"),
-        about: [what, item?.producer, where].filter(Boolean).join(" · "),
+        about: [what, item?.producer, item ? waysText(this.ways(item)) : "", where].filter(Boolean).join(" · "),
         fetch: one.state === "fetch",
         off: !!item?.off_menu,
         glass: item ? (item.glass ?? this.catalog.glass(item.ingredient_id)) : this.catalog.glass("still_water"),

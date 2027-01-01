@@ -10,6 +10,14 @@ Each version here is a GitHub release whose tag equals the `version` in `custom_
 - Made today, under such a recipe: the bottle then holds what you made, what went in is taken from the bottles you keep track of, and how long it keeps counts from that day. There is an Undo.
 - The Ingredients page can show only what can be made at home.
 - How to: short pages on shaking, dry shaking, stirring, muddling, a citrus twist, a salt or sugar rim, layering and measuring. The steps of a recipe link to them, and so does Drinks.
+- Which bottles will do: each line of a recipe names the bottles you have that it can be poured from, with a link to each.
+- Keep it out of drinks: a switch for the good bottle. No recipe counts it, suggests it or is logged from it, and it stays in Tonight and on the guest page as something to drink on its own.
+- How it is served: neat, with water or on the rocks, for spirits and liqueurs that are served as they are. What is usual is filled in, and you can change it for a bottle.
+- Ready-made mixes: five new ingredients, such as Bloody Mary mix and Margarita mix. The Bloody Mary, Margarita, Piña Colada, Mojito, Old Fashioned and Whiskey Sour each have a second version, With a mix. Swizzle uses a mix you have, and never tells you to buy one unless you make that the house version.
+- A drink opens on the version you tapped: when Tonight says it can be made with a mix, that is the recipe you get.
+- Seven more built-in drinks, 255 in all: Bacardi Cocktail, Picon Bière, Chicha Sour, Algarrobina Cocktail, Refajo, Fidel Castro and Cucaracha. All but the Fidel Castro show their glass until they have a picture.
+- Tequila Soda and Charro Negro, as versions of the Ranch Water and the Batanga.
+- Four more ingredients: Picon, chicha morada, algarrobina and Colombiana.
 
 ## 0.5.0
 

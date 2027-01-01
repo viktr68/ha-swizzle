@@ -75,6 +75,7 @@
     "amaro": "Amaro",
     "fernet": "Fernet",
     "cynar": "Cynar",
+    "picon": "Picon",
     "herbal_liqueur": "Kruidenlikeur",
     "green_chartreuse": "Groene Chartreuse",
     "yellow_chartreuse": "Gele Chartreuse",
@@ -207,6 +208,7 @@
     "passion_fruit_syrup": "Passievruchtsiroop",
     "elderflower_cordial": "Vlierbloesemsiroop",
     "mint_syrup": "Muntsiroop",
+    "algarrobina": "Algarrobina",
     "lime_cordial": "Limoensiroop",
     "lemon_juice": "Citroensap",
     "lime_juice": "Limoensap",
@@ -215,6 +217,7 @@
     "pineapple_juice": "Ananassap",
     "cranberry_juice": "Cranberrysap",
     "tomato_juice": "Tomatensap",
+    "chicha_morada": "Chicha morada",
     "apple_juice": "Appelsap",
     "pomegranate_juice": "Granaatappelsap",
     "blackcurrant_juice": "Zwartebessensap",
@@ -230,6 +233,7 @@
     "grapefruit_soda": "Grapefruitfrisdrank",
     "bitter_lemon": "Bitter lemon",
     "wild_berry_soda": "Bosvruchtenfrisdrank",
+    "colombiana": "Colombiana-frisdrank",
     "lemonade": "Citroenlimonade (zonder prik)",
     "root_beer": "Root beer",
     "energy_drink": "Energiedrank",
@@ -237,6 +241,11 @@
     "sparkling_water": "Bruisend water",
     "coconut_water": "Kokoswater",
     "sour_mix": "Sour mix",
+    "bloody_mary_mix": "Bloody Mary-mix",
+    "margarita_mix": "Margaritamix",
+    "pina_colada_mix": "Piña colada-mix",
+    "mojito_mix": "Mojitomix",
+    "old_fashioned_mix": "Old fashioned-mix",
     "coffee": "Koffie",
     "espresso": "Espresso",
     "milk_coffee": "Koffie met melk",
@@ -359,6 +368,7 @@
     "campari",
     "aperol",
     "cynar",
+    "picon",
     "benedictine",
     "galliano",
     "drambuie",
@@ -371,7 +381,9 @@
     "cocchi_americano",
     "px_sherry",
     "ipa",
-    "peychauds_bitters"
+    "peychauds_bitters",
+    "colombiana",
+    "bloody_mary_mix"
   ],
   "drinks": {
     "americano": "Americano",
@@ -621,7 +633,14 @@
     "malibu_cola": "Malibu-cola",
     "p2": "P2",
     "rosa_pantern": "Rosa Pantern",
-    "lynchburg_lemonade": "Lynchburg Lemonade"
+    "lynchburg_lemonade": "Lynchburg Lemonade",
+    "bacardi_cocktail": "Bacardi Cocktail",
+    "picon_biere": "Picon Bière",
+    "chicha_sour": "Chicha Sour",
+    "algarrobina_cocktail": "Algarrobinacocktail",
+    "refajo": "Refajo",
+    "fidel_castro": "Fidel Castro",
+    "cucaracha": "Cucaracha"
   },
   "versions": {
     "classic": "Klassiek",
@@ -633,7 +652,10 @@
     "salty_dog": "Salty Dog",
     "with_prosecco": "Met prosecco",
     "passion_fruit": "Met passievrucht",
-    "licor_43": "Met Licor 43"
+    "licor_43": "Met Licor 43",
+    "tequila_soda": "Tequila Soda",
+    "charro_negro": "Charro Negro",
+    "with_mix": "Met een kant-en-klare mix"
   },
   "sources": {
     "iba": "Volgens het officiële recept van de IBA",

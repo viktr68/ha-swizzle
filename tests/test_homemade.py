@@ -319,3 +319,25 @@ async def test_the_commands(hass, hass_ws_client, loaded_entry) -> None:
     assert len(store.made) == 20
     assert (await call("save", ingredient_id="ginger_syrup", recipe=None))["success"]
     assert records.get(store.data["bars"], bar_id) and not store.data["ingredient_overrides"]
+
+
+# --- Beside what is kept out of drinks (SPEC §4a) ---
+
+
+def test_a_bottle_kept_out_of_drinks_is_not_taken_from(data, home, hot) -> None:
+    good = _add(data, home, "blanco_tequila", 700, unmixed=True)
+    _, done = _make(data, home, hot, 500)
+    assert data["items"][good["id"]]["remaining_ml"] == 700 and good["id"] not in [one["item_id"] for one in done["items_used"]]
+    plain = _add(data, home, "blanco_tequila", 700)
+    _make(data, home, hot, 500)
+    assert data["items"][plain["id"]]["remaining_ml"] == 200 and data["items"][good["id"]]["remaining_ml"] == 700
+
+
+def test_a_store_of_version_20_keeps_what_was_kept_out(data, home) -> None:
+    """Version 21 adds what is made at home, and touches nothing version 20 brought."""
+    _add(data, home, "blanco_tequila", 700, unmixed=True, ways=["neat"])
+    bars.save_ingredient(data, {"name": "My syrup", "kind": "syrup"}, None, U)
+    old = deepcopy(data)
+    for one in (*old["items"].values(), *old["ingredients"].values()):
+        del one["homemade"]
+    assert upgrade(old, 20) == data

@@ -105,7 +105,7 @@ export const openVersion = (version: { id: string; drink_id: string }) => void o
 export const forgetVersion = (drinkId: string) => void open.delete(drinkId);
 export const openedVersion = (drinkId: string): string => open.get(drinkId) ?? "";
 
-/** `only`: the row is for this version, under its own name, and opens it. `why`: a line of its own, on why it is there. `quiet`: leave out "Ready" under a heading that says so. `mark`: whether to say it is on the list. */
+/** The row opens the version it shows. `only`: it is for this version, under its own name. `why`: a line of its own, on why it is there. `quiet`: leave out "Ready" under a heading that says so. `mark`: whether to say it is on the list. */
 export function drinkRow(app: App, drink: Drink, choice: string, { only, quiet = false, mark = true, why = "" }: { only?: Version; quiet?: boolean; mark?: boolean; why?: string } = {}) {
   const { book, catalog, hass, ready } = app;
   const found = only ? ready.version(only.id, choice) : ready.drink(drink, choice);
@@ -118,7 +118,7 @@ export function drinkRow(app: App, drink: Drink, choice: string, { only, quiet =
   // Which one it is, unless it is what the row shows.
   const which = hearts.some((one) => one !== version) ? `${colon()} ${hearts.map((one) => one.name).join(", ")}` : "";
   const go = (ev: MouseEvent) => {
-    if (only) openVersion(only);
+    openVersion(version);
     follow(ev, path);
   };
   return html`<a class="row" href=${path} @click=${go}>

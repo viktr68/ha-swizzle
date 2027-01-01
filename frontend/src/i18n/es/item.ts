@@ -34,6 +34,10 @@ export default {
   glass: "Copa o vaso",
   glassAuto: "Lo habitual: {glass}",
   glassEvery: "Para todo lo de este tipo ({name}), no solo esto",
+  unmixed: "No usar en cócteles",
+  unmixedHint: "Ninguna receta cuenta con ella ni la sugiere. Para una botella que solo se bebe sola.",
+  isUnmixed: "no se usa en cócteles",
+  ways: "Cómo se sirve",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Spanish is intentionally the same as the English. */

@@ -1,7 +1,7 @@
 // How many days an ingredient keeps (SPEC §6b): part of an item's form, and of the form for one of the
 // user's own ingredients. It is said of the ingredient, so it holds for every bottle of it.
 
-import { html } from "lit";
+import { html, nothing } from "lit";
 import { colon, t } from "./i18n/index.ts";
 import type { Catalog } from "./model";
 
@@ -9,11 +9,14 @@ const daysText = (days: number | null): string => (days ? t("fresh.days", { coun
 
 const DAYS = "days";
 
-/** Fields named `keeps` and `keeps_days`, folded away: few need to look. */
-export function keepsFields(catalog: Catalog, id: string) {
+/** Fields named `keeps` and `keeps_days`, folded away: few need to look. `homemade`: for a bottle of what was made at
+ *  home (SPEC §6d). When the household's own recipe says how long that keeps, this is said there and not here. */
+export function keepsFields(catalog: Catalog, id: string, homemade = false) {
+  const days = homemade ? catalog.get(id)?.homemade?.fresh_days : undefined;
+  if (days != null && catalog.ownHomemade(id)) return nothing;
   const said = catalog.saidKeeps(id);
-  const now = catalog.keeps(id);
-  const usual = catalog.usuallyKeeps(id);
+  const now = homemade ? catalog.homemadeKeeps(id) : catalog.keeps(id);
+  const usual = days != null ? days || null : catalog.usuallyKeeps(id);
   const pick = (ev: Event) => {
     const select = ev.target as HTMLSelectElement;
     const days = select.closest("details")!.querySelector<HTMLElement>(".days")!;

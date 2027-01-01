@@ -1,7 +1,7 @@
 // How what the server worked out (SPEC §5) is put into words. Run: npm test.
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import type { Bar, Item, Match, Matches, SwizzleData } from "../src/api.ts";
+import type { Bar, Item, Line, Match, Matches, SwizzleData } from "../src/api.ts";
 import { setLanguageCode } from "../src/i18n/index.ts";
 import { ALL, Catalog } from "../src/model.ts";
 import { Readiness } from "../src/readiness.ts";
@@ -144,4 +144,30 @@ test("strong or light: a spritz and a highball are light, a Negroni and a sour a
   const names = (strong: string) => book.search("", { strong }).map(({ drink }) => drink.id);
   assert.ok(names("light").includes("aperol_spritz") && !names("light").includes("negroni"));
   assert.ok(names("strong").includes("negroni") && !names("strong").includes("aperol_spritz"));
+});
+
+test("a line names the bottles at the bar that it can be poured from, those to take first at the top", () => {
+  const line = (ingredient_id: string, more: Partial<Line> = {}): Line => ({ ingredient_id, amount: 60, unit: "ml", how: null, optional: false, item_id: null, note: null, ...more });
+  const items = [
+    item("old", "bourbon", "a", "Old Smith"), item("mill", "bourbon", null, "Mill Creek"), item("low", "bourbon", "a", "Last Drop"), item("out", "bourbon", "a", "Gone"),
+    item("best", "bourbon", "a", "Sunday Best"), item("far", "bourbon", "b", "Far Away"), item("rye", "rye_whiskey", "a", "Rye Field"), item("same", "bourbon", null, "Old Smith"),
+    item("little", "bourbon", "a", "A Sip"), item("lemon", "lemon", "a"), item("gin", "london_dry_gin", "a"),
+  ].map((one) => ({ ...one, spares: 0, remaining_ml: null, size_ml: null, unmixed: one.id === "best", ...(one.id === "low" && { status: "low" }), ...(one.id === "out" && { status: "out" }), ...(one.id === "little" && { size_ml: 700, remaining_ml: 20 }) })) as Item[];
+  const { ready: one } = ready({ items, matches: matches() });
+  const ids = (...asked: Parameters<Readiness["bottles"]>) => one.bottles(...asked).map(({ id }) => id);
+  assert.deepEqual(ids(line("bourbon"), null, "a"), ["old", "low", "mill"]);
+  assert.deepEqual(ids(line("whiskey"), null, "a"), ["old", "rye", "low", "mill"]);
+  assert.deepEqual(ids(line("bourbon", { amount: 15 }), null, "a"), ["old", "little", "low", "mill"]);
+  assert.deepEqual(ids(line("bourbon"), null, "b"), ["far", "mill", "same"]);
+  // What says no more than the recipe is left out, and so is what the line says itself.
+  assert.deepEqual(ids(line("lemon"), null, "a"), []);
+  assert.deepEqual(ids(line("gin"), null, "a"), ["gin"]);
+  assert.deepEqual(ids(line("bourbon", { item_id: "old" }), null, "a"), []);
+  assert.deepEqual(ids(line("rye_whiskey"), { how: "swap", use: "bourbon", item_id: "old", made: null, fetch: [] }, "a"), ["old", "low", "mill"]);
+  assert.deepEqual(ids(line("gin"), { how: "other_bottle", item_id: "gin" }, "a"), []);
+  assert.deepEqual(ids(line("bourbon"), { how: "missing", buy: "bourbon" }, "a"), []);
+  // What is there but kept out of drinks is said where it would have been missed.
+  const kept = (...asked: Parameters<Readiness["keptOut"]>) => one.keptOut(...asked).map(({ id }) => id);
+  assert.deepEqual(kept(line("whiskey"), { how: "missing", buy: "whiskey" }, "a"), ["best"]);
+  assert.deepEqual(kept(line("whiskey"), null, "a"), []);
 });

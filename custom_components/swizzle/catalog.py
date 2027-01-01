@@ -27,6 +27,8 @@ KINDS = (
 )
 # Kinds that are served as they are where neither the ingredient nor anything above it says (SPEC §4a).
 SERVED_AS_IS = frozenset({"fortified_wine", "wine", "beer_cider"})
+# How something can be served as it is, where there is a choice, in the order they are shown.
+WAYS = ("neat", "water", "rocks")
 
 
 def _read(name: str) -> Any:
@@ -103,6 +105,12 @@ def _recipes() -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
 
 # A drink's first version is its house version until the user picks another.
 DRINKS, VERSIONS = _recipes()
+# The versions made with a ready-made mix, and which mix (SPEC §5).
+WITH_MIX: dict[str, str] = {
+    version["id"]: next(one["ingredient_id"] for one in version["lines"] if INGREDIENTS[one["ingredient_id"]].get("mix"))
+    for version in VERSIONS.values()
+    if version["name"] == "with_mix"
+}
 
 # The studio pictures of built-in drinks that there are so far, by name (SPEC §4d). These are the small ones.
 STUDIO_DIR = Path(__file__).parent / "frontend" / "drinks" / "small"

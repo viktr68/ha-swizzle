@@ -63,6 +63,9 @@ export default {
   best: "Favoriet",
   blind_over: "De onthulling is geweest, dus de beoordelingen staan vast.",
   blind_enough: "Er passen geen telefoons meer bij. Vraag je gastheer om je beoordelingen op te schrijven.",
+  way_neat: "Puur",
+  way_water: "Met water",
+  way_rocks: "Met ijs",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Dutch is intentionally the same as the English. */

@@ -241,7 +241,7 @@ class DrinkMenu:
         # Every entry says the same things, so that none stands out by what it lacks.
         entry: dict[str, Any] = {
             **dict.fromkeys(("id", "name", "photo_id", "group", "glass", "glass_name", "abv", "producer", "style", "vintage", "temperature")),
-            **{"alcohol": False, "ingredients": [], "families": [], "occasions": [], "unavailable": not one["can"]},
+            **{"alcohol": False, "ways": [], "ingredients": [], "families": [], "occasions": [], "unavailable": not one["can"]},
             "group": one["group"],
         }
         if one["version_id"] is not None:
@@ -276,6 +276,7 @@ class DrinkMenu:
                 "producer": item["producer"],
                 "style": style if item["label"] else None,
                 "vintage": item["vintage"],
+                "ways": bars.ways(data, item),
             }
         else:
             glass = self._style_glass(WATER) or catalog.LISTS["kind_glass"].get("mixer")

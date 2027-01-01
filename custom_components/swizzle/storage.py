@@ -105,6 +105,10 @@ def upgrade(data: dict[str, Any], old_minor_version: int) -> dict[str, Any]:
             drink.setdefault("origins", [])
     if old_minor_version < 20:
         for item in data["items"].values():
+            item.setdefault("unmixed", False)
+            item.setdefault("ways", None)
+    if old_minor_version < 21:
+        for item in data["items"].values():
             item.setdefault("homemade", False)
         for ingredient in data["ingredients"].values():
             ingredient.setdefault("homemade", None)

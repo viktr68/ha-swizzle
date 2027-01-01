@@ -5,6 +5,7 @@ import { css, html, nothing } from "lit";
 import { api, type Item } from "./api";
 import type { App } from "./app";
 import type { Home } from "./card-base";
+import { openVersion } from "./drink-parts";
 import { reason } from "./freshness.ts";
 import { t } from "./i18n/index.ts";
 import { ALL, inUse, itemName, stock } from "./model";
@@ -33,7 +34,7 @@ export function firstRow(home: Home, { item, drinks }: ToUse, choice: string, di
 function drinkLink({ book, ready }: Home, { version, match }: Found) {
   const path = toPath("drinks", "drink", version.drink_id);
   const about = [match.fetch.length ? t("fresh.fetch") : "", match.swaps.length ? ready.swaps(match.swaps) : ""].filter(Boolean).join(", ");
-  return html`<a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${book.drink(version.drink_id)!.name}</a>${about ? html` <span class="muted">(${about})</span>` : nothing}`;
+  return html`<a href=${path} @click=${(ev: MouseEvent) => (openVersion(version), follow(ev, path))}>${book.drink(version.drink_id)!.name}</a>${about ? html` <span class="muted">(${about})</span>` : nothing}`;
 }
 
 /** Leave it out until it is bought or opened again. */

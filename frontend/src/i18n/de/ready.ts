@@ -18,6 +18,8 @@ export default {
   strong: "Stark, ab {percent} %",
   light: "Leicht, unter {percent} %",
   notEnough: "reicht nicht: noch {left}",
+  youHave: "Vorhanden",
+  keptOut: "Nicht für Drinks",
 } satisfies Translated<typeof en>;
 
 /** Keys whose German is intentionally the same as the English. */

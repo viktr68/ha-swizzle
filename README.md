@@ -64,6 +64,8 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 - **Blind taste tests**: versions of a drink, or a few beers or wines, as #1, #2 and so on. Everyone scores them, and then you reveal which was which.
 - **On paper, and as an image**: print a menu in one of two styles, or save it as an image. A recipe can be an image too, to send to a friend. Both are made on your own device.
 - **Bar**: have, low or out for everything you keep at home, in one or more bars.
+- **Which bottles will do**: a recipe that asks for bourbon names the bourbons you have, each with a link.
+- **The good bottle**: mark it as kept out of drinks, and no recipe counts it or suggests it. What is drunk on its own shows how: neat, with water or on the rocks.
 - **Ingredients**: every ingredient Swizzle knows, each with a page of its own: what counts as it, whether you have it, and what to make with it. Add your own, with photos. The link is in the Bar tab.
 - **Homemade**: recipes for the syrups that are usually made at home, such as ginger syrup, grenadine and orgeat, on their own pages. Change them, or write one for an infusion of your own. Tap Made today, and Swizzle knows how much there is and how long it keeps.
 - **Log**: tap Made it, and give the drink stars, a note and photos. Log a beer or a glass of wine too. Made it differently? Save it as a version.

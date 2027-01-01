@@ -79,6 +79,9 @@ SIZE = above_zero(50_000)  # ml: a keg is the biggest thing at a bar
 GRAMS = above_zero(100_000)
 LEFT = vol.Any(0, SIZE)
 
+# How something is served as it is (SPEC §4a): each once, in the order they are shown.
+WAYS = vol.Any(None, vol.All([vol.In(catalog.WAYS)], lambda said: [one for one in catalog.WAYS if one in said]))
+
 ITEM_FIELDS = {
     vol.Optional("bar_id"): vol.Any(None, ID),
     vol.Optional("ingredient_id"): ID,
@@ -105,6 +108,8 @@ ITEM_FIELDS = {
     vol.Optional("glass_text"): NAME,
     vol.Optional("notes"): text(2000),
     vol.Optional("off_menu"): bool,
+    vol.Optional("unmixed"): bool,
+    vol.Optional("ways"): WAYS,
 }
 
 

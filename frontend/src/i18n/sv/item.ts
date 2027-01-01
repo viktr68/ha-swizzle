@@ -34,6 +34,10 @@ export default {
   glass: "Glas",
   glassAuto: "Som brukligt: {glass}",
   glassEvery: "För allt av sorten {name}, inte bara den här",
+  unmixed: "Håll den utanför drinkar",
+  unmixedHint: "Inget recept räknar med den eller föreslår den. För en flaska som bara dricks för sig.",
+  isUnmixed: "hålls utanför drinkar",
+  ways: "Hur den serveras",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

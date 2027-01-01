@@ -74,12 +74,16 @@ NOTHING: Taken = {}
 class Stock:
     """What is in the bars that are in use, looked up by ingredient."""
 
-    def __init__(self, data: Data, also: str | None = None, today: date | None = None) -> None:
-        """`also` is a bar that counts though it may be put away. Without `today` nothing is old."""
+    def __init__(
+        self, data: Data, also: str | None = None, today: date | None = None, poured: Iterable[str] = ()
+    ) -> None:
+        """`also` is a bar that counts though it may be put away. Without `today` nothing is old. `poured`
+        are items that went in a drink already, and count for it though they are kept out of drinks since."""
         self.data = data
         self.fresh = fresh.everything(data, today) if today else {}
         self.items: dict[str, Record] = data["items"]
         self.bars = [bar["id"] for bar in data["bars"].values() if not bar["away"] or bar["id"] == also]
+        self._poured = frozenset(poured)
         self._up: dict[str, tuple[str, ...]] = {}
         self._memo: dict[tuple[str, str, float | None, bool], Way | None] = {}
 
@@ -98,6 +102,8 @@ class Stock:
         for item in sorted(self.items.values(), key=lambda one: (self.is_past(one["id"]), one["status"] != "have")):
             if (place := item["bar_id"]) not in self._at:
                 continue  # its bar is put away
+            if not self.mixes(item):
+                continue
             if not on_hand(item):
                 self._marked_out[place].add(item["ingredient_id"])
                 continue
@@ -114,6 +120,11 @@ class Stock:
             ends = (n for n, one in enumerate(line, 1) if bars.ingredient(self.data, one).get("flavoured"))
             self._up[ingredient_id] = tuple(line[: next(ends, None)])
         return self._up[ingredient_id]
+
+    def mixes(self, item: Record) -> bool:
+        """Whether it may go in a drink. What the household keeps out of them is as good as not there, also to
+        a recipe that names it (SPEC §5)."""
+        return not item["unmixed"] or item["id"] in self._poured
 
     def is_past(self, item_id: str) -> bool:
         """Whether it is past its best. It still counts; another that isn't goes first."""
@@ -151,7 +162,11 @@ class Stock:
         """Whether that very item is in one of these places, with enough left."""
         item = self.items.get(item_id)
         return (
-            item is not None and item["bar_id"] in places and on_hand(item) and self.enough(item_id, need, taken)
+            item is not None
+            and item["bar_id"] in places
+            and on_hand(item)
+            and self.mixes(item)
+            and self.enough(item_id, need, taken)
         )
 
     def find(
@@ -387,7 +402,8 @@ def poured_from(
     The same answer as the recipe gives. Where there isn't enough, it is what there is; and `before`
     are the items it was poured from according to the log, which it still is when it is corrected.
     """
-    stock = Stock(data, bar_id, today)
+    before = tuple(before)
+    stock = Stock(data, bar_id, today, before)
     kept: list[Record] = []
     for line in lines:
         will_do = {line["ingredient_id"], *bars.swaps_for(data, line["ingredient_id"])}
@@ -452,7 +468,7 @@ def _buy_next(stock: Stock, versions: dict[str, Record], found_at_one: dict[str,
     One bar's matches will do: what is missing is what no bar in use has, so it is the same at all.
     """
     lacks = {vid: buy[0] for vid in versions if len(buy := found_at_one[vid]["buy"]) == 1}
-    away = [i for i in stock.items.values() if i["bar_id"] not in (None, *stock.bars) and on_hand(i)]
+    away = [i for i in stock.items.values() if i["bar_id"] not in (None, *stock.bars) and on_hand(i) and stock.mixes(i)]
     found = []
     for one in dict.fromkeys(lacks.values()):
         # A London dry also opens what asks for any gin.
@@ -575,10 +591,18 @@ def matches(data: Data, today: date | None = None) -> Record:
             own.sort(key=lambda one, house=house: one != house)
 
     shown = {vid: version for vid, version in versions.items() if version["drink_id"] not in hidden}
+    # A ready-made mix is for who has one (SPEC §5): without it, its version is neither what a drink is short
+    # of nor a reason to buy it, unless it is the house version.
+    unasked = {
+        vid
+        for own in of_drink.values()
+        for vid in own[1:]
+        if (mix := catalog.WITH_MIX.get(vid)) and stock.find(mix, stock.bars[0]) is None
+    }
     by_bar: dict[str, Record] = {}
     for bar_id in stock.bars:
         found = {version_id: match(stock, version, bar_id) for version_id, version in versions.items()}
-        best = {drink_id: min(own, key=lambda one: rank(found[one])) for drink_id, own in of_drink.items()}
+        best = {drink_id: min(own, key=lambda one: (one in unasked, rank(found[one]))) for drink_id, own in of_drink.items()}
         first = _use_first(stock, shown, found, bar_id)
         batches = _batches(stock, bar_id)
         for one in (*found.values(), *batches.values()):
@@ -604,7 +628,7 @@ def matches(data: Data, today: date | None = None) -> Record:
     return {
         "bars": by_bar,
         "drinks": drinks,
-        "buy_next": _buy_next(stock, shown, by_bar[stock.bars[0]]["versions"], wanted),
+        "buy_next": _buy_next(stock, {vid: one for vid, one in shown.items() if vid not in unasked}, by_bar[stock.bars[0]]["versions"], wanted),
         "out": _used_up(stock),
         "batches": {
             one["id"]: bottling.freshness(data, one, today) for one in data["batches"].values() if today and one["left"]

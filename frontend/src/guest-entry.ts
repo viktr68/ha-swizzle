@@ -5,6 +5,7 @@ import { html, nothing, svg, type TemplateResult } from "lit/html.js";
 import { BOX, paths, SHAPES } from "./glasses.ts";
 import type { MenuEntry } from "./guest-picker.ts";
 import { language, t } from "./i18n/index.ts";
+import { waysText } from "./ways.ts";
 
 export const ENTRY_CSS = `
 .group { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
@@ -43,7 +44,7 @@ export function strengthLine(entry: Pick<MenuEntry, "abv" | "alcohol" | "group">
 export function facts(entry: MenuEntry): string {
   const alcohol = strengthLine(entry);
   // Soft drinks are under "Alcohol-free" already.
-  return [entry.style, entry.vintage, entry.group === "soft" ? "" : alcohol, entry.glass_name, entry.temperature].filter(Boolean).join(" · ");
+  return [entry.style, entry.vintage, entry.group === "soft" ? "" : alcohol, waysText(entry.ways), entry.glass_name, entry.temperature].filter(Boolean).join(" · ");
 }
 
 export function entryText(entry: MenuEntry): TemplateResult {

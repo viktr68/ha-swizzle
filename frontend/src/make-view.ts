@@ -79,7 +79,7 @@ class MakeView extends LitElement {
         </div>
         ${this._times * version.serves > 1 ? html`<p class="total" role="status">${t("make.total", { count: this._times * version.serves })}</p>` : nothing}
         <div class="top">
-          <ul class="lines">${lineRows(version.lines, book, measure, this._times, { ready, found: match.lines, have }, { hass, side: 48 })}</ul>
+          <ul class="lines">${lineRows(version.lines, book, measure, this._times, { ready, found: match.lines, bar: found.bar.id, have }, { hass, side: 48 })}</ul>
           <div class="side">
             ${glassBlock(version, book, 160)}
             <span>${t(`ice.${version.ice}` as Key)}</span>
@@ -87,7 +87,7 @@ class MakeView extends LitElement {
         </div>
         ${version.garnish.length
           ? html`<h3>${t("recipe.garnish")}</h3>
-              <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, measure, this._times, { ready, found: match.garnish, have }, { hass, side: 48 })}</ul>`
+              <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, measure, this._times, { ready, found: match.garnish, bar: found.bar.id, have }, { hass, side: 48 })}</ul>`
           : nothing}
       </div>
       <div class="card">
