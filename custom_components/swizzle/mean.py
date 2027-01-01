@@ -37,6 +37,16 @@ def the_drinks(data: Data, words: Words, language: str, said: str, worst: int = 
     return [said] if any(said == one for one, _ in named) else words.find(said, named, worst)
 
 
+def the_recipes(data: Data, words: Words, language: str, said: str) -> list[tuple[str, str | None]]:
+    """The drinks a name could mean, each with its version when it is that one's name. A drink called just that
+    goes first, and a name that several versions have, such as "Classic", says nothing."""
+    if close := the_drinks(data, words, language, said, find.ALIKE):
+        return [(one, None) for one in close]
+    if len(own := words.find(said, find.own_names(data, language), find.ALIKE)) == 1:
+        return [*own]
+    return [(one, None) for one in the_drinks(data, words, language, said)]
+
+
 def the_versions(data: Data, words: Words, language: str, drink_id: str, said: str) -> list[str]:
     named = find.versions(data, language, drink_id)
     return [said] if any(said == one for one, _ in named) else words.find(said, named, find.ALIKE)

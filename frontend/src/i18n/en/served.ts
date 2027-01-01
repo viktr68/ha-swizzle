@@ -4,6 +4,6 @@ export default {
   beer: "Beer and cider",
   wine: "Wine",
   soft: "Soft drinks and water",
-  other: "Other",
+  other: "Served neat",
   tapWater: "A glass of water",
 };

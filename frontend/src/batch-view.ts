@@ -85,7 +85,7 @@ class BatchView extends LitElement {
           ${lineRows(batch.put.map((i) => ({ ...batch.lines[i], optional: false })), book, units, batch.drinks / batch.serves, undefined, pictured)}
           ${batch.water ? html`<li class="pictured"><span class="nopic"></span><span class="amount">${mlText((batch.ml * batch.drinks * batch.water) / (1 + batch.water), units)}</span><span class="what">${t("batch.addWater")}</span></li>` : nothing}
         </ul>
-        <swizzle-freezer-advice .app=${this.app} .place=${batch.location} .abv=${strengthIn(batch, batch.put, batch.water, catalog)}></swizzle-freezer-advice>
+        <swizzle-freezer-advice .app=${this.app} .place=${batch.location} .abv=${strengthIn(batch, batch.put, batch.water, catalog, data.items.filter((one) => batch.items_used.some((used) => used.item_id === one.id)))}></swizzle-freezer-advice>
       </div>
       ${canEdit && !this.orderId ? this.edit(batch, name) : nothing}
     `;

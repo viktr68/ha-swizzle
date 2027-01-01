@@ -5,7 +5,7 @@ export default {
   beer: "Bière et cidre",
   wine: "Vin",
   soft: "Softs et eau",
-  other: "Autre",
+  other: "À boire pur",
   tapWater: "Un verre d'eau",
 } satisfies Translated<typeof en>;
 

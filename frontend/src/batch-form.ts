@@ -4,7 +4,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { live } from "lit/directives/live.js";
 import { api, type ServedHow } from "./api";
 import type { App } from "./app";
-import { bottleFor, canBatch, drinksIn, forTheDay, goesIn, mlText, MOST_DRINKS, MOST_WATER, ofOne, percentText, sameDay, SERVED, SIZES, strengthIn, tooLittle, usualServed, usualWater, where } from "./batch.ts";
+import { atBar, bottleFor, canBatch, drinksIn, forTheDay, goesIn, mlText, MOST_DRINKS, MOST_WATER, ofOne, percentText, sameDay, SERVED, SIZES, strengthIn, tooLittle, usualServed, usualWater, where } from "./batch.ts";
 import { batchPath } from "./batch-parts";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
@@ -127,7 +127,7 @@ class BatchForm extends LitElement {
             </ul>
             ${short.length ? html`<p class="warn">${t("batch.short", { list: listOf(short.map(({ id, left }) => t("batch.shortOne", { name: catalog.inline(id), left: mlText(left, units) }))) })}</p>` : nothing}
             ${wants ? html`<p class="warn">${t("batch.sameDay")}</p>` : nothing}
-            <swizzle-freezer-advice .app=${this.app} .place=${this._place || null} .abv=${strengthIn(version, put, water, catalog)}></swizzle-freezer-advice>
+            <swizzle-freezer-advice .app=${this.app} .place=${this._place || null} .abv=${strengthIn(version, put, water, catalog, atBar(data.items, bar))}></swizzle-freezer-advice>
           </div>
           ${waits.length || version.garnish.length
             ? html`<div class="card">

@@ -178,6 +178,24 @@ async def test_how_to_make_reads_the_house_version(say, store) -> None:
     assert (await say("HowToMake", drink="negroni")).startswith("Negroni, Ours. 40 ml gin and 20 ml Campari.")
 
 
+async def test_a_version_by_its_own_name(ask, say, store, home) -> None:
+    first = recipes.version(store.data, "negroni.classic")
+    values = {key: first[key] for key in ("glass", "method", "ice", "garnish")}
+    for drink_id, name, gin in (("negroni", "Dad's special", 40), ("negroni", "Dry", 50), ("dry_martini", "House rules", 60)):
+        lines = [{"ingredient_id": "gin", "amount": gin}]
+        mine = recipes.add_version(store.data, drink_id, {**values, "name": name, "lines": lines}, None)
+        if gin == 40:
+            dads = mine["id"]
+    store.async_changed()
+    assert (await say("HowToMake", drink="dads special")).startswith("Negroni, Dad's special. 40 ml gin.")
+    assert (await say("HowToMake", drink="a dry negroni")).startswith("Negroni, Dry. 50 ml gin.")
+    assert (await say("HowToMake", drink="dry martini")).startswith("Dry Martini, Classic.")  # the drink goes first
+    assert await say("HowToMake", drink="classic") == "I know no drink called classic."
+    await ask("Made", drink="dads special")
+    (pour,) = store.data["pours"].values()
+    assert (pour["version_id"], pour["bar_id"]) == (dads, home)
+
+
 # --- Do we have Campari? ------------------------------------------------------------------
 
 

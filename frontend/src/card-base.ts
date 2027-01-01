@@ -248,7 +248,7 @@ export abstract class SwizzleCard<C extends CardConfig> extends OnHome<C> {
 
   private frame(title: string | undefined, path: string, inside: TemplateResult) {
     return html`<ha-card>
-      ${title ? html`<h2>${path ? html`<a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${title}</a>` : title}</h2>` : nothing}
+      ${title ? html`<h2>${path ? html`<a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${title}<ha-icon icon="mdi:chevron-right"></ha-icon></a>` : title}</h2>` : nothing}
       ${inside}
     </ha-card>`;
   }
@@ -279,6 +279,11 @@ export abstract class SwizzleCard<C extends CardConfig> extends OnHome<C> {
     h2 a {
       color: inherit;
       text-decoration: none;
+    }
+    h2 ha-icon {
+      --mdc-icon-size: 20px;
+      color: var(--secondary-text-color);
+      vertical-align: -3px;
     }
     h2 a:hover {
       text-decoration: underline;

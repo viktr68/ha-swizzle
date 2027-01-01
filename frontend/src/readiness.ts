@@ -214,10 +214,13 @@ export class Readiness {
       .sort((a, b) => until(a).localeCompare(until(b)));
   }
 
-  /** A version's name among others: the drink's, with its own when there is more than one. */
+  /** A version's name among others: the drink's, with its own when there is more than one. Its own alone when that
+   * says which drink it is: "Grand Old Fashioned". */
   versionName(version: Version): string {
     const drink = this.book.drink(version.drink_id)!;
-    return drink.versions.length > 1 ? `${drink.name} (${version.name})` : drink.name;
+    if (drink.versions.length < 2) return drink.name;
+    const says = version.name.toLocaleLowerCase(language()).includes(drink.name.toLocaleLowerCase(language()));
+    return says ? version.name : `${drink.name} (${version.name})`;
   }
 
   /** The drink's place on the Want to make list, while it is still to be made. */

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Batch, Item, Line } from "../src/api.ts";
-import { bottleFor, canBatch, drinksIn, forTheDay, freezerText, goesIn, inFreezer, mlText, ofOne, SERVED, SIZES, strengthIn, toAdd, tooLittle, usualServed, usualWater, where } from "../src/batch.ts";
+import { atBar, bottleFor, canBatch, drinksIn, forTheDay, freezerText, goesIn, inFreezer, mlText, ofOne, SERVED, SIZES, strengthIn, toAdd, tooLittle, usualServed, usualWater, where } from "../src/batch.ts";
 import { Catalog } from "../src/model.ts";
 import { Cookbook } from "../src/recipes.ts";
 import { builtin, dataWith } from "./fixtures.ts";
@@ -93,6 +93,19 @@ test("nothing is said about the freezer when nobody knows how strong it is", () 
   assert.equal(freezerText(undefined).strength, "");
   assert.match(freezerText(undefined).advice, /isn't known/);
   assert.deepEqual([inFreezer(35), inFreezer(34.9), inFreezer(25), inFreezer(24.9)], ["liquid", "icy", "icy", "fridge"]);
+});
+
+test("the household's own bottle says how strong it is, where it can only be one strength", () => {
+  const recipe = { lines: [line("gin"), line("sweet_vermouth")], serves: 1, method: "stir", ice: "cubes" };
+  const bottle = (id: string, abv: number | null, more = {}) => ({ id: `${id}${abv}`, ingredient_id: id, bar_id: "home", status: "ok", spares: 0, abv, ...more }) as unknown as Item;
+  const strong = (...items: Item[]) => strengthIn(recipe, [0], 0, catalog, atBar(items, "home"));
+  const usual = strong();
+  assert.equal(usual, catalog.abv("gin"));
+  assert.equal(strong(bottle("london_dry_gin", 57)), 57);
+  assert.equal(strong(bottle("gin", 57), bottle("gin", 43)), usual);
+  assert.equal(strong(bottle("gin", 57, { bar_id: "cabin" })), usual);
+  assert.equal(strong(bottle("gin", 57, { status: "out" })), usual);
+  assert.equal(strong(bottle("gin", null)), usual);
 });
 
 test("what is added is for one drink, whatever the recipe makes", () => {

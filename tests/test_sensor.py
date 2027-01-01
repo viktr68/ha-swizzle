@@ -53,15 +53,16 @@ async def test_they_follow_the_bars(hass: HomeAssistant, store) -> None:
     ready = _state(hass, "ready")
     assert (ready.state, ready.attributes["unit_of_measurement"]) == ("2", "drinks")
     assert ready.attributes["bars"] == [
-        {"bar": "Bar", "drinks": ["Gin and Tonic"], "with_a_swap": []},
-        {"bar": "Cart", "drinks": ["Moscow Mule"], "with_a_swap": []},
+        {"bar": "Bar", "bar_id": home, "drinks": ["Gin and Tonic"], "drink_ids": ["gin_and_tonic"], "with_a_swap": []},
+        {"bar": "Cart", "bar_id": cart, "drinks": ["Moscow Mule"], "drink_ids": ["moscow_mule"], "with_a_swap": []},
     ]
     one_short = _state(hass, "one_short")
-    assert {"buy": "Campari", "drinks": ["Negroni"]} in one_short.attributes["buy_next"]
+    assert {"buy": "Campari", "ingredient_id": "campari", "drinks": ["Negroni"]} in one_short.attributes["buy_next"]
     assert int(one_short.state) >= 1
-    assert _state(hass, "low").attributes["items"] == [{"name": "Tanqueray", "bar": "Bar"}]
+    ids = {one["ingredient_id"]: one["id"] for one in data["items"].values()}
+    assert _state(hass, "low").attributes["items"] == [{"name": "Tanqueray", "bar": "Bar", "item_id": ids["gin"]}]
     out = _state(hass, "out")
-    assert (out.state, out.attributes["items"]) == ("1", [{"name": "Eggs", "bar": None}])
+    assert (out.state, out.attributes["items"]) == ("1", [{"name": "Eggs", "bar": None, "item_id": ids["egg"]}])
 
     recipes.hide_drink(data, "moscow_mule", True)
     store.async_changed()
@@ -115,5 +116,7 @@ async def test_a_bottle_counts_as_ready_and_not_as_one_short(hass: HomeAssistant
     store.async_changed()
     await hass.async_block_till_done()
     ready = _state(hass, "ready")
-    assert (ready.state, ready.attributes["bars"]) == ("1", [{"bar": "Bar", "drinks": ["Negroni"], "with_a_swap": []}])
+    assert (ready.state, ready.attributes["bars"]) == (
+        "1", [{"bar": "Bar", "bar_id": home, "drinks": ["Negroni"], "drink_ids": ["negroni"], "with_a_swap": []}]
+    )
     assert int(_state(hass, "one_short").state) == short - 1

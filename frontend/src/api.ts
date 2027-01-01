@@ -304,6 +304,8 @@ export interface Batch {
   serves: number;
   method: string;
   ice: string;
+  /** The bottles it was made from. */
+  items_used: Pour["items_used"];
   notes: string | null;
   gone: { drink?: string; version?: string } | null;
 }

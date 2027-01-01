@@ -82,6 +82,10 @@ class ReadySensor(SwizzleSensor):
         }
         names, matches = self._names, self._store.matches
 
+        def named(bar_id: str) -> list[tuple[str, str]]:
+            """Names and ids, in the same order."""
+            return sorted((names.drink(one), one) for one, at in ready.items() if any(o["bar_id"] == bar_id for o in at))
+
         def with_a_swap(bar_id: str) -> list[dict[str, Any]]:
             found = [
                 {"drink": names.drink(drink_id), "swaps": swaps}
@@ -96,12 +100,13 @@ class ReadySensor(SwizzleSensor):
             "bars": [
                 {
                     "bar": self._store.data["bars"][bar_id]["name"],
-                    "drinks": sorted(
-                        names.drink(drink_id) for drink_id, at in ready.items() if any(o["bar_id"] == bar_id for o in at)
-                    ),
+                    "bar_id": bar_id,
+                    "drinks": [name for name, _ in there],
+                    "drink_ids": [drink_id for _, drink_id in there],
                     "with_a_swap": with_a_swap(bar_id),
                 }
                 for bar_id in matches["bars"]
+                for there in [named(bar_id)]
             ]
         }
 
@@ -122,6 +127,7 @@ class OneShortSensor(SwizzleSensor):
             "buy_next": [
                 {
                     "buy": self._names.ingredient(one["ingredient_id"]),
+                    "ingredient_id": one["ingredient_id"],
                     "drinks": sorted({self._names.drink(versions[vid]["drink_id"]) for vid in one["versions"]}),
                 }
                 for one in matches["buy_next"][:BEST_PURCHASES]
@@ -140,7 +146,11 @@ class ItemsSensor(SwizzleSensor):
     def _told(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         bars = self._store.data["bars"]
         return [
-            {"name": self._names.item(item), "bar": bars[item["bar_id"]]["name"] if item["bar_id"] else None}
+            {
+                "name": self._names.item(item),
+                "bar": bars[item["bar_id"]]["name"] if item["bar_id"] else None,
+                "item_id": item["id"],
+            }
             for item in items
         ]
 

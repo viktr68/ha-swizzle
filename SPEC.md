@@ -832,7 +832,7 @@ A mixture of water and alcohol begins to freeze at about −9 °C at 20 %, −15
 - **Undo of "I made it"** gives everything back, but only while nothing has been poured. After throwing a batch away, its pours stay in the log.
 - **Correcting the number** makes earlier pours stop counting: undoing one of those no longer changes the batch.
 - **Bars.** A bar with a batch that isn't empty can't be deleted.
-- **Strength** goes by each ingredient's usual strength, not the one on the household's own bottle.
+- **Strength** goes by the household's own bottles: what is at the bar, and for a batch that is made what it was made from. Where several bottles of different strengths could go in, or none is there, it goes by the ingredient's usual strength.
 - **Events** for a logged drink carry `batch_id`.
 
 **Left out:** clarified drinks, carbonating, and labels with a drawing of their own. A batch can have an ordinary label (§7c) later.
@@ -882,9 +882,9 @@ How many of each and that switch are on the evening's own page, and are saved as
 
 ## 8. Home Assistant entities
 
-- `sensor.swizzle_ready` — drinks that can be made now, or poured from a bottle mixed ahead (§7d), at one bar or more; the names, by bar, in an attribute (`drinks`), and which of them take a swap (`with_a_swap`: `drink`, and for each swap `for` and `use`). Beer, wine and the like are not counted.
+- `sensor.swizzle_ready` — drinks that can be made now, or poured from a bottle mixed ahead (§7d), at one bar or more; the names, by bar, in an attribute (`drinks`, with the ids in the same order in `drink_ids`), and which of them take a swap (`with_a_swap`: `drink`, and for each swap `for` and `use`). Beer, wine and the like are not counted.
 - `sensor.swizzle_one_short` — drinks one purchase away; the best purchases in an attribute.
-- `sensor.swizzle_low` and `sensor.swizzle_out` — item counts over all bars, names and bars in attributes.
+- `sensor.swizzle_low` and `sensor.swizzle_out` — item counts over all bars, names, bars and ids (`item_id`) in attributes.
 - `sensor.swizzle_past_best` — items past their best (§6b); in attributes the `items`, and those `close` to it, each with its name, bar and last good day (`until`). At the bars in use.
 - `sensor.swizzle_too_warm` (§6c) — things served as they are that stand somewhere too warm for them, with a sensor on the place; in the attribute `items` each one's name, bar and `place`, not the temperature. What is out isn't counted. An opened door warms the air for a moment, so an automation should ask for it to last (`for`). Nothing is said of what is too cold: a red wine in the fridge is no alarm.
 - Event `swizzle_pour_logged` (`pour_id`; `drink_id`, `drink`, `version_id` and `version`, or `item_id` and `item`; `serving`, `servings`, `bar_id`, `bar`, `made_on`, `user_id`, `who`) — for automations: a scene when a drink is made, a light when the limes are gone.

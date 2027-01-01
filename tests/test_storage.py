@@ -495,4 +495,4 @@ async def test_a_new_day_is_told_without_a_change(hass: HomeAssistant, hass_stor
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     past = hass.states.get("sensor.swizzle_past_best")
-    assert (past.state, past.attributes["items"]) == ("1", [{"name": "Rye", "bar": None, "until": "2026-06-14"}])
+    assert (past.state, past.attributes["items"]) == ("1", [{"name": "Rye", "bar": None, "item_id": past.attributes["items"][0]["item_id"], "until": "2026-06-14"}])

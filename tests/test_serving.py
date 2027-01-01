@@ -241,7 +241,9 @@ async def test_too_warm(hass: HomeAssistant, store) -> None:
 
     assert (state().state, state().attributes["items"]) == ("0", [])
     await _shows(hass, FRIDGE, 16)
-    assert (state().state, state().attributes["items"]) == ("1", [{"name": "Cold one", "bar": "Bar", "place": "Fridge"}])
+    assert (state().state, [{k: one[k] for k in ("name", "bar", "place")} for one in state().attributes["items"]]) == (
+        "1", [{"name": "Cold one", "bar": "Bar", "place": "Fridge"}]
+    )
     # Not written anew for every degree.
     written = state().last_reported
     await _shows(hass, FRIDGE, 17)

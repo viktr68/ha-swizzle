@@ -98,11 +98,22 @@ export const drinksIn = (size: number, each: number): number => (each ? Math.min
 /** The smallest bottle that holds so much; undefined when none of them does. */
 export const bottleFor = (ml: number): number | undefined => SIZES.find((size) => FULL * size >= ml - 1e-6);
 
-/** How strong it is in the bottle, water included. Undefined when that of something in it isn't known. */
-export function strengthIn({ lines }: Recipe, put: number[], water: number, catalog: Catalog): number | undefined {
+/** What counts as a line of the recipe among these items. */
+function countsAs({ ingredient_id: id, item_id }: Line, items: Item[], catalog: Catalog): Item[] {
+  const counts = new Set([id, ...catalog.beneath(id).counts.map((one) => one.id)]);
+  return items.filter((one) => (item_id ? one.id === item_id : counts.has(one.ingredient_id)));
+}
+
+/** What is there at a bar to mix it from. */
+export const atBar = (items: Item[], bar: string): Item[] => items.filter((one) => (one.status !== "out" || one.spares > 0) && [bar, null].includes(one.bar_id));
+
+/** How strong it is in the bottle, water included. Undefined when that of something in it isn't known. By the
+ * household's own bottles, `from`, where it can only be one strength; else by what is usual. */
+export function strengthIn({ lines }: Recipe, put: number[], water: number, catalog: Catalog, from: Item[] = []): number | undefined {
   let [volume, alcohol] = [0, 0];
   for (const line of put.map((i) => lines[i])) {
-    const abv = catalog.abv(line.ingredient_id);
+    const own = new Set(countsAs(line, from, catalog).map((one) => one.abv ?? catalog.abv(one.ingredient_id)));
+    const abv = own.size === 1 ? [...own][0] : catalog.abv(line.ingredient_id);
     if (abv === null && ALCOHOLIC.includes(catalog.get(line.ingredient_id)?.kind ?? "")) return undefined;
     const ml = roughMl(line);
     volume += ml;
@@ -114,9 +125,8 @@ export function strengthIn({ lines }: Recipe, put: number[], water: number, cata
 /** What there is less of at a bar than the bottle takes, as far as is known, and how many ml of it there are. */
 export function tooLittle({ lines, serves }: Recipe, put: number[], drinks: number, items: Item[], bar: string, catalog: Catalog): { id: string; left: number }[] {
   return put.flatMap((i) => {
-    const { ingredient_id: id, item_id } = lines[i];
-    const counts = new Set([id, ...catalog.beneath(id).counts.map((one) => one.id)]);
-    const there = items.filter((one) => one.status !== "out" && [bar, null].includes(one.bar_id) && (item_id ? one.id === item_id : counts.has(one.ingredient_id)));
+    const id = lines[i].ingredient_id;
+    const there = countsAs(lines[i], items, catalog).filter((one) => one.status !== "out" && [bar, null].includes(one.bar_id));
     // One that isn't kept track of may hold enough.
     if (!there.length || there.some((one) => one.remaining_ml === null)) return [];
     const left = there.reduce((sum, one) => sum + one.remaining_ml! + one.spares * (one.size_ml ?? 0), 0);

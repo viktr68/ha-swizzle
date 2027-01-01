@@ -97,13 +97,15 @@ class Asked:
         """What was asked about, as it is written inside a sentence."""
         return things.brand or (self.names.inline(things.only) if things.only else self.said)
 
-    def drink(self) -> str:
-        found = mean.the_drinks(self.data, self.t.words, self.t.language, self.said)
+    def drink(self) -> tuple[str, Record]:
+        """The drink, and the version that was named, else the house version."""
+        found = mean.the_recipes(self.data, self.t.words, self.t.language, self.said)
         if not found:
             raise Ask(self.t("no_drink", name=self.said))
         if len(found) > 1:
-            raise Ask(self.t("which_drink", list=self.t.some([self.names.drink(one) for one in found])))
-        return found[0]
+            raise Ask(self.t("which_drink", list=self.t.some([self.names.drink(one) for one, _ in found])))
+        drink_id, version_id = found[0]
+        return drink_id, recipes.version(self.data, version_id) if version_id else recipes.house_version(self.data, drink_id)
 
     def ask_bar(self, places: list[str | None]) -> Ask:
         named = [self.names.bar(one) if one else self.t("shared") for one in places]
@@ -169,10 +171,9 @@ def what_can_i_make(store: SwizzleData, t: Texts, thing: str | None, bar: str | 
 
 
 def how_to_make(store: SwizzleData, t: Texts, drink: str) -> Reply:
-    """The house version, with the glass."""
+    """The house version or the one that was named, with the glass."""
     asked = Asked(store, t, drink)
-    drink_id = asked.drink()
-    version = recipes.house_version(asked.data, drink_id)
+    drink_id, version = asked.drink()
     several = len(recipes.versions_of(asked.data, drink_id)) > 1
     name = asked.names.drink(drink_id)
     title = t("recipe_name", drink=name, version=asked.names.version(version)) if several else t("recipe_name_only", drink=name)
@@ -304,10 +305,10 @@ def _spares(t: Texts, item: Record) -> str:
 
 
 def made(store: SwizzleData, t: Texts, drink: str, bar: str | None, user: User | None) -> Reply:
-    """Log a pour of the house version. It is the speaker's own, so a read-only user may (SPEC §10)."""
+    """Log a pour of the house version, or of the one that was named. It is the speaker's own, so a read-only user may (SPEC §10)."""
     asked = Asked(store, t, drink, bar)
-    drink_id = asked.drink()
-    version_id = recipes.house_version(asked.data, drink_id)["id"]
+    drink_id, version = asked.drink()
+    version_id = version["id"]
     places = [asked.bar_id] if asked.bar_id else mean.places_to_make(asked.data, store.matches, version_id)
     if len(places) > 1:
         raise asked.ask_bar([*places])

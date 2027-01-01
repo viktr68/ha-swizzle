@@ -129,6 +129,16 @@ def versions(data: Data, language: str, drink_id: str) -> list[tuple[str, list[s
     return [(one["id"], [t.version(one) for t in tables]) for one in recipes.versions_of(data, drink_id)]
 
 
+def own_names(data: Data, language: str) -> list[tuple[tuple[str, str], list[str]]]:
+    """Every version by its own name, alone and with its drink's: "Grand Old Fashioned", "Perfect Manhattan"."""
+    tables = _both(data, language)
+    return [
+        ((drink_id, one["id"]), [n for t in tables for own in (t.version(one),) for n in (own, f"{own} {t.drink(drink_id)}")])
+        for drink_id in (*catalog.DRINKS, *data["drinks"])
+        for one in recipes.versions_of(data, drink_id)
+    ]
+
+
 def items(data: Data, language: str, some: Iterable[Record]) -> list[tuple[str, list[str]]]:
     """Items by their label, alone, with who makes it, and with what it is: "Tanqueray", "Tanqueray gin"."""
     found = []
