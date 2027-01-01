@@ -75,6 +75,7 @@
     "amaro": "Amaro",
     "fernet": "Fernet",
     "cynar": "Cynar",
+    "picon": "Picon",
     "herbal_liqueur": "Licor de hierbas",
     "green_chartreuse": "Chartreuse verde",
     "yellow_chartreuse": "Chartreuse amarillo",
@@ -207,6 +208,7 @@
     "passion_fruit_syrup": "Jarabe de maracuyá",
     "elderflower_cordial": "Cordial de flor de saúco",
     "mint_syrup": "Jarabe de menta",
+    "algarrobina": "Algarrobina",
     "lime_cordial": "Cordial de lima",
     "lemon_juice": "Jugo de limón",
     "lime_juice": "Jugo de lima",
@@ -215,6 +217,7 @@
     "pineapple_juice": "Jugo de piña",
     "cranberry_juice": "Jugo de arándano rojo",
     "tomato_juice": "Jugo de tomate",
+    "chicha_morada": "Chicha morada",
     "apple_juice": "Jugo de manzana",
     "pomegranate_juice": "Jugo de granada",
     "blackcurrant_juice": "Jugo de grosella negra",
@@ -230,6 +233,7 @@
     "grapefruit_soda": "Refresco de toronja",
     "bitter_lemon": "Bitter lemon",
     "wild_berry_soda": "Refresco de frutos del bosque",
+    "colombiana": "Gaseosa Colombiana",
     "lemonade": "Limonada",
     "root_beer": "Cerveza de raíz",
     "energy_drink": "Bebida energética",
@@ -348,6 +352,7 @@
     "campari",
     "aperol",
     "cynar",
+    "picon",
     "green_chartreuse",
     "yellow_chartreuse",
     "benedictine",
@@ -610,7 +615,14 @@
     "malibu_cola": "Malibu con cola",
     "p2": "P2",
     "rosa_pantern": "Rosa Pantern",
-    "lynchburg_lemonade": "Lynchburg Lemonade"
+    "lynchburg_lemonade": "Lynchburg Lemonade",
+    "bacardi_cocktail": "Cóctel Bacardí",
+    "picon_biere": "Picon Bière",
+    "chicha_sour": "Chicha Sour",
+    "algarrobina_cocktail": "Cóctel de algarrobina",
+    "refajo": "Refajo",
+    "fidel_castro": "Fidel Castro",
+    "cucaracha": "Cucaracha"
   },
   "versions": {
     "classic": "Clásica",
@@ -622,7 +634,9 @@
     "salty_dog": "Salty Dog",
     "with_prosecco": "Con prosecco",
     "passion_fruit": "Con maracuyá",
-    "licor_43": "Con Licor 43"
+    "licor_43": "Con Licor 43",
+    "tequila_soda": "Tequila Soda",
+    "charro_negro": "Charro Negro"
   },
   "sources": {
     "iba": "Según la receta oficial de la IBA",

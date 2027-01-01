@@ -2,6 +2,12 @@
 
 Each version here is a GitHub release whose tag equals the `version` in `custom_components/swizzle/manifest.json` (no leading `v`).
 
+## 0.6.0
+
+- Seven more built-in drinks, 255 in all: Bacardi Cocktail, Picon Bière, Chicha Sour, Algarrobina Cocktail, Refajo, Fidel Castro and Cucaracha. They show their glass until they have a picture.
+- Tequila Soda and Charro Negro, as versions of the Ranch Water and the Batanga.
+- Four more ingredients: Picon, chicha morada, algarrobina and Colombiana.
+
 ## 0.5.0
 
 The first public release.
