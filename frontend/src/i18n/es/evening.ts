@@ -6,7 +6,7 @@ export default {
   none: "Inicia una velada cuando lleguen tus invitados: lo que prepares mientras dure queda reunido, con fotos y calificaciones.",
   start: "Iniciar una velada",
   startHint: "Lo que prepares en este bar se suma a ella, hasta que la termines.",
-  past: "Agregar una que ya pasó",
+  past: "Agregar una velada pasada",
   add: "Agregar",
   edit: "Editar la velada",
   gone: "Esta velada ya no existe.",

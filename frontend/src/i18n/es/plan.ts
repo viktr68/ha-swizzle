@@ -28,7 +28,7 @@ export default {
   low: "queda poco, puede que no alcance",
   muchIce: "si no tienes tanto",
   add: { one: "Agregar {count} cosa a la lista de compras", other: "Agregar {count} cosas a la lista de compras" },
-  noList: "Elige una lista de tareas en Ajustes y podrás agregar esto con un toque.",
+  noList: "Elige una lista de tareas pendientes en Configuración y podrás agregar esto con un toque.",
   already: "Ya estaba, con la cantidad de antes: {names}",
   bottled: "Ya en una botella",
   ahead: "Qué se puede hacer antes",

@@ -6,7 +6,7 @@ export default {
   equal_parts: "prepáralo: partes iguales de {from}",
   two_to_one: "prepáralo: dos partes de {a} y una de {b}",
   blend: "licúa {from} hasta que no queden trozos",
-  separate: "separa la clara: {from}",
+  separate: "separa la clara de {from}",
   spoon: "una cucharadita de {from} sirve igual",
   other: "prepáralo con {from}",
 } satisfies Translated<typeof en>;

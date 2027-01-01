@@ -255,7 +255,7 @@
       "message": "Algo no se puede hacer a partir de sí mismo"
     },
     "batch_nothing": {
-      "message": "En esta receta no hay nada que preparar por adelantado en botella"
+      "message": "En esta receta no hay nada que preparar con antelación en botella"
     },
     "batch_too_few": {
       "message": "No quedan tantos cócteles en la botella"
@@ -472,7 +472,7 @@
     },
     "ran_out": {
       "name": "Algo se agotó",
-      "description": "Cuando algo se agota y no queda otro de reserva.",
+      "description": "Cuando algo se agota y no queda nada de reserva.",
       "fields": {
         "bar": {
           "name": "Bar",
@@ -481,8 +481,8 @@
       }
     },
     "close_to_best_before": {
-      "name": "Cerca de su último buen día",
-      "description": "Cuando algo está cerca de su último buen día. Una vez por cada compra o apertura.",
+      "name": "Algo está por pasar su mejor momento",
+      "description": "Cuando algo está por pasar su mejor momento. Una vez por cada compra o apertura.",
       "fields": {
         "bar": {
           "name": "Bar",
@@ -497,8 +497,8 @@
   },
   "conditions": {
     "evening_is_on": {
-      "name": "Hay una velada",
-      "description": "Si hay una velada en un bar.",
+      "name": "Velada en curso",
+      "description": "Si hay una velada en curso en un bar.",
       "fields": {
         "bar": {
           "name": "Bar",
@@ -508,7 +508,7 @@
     },
     "can_be_made": {
       "name": "Se puede preparar el cóctel",
-      "description": "Si un cóctel se puede preparar ahora, también con un cambio.",
+      "description": "Si un cóctel se puede preparar ahora, también con un sustituto.",
       "fields": {
         "drink": {
           "name": "Cóctel",
@@ -521,8 +521,8 @@
       }
     },
     "in_stock": {
-      "name": "Hay de algo",
-      "description": "Si hay un ingrediente o una botella.",
+      "name": "Hay algo disponible",
+      "description": "Si un ingrediente o una botella está disponible.",
       "fields": {
         "item": {
           "name": "Ingrediente o botella",

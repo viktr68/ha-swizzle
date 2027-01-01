@@ -15,7 +15,7 @@ export default {
   place: "Lugar",
   bought: "Compra o preparación",
   opened: "Apertura",
-  bestBefore: "Mejor antes del",
+  bestBefore: "Consumo preferente",
   abv: "Graduación, %",
   serve: "Se sirve tal cual",
   serveHint: "Como una cerveza, una copa de vino o un refresco. Aun así, puede usarse en un cóctel.",
