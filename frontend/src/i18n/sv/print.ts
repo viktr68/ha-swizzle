@@ -20,7 +20,7 @@ export default {
   hold: "Håll fingret på bilden om den inte sparas.",
   inApp: "Home Assistant-appen kan inte skriva ut. Spara som bild, eller öppna Swizzle i en webbläsare.",
   card: "Receptkort",
-  cardHint: "Receptet som en bild, att skicka till en vän.",
+  cardHint: "Receptet som bild, att skicka till en vän.",
   look: "Färger",
   light: "Ljust",
   dark: "Mörkt",

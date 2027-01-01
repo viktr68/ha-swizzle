@@ -46,7 +46,7 @@ export default {
   do_dissolve_back: "Värm vätskan försiktigt med {list} och rör tills det har löst sig.",
   do_shake_before: "Skaka flaskan före användning: innehållet skiktar sig.",
   do_scoop: "Ta av från värmen och rör ner fruktköttet från {list}.",
-  do_grate: "Riv skalet av {list}, bara den färgade delen. Pressa dem sedan.",
+  do_grate: "Riv det yttersta skalet av {list}, bara den färgade delen. Pressa sedan ur saften.",
   do_stir_cold: "Rör {list} med skalet tills sockret har löst sig. Ingen värme behövs.",
   do_fridge_hours: "Täck över och låt stå i kylskåp i {count} timmar.",
   do_rest_hours: { one: "Låt stå utan värme i {count} timme.", other: "Låt stå utan värme i {count} timmar." },

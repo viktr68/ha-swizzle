@@ -3,7 +3,7 @@ import type { Translated } from "../types.ts";
 
 export default {
   title: "Menyer",
-  none: "En meny är en lista med drinkar, öl och vin för gäster: i deras telefoner, på en tv, på en kontrollpanel eller på papper.",
+  none: "En meny är en lista med drinkar, öl och vin för gäster: på deras telefoner, på en tv, på en kontrollpanel eller på papper.",
   add: "Ny meny",
   count: { one: "{count} sak på den", other: "{count} saker på den" },
   makeable: "{n} av {all} kan göras nu",
@@ -32,7 +32,7 @@ export default {
   notes: "Anteckningar till er själva",
   notesHint: "Gästerna ser dem aldrig.",
   delete: "Radera menyn",
-  deleted: "{name} raderad",
+  deleted: "{name} har raderats",
   saved: "Sparat",
   forGuests: "Till gäster",
   forGuestsHint: "Vad som går åt om alla tar en av varje. Ändra ett antal för att göra fler av en och färre av en annan. Inget sparas.",

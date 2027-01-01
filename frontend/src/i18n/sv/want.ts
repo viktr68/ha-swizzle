@@ -13,7 +13,7 @@ export default {
   doneOn: "Klar {date}",
   again: "Vill göra igen",
   remove: "Ta bort {name} från listan",
-  removed: "{name} är borta från listan",
+  removed: "{name} har tagits bort från listan",
   ticked: "{name} är klar",
   added: "{name} är på listan",
   by: "Tillagd av {name}",

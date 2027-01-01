@@ -6,7 +6,7 @@ export default {
   filter: "Något i stil med…",
   any: "Som vilken drink som helst",
   like: "Som {name}",
-  base: "Också på {name}",
+  base: "Också baserad på {name}",
   with: "Också med {names}",
   tastes: "Smakar: {tastes}",
   onHand: "Det du har hemma.",

@@ -3,7 +3,7 @@ import type { Translated } from "../types.ts";
 
 export default {
   title: "Använd de här först",
-  none: "Inget behöver användas upp just nu.",
+  none: "Inget behöver användas snart.",
   for: "Till",
   fetch: "hämta något",
   dismiss: "Inte nu",
@@ -23,8 +23,8 @@ export default {
   boughtToday: "Köptes idag",
   openedNew: "Öppnade en ny",
   keeps: "Hur länge det håller",
-  keepsFor: "{name}, kallt och stängt",
-  usual: "Som Swizzle har det: {days}",
+  keepsFor: "{name}, kallt och väl förslutet",
+  usual: "Enligt Swizzle: {days}",
   itKeeps: "håller länge",
   ownDays: "Ett antal dagar",
   howMany: "Hur många dagar",

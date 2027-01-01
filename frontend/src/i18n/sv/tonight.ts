@@ -9,7 +9,7 @@ export default {
   ready: "Går att göra nu",
   readyNone: "Inget går att göra här just nu.",
   fetch: "Går att göra om du hämtar något",
-  short: "En sak saknas",
+  short: "En ingrediens saknas",
   filter: "Filtrera",
   surprise: "Överraska mig",
   how: "Vad sägs om den här?",
@@ -17,7 +17,7 @@ export default {
   emptyTitle: "Din bar är tom",
   emptyText: "Lägg till det du har hemma, så visas drinkarna du kan göra här.",
   emptyAdd: "Fyll baren",
-  noMatch: "Inget som går att göra stämmer med filtret.",
+  noMatch: "Inget som går att göra matchar filtret.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

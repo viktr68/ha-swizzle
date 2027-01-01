@@ -37,12 +37,12 @@ export default {
   tagsHow: "Taggar läggs till i Home Assistant-appen, under Inställningar → Taggar.",
   tagsWrite: "En app som skriver NFC-taggar kan också lägga en etiketts länk på en tagg. Då öppnas sidan utan avisering.",
   tagsNone: "Home Assistant har inga taggar än.",
-  tagsOff: "Taggar är inte påslagna i den här Home Assistant.",
+  tagsOff: "Taggar är inte aktiverade i ditt Home Assistant.",
   tagsAgain: "Titta igen",
   tagOn: "Vad den sitter på",
   tagNothing: "Inget",
   tagNotify: "Skicka aviseringen",
-  tagSaved: "{name} är sparad",
+  tagSaved: "{name} har sparats",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

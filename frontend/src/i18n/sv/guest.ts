@@ -13,7 +13,7 @@ export default {
   stale: "Ingen kontakt just nu, så det här kan vara inaktuellt.",
   nothing: "Inget på menyn just nu.",
   help: "Hjälp mig välja",
-  scan: "Skanna koden för att se det här i din telefon",
+  scan: "Skanna koden för att se det här på din telefon",
   close: "Stäng",
   skip: "Hoppa över de frågor du vill.",
   surprise: "Överraska mig",

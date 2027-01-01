@@ -13,7 +13,7 @@ export default {
   piece: "{n}",
   slice: { one: "{n} skiva", other: "{n} skivor" },
   wedge: { one: "{n} klyfta", other: "{n} klyftor" },
-  twist: { one: "{n} bit skal", other: "{n} bitar skal" },
+  twist: { one: "{n} remsa skal", other: "{n} remsor skal" },
   leaf: { one: "{n} blad", other: "{n} blad" },
   sprig: { one: "{n} kvist", other: "{n} kvistar" },
   pinch: { one: "{n} nypa", other: "{n} nypor" },

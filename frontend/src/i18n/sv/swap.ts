@@ -9,14 +9,14 @@ export default {
   line: "byts mot {name}",
   settings: "Byten",
   hint: "Vad som får ersätta vad i ett recept. Swizzle byter aldrig på egen hand och säger alltid till när det sker. Finns det flera för samma sak används den första som finns hemma.",
-  asks: "När ett recept vill ha",
+  asks: "När ett recept kräver",
   use: "duger det här",
   atHome: "I dina barer",
   allow: "Tillåt bytet",
   allowed: "{use} duger i stället för {for}",
   removed: "{use} ersätter inte längre {for}",
   offer: "Duger något annat?",
-  offerHint: "Swizzle minns det, och det gäller alla recept. Du kan ta tillbaka det i Inställningar.",
+  offerHint: "Swizzle minns det, och det gäller alla recept. Du kan ångra det i Inställningar.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */
