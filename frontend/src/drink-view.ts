@@ -40,7 +40,10 @@ class DrinkView extends LitElement {
 
   protected willUpdate(changed: PropertyValues) {
     if (!changed.has("drinkId")) return;
-    this._version = openedVersion(this.drinkId);
+    // The one that lists and cards show, for who comes from elsewhere. Settled once: it doesn't change under the reader.
+    const { book, ready } = this.app;
+    const drink = book.drink(this.drinkId);
+    this._version = openedVersion(this.drinkId) || (drink ? ready.drink(drink, ready.pick(rememberedBar())).version.id : "");
     this._other = "";
     this._collecting = false;
   }

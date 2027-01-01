@@ -237,6 +237,11 @@
     "sparkling_water": "Acqua frizzante",
     "coconut_water": "Acqua di cocco",
     "sour_mix": "Sour mix",
+    "bloody_mary_mix": "Mix per Bloody Mary",
+    "margarita_mix": "Mix per Margarita",
+    "pina_colada_mix": "Mix per Piña Colada",
+    "mojito_mix": "Mix per Mojito",
+    "old_fashioned_mix": "Mix per Old Fashioned",
     "coffee": "Caffè",
     "espresso": "Caffè espresso",
     "milk_coffee": "Caffè con latte",
@@ -625,7 +630,8 @@
     "salty_dog": "Salty Dog",
     "with_prosecco": "Con prosecco",
     "passion_fruit": "Con frutto della passione",
-    "licor_43": "Con Licor 43"
+    "licor_43": "Con Licor 43",
+    "with_mix": "Con un mix pronto"
   },
   "sources": {
     "iba": "Dalla ricetta ufficiale IBA",

@@ -126,7 +126,7 @@ test("a version is found by its own name, and all of them by the drink's", () =>
   assert.deepEqual(found("less"), ["mine"]);
   assert.deepEqual(found("negroni less"), ["mine"]);
   // The drink's name finds them all, the house version first, and together.
-  assert.deepEqual(found("old fashioned").slice(0, 2), ["old_fashioned.classic", "grand"]);
+  assert.deepEqual(found("old fashioned").slice(0, 3), ["old_fashioned.classic", "old_fashioned.with_mix", "grand"]);
   assert.deepEqual(found("negroni").slice(0, 2), ["negroni.classic", "mine"]);
   assert.equal(book({ versions: [grand], drink_overrides: [{ id: "old_fashioned", house_version_id: "grand" }] }).search("old fashioned")[0].version!.id, "grand");
   // By what is in it, only those that have it.

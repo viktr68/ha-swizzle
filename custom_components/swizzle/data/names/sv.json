@@ -237,6 +237,11 @@
     "sparkling_water": "Kolsyrat vatten",
     "coconut_water": "Kokosvatten",
     "sour_mix": "Sour mix",
+    "bloody_mary_mix": "Bloody Mary-mix",
+    "margarita_mix": "Margaritamix",
+    "pina_colada_mix": "Piña colada-mix",
+    "mojito_mix": "Mojitomix",
+    "old_fashioned_mix": "Old fashioned-mix",
     "coffee": "Kaffe",
     "espresso": "Espresso",
     "milk_coffee": "Kaffe med mjölk",
@@ -350,7 +355,8 @@
     "cocchi_americano",
     "px_sherry",
     "ipa",
-    "peychauds_bitters"
+    "peychauds_bitters",
+    "bloody_mary_mix"
   ],
   "drinks": {
     "americano": "Americano",
@@ -612,7 +618,8 @@
     "salty_dog": "Salty dog",
     "with_prosecco": "Med prosecco",
     "passion_fruit": "Med passionsfrukt",
-    "licor_43": "Med Licor 43"
+    "licor_43": "Med Licor 43",
+    "with_mix": "Med färdig mix"
   },
   "sources": {
     "iba": "Efter IBA:s officiella recept",

@@ -237,6 +237,11 @@
     "sparkling_water": "Sprudelwasser",
     "coconut_water": "Kokoswasser",
     "sour_mix": "Sour Mix",
+    "bloody_mary_mix": "Bloody-Mary-Mix",
+    "margarita_mix": "Margarita-Mix",
+    "pina_colada_mix": "Piña-Colada-Mix",
+    "mojito_mix": "Mojito-Mix",
+    "old_fashioned_mix": "Old-Fashioned-Mix",
     "coffee": "Kaffee",
     "espresso": "Espresso",
     "milk_coffee": "Milchkaffee",
@@ -614,7 +619,12 @@
     "water",
     "ice",
     "lemon_sorbet",
-    "pineapple_ice_cream"
+    "pineapple_ice_cream",
+    "bloody_mary_mix",
+    "margarita_mix",
+    "pina_colada_mix",
+    "mojito_mix",
+    "old_fashioned_mix"
   ],
   "drinks": {
     "americano": "Americano",
@@ -876,7 +886,8 @@
     "salty_dog": "Salty Dog",
     "with_prosecco": "Mit Prosecco",
     "passion_fruit": "Mit Passionsfrucht",
-    "licor_43": "Mit Licor 43"
+    "licor_43": "Mit Licor 43",
+    "with_mix": "Mit fertigem Mix"
   },
   "sources": {
     "iba": "Nach dem offiziellen Rezept der IBA",

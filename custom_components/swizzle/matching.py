@@ -591,10 +591,18 @@ def matches(data: Data, today: date | None = None) -> Record:
             own.sort(key=lambda one, house=house: one != house)
 
     shown = {vid: version for vid, version in versions.items() if version["drink_id"] not in hidden}
+    # A ready-made mix is for who has one (SPEC §5): without it, its version is neither what a drink is short
+    # of nor a reason to buy it, unless it is the house version.
+    unasked = {
+        vid
+        for own in of_drink.values()
+        for vid in own[1:]
+        if (mix := catalog.WITH_MIX.get(vid)) and stock.find(mix, stock.bars[0]) is None
+    }
     by_bar: dict[str, Record] = {}
     for bar_id in stock.bars:
         found = {version_id: match(stock, version, bar_id) for version_id, version in versions.items()}
-        best = {drink_id: min(own, key=lambda one: rank(found[one])) for drink_id, own in of_drink.items()}
+        best = {drink_id: min(own, key=lambda one: (one in unasked, rank(found[one]))) for drink_id, own in of_drink.items()}
         first = _use_first(stock, shown, found, bar_id)
         batches = _batches(stock, bar_id)
         for one in (*found.values(), *batches.values()):
@@ -620,7 +628,7 @@ def matches(data: Data, today: date | None = None) -> Record:
     return {
         "bars": by_bar,
         "drinks": drinks,
-        "buy_next": _buy_next(stock, shown, by_bar[stock.bars[0]]["versions"], wanted),
+        "buy_next": _buy_next(stock, {vid: one for vid, one in shown.items() if vid not in unasked}, by_bar[stock.bars[0]]["versions"], wanted),
         "out": _used_up(stock),
         "batches": {
             one["id"]: bottling.freshness(data, one, today) for one in data["batches"].values() if today and one["left"]

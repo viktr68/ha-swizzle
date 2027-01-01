@@ -237,6 +237,11 @@
     "sparkling_water": "Sparkling water",
     "coconut_water": "Coconut water",
     "sour_mix": "Sour mix",
+    "bloody_mary_mix": "Bloody Mary mix",
+    "margarita_mix": "Margarita mix",
+    "pina_colada_mix": "Piña Colada mix",
+    "mojito_mix": "Mojito mix",
+    "old_fashioned_mix": "Old Fashioned mix",
     "coffee": "Coffee",
     "espresso": "Espresso",
     "milk_coffee": "Coffee with milk",
@@ -384,7 +389,12 @@
     "kolsch",
     "belgian_strong_ale",
     "peychauds_bitters",
-    "worcestershire_sauce"
+    "worcestershire_sauce",
+    "bloody_mary_mix",
+    "margarita_mix",
+    "pina_colada_mix",
+    "mojito_mix",
+    "old_fashioned_mix"
   ],
   "drinks": {
     "americano": "Americano",
@@ -646,7 +656,8 @@
     "salty_dog": "Salty Dog",
     "with_prosecco": "With prosecco",
     "passion_fruit": "With passion fruit",
-    "licor_43": "With Licor 43"
+    "licor_43": "With Licor 43",
+    "with_mix": "With a mix"
   },
   "sources": {
     "iba": "After the IBA's official recipe",

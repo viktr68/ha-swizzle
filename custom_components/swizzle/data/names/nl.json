@@ -237,6 +237,11 @@
     "sparkling_water": "Bruisend water",
     "coconut_water": "Kokoswater",
     "sour_mix": "Sour mix",
+    "bloody_mary_mix": "Bloody Mary-mix",
+    "margarita_mix": "Margaritamix",
+    "pina_colada_mix": "Piña colada-mix",
+    "mojito_mix": "Mojitomix",
+    "old_fashioned_mix": "Old fashioned-mix",
     "coffee": "Koffie",
     "espresso": "Espresso",
     "milk_coffee": "Koffie met melk",
@@ -371,7 +376,8 @@
     "cocchi_americano",
     "px_sherry",
     "ipa",
-    "peychauds_bitters"
+    "peychauds_bitters",
+    "bloody_mary_mix"
   ],
   "drinks": {
     "americano": "Americano",
@@ -633,7 +639,8 @@
     "salty_dog": "Salty Dog",
     "with_prosecco": "Met prosecco",
     "passion_fruit": "Met passievrucht",
-    "licor_43": "Met Licor 43"
+    "licor_43": "Met Licor 43",
+    "with_mix": "Met een kant-en-klare mix"
   },
   "sources": {
     "iba": "Volgens het officiële recept van de IBA",

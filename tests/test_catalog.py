@@ -18,7 +18,7 @@ def test_the_tree() -> None:
     for record in raw:
         assert set(record) <= {
             "id", "kind", "parent_id", "abv", "staple", "aliases", "glass", "serve", "fizzy", "foams",
-            "from", "made", "flavoured", "density", "fresh_days", "fresh_from", "tastes", "picture", "serve_c", "ways",
+            "from", "made", "flavoured", "density", "fresh_days", "fresh_from", "tastes", "picture", "serve_c", "ways", "mix",
         }, record
         assert record.get("glass", "rocks") in catalog.GLASS_IDS
         assert record["kind"] in catalog.KINDS
@@ -85,6 +85,20 @@ def test_what_is_made_from_what() -> None:
         assert record["from"] and set(record["from"]) <= set(catalog.INGREDIENTS) - {record["id"]}
         # The panel has a text for each (frontend/src/i18n/en/made.ts).
         assert record["made"] in {"squeeze", "equal_parts", "two_to_one", "blend", "separate", "spoon"}
+
+
+def test_every_mix_has_its_drink() -> None:
+    """A version with a ready-made mix comes after the classic, and takes one mix (SPEC §11)."""
+    mixes = {r["id"] for r in catalog.INGREDIENTS.values() if r.get("mix")}
+    assert set(catalog.WITH_MIX.values()) == mixes and len(mixes) == len(catalog.WITH_MIX) == 6
+    for version_id, mix in catalog.WITH_MIX.items():
+        version = catalog.VERSIONS[version_id]
+        # The one for an Old Fashioned is a concentrate, and keeps in a bottle as a syrup does.
+        assert catalog.INGREDIENTS[mix]["kind"] == ("syrup" if mix == "old_fashioned_mix" else "mixer")
+        assert version["source"] == "common"
+        first = next(v for v in catalog.VERSIONS.values() if v["drink_id"] == version["drink_id"])
+        assert first["name"] == "classic"
+        assert sum(line["ingredient_id"] in mixes for line in version["lines"]) == 1
 
 
 def test_tastes() -> None:

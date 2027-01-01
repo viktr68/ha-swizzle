@@ -3,7 +3,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import type { App } from "./app";
 import { define } from "./define";
-import { wantMark, stateStyles } from "./drink-parts";
+import { openVersion, wantMark, stateStyles } from "./drink-parts";
 import { IN_LIST } from "./glass-view";
 import { language, t } from "./i18n/index.ts";
 import { ingredientPic, picStyles } from "./ingredient-pic";
@@ -46,7 +46,7 @@ class BuyNext extends LitElement {
             <span class="muted">${t("shopping.opens", { count: versions.length })}</span>
             <span class="drinks">${versions.map((version, i) => {
               const path = toPath("drinks", "drink", version.drink_id);
-              return html`${i ? ", " : ""}<a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${ready.versionName(version)}</a>`;
+              return html`${i ? ", " : ""}<a href=${path} @click=${(ev: MouseEvent) => (openVersion(version), follow(ev, path))}>${ready.versionName(version)}</a>`;
             })}</span>
             ${versions.some((version) => wanted.includes(version.drink_id)) ? wantMark() : nothing}
             ${item ? html`<span class="muted">${t("shopping.away", { bar: data.bars.find((bar) => bar.id === put.bar_id)?.name })}${item.label ? ` (${itemName(item, catalog)})` : ""}</span>` : nothing}
