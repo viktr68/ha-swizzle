@@ -28,6 +28,7 @@ export default {
   drinksNone: "Er is geen drankje mee.",
   asksFor: "Het recept vraagt om {name}",
   deleteHint: "Een ingrediënt dat in een bar of recept wordt gebruikt, kun je niet verwijderen.",
+  homemade: "Om zelf te maken",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Dutch is intentionally the same as the English. */

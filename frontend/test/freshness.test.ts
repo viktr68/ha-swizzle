@@ -27,6 +27,7 @@ test("the reason says what the last good day comes from", () => {
   const say = (of: Partial<Item>, why: Fresh["why"], until = "2026-12-01") => reason(item(of), fresh({ why, until }), catalog(), NOW);
   assert.equal(say({ opened_on: "2026-08-30" }, "opened"), "opened 4 months ago");
   assert.equal(say({ ingredient_id: "simple_syrup", opened_on: "2026-08-30" }, "opened"), "opened or made 4 months ago");
+  assert.equal(say({ ingredient_id: "simple_syrup", opened_on: "2026-08-30", homemade: true }, "opened"), "made 4 months ago");
   assert.equal(say({ ingredient_id: "lime", bought_on: "2026-12-22" }, "bought"), "bought 8 days ago");
   assert.match(say({ best_before: "2026-12-01" }, "best_before"), /^best before .*2026/);
 });
@@ -38,6 +39,7 @@ test("one tap is offered when the day isn't known, and for a new one when this o
   assert.equal(say({ opened_on: "2026-08-30" }, { state: "past" }), "Opened today");
   assert.equal(say({ opened_on: "2026-08-30", spares: 2 }, { state: "close" }), "Opened a new one");
   assert.equal(say({ ingredient_id: "lime_juice" }, {}), "Opened or made today");
+  assert.equal(say({ opened_on: "2026-08-30", homemade: true }, { state: "past" }), "Made today");
   assert.equal(say({ ingredient_id: "lime" }, { from: "bought" }), "Bought today");
   assert.equal(say({ status: "out" }, {}), undefined);
   assert.equal(say({}, { days: null, state: "past", why: "best_before" }), undefined); // a beer: nothing is counted from a day

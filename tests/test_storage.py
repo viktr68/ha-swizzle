@@ -40,7 +40,8 @@ def _started(data: dict[str, Any]) -> dict[str, Any]:
 
 def _with_16(old: dict[str, Any]) -> dict[str, Any]:
     """What minor version 16 adds to what was there, and nothing else (SPEC §6c). And 18: a favourite is a version.
-    And 20: what is kept out of drinks, and how something is served as it is (SPEC §4a)."""
+    And 20: what is kept out of drinks, and how something is served as it is (SPEC §4a).
+    And 21: what is made at home (SPEC §6d)."""
     new = deepcopy(old)
     house = {one["drink_id"]: one["id"] for one in reversed([*new["versions"].values()])}
     house |= {one: drink["house_version_id"] for one, drink in new["drink_overrides"].items() if drink.get("house_version_id")}
@@ -50,9 +51,9 @@ def _with_16(old: dict[str, Any]) -> dict[str, Any]:
     for place in new["settings"]["locations"]:
         place["sensor"] = None
     for one in new["ingredients"].values():
-        one["serve_c"] = None
+        one["serve_c"] = one["homemade"] = None
     for one in new["items"].values():
-        one.update(unmixed=False, ways=None)  # 20
+        one.update(unmixed=False, ways=None, homemade=False)  # 20 and 21
     return new
 
 
@@ -124,7 +125,7 @@ async def test_migrates_an_older_store(
         "minor_version": 1,
         "key": STORAGE_KEY,
         "data": {
-            "items": {"i1": {k: v for k, v in RYE.items() if k not in ("glass", "glass_text", "not_first", "off_menu", "unmixed", "ways", *NEW_IN_6)}},
+            "items": {"i1": {k: v for k, v in RYE.items() if k not in ("glass", "glass_text", "not_first", "off_menu", "unmixed", "ways", "homemade", *NEW_IN_6)}},
             "ingredients": {"g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin"}},
         },
     }
@@ -134,7 +135,7 @@ async def test_migrates_an_older_store(
         **empty_data(),
         "items": {"i1": RYE},
         "ingredients": {
-            "g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin", "glass": None, "density": None, **NEW_IN_7, "photo_ids": [], "serve_c": None}
+            "g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin", "glass": None, "density": None, **NEW_IN_7, "photo_ids": [], "serve_c": None, "homemade": None}
         },
     }
     assert _started(entry.runtime_data.store.data) == expected
@@ -175,7 +176,7 @@ async def test_a_store_with_occasions_but_no_log_gets_the_rest(
 ) -> None:
     """Version 5 had the occasions and not yet the log, amounts and photos."""
     old = {"id": "d1", "name": "Mine", "aliases": [], "families": [], "occasions": ["welcome"], "riff_of": None}
-    item = {key: value for key, value in RYE.items() if key not in (*NEW_IN_6, "not_first", "off_menu")}
+    item = {key: value for key, value in RYE.items() if key not in (*NEW_IN_6, "not_first", "off_menu", "homemade")}
     data = {key: value for key, value in empty_data().items() if key not in ("pours", "photos", "bottles", "favourites")}
     hass_storage[STORAGE_KEY] = {
         "version": 1,
@@ -187,7 +188,7 @@ async def test_a_store_with_occasions_but_no_log_gets_the_rest(
     assert entry.state is ConfigEntryState.LOADED
     new = entry.runtime_data.store.data
     assert new["drinks"]["d1"] == {**old, "photo_ids": [], "off_menu": False, "origins": []}
-    assert new["items"]["i1"] == {**item, **dict.fromkeys(NEW_IN_6), "photo_ids": [], "not_first": False, "off_menu": False}
+    assert new["items"]["i1"] == {**item, **dict.fromkeys(NEW_IN_6), "photo_ids": [], "not_first": False, "off_menu": False, "homemade": False}
     assert (new["pours"], new["photos"], new["bottles"], new["favourites"]) == ({}, {}, {}, {})
 
 

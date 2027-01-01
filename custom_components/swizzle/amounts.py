@@ -203,8 +203,14 @@ def take(item: Record, ml: float, day: str) -> Record | None:
     status = "out" if not remaining else "have" if spares != item["spares"] or item["status"] == "out" else item["status"]
     # Another bottle than the one somebody dismissed (SPEC §7c).
     not_first = item["not_first"] and spares == item["spares"]
+    # An unopened one was bought (SPEC §6d).
+    homemade = item["homemade"] and spares == item["spares"]
     records.changed(
-        item, {"remaining_ml": remaining, "spares": spares, "status": status, "opened_on": opened, "not_first": not_first}
+        item,
+        {
+            **{"remaining_ml": remaining, "spares": spares, "status": status, "opened_on": opened},
+            **{"not_first": not_first, "homemade": homemade},
+        },
     )
     return {"ml": round(ml, 2), "count": None, "amount_at": item["amount_at"], "opened_on": opened, "before": before}
 

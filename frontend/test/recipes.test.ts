@@ -8,7 +8,8 @@ import { en } from "../src/i18n/en/index.ts";
 import { setLanguageCode } from "../src/i18n/index.ts";
 import { CODES } from "../src/i18n/languages.ts";
 import { Catalog } from "../src/model.ts";
-import { Cookbook, differences, lineText, placeName, steps, strength, strengthText, tools, TOOLS, type Hit } from "../src/recipes.ts";
+import { HOWTO_OF, HOWTOS } from "../src/howto.ts";
+import { Cookbook, differences, guided, lineText, placeName, steps, strength, strengthText, tools, TOOLS, type Hit } from "../src/recipes.ts";
 import { builtin, dataWith } from "./fixtures.ts";
 
 beforeEach(() => void setLanguageCode("en"));
@@ -36,7 +37,7 @@ test("every built-in drink and word has a text", () => {
   }
   const { lists } = builtin;
   const listed: [string[], object][] = [
-    [lists.families, en.family], [lists.occasions, en.occasion], [lists.methods, en.method], [lists.ice, en.ice], [lists.units, en.unit], [lists.units, en.unitName], [["none", ...lists.hows], en.how],
+    [lists.families, en.family], [lists.occasions, en.occasion], [lists.methods, en.method], [lists.ice, en.ice], [[...lists.units, "g"], en.unit], [[...lists.units, "g"], en.unitName], [["none", ...lists.hows], en.how],
   ];
   for (const [ids, texts] of listed) assert.deepEqual(Object.keys(texts).sort(), [...ids].sort());
 });
@@ -289,6 +290,32 @@ test("a named bottle, a comment and what may be left out count too", () => {
     "Gin: Beefeater",
     "Sweet vermouth: now optional",
   ]);
+});
+
+// --- How-to pages (SPEC §7.1) ---
+
+test("a step leads to the page about it, once", () => {
+  const links = (id: string, more?: Partial<RawVersion>) => {
+    const b = book(more ? { versions: [mine(id, more)] } : {});
+    return guided(b.version(more ? "mine" : `${id}.classic`)!, b, "ml").map(({ howto }) => howto).filter(Boolean);
+  };
+  assert.deepEqual(links("daiquiri"), ["shaking"]);
+  assert.deepEqual(links("manhattan").slice(0, 1), ["stirring"]);
+  assert.deepEqual(links("whiskey_sour", { lines: [...classic("whiskey_sour").lines.filter((one) => one.ingredient_id !== "egg_white"), line("egg_white")] })[0], "dry_shaking");
+  assert.deepEqual(links("negroni", { garnish: [line("orange", 1, { unit: "twist" })] }), ["twist"]);
+  assert.ok(links("margarita").includes("rim"));
+  assert.ok(links("b_52").includes("layering"));
+  assert.ok(links("mojito").includes("muddling"));
+  for (const version of builtin.versions) {
+    const all = links(version.drink_id);
+    assert.equal(new Set(all).size, all.length, version.id);
+  }
+});
+
+test("every how-to page has its name, its four steps and a tip", () => {
+  const keys = HOWTOS.flatMap((id) => ["", "_why", "_1", "_2", "_3", "_4", "_tip"].map((end) => id + end));
+  assert.deepEqual(Object.keys(en.howto).sort(), [...keys, "title", "about", "tip", "gone"].sort());
+  assert.deepEqual([...new Set(Object.values(HOWTO_OF))].sort(), HOWTOS.filter((id) => id !== "twist" && id !== "measuring").sort());
 });
 
 // --- Steps ---

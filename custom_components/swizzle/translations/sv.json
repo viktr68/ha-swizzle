@@ -248,6 +248,12 @@
     "blind_enough": {
       "message": "Det får inte plats fler poäng i det här blindtestet"
     },
+    "homemade_nothing": {
+      "message": "Det finns inget recept för att göra det här hemma"
+    },
+    "homemade_itself": {
+      "message": "Något kan inte göras av sig självt"
+    },
     "batch_nothing": {
       "message": "Det finns inget i receptet att blanda i förväg på flaska"
     },

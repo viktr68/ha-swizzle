@@ -248,6 +248,12 @@
     "blind_enough": {
       "message": "Il n'y a plus de place pour d'autres notes dans cette dégustation à l'aveugle"
     },
+    "homemade_nothing": {
+      "message": "Il n'y a pas de recette pour faire ceci à la maison"
+    },
+    "homemade_itself": {
+      "message": "On ne peut pas faire une chose à partir d'elle-même"
+    },
     "batch_nothing": {
       "message": "Rien dans cette recette ne se prépare à l'avance en bouteille"
     },

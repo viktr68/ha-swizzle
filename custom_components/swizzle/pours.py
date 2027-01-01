@@ -146,6 +146,12 @@ def take_for_batch(data: Data, batch: Record, now: datetime) -> list[Record]:
     return _taken(data, {**POUR_DEFAULTS, **made, "bar_id": batch["bar_id"], "made_on": utc(now), "servings": batch["drinks"]}, [], now)
 
 
+def take_lines(data: Data, lines: list[Record], bar_id: str, now: datetime) -> list[Record]:
+    """Take what some lines ask for, once, for something that is no drink (homemade.py). Returns its `items_used`."""
+    made = {"changes": {"lines": lines, "garnish": []}, "gone": {"serves": 1}}
+    return _taken(data, {**POUR_DEFAULTS, **made, "bar_id": bar_id, "made_on": utc(now)}, [], now)
+
+
 def give_back(data: Data, pour: Record) -> list[str]:
     """Undo what a pour or a batch took. Returns the items it used."""
     for used in reversed(pour["items_used"]):

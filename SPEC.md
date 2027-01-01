@@ -79,7 +79,7 @@ IDs are UUIDs (built-ins have fixed ones). Every user record has `created_at`, `
 
 ### Ingredient (the kind of thing, not a bottle)
 
-`name`, `aliases` (built in: well-known names on the bottle, such as Angostura or Cointreau; searching for one finds the ingredient, and adding by it puts it on the item's label), `parent_id`, `kind`, `abv` (typical, optional), `density` (grams per ml, for weighing, §6a), `from` and `made` (what it can be made from, and how; see §5. Built in; the user's own ingredients have no screen for it yet), `substitutes` (ingredient ids: what the user lets stand in for it, §5; none are built in), `fresh_days` (how long it keeps once opened or bought, optional; 0 says that it keeps, §6b), `fresh_from` (whether the days count from when it was opened or bought; built in, else from the kind, §6b), `tastes` (sour, sweet, bitter, herbal, fruity, spicy, smoky, creamy, each 0 to 3; built in and passed down the tree, used by §7c; no screen to change them yet), `glass` (what it is served in when served as it is, §4b), `serve_c` (how cold it is best served, from and to, in °C; built in and editable, and passed down the tree, §6c), `serve` (whether an item of it starts out served as it is, §4a; optional, built in and editable, and passed down the tree), `ways` (how it can be served as it is, §4a; built in and passed down the tree), `staple` (assumed on hand unless marked out: water, ice, sugar, salt), `fizzy` and `foams` (built in: whether it is kept out of the shaker, and whether it wants a first shake without ice; both used to write the steps of a recipe), `flavoured` (counts only for a line that asks for it, §5; built in, and a switch on the user's own ingredients that are a kind of something), `mix` (a ready-made mix for one drink, §5 and §11; built in), `picture` (the name of its picture, §4c; built in and passed down the tree), `photo_ids` (the user's own ingredients only, §4c), `builtin`, `hidden`.
+`name`, `aliases` (built in: well-known names on the bottle, such as Angostura or Cointreau; searching for one finds the ingredient, and adding by it puts it on the item's label), `parent_id`, `kind`, `abv` (typical, optional), `density` (grams per ml, for weighing, §6a), `from` and `made` (what it can be made from, and how; see §5. Built in; the user's own have a homemade recipe instead, §6d), `homemade` (how it is made at home, §6d), `substitutes` (ingredient ids: what the user lets stand in for it, §5; none are built in), `fresh_days` (how long it keeps once opened or bought, optional; 0 says that it keeps, §6b), `fresh_from` (whether the days count from when it was opened or bought; built in, else from the kind, §6b), `tastes` (sour, sweet, bitter, herbal, fruity, spicy, smoky, creamy, each 0 to 3; built in and passed down the tree, used by §7c; no screen to change them yet), `glass` (what it is served in when served as it is, §4b), `serve_c` (how cold it is best served, from and to, in °C; built in and editable, and passed down the tree, §6c), `serve` (whether an item of it starts out served as it is, §4a; optional, built in and editable, and passed down the tree), `ways` (how it can be served as it is, §4a; built in and passed down the tree), `staple` (assumed on hand unless marked out: water, ice, sugar, salt), `fizzy` and `foams` (built in: whether it is kept out of the shaker, and whether it wants a first shake without ice; both used to write the steps of a recipe), `flavoured` (counts only for a line that asks for it, §5; built in, and a switch on the user's own ingredients that are a kind of something), `mix` (a ready-made mix for one drink, §5 and §11; built in), `picture` (the name of its picture, §4c; built in and passed down the tree), `photo_ids` (the user's own ingredients only, §4c), `builtin`, `hidden`.
 
 An ingredient that a recipe, an item or another ingredient uses can't be deleted.
 
@@ -101,7 +101,7 @@ A bar that still has items can't be deleted; they are moved to another bar, shar
 
 ### Item (what is actually in a bar)
 
-`bar_id` (empty: shared by all bars), `ingredient_id`, `label` (brand and name as on the bottle, optional), `status` (have / low / out), `size_ml` and `remaining_ml` (both optional, §6; the amount is the open bottle's, `spares` are full), `empty_g` and `full_g` (what the bottle weighs, both optional, §6a), `spares` (unopened extras), `count` (for things counted in pieces: limes, eggs), `opened_on`, `bought_on`, `location` (where it stands within its bar, picked from a short list the user keeps: shelf, fridge, freezer…), `abv` (overrides the ingredient's), `serve` (served as it is, §4a), `glass` (overrides the ingredient's, §4b; "other" with a few words in `glass_text`), `producer`, `vintage` and `best_before` (all three optional), `not_first` (left out of Use these first until it is bought or opened again, §7c), `off_menu` (not on the guest menu, §7b), `unmixed` (kept out of drinks, §4a), `ways` (how it is served as it is, §4a; empty: as is usual for its style), `photo_ids`, `notes`, `archived`.
+`bar_id` (empty: shared by all bars), `ingredient_id`, `label` (brand and name as on the bottle, optional), `status` (have / low / out), `size_ml` and `remaining_ml` (both optional, §6; the amount is the open bottle's, `spares` are full), `empty_g` and `full_g` (what the bottle weighs, both optional, §6a), `spares` (unopened extras), `count` (for things counted in pieces: limes, eggs), `opened_on`, `bought_on`, `location` (where it stands within its bar, picked from a short list the user keeps: shelf, fridge, freezer…), `abv` (overrides the ingredient's), `serve` (served as it is, §4a), `glass` (overrides the ingredient's, §4b; "other" with a few words in `glass_text`), `producer`, `vintage` and `best_before` (all three optional), `not_first` (left out of Use these first until it is bought or opened again, §7c), `homemade` (what is in it was made at home, §6d), `off_menu` (not on the guest menu, §7b), `unmixed` (kept out of drinks, §4a), `ways` (how it is served as it is, §4a; empty: as is usual for its style), `photo_ids`, `notes`, `archived`.
 
 One record type for everything, from a bottle of rye to a bag of limes.
 
@@ -431,6 +431,7 @@ Built in Phase 6. Nothing here stops anybody from using anything (Q8).
 - **Bought or opened again** clears an old `best_before`, which was on the last one, except when a spare is opened.
 - **Midnight.** A day can pass without anything being changed, so the panel, the sensors and the cards are told when it does, in the home's time zone.
 - **Editing.** On an item's page, under its dates: how many days, "it keeps", or back to Swizzle's own figure. It is said of the ingredient, so it holds for every bottle of it. The user's own ingredients have it with their other fields in Settings too.
+- **Made at home:** what was made with a homemade recipe keeps as long as that says (§6d).
 
 **The defaults**, in days, for something kept cold and closed. They were checked on 2026-12-30 against the sources named; where those differ, the cautious end or the middle was taken.
 
@@ -536,6 +537,47 @@ A place, such as the fridge, can be given a temperature sensor that Home Assista
 
 **Stored:** `sensor` on a place, `serve_c` on an ingredient of the household's own and on a changed built-in one. Stored data version 16. The steps for 15, 16 and 17 don't depend on each other, and what 16 adds is filled in at every start, so it holds whichever is installed first. A temperature is never stored.
 
+### 6d. Homemade things (Phase 12, added 2027-01-01)
+
+A syrup, a cordial or an infusion the household makes itself: what goes in, how much it makes, how it is made, and how long it keeps.
+
+**Apart from "made from".** `from` (§5, rule 3) says what counts as on hand although it isn't there, because it takes a minute or two while the guest waits. A homemade recipe is about making a bottle for later, and changes nothing in what counts: a bag of sugar and a piece of ginger don't make ginger syrup be there. Plain syrups have both. So nothing in Tonight changes on account of this part.
+
+**The recipe** is a field of the ingredient, `homemade`: `lines` (each an `ingredient_id`, an `amount` and a `unit`), `makes_ml`, `steps`, and `fresh_days` (how long it keeps when made at home; empty: as the ingredient does). Any ingredient can have one, built in or the household's own, and it isn't passed down the tree. Not itself among its lines. An ingredient that is used in one can't be deleted.
+
+- **Units** are those of a drink, without "top up" and "rinse", and with **grams**: sugar, fruit and nuts are weighed. Grams are shown as grams everywhere, with ounces after them where the household weighs in ounces; an ounce alone would be taken for the bar's.
+- **Built in** for the syrups that are usually made at home (the table below). They are in the built-in file, with their steps as keys and not as text, so that they are in every language. The household can write its own in their place, which is kept with what it changed on built-ins (§3), and go back to Swizzle's.
+- **The household's own steps** are text, one step to a line.
+- **Where:** on the ingredient's page, as "Make it at home", with a choice of half, once, twice or three times the recipe. Where there is none yet, writing one is offered for the household's own ingredients and for the kinds that are made at home (not for a built-in spirit, wine or fruit). The Ingredients page can be narrowed to what has a recipe. An infusion is an ingredient of the household's own, under what it is closest to and marked as flavoured, with a recipe written on its page.
+- **When a recipe is shared** (§11a) the household's own ingredients go along without their homemade recipes, since those can speak of still others. A backup has them.
+
+**Made today.** One button under the recipe, with how much it was (what the recipe makes, unless changed) and which bottle it goes in: one that is in the bar already, or a new one. Then:
+
+- The item is *have*, opened today, holds that amount and is that size, is marked `homemade`, and what was printed on the last one (`best_before`, `bought_on`) is forgotten. Without spares only: a bought bottle standing unopened is another thing, so an item with spares isn't offered.
+- **What went in is taken once from the bottles that are kept track of,** as for a batch (§7d): half a litre of tequila for an infusion lowers the tequila. What isn't measured isn't touched.
+- **Undo** puts all of it back, for as long as the message with the button stands there. What to put back is kept in memory only, for the last twenty. It is no pour, so it isn't in the log.
+- **Freshness** (§6b) counts from that day, with the recipe's `fresh_days`: homemade grenadine keeps two weeks, bought a month. What the user said of the ingredient goes before Swizzle's recipe, and the user's own recipe before both. Buying it again, or opening a spare, makes it a bought one again.
+
+**The built-in recipes** were checked on 2027-01-01 against the sources named, and written anew. The proportions are theirs or between theirs; for how long they keep, the cautious end or the middle was taken, without alcohol added. Sugar in grams, liquids in ml.
+
+| What | Made of | Makes | Keeps (days) | Sources |
+|---|---|---|---|---|
+| Simple syrup | 200 sugar, 200 water | 325 | 21 | Alcademics, Feast + West (a month) |
+| Rich simple syrup | 400 sugar, 200 water | 450 | 90 | Feast + West (3 to 6 months), Alcademics (6) |
+| Demerara syrup | 200 demerara sugar, 200 water | 325 | 21 | Feast + West, Peel with Zeal (a month) |
+| Honey syrup | 200 honey, 200 water (both ml) | 400 | 14 | Cake 'n Knife (1:1, a month), Difford's Guide (3:1, a few days) |
+| Ginger syrup | 100 ginger, 200 sugar, 250 water | 325 | 14 | Feast + West (1 to 2 weeks), America's Test Kitchen (a month) |
+| Cinnamon syrup | 4 sticks, 200 sugar, 200 water | 300 | 14 | Cocktail Society (2 to 3 weeks), Punch (2) |
+| Vanilla syrup | 200 sugar, 200 water, 2 tsp extract | 325 | 14 | Feast + West (a month, more extract), Tales of the Cocktail (2 weeks for flavoured syrups). **The amount of extract rests on one source** |
+| Raspberry syrup | 250 raspberries, 200 sugar, 100 water | 300 | 10 | Feast + West, A Communal Table (1 to 2 weeks) |
+| Mint syrup | 200 sugar, 200 water, 40 leaves | 325 | 7 | Feast + West (1 week), Saveur (3) |
+| Grenadine | 200 pomegranate juice, 200 sugar | 325 | 14 | Punch (2 weeks), America's Test Kitchen (a month) |
+| Orgeat | 150 almonds, 350 water, 200 sugar, 1 tsp orange flower water | 350 | 14 | Punch (2 weeks), Tasting Table (longer, with vodka) |
+| Passion fruit syrup | 6 passion fruits, 200 sugar, 200 water | 325 | 14 | Cocktail Society (2 to 3 weeks), Feast + West (a month) |
+| Lime cordial | 8 limes, 250 of their juice, 200 sugar | 350 | 10 | Saveur (10 days), Love and Olive Oil (2 weeks to a month) |
+
+Not built in: elderflower cordial (flowers that are picked in June, and citric acid, which isn't an ingredient here), agave and maple syrup (nobody makes them at home).
+
 ---
 
 ## 7. The panel (screens)
@@ -562,6 +604,15 @@ A place, such as the fridge, can be given a temperature sensor that Home Assista
 
 Non-alcoholic drinks are first-class: their own filter and family, not an afterthought. Each version shows an estimated strength ("about 24 %"), worked out from the ingredients and the method's usual dilution, and labelled as an estimate.
 
+### 7.1 How-to pages (Phase 12, added 2027-01-01)
+
+Short pages on the techniques the steps of a recipe speak of: **shaking, dry shaking, stirring, muddling, a citrus twist, a rim, layering and floating, and clear measuring**. Each says in a line what it is for, then a few numbered steps, and a tip. Text only, in every language, written for this.
+
+- **From a step.** The steps are worked out (§4, What you need), so each knows which page it belongs to: the step is followed by a small link with the technique's name. On a drink's page and on the Make screen; not on the printed card, the dashboard cards or the guest page. Make keeps its place, so back returns to the same drink, the same number of times over.
+- **Only once.** Two steps about the same thing, such as the second half of a dry shake, have one link between them.
+- **From Drinks,** as a list of all of them under "How to". Clear measuring has no step of its own, so it is in that list, and by the bar measure under "You need".
+- The address is `/swizzle/drinks/howto`, and `/swizzle/drinks/howto/<id>` for one. The ids can be added to, not renamed.
+
 ### 7a. Dashboard cards
 
 - **Tonight** — what can be made now, as a list or tiles, and what is served as it is. This is the guest menu: on a wall tablet it is behind the tablet's HA login. Guests' own phones and TVs use the guest page (§7b).
@@ -571,6 +622,12 @@ Non-alcoholic drinks are first-class: their own filter and family, not an aftert
 - **A menu** — one saved menu, with what is makeable marked. It has the menu's order and `only_makeable`; what can't be made now is dimmed and says so, without saying what is missing, since guests see it. A menu that was deleted asks for another. Picking a menu that belongs to a bar (§4) in the card's settings picks that bar for the card too, unless it already has one of its own.
 
 - **The evening** (added 2026-12-31) — the evening that is on at the bar: its name, since when, its menu, how much has been logged, the last three drinks made, and above those what guests have ordered. Orders show also when no evening is on, since a guest page can be on without one (§7b). When none is on it shows the next one that is prepared (§7e), from today on.
+
+- **Drink of the day** (added 2027-01-01, Phase 12) — A drink, set to pick a new one each day, offered in the card picker under a name of its own, because nobody found that setting. It is the same card: the same settings, and a card made one way can be turned into the other there.
+- **Buy next** (Phase 12) — what one purchase would open up (§5), the best first, with the drinks it is for.
+- **In the freezer** (Phase 12) — the batches (§7d), and what stands in the freezer (below).
+- **Want to make** (Phase 12) — what is open on that list (§7c), what can be made now first.
+- **Last made** (Phase 12) — the latest from the log, with the day and the stars.
 
 With several bars, each card's settings say which bar it is for, so the tablet at each bar shows its own. If that bar is put away, the card says so; if it was deleted, it asks for another. Without a bar, a card is for every bar in use and says where each thing is.
 
@@ -583,6 +640,10 @@ With several bars, each card's settings say which bar it is for, so the tablet a
 - **Tonight can be narrowed** (added 2026-12-31) to an occasion, a collection, what is without alcohol, and the viewer's own favourites, in any combination. So one dashboard can have a card for before dinner and one without alcohol. The title says which, except for a collection: guests aren't told that there are any (§4), so there the user writes a title. Favourites are those of the user who is signed in on that screen, and are versions (§10). What is served as it is goes by the same rule as in the Tonight tab: with a filter it is left out, except soft drinks when "without alcohol" is the only one. A collection that was deleted asks for another.
 - **A drink that picks by itself** (added 2026-12-31) takes one of those that can be made now, a bottled one included, at the card's bar, narrowed the same way as Tonight. When none of them can be made it shows one of them all the same, with what is missing. Nothing is stored: the pick follows from the date and what there is to pick from, so two screens with the same settings show the same drink. It changes at midnight where the home is, or on Mondays; before that only when the drink can no longer be made, or when what there is to pick from changes. It isn't the same twice in a row while there is another. What is marked "Not on the guest menu" is never picked.
 - All the cards on a page share one load of the data and follow changes together. One that finds no Swizzle says so.
+- **Large** (added 2027-01-01) is a switch in every card's settings, for a tablet on the wall that is read from across the room: everything in the card, pictures and all, is about a third larger. Nothing is laid out another way, so a large card shows what the small one does.
+- **Which place is a freezer** isn't stored: a place is a name and maybe a sensor (§6c). In the freezer takes the place that is called that, as Swizzle itself names it in any of its languages; the card's settings can name another place, or none. Without such a place it shows all the batches and is titled after them. With one, it shows the batches that stand there and those nobody has said the place of. What is marked out is left out.
+- **Buy next is about the household,** not one bar (§5), so that card has no bar to pick. It has no buttons either: a tap opens the ingredient, where it can be put in the bar.
+- **Last made shows who made it and for whom,** as the log does, so it is a card for the household, not for the guests' tablet; the card picker says so.
 
 ### 7b. The guest page
 
@@ -1212,5 +1273,6 @@ None are open. Q18 to Q20 were settled on 2026-12-31. On 2026-12-29 the maintain
 | 11 | Batches and the freezer bottle (§7d) | A 700 ml bottle of Negroni is worked out, made, poured from until it is empty and undone once, and the tracked bottles and the log are right at each step |
 | After 11 | Preparing an evening (§7e) | Drinks picked days ahead give a list that goes on a to-do list; on the day it is started, and a guest orders from its menu |
 | After 11 | Ready-made automations (§8e) | Each one can be made from its form in the editor, and works in a real Home Assistant of the lowest and the newest version |
+| 12 | More dashboard cards (§7a), homemade things (§6d), how-to pages (§7.1); for 0.6.0 | Each card can be picked, set up and read on a phone and on the wall; a bottle of ginger syrup made today holds what was made, says when it is past its best, and can be undone; each step that has a how-to page leads to it, and back |
 
 Phases 1 to 3 are the product; if Tonight isn't trustworthy by the end of Phase 3, nothing after it matters.

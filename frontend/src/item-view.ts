@@ -160,7 +160,7 @@ class ItemView extends LitElement {
             ${show.opened || item.opened_on ? day("opened_on", t("item.opened")) : nothing}
             ${day("best_before", t("item.bestBefore"))}
           </div>
-          ${keepsFields(catalog, this._ingredient)}
+          ${keepsFields(catalog, this._ingredient, item.homemade && item.ingredient_id === this._ingredient)}
           ${coldFields(catalog, this._ingredient, degreesOf(this.app.hass))}
           ${show.abv ? number("abv", t("item.abv"), { max: 100, step: "0.1", placeholder: usual == null ? "" : String(usual) }) : nothing}
           ${!isNew && (show.serve || item.serve)
@@ -223,6 +223,7 @@ class ItemView extends LitElement {
           <h2>${itemName(item, catalog)}</h2>
           <p class="muted"><a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${item.label ? catalog.name(item.ingredient_id) : t("ingredients.about")}</a>${where ? ` · ${where}` : ""}</p>
           ${how ? html`<p class="muted">${how}</p>` : nothing}
+          ${catalog.get(item.ingredient_id)?.homemade ? html`<p class="muted"><a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${t("homemade.recipe")}</a></p>` : nothing}
         </div>
       </div>
       ${statusButtons(this.app, item)}

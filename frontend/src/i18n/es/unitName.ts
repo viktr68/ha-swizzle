@@ -19,6 +19,7 @@ export default {
   pinch: "pizcas",
   top_up: "completar",
   rinse: "enjuagar el vaso",
+  g: "gramos",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Spanish is intentionally the same as the English. */

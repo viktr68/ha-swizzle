@@ -28,6 +28,7 @@ export default {
   drinksNone: "Nessun drink lo usa.",
   asksFor: "La ricetta chiede {name}",
   deleteHint: "Un ingrediente usato in un bar o in una ricetta non si può eliminare.",
+  homemade: "Da fare in casa",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */

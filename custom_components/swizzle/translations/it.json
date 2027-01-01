@@ -248,6 +248,12 @@
     "blind_enough": {
       "message": "In questa degustazione alla cieca non c'è posto per altri voti"
     },
+    "homemade_nothing": {
+      "message": "Non c'è una ricetta per farlo in casa"
+    },
+    "homemade_itself": {
+      "message": "Una cosa non si può fare a partire da sé stessa"
+    },
     "batch_nothing": {
       "message": "In questa ricetta non c'è niente da preparare in anticipo in bottiglia"
     },

@@ -9,8 +9,9 @@ import { define } from "./define";
 import { openVersion, originField } from "./drink-parts";
 import { showGlass } from "./glass-view";
 import { t, type Key } from "./i18n/index.ts";
-import { chosen, ingredientOptions } from "./ingredient-select";
-import { fold, itemName, type Ingredient } from "./model";
+import "./ingredient-picker";
+import type { Picked } from "./ingredient-picker";
+import { itemName } from "./model";
 import { leavePage, replacePage, toPath } from "./nav";
 import { glassOptions } from "./recipe-parts";
 import { differences, lineName, OTHER, type Drink, type Version } from "./recipes";
@@ -43,8 +44,6 @@ class RecipeForm extends LitElement {
     _drink: { state: true },
     _measure: { state: true },
     _pick: { state: true },
-    _query: { state: true },
-    _own: { state: true },
     _busy: { state: true },
   };
   app!: App;
@@ -58,8 +57,6 @@ class RecipeForm extends LitElement {
   _measure!: Measure;
   /** Which list the search for an ingredient is open in, and the line it is for when one is swapped. */
   _pick?: { part: Part; key?: number };
-  _query = "";
-  _own = false;
   _busy = false;
 
   private get version(): Version | undefined {
@@ -307,51 +304,13 @@ class RecipeForm extends LitElement {
 
   private openPicker(pick: RecipeForm["_pick"]) {
     this._pick = pick;
-    this._query = "";
-    this._own = false;
-    void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLInputElement>(".picker input")?.focus());
   }
 
   private picker() {
-    const { catalog } = this.app;
-    const typed = this._query.trim();
-    const found = catalog.search(typed).slice(0, 30);
-    return html`<div class="picker">
-      <input type="search" autocomplete="off" aria-label=${t("edit.pick")} placeholder=${t("edit.pick")} .value=${this._query}
-        @input=${(ev: Event) => {
-          this._query = (ev.target as HTMLInputElement).value;
-          this._own = false;
-        }}
-        @keydown=${(ev: KeyboardEvent) => {
-          if (ev.key === "Enter" && found.length) this.picked(found[0].one);
-          if (ev.key === "Escape") this._pick = undefined;
-        }} />
-      ${found.length
-        ? html`<div class="found">${found.map(
-            ({ one, alias }) => html`<button type="button" @click=${() => this.picked(one)}>
-              <span>${one.name}</span><span class="about">${[...catalog.above(one.id), ...(alias ? [alias] : [])].join(" › ")}</span>
-            </button>`,
-          )}</div>`
-        : nothing}
-      ${typed && !found.some(({ one }) => fold(one.name) === fold(typed))
-        ? this._own
-          ? html`<label>${t("add.ownUnder")}
-              <select @change=${(ev: Event) => this.addOwn(typed, (ev.target as HTMLSelectElement).value)}>${ingredientOptions(catalog, "", true)}</select>
-              <span class="hint">${t("add.ownHint")}</span>
-            </label>`
-          : html`<button type="button" @click=${() => (this._own = true)}><ha-icon icon="mdi:plus"></ha-icon>${t("add.own", { name: typed })}</button>`
-        : nothing}
-      <button type="button" @click=${() => (this._pick = undefined)}>${t("common.cancel")}</button>
-    </div>`;
+    return html`<swizzle-ingredient-picker .app=${this.app} @picked=${(ev: CustomEvent<Picked>) => this.picked(ev.detail)} @closed=${() => (this._pick = undefined)}></swizzle-ingredient-picker>`;
   }
 
-  /** `under` is what the user's own ingredient is closest to. */
-  private async addOwn(name: string, under: string) {
-    const made = await this.app.run(api.saveIngredient(this.app.hass, { name, ...chosen(under) }));
-    if (made) this.picked({ id: made.id, kind: made.kind });
-  }
-
-  private picked(one: Pick<Ingredient, "id" | "kind">) {
+  private picked(one: Picked) {
     const { part, key } = this._pick!;
     this._pick = undefined;
     if (key !== undefined) {
@@ -490,34 +449,6 @@ class RecipeForm extends LitElement {
       }
       .add {
         margin-top: 12px;
-      }
-      .picker {
-        margin: 8px 0;
-        padding: 12px;
-        border-radius: 8px;
-        background: var(--secondary-background-color);
-      }
-      .picker input {
-        margin: 0 0 8px;
-        background: var(--card-background-color);
-      }
-      .picker label {
-        margin-top: 8px;
-      }
-      .found {
-        max-height: 300px;
-        overflow-y: auto;
-        margin-bottom: 8px;
-      }
-      .found button {
-        display: flex;
-        width: 100%;
-        min-height: 44px;
-        justify-content: space-between;
-        border: 0;
-        border-radius: 0;
-        text-align: start;
-        color: var(--primary-text-color);
       }
       .glassfield {
         display: flex;

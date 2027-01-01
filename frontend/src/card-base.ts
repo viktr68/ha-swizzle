@@ -8,6 +8,7 @@ import { filterOf, placeOf, type CardConfig, type FilterConfig } from "./card-op
 import { collectionsOf, isGone } from "./collections.ts";
 import { errorText, language, setLanguage, t, type Key } from "./i18n/index.ts";
 import { ALL, Catalog } from "./model";
+import { Log } from "./log";
 import { follow } from "./nav";
 import { Readiness, type Found } from "./readiness";
 import { Cookbook, type Drink, type Version } from "./recipes";
@@ -228,6 +229,40 @@ export abstract class SwizzleCard<C extends CardConfig> extends OnHome<C> {
     return 4;
   }
 
+  private _app?: App;
+
+  /** What the rows shared with the panel ask for. */
+  protected app(home: Home): App {
+    if (this._app?.data === home.data && this._app.catalog === home.catalog) return this._app;
+    const card = this;
+    return (this._app = {
+      ...home,
+      get hass() {
+        return card.hass;
+      },
+      log: new Log(home.data, home.catalog, home.book),
+      canEdit: !home.data.access.read_only,
+      run: async (change) => {
+        try {
+          const result = await change;
+          await this.refresh();
+          return result;
+        } catch (err) {
+          this.say(errorText(err));
+          void this.refresh();
+          return undefined;
+        }
+      },
+      say: (text, undo) => this.say(text, undo),
+    });
+  }
+
+  /** Home Assistant's own line at the bottom of the screen: a card has none. */
+  private say(message: string, undo?: () => void) {
+    const detail = { message, ...(undo && { action: { text: t("common.undo"), action: undo }, duration: 8000 }) };
+    this.dispatchEvent(new CustomEvent("hass-notification", { detail, bubbles: true, composed: true }));
+  }
+
   /** The bar's name when the card is for one of several. */
   protected at(home: Home, choice: string): string {
     return choice !== ALL && home.data.bars.length > 1 ? (home.data.bars.find((bar) => bar.id === choice)?.name ?? "") : "";
@@ -247,10 +282,10 @@ export abstract class SwizzleCard<C extends CardConfig> extends OnHome<C> {
   }
 
   private frame(title: string | undefined, path: string, inside: TemplateResult) {
-    return html`<ha-card>
+    return html`<ha-card><div class=${this._config!.large ? "large" : ""}>
       ${title ? html`<h2>${path ? html`<a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${title}<ha-icon icon="mdi:chevron-right"></ha-icon></a>` : title}</h2>` : nothing}
       ${inside}
-    </ha-card>`;
+    </div></ha-card>`;
   }
 
   /** "and 9 more", leading to where they all are. */
@@ -268,6 +303,10 @@ export abstract class SwizzleCard<C extends CardConfig> extends OnHome<C> {
       box-sizing: border-box;
       padding: 12px 16px;
       overflow: hidden;
+    }
+    /* For a tablet on the wall: the same card, seen from further away. */
+    .large {
+      zoom: 1.35;
     }
     h2 {
       margin: 0 0 8px;
@@ -350,6 +389,37 @@ export abstract class SwizzleCard<C extends CardConfig> extends OnHome<C> {
   `;
 }
 
+/** Rows that are made for the panel's lists, in a card. */
+export const rowStyles = css`
+  .row > .pic {
+    width: 56px;
+    text-align: center;
+  }
+  .row swizzle-photo {
+    width: 56px;
+    height: 56px;
+  }
+  ha-card {
+    container-type: inline-size;
+  }
+  /* Half a section wide, or on a phone beside another card: stars go below, and the names before the pictures. */
+  @container (max-width: 300px) {
+    .row {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+    .row > [role="img"] {
+      flex-basis: 100%;
+    }
+  }
+  @container (max-width: 220px) {
+    .row > .pic,
+    .row > .ipic {
+      display: none;
+    }
+  }
+`;
+
 /** Drinks as a list or as tiles, as Tonight and A menu have them. */
 export const listStyles = css`
   .tiles {
@@ -396,6 +466,8 @@ export const listStyles = css`
 
 export abstract class SwizzleCardEditor<C extends CardConfig> extends OnHome<C> {
   protected abstract fields(home: Home): TemplateResult;
+  /** Whether the card is for one bar or another. */
+  protected atBars = true;
 
   /** An option at its default is left out, so the card's YAML stays short. */
   protected change(key: keyof C & string, value: unknown) {
@@ -456,7 +528,8 @@ export abstract class SwizzleCardEditor<C extends CardConfig> extends OnHome<C> 
     const bars = home.data.bars.map((bar): [string, string] => [bar.id, bar.away ? `${bar.name} (${t("settings.away").toLocaleLowerCase(language())})` : bar.name]);
     return html`
       ${this.fields(home)}
-      ${bars.length > 1 || config.bar ? this.select("bar", "card.bar", [["", t("tonight.all")], ...bars]) : nothing}
+      ${this.atBars && (bars.length > 1 || config.bar) ? this.select("bar", "card.bar", [["", t("tonight.all")], ...bars]) : nothing}
+      ${this.check("large", "card.large", false)}
       <label>${t("card.title")}
         <input type="text" maxlength="80" .value=${config.title ?? ""} @input=${(ev: Event) => this.change("title", (ev.target as HTMLInputElement).value)} />
         <span class="hint">${t("card.titleHint")}</span>

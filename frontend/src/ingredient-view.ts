@@ -10,6 +10,7 @@ import { rememberedBar } from "./device.ts";
 import { drinkRow, listStyles, stateStyles } from "./drink-parts";
 import { IN_LIST } from "./glass-view";
 import { colon, t, type Key } from "./i18n/index.ts";
+import "./homemade-card";
 import "./ingredient-form";
 import { ingredientPic, itemPic, picStyles } from "./ingredient-pic";
 import { leadPicture, leadStyles, morePhotos } from "./lead-picture";
@@ -56,6 +57,7 @@ class IngredientView extends LitElement {
         ${one.builtin ? nothing : morePhotos(this.app, "ingredient", one.id, photos)}
       </div>
       ${this.home(one)}
+      <swizzle-homemade .app=${this.app} .ingredientId=${one.id}></swizzle-homemade>
       ${this.counts(one)}
       ${this.drinks(one)}
       ${!one.builtin && canEdit ? this.own(one) : nothing}

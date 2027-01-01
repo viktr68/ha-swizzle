@@ -19,6 +19,7 @@ export default {
   pinch: "pizzichi",
   top_up: "a colmare",
   rinse: "per sciacquare il bicchiere",
+  g: "grammi",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */

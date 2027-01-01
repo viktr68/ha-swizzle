@@ -19,7 +19,8 @@ export default {
   pinch: { one: "{n} snufje", other: "{n} snufjes" },
   top_up: "aanvullen",
   rinse: "omspoelen",
+  g: "{n} g",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Dutch is intentionally the same as the English. */
-export const same: string[] = ["ml", "cl", "oz", "dash", "piece"];
+export const same: string[] = ["ml", "cl", "oz", "dash", "piece", "g"];

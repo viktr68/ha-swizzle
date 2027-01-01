@@ -2,13 +2,11 @@
 // changes something: an order is settled here as on Tonight.
 
 import { css, html, nothing } from "lit";
-import type { App } from "./app";
 import { offer, SwizzleCard, SwizzleCardEditor, type Home } from "./card-base";
 import { atBar, cut, on, type EveningConfig } from "./card-options.ts";
 import { define } from "./define";
 import { eveningPath, eveningRow, planRow } from "./evening-parts";
-import { errorText, t } from "./i18n/index.ts";
-import { Log } from "./log";
+import { t } from "./i18n/index.ts";
 import { eveningBar, eveningMenu, eveningName, eveningsOf, eveningTime, isOn, poursOf } from "./menus";
 import { ALL } from "./model";
 import { toPath } from "./nav";
@@ -22,42 +20,9 @@ class EveningCard extends SwizzleCard<EveningConfig> {
   static getConfigElement = () => document.createElement("swizzle-evening-card-editor");
   static getStubConfig = (): Partial<EveningConfig> => ({});
   protected showsOrders = true;
-  private _app?: App;
 
   getGridOptions() {
     return { columns: 12, min_columns: 6, rows: "auto" };
-  }
-
-  /** What the rows shared with the panel ask for. */
-  private app(home: Home): App {
-    if (this._app?.data === home.data && this._app.catalog === home.catalog) return this._app;
-    const card = this;
-    return (this._app = {
-      ...home,
-      get hass() {
-        return card.hass;
-      },
-      log: new Log(home.data, home.catalog, home.book),
-      canEdit: !home.data.access.read_only,
-      run: async (change) => {
-        try {
-          const result = await change;
-          await this.refresh();
-          return result;
-        } catch (err) {
-          this.say(errorText(err));
-          void this.refresh();
-          return undefined;
-        }
-      },
-      say: (text, undo) => this.say(text, undo),
-    });
-  }
-
-  /** Home Assistant's own line at the bottom of the screen: a card has none. */
-  private say(message: string, undo?: () => void) {
-    const detail = { message, ...(undo && { action: { text: t("common.undo"), action: undo }, duration: 8000 }) };
-    this.dispatchEvent(new CustomEvent("hass-notification", { detail, bubbles: true, composed: true }));
   }
 
   private now({ data }: Home, choice: string) {

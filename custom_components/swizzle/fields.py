@@ -8,7 +8,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from . import bars, blinds, bottling, catalog, collected, menus, plans, pours, recipes
+from . import bars, blinds, bottling, catalog, collected, homemade, menus, plans, pours, recipes
 
 
 def text(longest: int) -> Callable[[Any], str | None]:
@@ -101,6 +101,7 @@ ITEM_FIELDS = {
     vol.Optional("opened_on"): day,
     vol.Optional("best_before"): day,
     vol.Optional("not_first"): bool,
+    vol.Optional("homemade"): bool,
     vol.Optional("location"): vol.Any(None, ID),
     vol.Optional("serve"): bool,
     vol.Optional("glass"): vol.In([None, *catalog.GLASS_IDS, recipes.OTHER]),
@@ -255,4 +256,20 @@ def _from_and_to(value: list[float]) -> list[float]:
 SERVE_C = vol.All([_degrees], vol.Length(min=2, max=2), _from_and_to)
 THERMOMETER = vol.All(str, vol.Match(r"^sensor\.[a-z0-9_]{1,200}\Z"))
 KEEPS = whole(0, 3650)  # days; 0: it just keeps
+# How the household makes something itself (SPEC §6d).
+HOMEMADE = {
+    vol.Required("lines"): vol.All(
+        [
+            {
+                vol.Required("ingredient_id"): ID,
+                vol.Required("amount"): vol.All(amount, vol.NotIn([None])),
+                vol.Required("unit"): vol.In(homemade.UNITS),
+            }
+        ],
+        vol.Length(max=homemade.MOST_LINES),
+    ),
+    vol.Required("makes_ml"): SIZE,
+    vol.Optional("fresh_days"): vol.Any(None, KEEPS),
+    vol.Optional("steps"): vol.All([vol.All(text(500), vol.NotIn([None]))], vol.Length(max=homemade.MOST_STEPS)),
+}
 SWAPS = vol.All([ID], vol.Length(max=20), vol.Unique())

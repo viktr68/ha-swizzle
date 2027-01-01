@@ -19,7 +19,8 @@ export default {
   pinch: { one: "{n} nypa", other: "{n} nypor" },
   top_up: "fyll upp",
   rinse: "skölj glaset",
+  g: "{n} g",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */
-export const same: string[] = ["ml", "cl", "oz", "piece"];
+export const same: string[] = ["ml", "cl", "oz", "piece", "g"];

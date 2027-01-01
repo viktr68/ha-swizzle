@@ -63,6 +63,8 @@ export interface ItemFields {
   serve: boolean;
   /** Left out of Use these first, until it is bought or opened again (SPEC §7c). */
   not_first: boolean;
+  /** What is in it was made at home, until it is bought again (SPEC §6d). */
+  homemade: boolean;
   /** Left out of everything guests look at (SPEC §7b). */
   off_menu: boolean;
   /** Kept out of drinks: no recipe counts it or suggests it (SPEC §5). Always served as it is. */
@@ -84,6 +86,33 @@ export interface Item extends ItemFields {
 /** From and to, in °C. */
 export type Range = [number, number];
 
+/** A step of a built-in homemade recipe: a key to `homemade.do_…` in the language files, with what goes in. */
+export interface HomemadeStep {
+  do: string;
+  with?: string[];
+  count?: number;
+}
+export interface HomemadeLine {
+  ingredient_id: string;
+  amount: number;
+  unit: string;
+}
+export interface Homemade {
+  lines: HomemadeLine[];
+  makes_ml: number;
+  /** How many days it keeps when made at home; 0: it just keeps; null: as the ingredient does. */
+  fresh_days: number | null;
+  /** The household's own are text. */
+  steps: (HomemadeStep | string)[];
+}
+/** Made today: how much, and the bottle it goes in; none: a new one at the bar. */
+export interface HomemadeMake {
+  ingredient_id: string;
+  bar_id: string | null;
+  ml: number;
+  times: number;
+  item_id?: string;
+}
 export interface RawIngredient {
   id: string;
   kind: string;
@@ -114,6 +143,8 @@ export interface RawIngredient {
   /** What it can be made from, and how: a key to `made.ts` in the language files. */
   from?: string[];
   made?: string;
+  /** How it is made at home, a bottle at a time (SPEC §6d). */
+  homemade?: Homemade | null;
   /** What it tastes of, each 0 to 3; else as what is above it (SPEC §7c). */
   tastes?: Partial<Record<string, number>>;
   /** The picture it shares with others like it; else that of what is above it (SPEC §4c). */
@@ -676,7 +707,7 @@ export interface SwizzleData {
   drinks: RawDrink[];
   versions: RawVersion[];
   /** What the user changed on built-in ones. */
-  ingredient_overrides: { id: string; glass?: string; density?: number; fresh_days?: number; substitutes?: string[]; serve_c?: Range }[];
+  ingredient_overrides: { id: string; glass?: string; density?: number; fresh_days?: number; substitutes?: string[]; serve_c?: Range; homemade?: Homemade }[];
   drink_overrides: { id: string; house_version_id?: string; hidden?: boolean; photo_ids?: string[]; off_menu?: boolean; occasions?: string[]; origins?: string[] }[];
   version_overrides: { id: string; photo_ids?: string[] }[];
   settings: Settings;
@@ -795,6 +826,11 @@ export const api = {
   saveIngredient: ws<RawIngredient, [Partial<RawIngredient>, string?]>("ingredient/save", (values, ingredient_id) => ({ ...values, ...(ingredient_id && { ingredient_id }) })),
   deleteIngredient: ws<null, [string]>("ingredient/delete", (ingredient_id) => ({ ingredient_id })),
   setGlass: ws<unknown, [string, string | null]>("ingredient/glass", (ingredient_id, glass) => ({ ingredient_id, glass })),
+  /** Null: as Swizzle has it, or not at all. */
+  saveHomemade: ws<unknown, [string, Homemade | null]>("homemade/save", (ingredient_id, recipe) => ({ ingredient_id, recipe })),
+  /** `undo` can be used for a while. */
+  makeHomemade: ws<{ item: Item; undo: string }, [HomemadeMake]>("homemade/make", (values) => values),
+  undoHomemade: ws<null, [string]>("homemade/undo", (undo) => ({ undo })),
   setFresh: ws<unknown, [string, number | null]>("ingredient/fresh", (ingredient_id, days) => ({ ingredient_id, days })),
   setServing: ws<unknown, [string, Range | null]>("ingredient/serving", (ingredient_id, serve_c) => ({ ingredient_id, serve_c })),
   setSwaps: ws<unknown, [string, string[]]>("ingredient/swaps", (ingredient_id, substitutes) => ({ ingredient_id, substitutes })),

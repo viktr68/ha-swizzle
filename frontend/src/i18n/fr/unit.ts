@@ -19,7 +19,8 @@ export default {
   pinch: { one: "{n} pincée", other: "{n} pincées" },
   top_up: "pour compléter",
   rinse: "pour rincer",
+  g: "{n} g",
 } satisfies Translated<typeof en>;
 
 /** Keys whose French is intentionally the same as the English. */
-export const same: string[] = ["ml", "cl", "oz", "piece"];
+export const same: string[] = ["ml", "cl", "oz", "piece", "g"];

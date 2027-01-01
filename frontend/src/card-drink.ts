@@ -162,6 +162,13 @@ class DrinkCardEditor extends SwizzleCardEditor<DrinkConfig> {
   }
 }
 
+/** The same card, set to pick a new one each day: what the card picker calls Drink of the day. */
+class DayCard extends DrinkCard {
+  static getStubConfig = (): Partial<DrinkConfig> => ({ pick: "day" });
+}
+
 define("swizzle-drink-card", DrinkCard);
+define("swizzle-day-card", DayCard);
 define("swizzle-drink-card-editor", DrinkCardEditor);
 offer("swizzle-drink-card", "card.drinkName", "card.drinkAbout");
+offer("swizzle-day-card", "card.dayName", "card.dayAbout");

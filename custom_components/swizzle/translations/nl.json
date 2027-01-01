@@ -248,6 +248,12 @@
     "blind_enough": {
       "message": "Er passen geen scores meer in deze blindproeverij"
     },
+    "homemade_nothing": {
+      "message": "Er is geen recept om dit zelf te maken"
+    },
+    "homemade_itself": {
+      "message": "Iets kan niet van zichzelf worden gemaakt"
+    },
     "batch_nothing": {
       "message": "In dit recept zit niets dat je vooraf in een fles kunt mengen"
     },

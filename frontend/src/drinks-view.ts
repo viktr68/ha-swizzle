@@ -7,6 +7,7 @@ import { isGone } from "./collections.ts";
 import { define } from "./define";
 import { rememberedBar } from "./device.ts";
 import { drinkRow, filterFields, listStyles, NO_FILTERS, stateStyles } from "./drink-parts";
+import { howtoPath } from "./howto-parts";
 import { t } from "./i18n/index.ts";
 import { follow, toPath } from "./nav";
 import type { Hit } from "./recipes";
@@ -50,6 +51,7 @@ class DrinksView extends LitElement {
       </div>
       <div class="tools">
         <span class="muted" role="status">${count ? t("drinks.found", { count }) : t("drinks.noMatch")}</span>
+        <a class="button" href=${howtoPath()} @click=${(ev: MouseEvent) => follow(ev, howtoPath())}><ha-icon icon="mdi:help-circle-outline"></ha-icon>${t("howto.title")}</a>
         ${canEdit || data.collections.length ? html`<a class="button" href=${collections} @click=${(ev: MouseEvent) => follow(ev, collections)}><ha-icon icon="mdi:bookmark-multiple-outline"></ha-icon>${t("collections.title")}</a>` : nothing}
         ${canEdit ? html`<a class="button primary" href=${add} @click=${(ev: MouseEvent) => follow(ev, add)}><ha-icon icon="mdi:plus"></ha-icon>${t("drinks.add")}</a>` : nothing}
       </div>

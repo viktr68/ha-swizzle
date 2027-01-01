@@ -28,6 +28,7 @@ export default {
   drinksNone: "Ningún trago lo lleva.",
   asksFor: "La receta pide {name}",
   deleteHint: "Un ingrediente que se usa en un bar o en una receta no se puede eliminar.",
+  homemade: "Para hacer en casa",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Spanish is intentionally the same as the English. */

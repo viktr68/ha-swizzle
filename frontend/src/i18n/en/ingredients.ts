@@ -27,4 +27,5 @@ export default {
   drinksNone: "No drink uses it.",
   asksFor: "The recipe asks for {name}",
   deleteHint: "An ingredient that is used in a bar or a recipe can't be deleted.",
+  homemade: "To make at home",
 };

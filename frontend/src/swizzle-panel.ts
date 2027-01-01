@@ -21,6 +21,7 @@ import "./drinks-view";
 import "./evening-form";
 import "./evening-view";
 import "./guest-view";
+import "./howto-view";
 import "./ingredient-view";
 import "./ingredients-view";
 import "./item-view";
@@ -298,6 +299,7 @@ class SwizzlePanel extends LitElement {
       if (page === "collections") return html`<swizzle-collections-view .app=${app}></swizzle-collections-view>`;
       if (page === "collection") return html`<swizzle-collection-view .app=${app} .collectionId=${id ?? ""}></swizzle-collection-view>`;
       if (page === "collection-edit" && app.canEdit) return html`<swizzle-collection-form .app=${app} .collectionId=${id ?? ""} .first=${at ?? ""}></swizzle-collection-form>`;
+      if (page === "howto") return html`<swizzle-howto-view .howto=${id ?? ""}></swizzle-howto-view>`;
       if (page === "want") return html`<swizzle-want-view .app=${app}></swizzle-want-view>`;
       if (page === "make") return html`<swizzle-make-view .app=${app} .versionId=${id ?? ""} .orderId=${at ?? ""}></swizzle-make-view>`;
       if (page === "mix" && app.canEdit) return html`<swizzle-batch-form .app=${app} .versionId=${id ?? ""} .drinks=${at ?? ""} .barId=${more ?? ""}></swizzle-batch-form>`;

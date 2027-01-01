@@ -1,8 +1,9 @@
 // What the dashboard cards' settings mean (SPEC §7a). Run: npm test.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { Bar, Item, Plan } from "../src/api.ts";
-import { atBar, cut, filterOf, on, periodOf, placeOf, statusItems, turnOf } from "../src/card-options.ts";
+import { readFileSync } from "node:fs";
+import type { Bar, Batch, Item, Plan } from "../src/api.ts";
+import { atBar, cut, filterOf, freezerOf, frozenBatches, frozenItems, NO_PLACE, on, periodOf, placeOf, statusItems, turnOf } from "../src/card-options.ts";
 import { ALL } from "../src/model.ts";
 import { comingPlans } from "../src/plans.ts";
 import { dataWith } from "./fixtures.ts";
@@ -85,4 +86,34 @@ test("a prepared evening that nobody started is over the day after", () => {
   const now = new Date(2027, 0, 10, 21, 0);
   const plan = (id: string, day: number, hour: number) => ({ id, starts_at: new Date(2027, 0, day, hour).toISOString() }) as unknown as Plan;
   assert.deepEqual(comingPlans([plan("old", 9, 22), plan("today", 10, 19), plan("next", 12, 19)], now).map((one) => one.id), ["today", "next"]);
+});
+
+test("the freezer is the place picked, else the one that is called that", () => {
+  const places = [{ id: "s", name: "Hylla" }, { id: "f", name: " Frys " }, { id: "g", name: "Garage" }];
+  assert.equal(freezerOf(places, undefined), "f");
+  assert.equal(freezerOf(places, "g"), "g");
+  assert.equal(freezerOf(places, NO_PLACE), undefined);
+  // One that was deleted since.
+  assert.equal(freezerOf(places, "x"), "f");
+  assert.equal(freezerOf(places.slice(0, 1), undefined), undefined);
+});
+
+test("every name Swizzle gives the freezer is known", () => {
+  for (const code of ["de", "en", "es", "fr", "it", "nl", "sv"]) {
+    const { locations } = JSON.parse(readFileSync(new URL(`../../custom_components/swizzle/data/names/${code}.json`, import.meta.url), "utf8")) as { locations: string[] };
+    assert.equal(freezerOf(locations.map((name) => ({ id: name, name })), undefined), locations[2], code);
+  }
+});
+
+test("what is in the freezer: batches there or without a place, and what isn't out", () => {
+  const batch = (id: string, location: string | null, made_on: string, rest = {}) => ({ id, location, made_on, left: 2, bar_id: "a", ...rest }) as unknown as Batch;
+  const batches = [batch("1", "f", "2027-01-02"), batch("2", null, "2027-01-01"), batch("3", "s", "2027-01-01"), batch("4", "f", "2027-01-01", { left: 0 }), batch("5", "f", "2027-01-03", { bar_id: "b" })];
+  const items = [item("1", "a", "have"), item("2", "a", "out"), item("3", null, "low"), item("4", "a", "have")].map((one, i) => ({ ...one, location: i < 3 ? "f" : "s" }));
+  const data = dataWith({ bars: [bar("a"), bar("b"), bar("c", true)], batches, items });
+  const ids = (all: { id: string }[]) => all.map((one) => one.id);
+  assert.deepEqual(ids(frozenBatches(data, "a", "f")), ["2", "1"]);
+  assert.deepEqual(ids(frozenBatches(data, ALL, "f")), ["2", "1", "5"]);
+  assert.deepEqual(ids(frozenBatches(data, "a", undefined)), ["2", "3", "1"]);
+  assert.deepEqual(ids(frozenItems(data, "a", "f")), ["1", "3"]);
+  assert.deepEqual(frozenItems(data, "a", undefined), []);
 });
