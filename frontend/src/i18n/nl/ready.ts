@@ -8,7 +8,7 @@ export default {
   fetchAt: "Bij {bar}: haal {list}",
   from: "{names} bij {bar}",
   fetchFrom: "haal bij {bar}",
-  short: { one: "Er ontbreekt één ding: {list}", other: "Er ontbreken {count} dingen: {list}" },
+  short: { one: "Er ontbreekt één ingrediënt: {list}", other: "Er ontbreken {count} ingrediënten: {list}" },
   missing: "niet in huis",
   missingBuy: "niet in huis: koop {name}",
   haveIt: "Heb ik",

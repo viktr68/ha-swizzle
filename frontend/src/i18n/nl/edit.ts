@@ -15,7 +15,7 @@ export default {
   riffOf: "Een variatie op",
   versionName: "Naam van deze versie",
   versionHint: "bijv. Minder zoet",
-  firstVersion: "Van het huis",
+  firstVersion: "Huisversie",
   addLine: "Voeg een ingrediënt toe",
   addGarnish: "Voeg garnering toe",
   amount: "Hoeveelheid",

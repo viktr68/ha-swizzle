@@ -13,7 +13,7 @@ export default {
   rating: "Beoordeling",
   anyRating: "Elke beoordeling",
   stars: "{n} sterren",
-  andUp: "{n} sterren en meer",
+  andUp: "{n} sterren of meer",
   unrated: "Niet door jou beoordeeld",
   found: "{count} in het logboek",
   noMatch: "Niets gevonden in het logboek.",

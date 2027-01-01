@@ -9,7 +9,7 @@ export default {
   ready: "Nu te maken",
   readyNone: "Hier is nu niets te maken.",
   fetch: "Te maken als je iets haalt",
-  short: "Er ontbreekt één ding",
+  short: "Er ontbreekt één ingrediënt",
   filter: "Filter",
   surprise: "Verras me",
   how: "Wat dacht je van deze?",
