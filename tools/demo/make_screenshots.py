@@ -191,18 +191,37 @@ async def seed(ha: HA) -> dict:
     return {"bar": bar, "menu": menu["id"], "plan": plan["id"], "version": version}
 
 
+async def more(ha: HA, ids: dict) -> None:
+    """What the newer cards show. Comes after the first screens, so that it changes nothing there."""
+    freezer = (await ha.call("swizzle/locations/save", locations=[{"name": "Freezer"}]))[0]["id"]
+    make = {"bar_id": ids["bar"], "served": "straight", "water": 0.2, "location": freezer}
+    await ha.call("swizzle/batch/make", version_id=ids["version"]["negroni"], drinks=4, **make)
+    await ha.call("swizzle/batch/make", version_id=ids["version"]["boulevardier"], drinks=3, **make)
+    for one in ("paper_plane", "jungle_bird", "naked_and_famous", "clover_club"):
+        await ha.call("swizzle/want/add", drink_id=one)
+
+
 async def dashboard(ha: HA, ids: dict) -> None:
-    """A dashboard with the six cards, in three columns."""
+    """A dashboard with two pages: six of the cards, and the newer ones."""
     columns = [
         [{"type": "custom:swizzle-tonight-card", "rows": 8}],
         [{"type": "custom:swizzle-drink-card", "drink": "whiskey_sour"}],
         [{"type": "custom:swizzle-menu-card", "menu": ids["menu"]}],
         [{"type": "custom:swizzle-evening-card"}, {"type": "custom:swizzle-bar-card"}, {"type": "custom:swizzle-first-card"}],
     ]
-    view = {"title": "Bar", "path": "bar", "type": "sections", "max_columns": 4,
-            "sections": [{"type": "grid", "cards": [c | {"grid_options": {"columns": "full"}} for c in col]} for col in columns]}
+    newer = [
+        [{"type": "custom:swizzle-drink-card", "drink": "jungle_bird"}],
+        [{"type": "custom:swizzle-next-card", "rows": 5}, {"type": "custom:swizzle-freezer-card"}],
+        [{"type": "custom:swizzle-want-card", "rows": 5}],
+        [{"type": "custom:swizzle-last-card", "rows": 5}],
+    ]
+    views = [
+        {"title": title, "path": path, "type": "sections", "max_columns": 4,
+         "sections": [{"type": "grid", "cards": [c | {"grid_options": {"columns": "full"}} for c in col]} for col in cols]}
+        for title, path, cols in (("Bar", "bar", columns), ("More", "more", newer))
+    ]
     await ha.call("lovelace/dashboards/create", url_path="home-bar", title="Bar", icon="mdi:glass-cocktail", mode="storage", show_in_sidebar=True, require_admin=False)
-    await ha.call("lovelace/config/save", url_path="home-bar", config={"views": [view]})
+    await ha.call("lovelace/config/save", url_path="home-bar", config={"views": views})
 
 
 def shoot(base: str, out: Path, shots: list[dict], language: str) -> None:
@@ -247,6 +266,12 @@ async def main() -> None:
             {"name": "cards", "path": "/home-bar/bar", "width": 1440, "height": 860, "wait": 8000},
         ]
         shoot(base, args.out, shots, args.language)
+        async with HA(base, auth) as ha:
+            await more(ha, ids)
+        shoot(base, args.out, [
+            {"name": "homemade", "path": "/swizzle/bar/ingredient/ginger_syrup"},
+            {"name": "cards-more", "path": "/home-bar/more", "width": 1440, "height": 860, "wait": 8000},
+        ], args.language)
         if args.keep:
             print(f"The demo runs on {base}; Ctrl+C stops it.")
             hass.wait()

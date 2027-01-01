@@ -11,8 +11,11 @@
   <img src="docs/screenshots/evening.jpg" alt="An evening that is prepared: what will be served and what to buy" width="200">
   <img src="docs/screenshots/stats.jpg" alt="Stats: what was made, by kind of drink and by spirit" width="200">
   <img src="docs/screenshots/guests.jpg" alt="The guest page: the menu on a guest's phone" width="200">
+  <img src="docs/screenshots/homemade.jpg" alt="An ingredient's page: how to make ginger syrup at home" width="200">
   <br>
   <img src="docs/screenshots/cards.jpg" alt="Six of the dashboard cards" width="800">
+  <br>
+  <img src="docs/screenshots/cards-more.jpg" alt="More cards: a drink, Buy next, In the freezer, Want to make and Last made" width="800">
 </p>
 
 > **Status: new.** Everything below works. What it does and why is in [SPEC.md](SPEC.md).
@@ -173,7 +176,7 @@ Six automations where you only fill in a short form: which light, who to tell, w
 1. Tap the button and import it. It is then under **Settings → Automations & scenes → Blueprints**.
 2. Tap it there, fill in the form and save. Make as many automations from it as you like, such as one for each bar.
 
-**The buttons work only once this repository is public,** since Home Assistant fetches the file without a login. Until then, copy the files you want from [`blueprints/automation`](blueprints/automation) into `blueprints/automation/viktr68/` in your configuration folder. They show up under Blueprints without a restart. If you replace one there later, reload the automations under **Developer tools → YAML**.
+**By hand instead:** copy the files you want from [`blueprints/automation`](blueprints/automation) into `blueprints/automation/viktr68/` in your configuration folder. They show up under Blueprints without a restart. If you replace one there later, reload the automations under **Developer tools → YAML**.
 
 - **Who to tell** can be your phone with the Home Assistant app, or anything else in Home Assistant that sends messages.
 - **In English only:** Home Assistant can't translate the forms. You can write the title of each notification in your own language; the names in it are in Home Assistant's.

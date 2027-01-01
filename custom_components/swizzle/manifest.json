@@ -17,5 +17,5 @@
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/viktr68/ha-swizzle/issues",
   "single_config_entry": true,
-  "version": "0.5.0"
+  "version": "0.6.0"
 }
