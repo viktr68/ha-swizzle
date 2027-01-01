@@ -10,7 +10,7 @@ export default {
   thereOut: "Finito",
   added: "Hai aggiunto {name}",
   details: "Dettagli",
-  staple: "di solito c'è in casa",
+  staple: "si presume che ci sia in casa",
   noMatch: "Non c'è nulla con questo nome.",
   own: "Aggiungi “{name}” come tuo ingrediente",
   ownName: "Nome",
@@ -19,7 +19,7 @@ export default {
   ownOther: "{kind}: qualcos'altro",
   flavoured: "Aromatizzato",
   flavouredHint: "Come una vodka al pepe. Per una ricetta che chiede {name} non andrà bene: solo per una che chiede proprio questo.",
-  ownHint: "Scegli la cosa a cui somiglia di più. Così, per una ricetta che chiede gin, andrà bene anche il tuo gin.",
+  ownHint: "Scegli a cosa somiglia di più. Così, se una ricetta chiede gin, andrà bene anche il tuo.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */

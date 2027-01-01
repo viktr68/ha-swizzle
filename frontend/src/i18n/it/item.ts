@@ -18,7 +18,7 @@ export default {
   bestBefore: "Da consumare entro",
   abv: "Gradazione, %",
   serve: "Si serve così com'è",
-  serveHint: "Come una birra, un bicchiere di vino o una cola. Può comunque finire in un drink.",
+  serveHint: "Come una birra, un bicchiere di vino o una cola. Si può comunque usare in un drink.",
   notes: "Note",
   saved: "Salvato",
   move: "Sposta",
@@ -35,7 +35,7 @@ export default {
   glassAuto: "Il solito: {glass}",
   glassEvery: "Per tutto ciò che è {name}, non solo per questo",
   unmixed: "Non usare nei drink",
-  unmixedHint: "Nessuna ricetta la conta o la propone. Per una bottiglia che si beve solo da sola.",
+  unmixedHint: "Nessuna ricetta ne tiene conto o la propone. Per una bottiglia da bere solo così com'è.",
   isUnmixed: "non per i drink",
   ways: "Come si serve",
 } satisfies Translated<typeof en>;

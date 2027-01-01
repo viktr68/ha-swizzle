@@ -4,13 +4,13 @@ import type { Translated } from "../types.ts";
 export default {
   title: "Gli ospiti vorrebbero",
   forWhom: "Per {name}",
-  at: "Chiesto alle {time}",
+  at: "Ordinato alle {time}",
   made: "Fatto",
   served: "Servito",
-  done: "Finito",
+  done: "Fatto",
   decline: "Questo no",
   gone: "Qualcosa che non c'è più",
-  count: { one: "{count} richiesta degli ospiti", other: "{count} richieste degli ospiti" },
+  count: { one: "{count} ordine degli ospiti", other: "{count} ordini degli ospiti" },
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */

@@ -11,9 +11,9 @@ export default {
   blender: "Frullatore",
   pot: "Pentolino",
   bowl: "Ciotola da punch o caraffa",
-  bar_spoon: "Cucchiaio da bar",
-  swizzle_stick: "Swizzle",
-  strainer: "Colino",
+  bar_spoon: "Bar spoon",
+  swizzle_stick: "Swizzle stick",
+  strainer: "Strainer",
   fine_strainer: "Colino fine",
   ladle: "Mestolo",
   ice_crusher: "Tritaghiaccio",
@@ -23,4 +23,4 @@ export default {
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */
-export const same: string[] = ["shaker", "mixing_glass"];
+export const same: string[] = ["shaker", "mixing_glass", "bar_spoon", "swizzle_stick", "strainer"];

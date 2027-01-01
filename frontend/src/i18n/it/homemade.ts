@@ -23,7 +23,7 @@ export default {
   remove: "Togli la ricetta",
   removeSure: "Togliere la preparazione? L'ingrediente resta.",
   taken: "Quello che usi viene tolto dalle bottiglie di cui tieni conto.",
-  ago: "preparazione {ago}",
+  ago: "preparato {ago}",
   today: "Fatto oggi",
   recipe: "Ricetta per farlo in casa",
   do_dissolve: "Scalda {list} a fuoco dolce e mescola finché lo zucchero si è sciolto.",

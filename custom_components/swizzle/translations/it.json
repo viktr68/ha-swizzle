@@ -228,7 +228,7 @@
       "message": "Vitola non ha una pagina degli ospiti attiva in questo momento. Avvia prima quella"
     },
     "order_gone": {
-      "message": "Quell'ordine non è più in attesa. Forse qualcuno se n'è occupato, l'ospite lo ha ritirato o la pagina degli ospiti è finita"
+      "message": "Quell'ordine non è più in attesa. Forse qualcuno se n'è occupato, l'ospite lo ha annullato o la pagina degli ospiti è terminata"
     },
     "phone_unknown": {
       "message": "Swizzle non riesce a capire chi ha toccato il pulsante. Usa Stasera in Swizzle"
@@ -427,8 +427,8 @@
   },
   "triggers": {
     "order_received": {
-      "name": "Un ospite ha chiesto qualcosa",
-      "description": "Quando un ospite chiede un drink, o altro, sulla pagina degli ospiti. Non dice mai chi.",
+      "name": "Un ospite ha ordinato qualcosa",
+      "description": "Quando un ospite ordina un drink, o altro, sulla pagina degli ospiti. Non dice mai chi.",
       "fields": {
         "bar": {
           "name": "Bar",
@@ -461,8 +461,8 @@
       }
     },
     "evening_ended": {
-      "name": "Serata finita",
-      "description": "Quando finisce una serata a un bar.",
+      "name": "Serata terminata",
+      "description": "Quando termina una serata a un bar.",
       "fields": {
         "bar": {
           "name": "Bar",
@@ -481,8 +481,8 @@
       }
     },
     "close_to_best_before": {
-      "name": "Vicino all'ultimo giorno buono",
-      "description": "Quando qualcosa è vicino al suo ultimo giorno buono. Una volta per ogni acquisto o apertura.",
+      "name": "Presto non più al meglio",
+      "description": "Quando qualcosa tra poco non sarà più al meglio. Una volta per ogni acquisto o apertura.",
       "fields": {
         "bar": {
           "name": "Bar",
