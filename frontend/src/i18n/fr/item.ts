@@ -29,7 +29,7 @@ export default {
   moveCount: { one: "{count} seulement", other: "{count} seulement" },
   moved: "Déplacé : {name} → {bar}",
   nowShared: "{name} : désormais en commun pour tous les bars",
-  deleteHint: "S'il n'y en a simplement plus, marquez-le plutôt en rupture.",
+  deleteHint: "S'il n'y en a simplement plus, marquez-le plutôt comme épuisé.",
   deleted: "Supprimé : {name}",
   glass: "Verre",
   glassAuto: "Comme d'habitude : {glass}",

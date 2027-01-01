@@ -2,8 +2,8 @@ import type en from "../en/shopping.ts";
 import type { Translated } from "../types.ts";
 
 export default {
-  out: "En rupture",
-  outNone: "Rien n'est en rupture.",
+  out: "Épuisé",
+  outNone: "Rien n'est épuisé.",
   has: "En stock ({bar}) : {name}",
   sharedHas: "En stock (tous les bars) : {name}",
   bought: "Acheté",
@@ -22,7 +22,7 @@ export default {
   tickedBack: "Noté comme acheté",
   tickedNew: "Acheté, mais dans aucun bar pour l'instant",
   tickedAdd: "Ajouter",
-  tickedWhich: "Où le ranger ?",
+  tickedWhich: "Dans quel bar ?",
   tickedDismiss: "Ne pas demander",
 } satisfies Translated<typeof en>;
 

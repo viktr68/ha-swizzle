@@ -17,7 +17,7 @@ export default {
   save: "Enregistrer et voir quoi acheter",
   onMenu: "Sur la carte des invités",
   onMenuOne: "Sur la carte des invités : {name}",
-  onMenuHint: "Le nombre indique combien de chaque : un par invité tant que vous ne le changez pas. Les invités voient ce qui est sur leur carte, et peuvent le demander si la page des invités accepte les commandes. Vous seul servez le reste.",
+  onMenuHint: "Le nombre indique combien de chaque : un par invité tant que vous ne le changez pas. Les invités voient ce qui est sur leur carte, et peuvent le commander si la page des invités accepte les commandes. Vous seul servez le reste.",
   hostOnly: "Servi seulement par l'hôte",
   alsoServed: "Servi aussi, mais pas sur la carte",
   start: "Commencer la soirée",
@@ -37,7 +37,7 @@ export default {
   about: "environ {amount}",
   onTheDay: "Le jour même",
   thereHint: "Quand personne ne suit ce qu'il reste, vérifiez qu'il y en a assez.",
-  past: "il aura passé son meilleur moment",
+  past: "aura passé son meilleur moment",
   for: "pour {list}",
 } satisfies Translated<typeof en>;
 

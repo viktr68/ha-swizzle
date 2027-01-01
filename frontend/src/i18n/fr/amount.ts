@@ -28,7 +28,7 @@ export default {
   shownOunces: "Ce qu'affiche la balance, oz (poids)",
   read: "Lire la balance",
   looksEmpty: "C'est le poids de la bouteille vide. Est-elle finie ?",
-  markOut: "Marquer en rupture",
+  markOut: "Marquer comme épuisé",
   alike: "Pesez-la toujours de la même façon : avec ou sans le bouchon ou le bec verseur.",
   density: "Masse volumique",
   densityHint: "Sert à convertir le poids en ml. Vaut pour tous les produits de ce type : {name}.",

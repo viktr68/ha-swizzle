@@ -10,7 +10,7 @@ export default {
   since: "À partir du {date}",
   made: { one: "Préparé {count} fois", other: "Préparés {count} fois" },
   different: { one: "{count} cocktail", other: "{count} cocktails différents" },
-  counted: "Chaque fois qu'un cocktail est préparé compte pour une, quel que soit le nombre de personnes.",
+  counted: "Chaque préparation compte une fois, quel que soit le nombre de personnes.",
   empty: "Aucun cocktail n'a été préparé pendant cette période.",
   families: "Par type de cocktail",
   familiesHint: "Un cocktail peut être de plusieurs types.",

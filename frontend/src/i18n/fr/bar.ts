@@ -13,7 +13,7 @@ export default {
   placeEmpty: "Il n'y a rien ici.",
   have: "En stock",
   low: "Stock bas",
-  out: "En rupture",
+  out: "Épuisé",
   statusOf: "Ce qu'il y a en stock : {name}",
   spares: { one: "{count} en réserve", other: "{count} en réserve" },
   count: { one: "il en reste {count}", other: "il en reste {count}" },
