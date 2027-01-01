@@ -23,9 +23,9 @@ export default {
   atHome: "Alleen thuis",
   anywhere: "Overal vandaan",
   wifi:
-    "Je gasten moeten op een wifi zitten dat Home Assistant bereikt. Veel gastnetwerken staan dat niet toe, dus probeer de link eerst op dat van jou.",
+    "Je gasten moeten op een wifinetwerk zitten dat Home Assistant bereikt. Veel gastnetwerken staan dat niet toe, dus probeer de link eerst op het jouwe.",
   anywhereText:
-    "Tot ze stopt is de pagina vanaf internet te bereiken, zonder login, voor iedereen die de link heeft.",
+    "Zolang de pagina actief is, kan iedereen met de link hem vanaf internet bekijken zonder in te loggen.",
   start: "Start de gastenpagina",
   startAgain: "Start opnieuw met een nieuwe code",
   confirmAgain: "Opnieuw starten? De link die je gasten nu hebben, werkt dan niet meer.",
@@ -52,11 +52,11 @@ export default {
     "Bereik je Home Assistant via een eigen proxy of tunnel? Zorg dan dat die het adres van de bezoeker doorgeeft. Anders lijkt iedereen thuis te zijn en werkt de link ook vanaf internet, zelfs als dit uit staat.",
   noRemote: "In Home Assistant is geen externe URL ingesteld, dus er is nog niets te gebruiken.",
   more: "Wat gasten kunnen doen",
-  orders: "Om een drankje vragen",
-  ordersHint: "Wat ze vragen verschijnt bij Vanavond, met hun voornaam als ze die geven. Er wordt niets vastgelegd tot jij zegt dat het gemaakt is. De namen worden niet bewaard.",
+  orders: "Een drankje bestellen",
+  ordersHint: "Wat ze bestellen verschijnt bij Vanavond, met hun voornaam als ze die invullen. Er wordt niets genoteerd tot jij aangeeft dat het gemaakt is. De namen worden niet bewaard.",
   blind: "Een blindproeverij beoordelen",
-  blindHint: "De proeverij die je start verschijnt vanzelf, en de onthulling komt op de grote weergave.",
-  vitola: "Naar de gastenpagina van Vitola gaan",
+  blindHint: "De proeverij die je hebt klaargezet verschijnt vanzelf, en de onthulling komt op de grote weergave.",
+  vitola: "Naar de gastenpagina van Vitola",
   vitolaHint: "Een link naar de sigaren van vanavond, zolang die pagina aanstaat.",
 } satisfies Translated<typeof en>;
 

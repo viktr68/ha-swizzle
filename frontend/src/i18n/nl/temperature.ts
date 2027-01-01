@@ -23,7 +23,7 @@ export default {
   manyBars: "Hier staan dingen van meer dan één bar. Is dat meer dan één koelkast, geef elk dan een eigen plek.",
   serve: "Hoe koud serveren",
   serveFor: "{name} is het lekkerst bij",
-  usual: "Zoals Swizzle het heeft: {range}",
+  usual: "Volgens Swizzle: {range}",
   notSaid: "niet bekend",
   own: "Iets anders",
   from: "Van ({unit})",

@@ -16,7 +16,7 @@ export default {
   drink: "Drankje",
   pick: "Kies een drankje",
   noVersions: "Nog geen drankje heeft meer dan één versie. Pas eerst een recept aan.",
-  noItems: "Er moeten minstens twee dingen in je bar zijn die puur worden geserveerd.",
+  noItems: "Er moeten minstens twee items in je bar zijn die zo worden geserveerd.",
   order: "Tik ze aan in de volgorde van de nummers.",
   shuffle: "Hussel de nummers",
   from: "Kies er {least} tot {most}.",

@@ -8,7 +8,7 @@ export default {
   sharedHas: "Er is {name} voor alle bars",
   bought: "Gekocht",
   boughtOne: "{name} is er weer",
-  next: "Koop hierna",
+  next: "Volgende aankoop",
   nextHint: "Wat je met één aankoop erbij kunt maken, het meeste eerst.",
   nextNone: "Met één aankoop erbij kun je geen nieuw drankje maken.",
   opens: { one: "Maakt {count} recept mogelijk", other: "Maakt {count} recepten mogelijk" },

@@ -54,14 +54,14 @@ export default {
   layering_2: "Houd een lepel ondersteboven vlak boven het oppervlak, met de punt tegen het glas.",
   layering_3: "Schenk langzaam over de bolle kant van de lepel, in een dun straaltje.",
   layering_4: "Breng de lepel omhoog terwijl het glas zich vult.",
-  layering_tip: "Lopen de laagjes door elkaar, schenk dan langzamer. Room drijft het best als hij licht geklopt is.",
+  layering_tip: "Lopen de laagjes door elkaar, schenk dan langzamer. Room blijft het best drijven als hij licht opgeklopt is.",
   measuring: "Afmeten",
   measuring_why: "Elke keer hetzelfde drankje. Iets te veel citroen is genoeg om de balans te verstoren.",
   measuring_1: "Houd het barmaatje recht, naast de shaker en niet erboven, zodat gemorste drank er niet in valt.",
   measuring_2: "Kijk van opzij en vul precies tot het streepje. De grootste maat is vaak tot aan de rand.",
   measuring_3: "Giet alles er in één keer in en laat de laatste druppels eruit lopen.",
   measuring_4: "Spoel het af na siroop en room, voor het volgende ingrediënt.",
-  measuring_tip: "Swizzle rekent een ounce als 30 ml en een barlepel als ongeveer 5 ml.",
+  measuring_tip: "Swizzle rekent 30 ml voor een ounce en ongeveer 5 ml voor een barlepel.",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Dutch is intentionally the same as the English. */

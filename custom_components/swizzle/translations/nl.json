@@ -168,7 +168,7 @@
       "message": "{name} kan {list} zijn. Geef aan welke"
     },
     "several_alike": {
-      "message": "Er zijn er daar meer met de naam {name}. Gebruik de ID van de juiste"
+      "message": "Er zijn daar meerdere items met de naam {name}. Gebruik de ID van het juiste"
     },
     "admins_only": {
       "message": "Alleen een beheerder kan dit doen"
@@ -225,16 +225,16 @@
       "message": "Kies voor welke bar de gastenpagina is"
     },
     "guest_no_other": {
-      "message": "Vitola heeft nu geen gastenpagina aan staan. Start die eerst"
+      "message": "Vitola heeft nu geen gastenpagina actief. Start die eerst"
     },
     "order_gone": {
-      "message": "Die bestelling wacht niet meer. Misschien heeft iemand die afgehandeld, heeft de gast die teruggenomen, of is de gastenpagina afgelopen"
+      "message": "Die bestelling staat niet meer open. Misschien heeft iemand die afgehandeld, heeft de gast die geannuleerd, of is de gastenpagina afgesloten"
     },
     "phone_unknown": {
       "message": "Swizzle kan niet zien wie op de knop tikte. Gebruik Vanavond in Swizzle"
     },
     "blind_numbers": {
-      "message": "Kies 2 tot 4 versies van één drankje, of 2 tot 8 dingen die zo worden geserveerd"
+      "message": "Kies 2 tot 4 versies van één drankje, of 2 tot 8 items die zo worden geserveerd"
     },
     "blind_over": {
       "message": "Deze blindproeverij is onthuld, dus de scores kunnen niet meer veranderen"
@@ -283,7 +283,7 @@
         "unit_of_measurement": "items"
       },
       "past_best": {
-        "name": "Beste tijd voorbij",
+        "name": "Niet meer op zijn best",
         "unit_of_measurement": "items"
       },
       "too_warm": {
@@ -427,8 +427,8 @@
   },
   "triggers": {
     "order_received": {
-      "name": "Gast vroeg om iets",
-      "description": "Als een gast op de gastenpagina om een drankje of iets anders vraagt. Er staat nooit bij wie.",
+      "name": "Gast heeft iets besteld",
+      "description": "Als een gast op de gastenpagina een drankje of iets anders bestelt. Er staat nooit bij wie.",
       "fields": {
         "bar": {
           "name": "Bar",
@@ -481,8 +481,8 @@
       }
     },
     "close_to_best_before": {
-      "name": "Bijna over de laatste goede dag",
-      "description": "Als iets dicht bij de laatste goede dag komt. Eén keer per aankoop of opening.",
+      "name": "Bijna niet meer op zijn best",
+      "description": "Als iets bijna niet meer op zijn best is. Eén keer per aankoop of opening.",
       "fields": {
         "bar": {
           "name": "Bar",

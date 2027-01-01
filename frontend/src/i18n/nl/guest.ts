@@ -10,7 +10,7 @@ export default {
   tvTitle: "Toon de kaart op dit scherm",
   tvText: "Typ deze code op je telefoon in {app}: Gastenpagina, onder Toon op een tv.",
   unavailable: "Net op",
-  stale: "Even geen verbinding, dus dit kan verouderd zijn.",
+  stale: "Even geen verbinding, dus dit klopt misschien niet meer.",
   nothing: "Er staat nu niets op de kaart.",
   help: "Help me kiezen",
   scan: "Scan de code om dit op je telefoon te zien",
