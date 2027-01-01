@@ -12,7 +12,7 @@ export default {
   pot: "Casserole",
   bowl: "Saladier ou pichet",
   bar_spoon: "Cuillère de bar",
-  swizzle_stick: "Swizzle",
+  swizzle_stick: "Bâton à swizzle",
   strainer: "Passoire",
   fine_strainer: "Passoire fine",
   ladle: "Louche",

@@ -40,7 +40,7 @@ export default {
   hiddenNote: "Ce cocktail est masqué dans la liste.",
   favourite: "Favori",
   favourites: "Favoris",
-  unmade: "Jamais faits",
+  unmade: "Jamais préparés",
 } satisfies Translated<typeof en>;
 
 /** Keys whose French is intentionally the same as the English. */

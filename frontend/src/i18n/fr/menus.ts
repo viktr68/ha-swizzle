@@ -11,7 +11,7 @@ export default {
   empty: "Il n'y a encore rien sur cette carte.",
   edit: "Modifier",
   offNow: "Pas sur la carte des invités : ils ne le voient pas",
-  out: "En rupture",
+  out: "Épuisé",
   fetch: "À aller chercher : {bar}",
   there: "Disponible",
   name: "Nom de la carte",
@@ -45,7 +45,7 @@ export default {
   have_buy: "À acheter",
   optional: "facultatif",
   offMenu: "Pas sur la carte des invités",
-  offMenuHint: "Absent de tout ce que regardent les invités : la page des invités, les tableaux de bord et la carte imprimée.",
+  offMenuHint: "Absent de tout ce que voient les invités : la page des invités, les tableaux de bord et la carte imprimée.",
   isOff: "{name} n'est plus sur la carte des invités",
   isOnAgain: "{name} est de nouveau sur la carte des invités",
 } satisfies Translated<typeof en>;

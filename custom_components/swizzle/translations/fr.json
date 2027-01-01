@@ -42,7 +42,7 @@
       "message": "Il n'y a plus rien en réserve"
     },
     "same_bar": {
-      "message": "Il y est déjà"
+      "message": "Ce produit y est déjà"
     },
     "bad_quantity": {
       "message": "Il n'y en a pas autant à déplacer"
@@ -141,7 +141,7 @@
       "message": "Home Assistant n'a pas pu faire l'ajout à la liste de courses. Réessayez"
     },
     "bought_changed": {
-      "message": "Cela a changé depuis, l'annulation n'est plus possible. Modifiez-le dans Bar"
+      "message": "Cela a changé depuis, l'annulation n'est plus possible. Modifiez le stock dans Bar"
     },
     "drink_unknown": {
       "message": "Aucun cocktail ne s'appelle {name}"
@@ -159,13 +159,13 @@
       "message": "Bar rangé : {bar}"
     },
     "which_drink": {
-      "message": "{name} peut désigner {list}. Indiquez lequel"
+      "message": "{name} peut désigner {list}. Précisez"
     },
     "which_bar": {
       "message": "Indiquez quel bar : {list}"
     },
     "which_item": {
-      "message": "{name} peut désigner {list}. Indiquez lequel"
+      "message": "{name} peut désigner {list}. Précisez"
     },
     "several_alike": {
       "message": "Plusieurs produits s'appellent {name} à cet endroit. Utilisez l'ID du bon"
@@ -210,7 +210,7 @@
       "message": "Une page des invités dure 3, 6, 12 ou 24 heures"
     },
     "guest_remote_off": {
-      "message": "Une page des invités ne peut utiliser l'URL externe qu'une fois qu'un administrateur l'a autorisé dans les Paramètres"
+      "message": "Une page des invités ne peut utiliser l'URL externe qu'une fois qu'un administrateur l'a autorisée dans les Paramètres"
     },
     "guest_no_remote": {
       "message": "Home Assistant n'a pas d'URL externe"
@@ -225,16 +225,16 @@
       "message": "Choisissez pour quel bar est la page des invités"
     },
     "guest_no_other": {
-      "message": "Vitola n'a pas de page des invités en cours. Lancez-la d'abord"
+      "message": "Vitola n'a pas de page des invités en cours. Démarrez-la d'abord"
     },
     "order_gone": {
       "message": "Cette commande n'est plus en attente. Quelqu'un s'en est peut-être occupé, l'invité l'a retirée, ou la page des invités est terminée"
     },
     "phone_unknown": {
-      "message": "Swizzle ne peut pas savoir qui a touché le bouton. Utilisez plutôt Ce soir dans Swizzle"
+      "message": "Swizzle ne peut pas savoir qui a appuyé sur le bouton. Utilisez plutôt Ce soir dans Swizzle"
     },
     "blind_numbers": {
-      "message": "Choisissez 2 à 4 versions d'un cocktail, ou 2 à 8 choses servies telles quelles"
+      "message": "Choisissez 2 à 4 versions d'un cocktail, ou 2 à 8 produits servis tels quels"
     },
     "blind_over": {
       "message": "Cette dégustation à l'aveugle est révélée, les notes ne peuvent donc plus changer"
@@ -279,7 +279,7 @@
         "unit_of_measurement": "produits"
       },
       "out": {
-        "name": "En rupture",
+        "name": "Épuisé",
         "unit_of_measurement": "produits"
       },
       "past_best": {
@@ -383,7 +383,7 @@
     },
     "set_item_status": {
       "name": "Définir l'état du stock",
-      "description": "Marque un produit d'un bar en stock, en stock bas ou en rupture.",
+      "description": "Marque un produit d'un bar en stock, en stock bas ou épuisé.",
       "fields": {
         "item": {
           "name": "Produit",
@@ -421,14 +421,14 @@
       "options": {
         "have": "En stock",
         "low": "Stock bas",
-        "out": "En rupture"
+        "out": "Épuisé"
       }
     }
   },
   "triggers": {
     "order_received": {
-      "name": "Un invité a demandé quelque chose",
-      "description": "Quand un invité demande un cocktail, ou autre chose, sur la page des invités. Ne dit jamais qui.",
+      "name": "Un invité a commandé quelque chose",
+      "description": "Quand un invité commande un cocktail, ou autre chose, sur la page des invités. Ne dit jamais qui.",
       "fields": {
         "bar": {
           "name": "Bar",
@@ -471,8 +471,8 @@
       }
     },
     "ran_out": {
-      "name": "Il n'y a plus de quelque chose",
-      "description": "Quand il n'y a plus de quelque chose, et pas de réserve.",
+      "name": "Un produit est épuisé",
+      "description": "Quand un produit est épuisé et qu'il n'y a pas de réserve.",
       "fields": {
         "bar": {
           "name": "Bar",
@@ -481,8 +481,8 @@
       }
     },
     "close_to_best_before": {
-      "name": "Bientôt plus aussi bon",
-      "description": "Quand quelque chose approche de son dernier bon jour. Une fois par achat ou ouverture.",
+      "name": "À utiliser bientôt",
+      "description": "Quand un produit approche de la fin de sa durée de conservation. Une fois par achat ou ouverture.",
       "fields": {
         "bar": {
           "name": "Bar",
@@ -521,8 +521,8 @@
       }
     },
     "in_stock": {
-      "name": "Quelque chose est là",
-      "description": "Si un ingrédient ou une bouteille est là.",
+      "name": "Un produit est en stock",
+      "description": "Si un ingrédient ou une bouteille est en stock.",
       "fields": {
         "item": {
           "name": "Ingrédient ou bouteille",

@@ -2,7 +2,7 @@ import type en from "../en/homemade.ts";
 import type { Translated } from "../types.ts";
 
 export default {
-  title: "Le faire à la maison",
+  title: "À faire à la maison",
   makes: "Donne environ {amount}",
   keeps: "Se conserve {days}",
   made: "Fait aujourd'hui",

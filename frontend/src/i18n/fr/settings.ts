@@ -44,7 +44,7 @@ export default {
   listSilent: "Cette liste ne répond pas. Vérifiez-la dans Home Assistant.",
   listLow: "La proposer aussi pour les stocks bas",
   phones: "Signaler les commandes",
-  phonesHint: "Les téléphones cochés reçoivent une notification quand un invité demande quelque chose, avec des boutons pour y répondre. Elle ne dit jamais qui a demandé. La notification passe par Apple ou Google.",
+  phonesHint: "Les téléphones cochés reçoivent une notification quand un invité commande quelque chose, avec des boutons pour y répondre. Elle ne dit jamais qui a commandé. La notification passe par Apple ou Google.",
   phonesNone: "Il n'y a ici aucun téléphone avec l'application Home Assistant appartenant à quelqu'un qui peut modifier.",
   phoneSilent: "{name} n'est pas joignable. Les notifications sont peut-être coupées dans l'application, ou un autre téléphone porte le même nom.",
 } satisfies Translated<typeof en>;
