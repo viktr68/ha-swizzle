@@ -18,6 +18,8 @@ export default {
   strong: "Fuertes, desde {percent} %",
   light: "Ligeros, menos de {percent} %",
   notEnough: "no alcanza: quedan {left}",
+  youHave: "Tienes",
+  keptOut: "No se usa en cócteles",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Spanish is intentionally the same as the English. */

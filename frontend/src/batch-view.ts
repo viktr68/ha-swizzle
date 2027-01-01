@@ -66,7 +66,7 @@ class BatchView extends LitElement {
           ? html`<p class="serve">${t(`batch.pour_${batch.served}`, { amount: mlText(batch.ml * many, units), method: t(`method.${batch.method}` as Key) })}</p>
               ${lines.length || garnish.length
                 ? html`<h4>${t("batch.add")}</h4>
-                    <ul class="lines">${lineRows([...lines, ...garnish.map((line) => ({ ...line, optional: false }))], book, units, many, found && { ready, found: [...found.match.lines, ...found.match.garnish] }, pictured)}</ul>`
+                    <ul class="lines">${lineRows([...lines, ...garnish.map((line) => ({ ...line, optional: false }))], book, units, many, found && { ready, found: [...found.match.lines, ...found.match.garnish], bar: found.bar.id }, pictured)}</ul>`
                 : nothing}
               ${found && of && !["ready", "swap"].includes(found.match.state) ? stateLine(this.app, { version: of, match: found.match, bar: found.bar, bars: [found.bar] }, found.bar.id) : nothing}
               ${batch.left > 1 && !this.orderId

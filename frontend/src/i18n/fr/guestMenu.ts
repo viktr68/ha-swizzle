@@ -63,6 +63,9 @@ export default {
   best: "Le préféré",
   blind_over: "La révélation a eu lieu, les notes ne peuvent plus changer.",
   blind_enough: "Il n'y a plus de place pour un téléphone de plus. Demandez à votre hôte de noter vos scores.",
+  way_neat: "Sec",
+  way_water: "Avec de l’eau",
+  way_rocks: "Avec des glaçons",
 } satisfies Translated<typeof en>;
 
 /** Keys whose French is intentionally the same as the English. */

@@ -17,8 +17,9 @@ STORAGE_VERSION: Final = 1
 # the bar of a menu and of a blind test; 12: photos of the user's own ingredients;
 # 13: collections; 14: batches; 15: evenings that are prepared, and what an evening serves beside its menu;
 # 16: a sensor on a place, and how cold an ingredient is served; 17: what Swizzle put on the to-do list;
-# 18: favourites by version; 19: where a drink is from
-STORAGE_MINOR_VERSION: Final = 19
+# 18: favourites by version; 19: where a drink is from;
+# 20: what is kept out of drinks, and how something is served as it is
+STORAGE_MINOR_VERSION: Final = 20
 
 # Record collections kept in the store (SPEC §4). Each is a dict keyed by UUID.
 # Only what the user wrote: built-in ingredients and recipes ship as files (SPEC §3).

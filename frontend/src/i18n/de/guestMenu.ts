@@ -63,6 +63,9 @@ export default {
   best: "Am beliebtesten",
   blind_over: "Die Auflösung war schon, daher lassen sich die Bewertungen nicht mehr ändern.",
   blind_enough: "Mehr Handys passen nicht. Bitte deinen Gastgeber, deine Bewertungen aufzuschreiben.",
+  way_neat: "Pur",
+  way_water: "Mit Wasser",
+  way_rocks: "Auf Eis",
 } satisfies Translated<typeof en>;
 
 /** Keys whose German is intentionally the same as the English. */

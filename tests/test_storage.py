@@ -39,7 +39,8 @@ def _started(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def _with_16(old: dict[str, Any]) -> dict[str, Any]:
-    """What minor version 16 adds to what was there, and nothing else (SPEC §6c). And 18: a favourite is a version."""
+    """What minor version 16 adds to what was there, and nothing else (SPEC §6c). And 18: a favourite is a version.
+    And 20: what is kept out of drinks, and how something is served as it is (SPEC §4a)."""
     new = deepcopy(old)
     house = {one["drink_id"]: one["id"] for one in reversed([*new["versions"].values()])}
     house |= {one: drink["house_version_id"] for one, drink in new["drink_overrides"].items() if drink.get("house_version_id")}
@@ -50,6 +51,8 @@ def _with_16(old: dict[str, Any]) -> dict[str, Any]:
         place["sensor"] = None
     for one in new["ingredients"].values():
         one["serve_c"] = None
+    for one in new["items"].values():
+        one.update(unmixed=False, ways=None)  # 20
     return new
 
 
@@ -121,7 +124,7 @@ async def test_migrates_an_older_store(
         "minor_version": 1,
         "key": STORAGE_KEY,
         "data": {
-            "items": {"i1": {k: v for k, v in RYE.items() if k not in ("glass", "glass_text", "not_first", "off_menu", *NEW_IN_6)}},
+            "items": {"i1": {k: v for k, v in RYE.items() if k not in ("glass", "glass_text", "not_first", "off_menu", "unmixed", "ways", *NEW_IN_6)}},
             "ingredients": {"g1": {"id": "g1", "name": "My gin", "kind": "spirit", "parent_id": "gin"}},
         },
     }

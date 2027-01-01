@@ -141,10 +141,10 @@ class DrinkView extends LitElement {
           </div>
           ${glassBlock(version, book, 120)}
           <div class="recipe">
-            <ul class="lines">${lineRows(version.lines, book, units, 1, { ready, found: found.match.lines, have }, pictured)}</ul>
+            <ul class="lines">${lineRows(version.lines, book, units, 1, { ready, found: found.match.lines, bar: found.bar.id, have }, pictured)}</ul>
             ${version.garnish.length
               ? html`<h4>${t("recipe.garnish")}</h4>
-                  <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, units, 1, { ready, found: found.match.garnish, have }, pictured)}</ul>`
+                  <ul class="lines">${lineRows(version.garnish.map((line) => ({ ...line, optional: false })), book, units, 1, { ready, found: found.match.garnish, bar: found.bar.id, have }, pictured)}</ul>`
               : nothing}
           </div>
         </div>

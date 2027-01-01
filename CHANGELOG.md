@@ -2,6 +2,12 @@
 
 Each version here is a GitHub release whose tag equals the `version` in `custom_components/swizzle/manifest.json` (no leading `v`).
 
+## 0.6.0
+
+- Which bottles will do: each line of a recipe names the bottles you have that it can be poured from, with a link to each.
+- Keep it out of drinks: a switch for the good bottle. No recipe counts it, suggests it or is logged from it, and it stays in Tonight and on the guest page as something to drink on its own.
+- How it is served: neat, with water or on the rocks, for spirits and liqueurs that are served as they are. What is usual is filled in, and you can change it for a bottle.
+
 ## 0.5.0
 
 The first public release.

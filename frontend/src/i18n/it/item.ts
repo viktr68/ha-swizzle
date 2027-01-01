@@ -34,6 +34,10 @@ export default {
   glass: "Bicchiere",
   glassAuto: "Il solito: {glass}",
   glassEvery: "Per tutto ciò che è {name}, non solo per questo",
+  unmixed: "Non usare nei drink",
+  unmixedHint: "Nessuna ricetta la conta o la propone. Per una bottiglia che si beve solo da sola.",
+  isUnmixed: "non per i drink",
+  ways: "Come si serve",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Italian is intentionally the same as the English. */

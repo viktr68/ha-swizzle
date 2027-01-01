@@ -65,6 +65,10 @@ export interface ItemFields {
   not_first: boolean;
   /** Left out of everything guests look at (SPEC §7b). */
   off_menu: boolean;
+  /** Kept out of drinks: no recipe counts it or suggests it (SPEC §5). Always served as it is. */
+  unmixed: boolean;
+  /** How it is served as it is (ways.ts). Null: as is usual for its style. */
+  ways: string[] | null;
   /** Null: what its style is served in. */
   glass: string | null;
   /** The user's own words, when the glass is "other". */
@@ -97,6 +101,8 @@ export interface RawIngredient {
   foams?: boolean;
   /** Whether it starts out served as it is; else as what is above it, or its kind (SPEC §4a). */
   serve?: boolean | null;
+  /** How it can be served as it is; else as what is above it (SPEC §4a). Only built in. */
+  ways?: string[];
   /** Counts only for a line that asks for it (SPEC §5). */
   flavoured?: boolean;
   /** How many days it keeps; 0: it just keeps. Else as what is above it, or its kind (SPEC §6b). */

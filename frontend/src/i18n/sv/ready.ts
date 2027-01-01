@@ -18,6 +18,8 @@ export default {
   strong: "Starka, från {percent} %",
   light: "Lätta, under {percent} %",
   notEnough: "räcker inte: {left} kvar",
+  youHave: "Du har",
+  keptOut: "Hålls utanför drinkar",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Swedish is intentionally the same as the English. */

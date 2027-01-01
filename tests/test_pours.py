@@ -114,6 +114,25 @@ def test_a_correction_stays_with_the_bottle_it_was_poured_from(data, home) -> No
     assert (first["remaining_ml"], second["remaining_ml"]) == (240, 700)
 
 
+def test_a_bottle_kept_out_of_drinks_is_not_poured_from(data, home) -> None:
+    best = _add(data, home, "bourbon", 700, label="Sunday best", unmixed=True)
+    plain = _add(data, home, "bourbon", 500)
+    _log(data, home, "old_fashioned.classic")
+    assert best["remaining_ml"] == 700 and plain["remaining_ml"] < 500
+    glass = pours.log(data, {"bar_id": home, "item_id": best["id"]}, U, _now())
+    assert best["remaining_ml"] < 700 and glass["items_used"]
+
+
+def test_what_was_poured_before_it_was_kept_out_was_poured(data, home) -> None:
+    """Correcting an old pour doesn't move it to another bottle."""
+    best = _add(data, home, "gin", 300)
+    pour = _log(data, home)
+    other = _add(data, home, "gin", 700)
+    bars.save_item(data, {"unmixed": True}, best["id"], U)
+    pours.save(data, pour["id"], {"servings": 2}, _now())
+    assert (best["remaining_ml"], other["remaining_ml"]) == (240, 700)
+
+
 def test_a_pour_from_before_it_was_weighed_takes_nothing(data, home, negroni_bar) -> None:
     gin = negroni_bar["gin"]
     late = _log(data, home, made_on=pours.utc(_now() - timedelta(hours=2)))

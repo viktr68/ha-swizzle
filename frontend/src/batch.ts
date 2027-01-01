@@ -3,7 +3,7 @@
 
 import type { Batch, Item, Line, Measure, ServedHow } from "./api.ts";
 import { language, t, type Key } from "./i18n/index.ts";
-import type { Catalog } from "./model.ts";
+import { mixes, type Catalog } from "./model.ts";
 import { degrees, FREEZER, freezesAt, type Degrees } from "./serving.ts";
 import { ALCOHOLIC, amountText, DILUTION, WITH_ICE, type Cookbook, type Version } from "./recipes.ts";
 import { fromMl, roughMl } from "./units.ts";
@@ -105,7 +105,7 @@ function countsAs({ ingredient_id: id, item_id }: Line, items: Item[], catalog: 
 }
 
 /** What is there at a bar to mix it from. */
-export const atBar = (items: Item[], bar: string): Item[] => items.filter((one) => (one.status !== "out" || one.spares > 0) && [bar, null].includes(one.bar_id));
+export const atBar = (items: Item[], bar: string): Item[] => items.filter((one) => mixes(one) && [bar, null].includes(one.bar_id));
 
 /** How strong it is in the bottle, water included. Undefined when that of something in it isn't known. By the
  * household's own bottles, `from`, where it can only be one strength; else by what is usual. */
@@ -126,7 +126,7 @@ export function strengthIn({ lines }: Recipe, put: number[], water: number, cata
 export function tooLittle({ lines, serves }: Recipe, put: number[], drinks: number, items: Item[], bar: string, catalog: Catalog): { id: string; left: number }[] {
   return put.flatMap((i) => {
     const id = lines[i].ingredient_id;
-    const there = countsAs(lines[i], items, catalog).filter((one) => one.status !== "out" && [bar, null].includes(one.bar_id));
+    const there = countsAs(lines[i], items, catalog).filter((one) => one.status !== "out" && !one.unmixed && [bar, null].includes(one.bar_id));
     // One that isn't kept track of may hold enough.
     if (!there.length || there.some((one) => one.remaining_ml === null)) return [];
     const left = there.reduce((sum, one) => sum + one.remaining_ml! + one.spares * (one.size_ml ?? 0), 0);

@@ -58,7 +58,7 @@ def what_for(data: Data, item_ids: Collection[str], ingredient_id: str | None) -
     items = [data["items"][one] for one in dict.fromkeys(item_ids)]
     if not items and ingredient_id is not None:
         # Without a label it is written on the list just as the ingredient is.
-        same = [one for one in data["items"].values() if one["ingredient_id"] == ingredient_id and not one["label"]]
+        same = [one for one in data["items"].values() if one["ingredient_id"] == ingredient_id and not one["label"] and not one["unmixed"]]
         items = [one for one in same if one["status"] != "have"]
         # More of the one bottle there is some of: the new one stands beside it.
         if not items and len(open_ones := [one for one in same if one["remaining_ml"]]) == 1:

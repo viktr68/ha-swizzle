@@ -18,6 +18,8 @@ export default {
   strong: "Forts, {percent} % et plus",
   light: "Légers, moins de {percent} %",
   notEnough: "pas assez : il reste {left}",
+  youHave: "Vous avez",
+  keptOut: "Pas pour les cocktails",
 } satisfies Translated<typeof en>;
 
 /** Keys whose French is intentionally the same as the English. */

@@ -33,4 +33,8 @@ export default {
   glass: "Glass",
   glassAuto: "As usual for it: {glass}",
   glassEvery: "For all {name}, not only this one",
+  unmixed: "Keep it out of drinks",
+  unmixedHint: "No recipe counts it or suggests it. For a bottle that is only drunk on its own.",
+  isUnmixed: "kept out of drinks",
+  ways: "How it is served",
 };

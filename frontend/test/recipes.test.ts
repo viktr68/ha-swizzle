@@ -157,6 +157,9 @@ test("a brand or a bottle finds what it can go in", () => {
   assert.ok(mine[2].includes("margarita.classic") && !mine[2].includes("daiquiri.classic"));
   assert.deepEqual(found("patron", book())[0].slice(0, 2), ["Patrón", "tequila"]);
   assert.ok(found("calumet")[0][2].includes("old_fashioned.classic"));
+  // One that is kept out of drinks can go in none, nor does the well-known name for it answer instead.
+  const best = book({ items: [bottle("blanco_tequila", { label: "Patrón Silver", unmixed: true })] });
+  assert.deepEqual(found("patron", best), []);
   // A flavoured one is only what it says: no plain rum drinks for a spiced rum.
   assert.ok(!(found("captain morgan")[0]?.[2] ?? []).includes("daiquiri.classic"));
   // Not what the search has already, no more than three, and nothing for a letter or two.
