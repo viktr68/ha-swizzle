@@ -60,4 +60,7 @@ export default {
   best: "Liked best",
   blind_over: "The reveal has been, so scores can't be changed any more.",
   blind_enough: "No more phones can join. Ask your host to write down your scores.",
+  way_neat: "Neat",
+  way_water: "With water",
+  way_rocks: "On the rocks",
 };

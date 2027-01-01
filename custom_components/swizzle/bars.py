@@ -45,13 +45,15 @@ ITEM_DEFAULTS: Record = {
     "notes": None,
     "photo_ids": [],
     "off_menu": False,  # kept off everything guests look at (SPEC §7b)
+    "unmixed": False,  # kept out of drinks: no recipe counts it or suggests it (SPEC §4a, §5)
+    "ways": None,  # how it is served as it is, such as on the rocks; None: as its style says (SPEC §4a)
 }
 # What makes two items the same thing at two bars (SPEC §4, Item: moving).
 SAME_THING = ("ingredient_id", "label", "producer", "vintage")
 # What part of an item takes along to a bar that doesn't have it yet.
 IDENTITY = (
     *(*SAME_THING, "abv", "serve", "glass", "glass_text", "bought_on", "best_before"),
-    *("size_ml", "empty_g", "full_g", "off_menu"),
+    *("size_ml", "empty_g", "full_g", "off_menu", "unmixed", "ways"),
 )
 # What was in the bottle that is in use, and when that was known.
 CONTENTS = ("status", "count", "remaining_ml", "amount_at", "bought_on", "opened_on", "best_before", "not_first")
@@ -192,6 +194,11 @@ def inherited(data: Data, ingredient_id: str, key: str) -> Any:
     """What an ingredient says, or else the nearest one above it that does. None: nobody has said."""
     said = (ingredient(data, one).get(key) for one in line_up(data, ingredient_id))
     return next((value for value in said if value is not None), None)
+
+
+def ways(data: Data, item: Record) -> list[str]:
+    """How an item is served as it is: as it says itself, else as is usual for its style (SPEC §4a)."""
+    return list(item["ways"] if item["ways"] is not None else inherited(data, item["ingredient_id"], "ways") or ())
 
 
 def save_ingredient(data: Data, values: Record, ingredient_id: str | None, user_id: str | None) -> Record:
@@ -439,8 +446,17 @@ def _stamp(item: Record, before: Record | None, values: Record) -> None:
         item["amount_at"] = _said_now()
 
 
+def _kept_out(values: Record) -> Record:
+    """What is kept out of drinks is served as it is, or it would be for nothing at all. So the one switch
+    turns the other, either way."""
+    if values.get("unmixed"):
+        return {**values, "serve": True}
+    return {**values, "unmixed": False} if values.get("serve") is False else values
+
+
 def save_item(data: Data, values: Record, item_id: str | None, user_id: str | None) -> Record:
     """Put something in a bar, or change it. Only the fields sent are changed."""
+    values = _kept_out(values)
     if item_id is not None:
         item = records.get(data["items"], item_id)
         _check_item(data, values)
@@ -635,6 +651,10 @@ def move_item(
         if not there["notes"]:
             there["notes"] = item["notes"]
         there["off_menu"] = there["off_menu"] or item["off_menu"]
+        if item["unmixed"]:
+            there.update(_kept_out({"unmixed": True}))
+        if there["ways"] is None:
+            there["ways"] = item["ways"]
         _replace_item(data, item_id, there["id"])
         return there
 

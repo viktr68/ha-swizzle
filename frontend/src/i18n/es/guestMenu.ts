@@ -63,6 +63,9 @@ export default {
   best: "El que más gustó",
   blind_over: "Ya se revelaron, así que las calificaciones no se pueden cambiar.",
   blind_enough: "No caben más teléfonos. Pide a tu anfitrión que anote tus calificaciones.",
+  way_neat: "Solo",
+  way_water: "Con agua",
+  way_rocks: "Con hielo",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Spanish is intentionally the same as the English. */

@@ -27,6 +27,8 @@ KINDS = (
 )
 # Kinds that are served as they are where neither the ingredient nor anything above it says (SPEC §4a).
 SERVED_AS_IS = frozenset({"fortified_wine", "wine", "beer_cider"})
+# How something can be served as it is, where there is a choice, in the order they are shown.
+WAYS = ("neat", "water", "rocks")
 
 
 def _read(name: str) -> Any:

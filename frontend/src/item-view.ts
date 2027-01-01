@@ -2,6 +2,7 @@
 // that turns out to be there after all: `newId` is what, `at` the bar.
 
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
+import { live } from "lit/directives/live.js";
 import "./amount-card";
 import { api, STATUSES, type Item, type ItemFields, type Status } from "./api";
 import type { App } from "./app";
@@ -33,6 +34,7 @@ import { coldFields, coldFrom } from "./serve-fields";
 import { degreesOf } from "./serving.ts";
 import { shared } from "./styles";
 import "./temperature";
+import { WAYS, wayName, waysText } from "./ways.ts";
 
 const SHARED = "shared";
 
@@ -45,6 +47,9 @@ class ItemView extends LitElement {
     _ingredient: { state: true },
     _status: { state: true },
     _glass: { state: true },
+    _serve: { state: true },
+    _unmixed: { state: true },
+    _ways: { state: true },
     _to: { state: true },
     _busy: { state: true },
   };
@@ -58,6 +63,10 @@ class ItemView extends LitElement {
   _status: Status = "have";
   /** "" follows the style. */
   _glass = "";
+  _serve = false;
+  _unmixed = false;
+  /** Null follows the style. */
+  _ways: string[] | null = null;
   _to = "";
   _busy = false;
 
@@ -76,6 +85,9 @@ class ItemView extends LitElement {
     this._status = this.item?.status ?? "have";
     this._ingredient = this.item?.ingredient_id ?? "";
     this._glass = this.item?.glass ?? "";
+    this._serve = this.item?.serve ?? false;
+    this._unmixed = this.item?.unmixed ?? false;
+    this._ways = this.item?.ways ?? null;
     this._to = "";
   }
 
@@ -153,8 +165,13 @@ class ItemView extends LitElement {
           ${show.abv ? number("abv", t("item.abv"), { max: 100, step: "0.1", placeholder: usual == null ? "" : String(usual) }) : nothing}
           ${!isNew && (show.serve || item.serve)
             ? html`<label class="check">
-                <input type="checkbox" name="serve" .defaultChecked=${item.serve} />
-                <span>${t("item.serve")}<span class="hint">${t("item.serveHint")}</span></span>
+                <input type="checkbox" name="serve" .checked=${live(this._serve)} @change=${(ev: Event) => this.serve((ev.target as HTMLInputElement).checked)} />
+                <span>${t("item.serve")}${this._unmixed ? nothing : html`<span class="hint">${t("item.serveHint")}</span>`}</span>
+              </label>
+              ${this._serve ? this.waysField() : nothing}
+              <label class="check">
+                <input type="checkbox" name="unmixed" .checked=${live(this._unmixed)} @change=${(ev: Event) => this.keepOut((ev.target as HTMLInputElement).checked)} />
+                <span>${t("item.unmixed")}<span class="hint">${t("item.unmixedHint")}</span></span>
               </label>`
             : nothing}
           ${show.serve || item.serve || item.off_menu
@@ -196,6 +213,7 @@ class ItemView extends LitElement {
     const bar = data.bars.length > 1 ? (data.bars.find((one) => one.id === item.bar_id)?.name ?? t("common.shared")) : "";
     const place = data.settings.locations.find((one) => one.id === item.location)?.name;
     const where = [bar, place].filter(Boolean).join(" · ");
+    const how = item.serve ? [waysText(this.app.ready.ways(item)), item.unmixed ? t("item.isUnmixed") : ""].filter(Boolean).join(" · ") : "";
     const lead = leadPicture(this.app, "item", item.id, item.photo_ids, item.ingredient_id);
     return html`<div class="card now">
       ${lead}
@@ -204,6 +222,7 @@ class ItemView extends LitElement {
         <div>
           <h2>${itemName(item, catalog)}</h2>
           <p class="muted"><a href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${item.label ? catalog.name(item.ingredient_id) : t("ingredients.about")}</a>${where ? ` · ${where}` : ""}</p>
+          ${how ? html`<p class="muted">${how}</p>` : nothing}
         </div>
       </div>
       ${statusButtons(this.app, item)}
@@ -264,6 +283,32 @@ class ItemView extends LitElement {
     this._busy = false;
   }
 
+  /** What is kept out of drinks is served as it is, or it would be for nothing at all: as bars.py has it. */
+  private serve(on: boolean) {
+    this._serve = on;
+    if (!on) this._unmixed = false;
+  }
+  private keepOut(on: boolean) {
+    this._unmixed = on;
+    if (on) this._serve = true;
+  }
+
+  /** How it is served as it is (SPEC §4a), where there is a choice: what is usual is marked until it is changed. */
+  private waysField() {
+    const usual = this.app.catalog.ways(this._ingredient);
+    if (!usual.length && !this._ways) return nothing;
+    const chosen = this._ways ?? usual;
+    const pick = (way: string) => {
+      const ways = WAYS.filter((one) => chosen.includes(one) !== (one === way));
+      this._ways = ways.join() === usual.join() ? null : ways;
+    };
+    return html`<div class="field">${t("item.ways")}
+      <div class="choices" role="group" aria-label=${t("item.ways")}>
+        ${WAYS.map((way) => html`<button type="button" aria-pressed=${chosen.includes(way)} @click=${() => pick(way)}>${wayName(way)}</button>`)}
+      </div>
+    </div>`;
+  }
+
   /** What it is served in (SPEC §4b): as its style says, or a glass of its own. */
   private glassField(item: Item) {
     const { catalog, book } = this.app;
@@ -302,7 +347,11 @@ class ItemView extends LitElement {
     for (const key of ["vintage", "count", "abv"] as const) if (form.has(key)) put(key, form.get(key) === "" ? null : Number(form.get(key)));
     if (form.has("spares")) put("spares", Number(form.get("spares")));
     put("ingredient_id", this._ingredient);
-    if ((ev.target as HTMLFormElement).elements.namedItem("serve")) put("serve", form.has("serve"));
+    if ((ev.target as HTMLFormElement).elements.namedItem("serve")) {
+      put("serve", this._serve);
+      put("unmixed", this._unmixed);
+      if (JSON.stringify(this._ways) !== JSON.stringify(item.ways)) values.ways = this._ways;
+    }
     if ((ev.target as HTMLFormElement).elements.namedItem("off_menu")) put("off_menu", form.has("off_menu"));
     if (this.newId) put("status", this._status);
     const { hass, run, say } = this.app;

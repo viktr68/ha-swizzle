@@ -34,6 +34,10 @@ export default {
   glass: "Glas",
   glassAuto: "Wie üblich: {glass}",
   glassEvery: "Für alles dieser Sorte, nicht nur hier: {name}",
+  unmixed: "Nicht für Drinks verwenden",
+  unmixedHint: "Kein Rezept zählt sie mit oder schlägt sie vor. Für eine Flasche, die nur pur getrunken wird.",
+  isUnmixed: "nicht für Drinks",
+  ways: "So wird es serviert",
 } satisfies Translated<typeof en>;
 
 /** Keys whose German is intentionally the same as the English. */

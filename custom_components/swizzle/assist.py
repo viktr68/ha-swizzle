@@ -132,14 +132,14 @@ def what_can_i_make(store: SwizzleData, t: Texts, thing: str | None, bar: str | 
     name = ""
     if asked.said:
         things = asked.things()
-        wanted = {*things.ingredients, *(one["ingredient_id"] for one in things.items(asked.places()))}
+        wanted = {*things.ingredients, *(one["ingredient_id"] for one in things.items(asked.places()) if not one["unmixed"])}
         name = asked.named(things)
     stock = matching.Stock(data)
 
     def fits(place: Record) -> bool:
         asks = [line["ingredient_id"] for line in recipes.version(data, place["version_id"])["lines"]]
         asks += [swap["use"] for swap in can_make.swapped(matches, place)]
-        return not wanted or any(_uses(data, stock, ask, one) for ask in asks for one in wanted)
+        return not asked.said or any(_uses(data, stock, ask, one) for ask in asks for one in wanted)
 
     def told(drink_id: str, place: Record) -> str:
         """The drink, and what stands in for what in it: that is never left out (SPEC §5)."""

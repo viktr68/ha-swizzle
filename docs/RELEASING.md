@@ -27,10 +27,10 @@ To do, in this order:
 - [x] Take screenshots for the readme, from a made-up bar: Tonight, a drink, the Bar and the cards.
 - [x] Remove "and not released yet" from the readme's status line, and "Not published yet." from the changelog.
 - [x] Look through the whole history for anything private before it becomes public. Making the repository public shows every commit, not just the latest.
-- [ ] Add topics: `home-assistant`, `hacs`, `homeassistant-integration`, `cocktails`, `bar`. The HACS check asks for at least one.
-- [ ] Make the repository public. The HACS job, skipped while it is private, runs from then on.
-- [ ] Run Validate by hand and see that the HACS job is green, with nothing ignored.
-- [ ] Follow "Every release" above.
+- [x] Add topics: `home-assistant`, `hacs`, `homeassistant-integration`, `cocktails`, `bar`. The HACS check asks for at least one.
+- [x] Make the repository public. The HACS job, skipped while it is private, runs from then on.
+- [x] Run Validate by hand and see that the HACS job is green, with nothing ignored.
+- [x] Follow "Every release" above.
 - [ ] Install it through **Settings → Marketplace → Add from link** on a real Home Assistant, set it up, and open the panel, a card and one of the voice sentences.
 
 ## The Marketplace's own list (`hacs/default`)

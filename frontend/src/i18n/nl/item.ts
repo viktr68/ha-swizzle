@@ -34,6 +34,10 @@ export default {
   glass: "Glas",
   glassAuto: "Zoals gewoonlijk: {glass}",
   glassEvery: "Voor alles van de soort {name}, niet alleen dit",
+  unmixed: "Niet in drankjes gebruiken",
+  unmixedHint: "Geen recept telt hem mee of stelt hem voor. Voor een fles die je alleen puur drinkt.",
+  isUnmixed: "niet voor drankjes",
+  ways: "Hoe het geserveerd wordt",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Dutch is intentionally the same as the English. */

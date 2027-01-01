@@ -4,6 +4,9 @@ Each version here is a GitHub release whose tag equals the `version` in `custom_
 
 ## 0.6.0
 
+- Which bottles will do: each line of a recipe names the bottles you have that it can be poured from, with a link to each.
+- Keep it out of drinks: a switch for the good bottle. No recipe counts it, suggests it or is logged from it, and it stays in Tonight and on the guest page as something to drink on its own.
+- How it is served: neat, with water or on the rocks, for spirits and liqueurs that are served as they are. What is usual is filled in, and you can change it for a bottle.
 - Seven more built-in drinks, 255 in all: Bacardi Cocktail, Picon Bière, Chicha Sour, Algarrobina Cocktail, Refajo, Fidel Castro and Cucaracha. They show their glass until they have a picture.
 - Tequila Soda and Charro Negro, as versions of the Ranch Water and the Batanga.
 - Four more ingredients: Picon, chicha morada, algarrobina and Colombiana.

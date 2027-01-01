@@ -26,7 +26,7 @@ BASE = f"/api/{DOMAIN}/guest"
 ANSWER = {"title", "entries", "link", "other", "ordering", "orders", "blind"}
 ENTRY = {
     "id", "name", "photo_id", "group", "glass", "glass_name", "ingredients", "abv", "alcohol", "families", "occasions",
-    "producer", "style", "vintage", "unavailable", "temperature",
+    "producer", "style", "vintage", "unavailable", "temperature", "ways",
 }  # fmt: skip
 
 # Every private thing in the store below holds this word or this number, so one search finds any that got out.
@@ -190,6 +190,19 @@ async def test_whatever_can_be_made(house, page, visitor) -> None:
     assert [one["name"] for one in data["entries"] if one["group"] != "drink"] == ["Hop Garden", "House red", "Cola", "Water"]
     red = next(one for one in data["entries"] if one["name"] == "House red")
     assert (red["vintage"], red["alcohol"], red["glass"] is not None) == (2019, True, True)
+    assert all(one["ways"] == [] for one in data["entries"])
+
+
+async def test_guests_see_how_something_is_served_as_it_is(house, page, visitor) -> None:
+    add = lambda **more: bars.add_item(house["store"].data, {"bar_id": None, "ingredient_id": "bourbon", **more}, U)  # noqa: E731
+    add(label="Sunday best", unmixed=True)
+    add(label="Winter dram", serve=True, ways=["neat"])
+    add(label="For mixing")
+    house["store"].async_changed()
+    await page.start({})
+    ways = {one["name"]: one["ways"] for one in (await _data(page, visitor))["entries"]}
+    assert (ways["Sunday best"], ways["Winter dram"]) == (["neat", "water", "rocks"], ["neat"])
+    assert "For mixing" not in ways
 
 
 async def test_in_the_guests_own_language(house, page, visitor) -> None:

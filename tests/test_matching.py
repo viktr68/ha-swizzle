@@ -455,6 +455,67 @@ def test_out_says_which_other_bar_has_it(data) -> None:
     ]
 
 
+# --- Kept out of drinks (SPEC §4a) --------------------------------------------
+
+
+def test_a_bottle_kept_out_of_drinks_counts_for_no_recipe(data) -> None:
+    drink = _drink(data, "whiskey")
+    best = _add(data, "bourbon", label="Sunday best", unmixed=True)
+    assert (_at(data, drink)["state"], _at(data, drink)["buy"]) == ("short", ["whiskey"])
+    assert "whiskey" in _next(data)
+    # It is still there, to be served as it is, which the switch turned on.
+    assert best["serve"]
+    assert best["id"] in [one["item_id"] for one in matching.matches(data)["bars"][HERE]["served"]]
+    _add(data, "rye_whiskey")
+    assert _state(data, drink) == "ready"
+
+
+def test_nor_at_another_bar_nor_when_a_recipe_names_it(data) -> None:
+    best = _add(data, "bourbon", label="Sunday best", bar=OTHER, unmixed=True)
+    named = _drink(data, {"ingredient_id": "bourbon", "item_id": best["id"]})
+    assert _state(data, named) == "short" and _state(data, named, OTHER) == "short"
+    plain = _add(data, "bourbon")
+    assert _at(data, named)["lines"] == [{"how": "other_bottle", "item_id": plain["id"]}]
+
+
+def test_nor_for_what_is_made_or_stands_in_or_is_put_away(data) -> None:
+    lemonade = _drink(data, "lemon_juice")
+    _add(data, "lemon", unmixed=True)
+    _add(data, "gin", bar=AWAY, unmixed=True)
+    gin = _drink(data, "gin")
+    rye = _drink(data, "rye_whiskey")
+    data["ingredient_overrides"]["rye_whiskey"] = {"id": "rye_whiskey", "substitutes": ["bourbon"]}
+    _add(data, "bourbon", unmixed=True)
+    assert {_state(data, one) for one in (lemonade, gin, rye)} == {"short"}
+    assert _next(data)["gin"]["away"] == []
+
+
+def test_a_bottle_of_water_kept_out_and_gone_leaves_the_tap(data) -> None:
+    drink = _drink(data, "water")
+    _add(data, "water", label="From the glacier", unmixed=True, status="out")
+    assert _state(data, drink) == "ready"
+
+
+def test_the_switches_for_drinks_and_for_serving_go_together(data) -> None:
+    item = _add(data, "bourbon")
+    assert (item["serve"], item["unmixed"], bars.ways(data, item)) == (False, False, ["neat", "water", "rocks"])
+    bars.save_item(data, {"unmixed": True, "ways": ["neat"]}, item["id"], None)
+    assert (item["serve"], item["unmixed"], bars.ways(data, item)) == (True, True, ["neat"])
+    bars.save_item(data, {"ways": []}, item["id"], None)
+    assert item["unmixed"] and bars.ways(data, item) == []
+    bars.save_item(data, {"serve": False}, item["id"], None)
+    assert (item["serve"], item["unmixed"]) == (False, False)
+
+
+def test_a_bottle_kept_out_stays_so_when_it_is_moved(data) -> None:
+    best = _add(data, "bourbon", label="Sunday best", spares=2, unmixed=True, ways=["neat"])
+    there = bars.move_item(data, best["id"], OTHER, 1, None)
+    assert (there["unmixed"], there["serve"], there["ways"]) == (True, True, ["neat"])
+    other = _add(data, "gin", label="Good")
+    bars.move_item(data, _add(data, "gin", label="Good", bar=OTHER, unmixed=True, ways=["rocks"])["id"], HERE, None, None)
+    assert (other["unmixed"], other["serve"], other["ways"]) == (True, True, ["rocks"])
+
+
 # --- The same answers, worked out another way ---------------------------------
 
 
@@ -469,7 +530,7 @@ def _simply(data, bar_ids: list[str]) -> set[str]:
     """Every ingredient there is at these bars together, by going round until nothing is added."""
     everything = {**catalog.INGREDIENTS, **data["ingredients"]}
     places = {None, *bar_ids}
-    items = [i for i in data["items"].values() if i["bar_id"] in places]
+    items = [i for i in data["items"].values() if i["bar_id"] in places and not i["unmixed"]]
     have = {up for i in items if i["status"] != "out" or i["spares"] for up in _counts_as(everything, i["ingredient_id"])}
     for bar_id in bar_ids:
         out = {i["ingredient_id"] for i in items if i["bar_id"] in (bar_id, None) and i["status"] == "out" and not i["spares"]}
@@ -491,7 +552,7 @@ def test_random_bars_agree_with_a_simpler_way(data, seed: int) -> None:
     pool = [*asked, "london_dry_gin", *["citrus_vodka", "vanilla_vodka", "spiced_rum"] * 3, "lemon", "lime", "egg", "honey", "ice", "sugar", "water", "demerara_sugar"]
     for one in rnd.choices(pool, k=rnd.randint(5, 45)):
         status, spares = rnd.choice(["have", "have", "low", "out"]), rnd.choice([0, 0, 0, 1])
-        _add(data, one, bar=rnd.choice([HERE, HERE, OTHER, AWAY, None]), status=status, spares=spares)
+        _add(data, one, bar=rnd.choice([HERE, HERE, OTHER, AWAY, None]), status=status, spares=spares, unmixed=rnd.random() < 0.1)
     found = matching.matches(data)
     stock = matching.Stock(data)
     anywhere = _simply(data, [HERE, OTHER])

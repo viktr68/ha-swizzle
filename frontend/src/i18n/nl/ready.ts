@@ -18,6 +18,8 @@ export default {
   strong: "Sterk, vanaf {percent}%",
   light: "Licht, onder {percent}%",
   notEnough: "niet genoeg: nog {left}",
+  youHave: "Je hebt",
+  keptOut: "Niet voor drankjes",
 } satisfies Translated<typeof en>;
 
 /** Keys whose Dutch is intentionally the same as the English. */
