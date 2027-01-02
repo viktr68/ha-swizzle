@@ -61,8 +61,8 @@ test("things to fetch are listed bar by bar, by the name on the label when there
 
 test("a line of a recipe says what is missing, elsewhere, another bottle, or made here", () => {
   const { ready: one } = ready({ items: [item("g", "london_dry_gin", "a", "Tanqueray"), item("l", "lemon", "b")], matches: matches() });
-  assert.equal(one.line({ how: "missing", buy: "campari" }, "campari"), "not at home");
-  assert.equal(one.line({ how: "missing", buy: "lemon" }, "lemon_juice"), "not at home: buy lemons");
+  assert.equal(one.line({ how: "missing", buy: "campari" }, "campari"), "missing");
+  assert.equal(one.line({ how: "missing", buy: "lemon" }, "lemon_juice"), "missing: buy lemons");
   assert.equal(one.line({ how: "other_bottle", item_id: "g" }, "gin"), "with Tanqueray instead");
   assert.equal(one.line({ how: "made", made: "lemon_juice" }, "lemon_juice"), "squeeze lemons");
   assert.equal(one.line({ how: "made", made: "rich_simple_syrup" }, "rich_simple_syrup"), "make it: two parts sugar to one part water");

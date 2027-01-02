@@ -7,6 +7,7 @@ Each version here is a GitHub release whose tag equals the `version` in `custom_
 - On a drink's page, the button under the versions adds a photo to the version that is picked. The one for the drink as a whole is further down, and says what it is for.
 - A photo of the house version is shown for it, also when the drink has a photo of its own.
 - Tonight, and its dashboard card, have every version that can be made, each on a row of its own.
+- In English, a recipe says "missing" beside what you don't have, instead of "not at home".
 
 ## 0.6.0
 
