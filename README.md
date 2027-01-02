@@ -11,12 +11,15 @@
   <img src="docs/screenshots/evening.jpg" alt="An evening that is prepared: what will be served and what to buy" width="200">
   <img src="docs/screenshots/stats.jpg" alt="Stats: what was made, by kind of drink and by spirit" width="200">
   <img src="docs/screenshots/guests.jpg" alt="The guest page: the menu on a guest's phone" width="200">
+  <img src="docs/screenshots/orders.jpg" alt="The evening on a dashboard: what guests have ordered, and what was made last" width="200">
   <img src="docs/screenshots/homemade.jpg" alt="An ingredient's page: how to make ginger syrup at home" width="200">
   <img src="docs/screenshots/howto.jpg" alt="A how-to page: layering, with a picture, the tools it takes and the steps" width="200">
   <br>
   <img src="docs/screenshots/cards.jpg" alt="Six of the dashboard cards" width="800">
   <br>
   <img src="docs/screenshots/cards-more.jpg" alt="More cards: a drink, Buy next, In the freezer, Want to make and Last made" width="800">
+  <br>
+  <img src="docs/screenshots/cards-dark.jpg" alt="The cards in dark mode, with two orders from guests waiting" width="800">
 </p>
 
 > **Status: new.** Everything below works. What it does and why is in [SPEC.md](SPEC.md).
@@ -84,6 +87,10 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 ## The guest page
 
 Your guests scan a QR code and see tonight's menu on their own phones, in their own language: a picture, what is in each drink, the glass and roughly how strong it is. "Help me choose" asks up to three questions and suggests something. On a TV or a tablet it is a menu for the whole room, with the code beside it.
+
+<a href="docs/screenshots/guest-order.mp4"><img src="docs/screenshots/guest-order.gif" alt="A guest orders a Whiskey Sour on their phone, it shows up on the dashboard, and after Made it the guest sees that it is ready" width="480"></a>
+
+A guest orders a drink, with ordering turned on. Also [as a video](docs/screenshots/guest-order.mp4).
 
 - **To start it:** Menus or Tonight → Guest page. Pick a menu, or "whatever can be made now", and how long it should be there. It ends by itself.
 - **With several bars,** each can have its own guest page at the same time, with its own menu and QR code. What guests order says which bar it is for. When a bar is put away, its page ends.
