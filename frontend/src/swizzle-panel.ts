@@ -295,7 +295,7 @@ class SwizzlePanel extends LitElement {
     }
     if (tab === "drinks") {
       const app = this.app;
-      if (page === "drink") return html`<swizzle-drink-view .app=${app} .drinkId=${id ?? ""}></swizzle-drink-view>`;
+      if (page === "drink") return html`<swizzle-drink-view .app=${app} .drinkId=${id ?? ""} .versionId=${at ?? ""}></swizzle-drink-view>`;
       if (page === "collections") return html`<swizzle-collections-view .app=${app}></swizzle-collections-view>`;
       if (page === "collection") return html`<swizzle-collection-view .app=${app} .collectionId=${id ?? ""}></swizzle-collection-view>`;
       if (page === "collection-edit" && app.canEdit) return html`<swizzle-collection-form .app=${app} .collectionId=${id ?? ""} .first=${at ?? ""}></swizzle-collection-form>`;

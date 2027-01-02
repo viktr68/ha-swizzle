@@ -74,7 +74,7 @@ test("a version without a photo borrows the classic's, else the drink's own", ()
   assert.equal(lent({ version_overrides: classics }, "negroni.classic"), undefined);
 });
 
-test("a list shows the drink's own photo, else that of the version it means", () => {
+test("a list shows the photo of the version it means, and for the house version the drink's after that", () => {
   const cover = (own: Partial<SwizzleData>, version?: string) => {
     const b = book({ versions: [mine("negroni", { photo_ids: ["m1"] })], ...own });
     return b.cover(b.drink("negroni")!, version ? b.version(version) : undefined);
@@ -83,7 +83,8 @@ test("a list shows the drink's own photo, else that of the version it means", ()
   const drink = [{ id: "negroni", photo_ids: ["d1"] }];
   assert.equal(cover({}), undefined);
   assert.equal(cover({ version_overrides }), "c1");
-  assert.equal(cover({ version_overrides, drink_overrides: drink }), "d1");
+  assert.equal(cover({ drink_overrides: drink }), "d1");
+  assert.equal(cover({ version_overrides, drink_overrides: drink }), "c1");
   // Meant is a version that isn't the house version, such as the only one that can be made.
   assert.equal(cover({ version_overrides, drink_overrides: drink }, "mine"), "m1");
   assert.equal(cover({ drink_overrides: [{ id: "negroni", house_version_id: "mine" }] }), "m1");
@@ -101,8 +102,12 @@ test("the large picture on a drink's page is the one a list shows, and says whos
   const drink_overrides = [{ id: "negroni", photo_ids: ["d1"] }];
   assert.equal(lead({}), undefined);
   assert.deepEqual(lead({ version_overrides }), ["c1", "version"]);
-  // The drink's own goes before the house version's, and is deleted from the drink.
-  assert.deepEqual(lead({ version_overrides, drink_overrides }), ["d1", "drink"]);
+  // A photo of the house version shows there, also when the drink has one. The drink's is deleted from the drink.
+  assert.deepEqual(lead({ version_overrides, drink_overrides }), ["c1", "version"]);
+  assert.deepEqual(lead({ drink_overrides }), ["d1", "drink"]);
+  // Without its own, the house version shows the drink's before the classic's.
+  const house = [{ id: "negroni", house_version_id: "mine", photo_ids: ["d1"] }];
+  assert.deepEqual(lead({ version_overrides, drink_overrides: house }, "mine"), ["d1", "drink"]);
   assert.deepEqual(lead({ version_overrides, drink_overrides }, "mine"), ["c1", "negroni.classic"]);
   assert.deepEqual(lead({ drink_overrides }, "mine"), ["d1", null]);
   assert.deepEqual(lead({ versions: [mine("negroni", { photo_ids: ["m1"] })], version_overrides, drink_overrides }, "mine"), ["m1", "version"]);
@@ -117,6 +122,18 @@ test("in a drink of one's own the first version lends its photo, and is no less 
   // Deleted, the next one is the first.
   b = book({ drinks: [own], versions: [of("two"), of("three")] });
   assert.deepEqual(b.borrowed(b.version("three")!), { id: "d1", of: null });
+});
+
+test("every version that fits the filters is there by itself, a drink's house version first", () => {
+  const grand = mine("old_fashioned", { id: "grand", name: "Grand Old Fashioned", lines: [line("cognac_orange_liqueur"), line("bourbon")] });
+  const of = (b: Cookbook, filter = {}) => b.each(filter).filter(({ drink }) => drink.id === "old_fashioned").map(({ version }) => version.id);
+  const b = book({ versions: [grand], favourites: ["grand"] });
+  assert.deepEqual(of(b), ["old_fashioned.classic", "old_fashioned.with_mix", "grand"]);
+  assert.deepEqual(of(b, { favourite: true }), ["grand"]);
+  assert.deepEqual(of(b, { family: "tiki" }), []);
+  assert.equal(of(book({ versions: [grand], drink_overrides: [{ id: "old_fashioned", house_version_id: "grand" }] }))[0], "grand");
+  assert.deepEqual(of(book({ versions: [grand], drink_overrides: [{ id: "old_fashioned", hidden: true }] })), []);
+  assert.equal(b.each().length, b.drinks.flatMap((drink) => drink.versions).length);
 });
 
 test("a version is found by its own name, and all of them by the drink's", () => {

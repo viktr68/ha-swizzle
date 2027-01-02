@@ -15,7 +15,7 @@ import { howtoStyles, stepList } from "./howto-parts";
 import { colon, type Key, t } from "./i18n/index.ts";
 import { picStyles } from "./ingredient-pic";
 import { moreLike, type Alike } from "./like";
-import { follow, leavePage, toPath } from "./nav";
+import { follow, leavePage, replacePage, toPath } from "./nav";
 import "./share-card";
 import "./swap-form";
 import { showInLog } from "./log-view";
@@ -29,9 +29,11 @@ import { shown } from "./units";
 import type { Line, LineMatch } from "./api";
 
 class DrinkView extends LitElement {
-  static properties = { app: { attribute: false }, drinkId: { attribute: false }, _version: { state: true }, _other: { state: true }, _busy: { state: true }, _collecting: { state: true } };
+  static properties = { app: { attribute: false }, drinkId: { attribute: false }, versionId: { attribute: false }, _version: { state: true }, _other: { state: true }, _busy: { state: true }, _collecting: { state: true } };
   app!: App;
   drinkId = "";
+  /** The version in the address, from a dashboard card. */
+  versionId = "";
   _version = "";
   /** The version shown beside it. */
   _other = "";
@@ -40,13 +42,20 @@ class DrinkView extends LitElement {
   _collecting = false;
 
   protected willUpdate(changed: PropertyValues) {
-    if (!changed.has("drinkId")) return;
+    if (!changed.has("drinkId") && !(changed.has("versionId") && this.versionId)) return;
     // The one that lists and cards show, for who comes from elsewhere. Settled once: it doesn't change under the reader.
     const { book, ready } = this.app;
     const drink = book.drink(this.drinkId);
+    const asked = drink?.versions.find((one) => one.id === this.versionId);
+    if (asked) openVersion(asked);
     this._version = openedVersion(this.drinkId) || (drink ? ready.drink(drink, ready.pick(rememberedBar())).version.id : "");
     this._other = "";
     this._collecting = false;
+  }
+
+  /** From then on it is the drink's page, so back from Make returns to the version picked last. */
+  protected updated() {
+    if (this.versionId) replacePage(toPath("drinks", "drink", this.drinkId));
   }
 
   private pick(version: Version) {
@@ -69,6 +78,7 @@ class DrinkView extends LitElement {
     const version = drink.versions.find((one) => one.id === this._version) ?? drink.house;
     const lead = book.lead(drink, version);
     const ofDrink = lead?.own === "drink";
+    const several = drink.versions.length > 1;
     const choice = ready.pick(rememberedBar());
     const found = ready.version(version.id, choice);
     const have = canEdit ? found.bar.id : undefined;
@@ -119,8 +129,16 @@ class DrinkView extends LitElement {
               )}
             </div>`
           : nothing}
-        ${canEdit || drink.photo_ids.some((id) => id !== lead?.id)
-          ? html`<swizzle-photos .app=${this.app} .of=${"drink"} .idOf=${drink.id} .ids=${drink.photo_ids} .above=${lead?.id} .text=${t("photos.addToDrink")} .can=${canEdit}></swizzle-photos>`
+        ${canEdit || version.photo_ids.some((id) => id !== lead?.id)
+          ? html`<swizzle-photos
+              .app=${this.app}
+              .of=${"version"}
+              .idOf=${version.id}
+              .ids=${version.photo_ids}
+              .above=${lead?.id}
+              .text=${several ? t("photos.addToVersion") : ""}
+              .can=${canEdit}
+            ></swizzle-photos>`
           : nothing}
       </div>
 
@@ -152,17 +170,6 @@ class DrinkView extends LitElement {
               : nothing}
           </div>
         </div>
-        ${canEdit || version.photo_ids.some((id) => id !== lead?.id)
-          ? html`<swizzle-photos
-              .app=${this.app}
-              .of=${"version"}
-              .idOf=${version.id}
-              .ids=${version.photo_ids}
-              .above=${lead?.id}
-              .text=${t("photos.addToVersion")}
-              .can=${canEdit}
-            ></swizzle-photos>`
-          : nothing}
         ${canEdit ? this.offerSwap(version, [...found.match.lines, ...found.match.garnish]) : nothing}
         <div class="actions main">
           <a class="button primary" href=${make} @click=${(ev: MouseEvent) => follow(ev, make)}><ha-icon icon="mdi:glass-cocktail"></ha-icon>${t("drinks.make")}</a>
@@ -202,6 +209,13 @@ class DrinkView extends LitElement {
       ${drink.versions.length > 1 ? this.compare(drink, version) : nothing}
 
       ${this.alike(drink, choice)}
+
+      ${(canEdit && several) || drink.photo_ids.some((id) => id !== lead?.id)
+        ? html`<div class="card">
+            <swizzle-photos .app=${this.app} .of=${"drink"} .idOf=${drink.id} .ids=${drink.photo_ids} .above=${lead?.id} .text=${t("photos.addToDrink")} .can=${canEdit}></swizzle-photos>
+            ${several ? html`<p class="muted">${t("photos.drinkHint")}</p>` : nothing}
+          </div>`
+        : nothing}
 
       <swizzle-share-card .app=${this.app} .drink=${drink} .version=${version}></swizzle-share-card>
 

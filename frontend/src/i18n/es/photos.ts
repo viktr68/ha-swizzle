@@ -4,6 +4,7 @@ import type { Translated } from "../types.ts";
 export default {
   add: "Agregar una foto",
   addToDrink: "Agregar una foto del cóctel",
+  drinkHint: "Para las versiones que no tienen una foto propia.",
   addToVersion: "Agregar una foto de esta versión",
   ofVersion: "La foto es de otra versión: {name}. Esta no tiene una propia.",
   ofDrink: "La foto es del cóctel. Esta versión no tiene una propia.",

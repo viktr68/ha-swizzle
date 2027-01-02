@@ -53,16 +53,16 @@ def occasions_of(data: Data, drink_id: str) -> list[str]:
 
 
 def cover(data: Data, version_id: str) -> str | None:
-    """The one photo that stands for a drink in a list or a menu (SPEC §4): the drink's own, unless another
-    version than the house's is meant; then the version's, the classic's and the drink's. The same as
-    `Cookbook.cover` in frontend/src/recipes.ts."""
+    """The one photo that stands for a drink in a list or a menu (SPEC §4): that of the version that is
+    meant, else the classic's, else the drink's; for the house version the drink's goes before the classic's.
+    The same as `Cookbook.cover` in frontend/src/recipes.ts."""
     one = version(data, version_id)
     of = drink(data, one["drink_id"])
-    whole = photos_of(data, "drink", of)
-    if whole and one["id"] == house_version(data, of["id"])["id"]:
+    own, whole = photos_of(data, "version", one), photos_of(data, "drink", of)
+    if not own and whole and one["id"] == house_version(data, of["id"])["id"]:
         return whole[0]
     classic = versions_of(data, of["id"])[0]
-    return next(iter((*photos_of(data, "version", one), *photos_of(data, "version", classic), *whole)), None)
+    return next(iter((*own, *photos_of(data, "version", classic), *whole)), None)
 
 
 def studio_picture(drink_id: str) -> str | None:

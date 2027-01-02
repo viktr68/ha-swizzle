@@ -344,10 +344,13 @@ async def test_the_picture_is_the_one_the_panel_shows(house) -> None:
     assert recipes.cover(data, mine) == classic
     own = _photo(store, ("version", mine))
     assert recipes.cover(data, mine) == own
-    # The house's is the drink as a whole.
-    assert recipes.cover(data, "negroni.classic") == house["cover"]
-    photos.put(data, "drink", "negroni", [], U)
+    # The house's has its own first as well, and the drink's after that.
     assert recipes.cover(data, "negroni.classic") == classic
+    photos.put(data, "version", mine, [], U)
+    data["drink_overrides"]["negroni"]["house_version_id"] = mine
+    assert recipes.cover(data, mine) == house["cover"]
+    photos.put(data, "drink", "negroni", [], U)
+    assert recipes.cover(data, mine) == classic
     assert recipes.cover(data, "daiquiri.classic") is None
 
 

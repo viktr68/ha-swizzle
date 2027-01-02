@@ -152,14 +152,14 @@ export class Cookbook {
   photo(version: Version): string | undefined {
     return version.photo_ids[0] ?? this.borrowed(version)?.id;
   }
-  /** The one photo for a drink in a list or a menu: of the drink as a whole, unless another version than the house's is meant. */
+  /** The one photo for a drink in a list or a menu, in the version that is meant. */
   cover(drink: Drink, version: Version = drink.house): string | undefined {
     return this.lead(drink, version)?.id;
   }
   /** `cover` large at the top of the drink's page, and whose photo it is. A borrowed one isn't removed from there. */
   lead(drink: Drink, version: Version): Lead | undefined {
-    if (version === drink.house && drink.photo_ids.length) return { id: drink.photo_ids[0], own: "drink" };
     if (version.photo_ids.length) return { id: version.photo_ids[0], own: "version" };
+    if (version === drink.house && drink.photo_ids.length) return { id: drink.photo_ids[0], own: "drink" };
     const borrowed = this.borrowed(version);
     return borrowed && { id: borrowed.id, borrowed };
   }
@@ -229,6 +229,12 @@ export class Cookbook {
     return { drinks, versions };
   }
 
+  /** Every version that fits the filters, by the drink's name, a drink's house version first (SPEC §7, Tonight). */
+  each(filter: Filter = {}): Required<Hit>[] {
+    const { drinks, versions } = this.fitting(filter);
+    return drinks.flatMap((drink) => versions(drink).map((version) => ({ drink, version })));
+  }
+
   /**
    * Drinks for what was typed, by name, other name, a version's name or ingredient, and for the filters.
    * Each version that fits is one of its own, the house version first: a drink's name finds them all. With
@@ -237,7 +243,7 @@ export class Cookbook {
    */
   search(typed: string, filter: Filter = {}): Hit[] {
     const { drinks: fits, versions: suiting } = this.fitting(filter);
-    if (!typed.trim()) return fits.flatMap((drink): Hit[] => (filter.favourite ? suiting(drink).map((version) => ({ drink, version })) : [{ drink }]));
+    if (!typed.trim()) return filter.favourite ? this.each(filter) : fits.map((drink) => ({ drink }));
     const find = finder(typed);
     const classic = nameOf("versions", "classic");
     // By name first; by what is in it after that.

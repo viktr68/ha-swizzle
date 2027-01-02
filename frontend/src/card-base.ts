@@ -19,16 +19,16 @@ export type Home = Pick<App, "data" | "catalog" | "book" | "ready">;
 /** A drink a card can show, in the version it is shown in. */
 export interface OnCard extends Found {
   drink: Drink;
-  /** The version is a favourite of its own, not the best way to the drink. */
+  /** The version is there by itself, not as the best way to the drink. */
   only?: Version;
   can: boolean;
 }
 
-/** The drinks a card's filters leave, without what isn't for guests. Undefined: its collection was deleted. */
-export function drinksFor({ book, data, ready }: Home, config: FilterConfig, choice: string): OnCard[] | undefined {
+/** The drinks a card's filters leave, without what isn't for guests. `each`: every version by itself. Undefined: its collection was deleted. */
+export function drinksFor({ book, data, ready }: Home, config: FilterConfig, choice: string, each = false): OnCard[] | undefined {
   if (isGone(config.collection ?? "", data)) return undefined;
-  return book
-    .search("", filterOf(config, book.lists.occasions))
+  const filter = filterOf(config, book.lists.occasions);
+  return (each ? book.each(filter) : book.search("", filter))
     .filter(({ drink }) => !drink.off_menu)
     .map(({ drink, version: only }) => {
       const bottle = ready.bottled(only ? { version_id: only.id } : { drink_id: drink.id }, choice);

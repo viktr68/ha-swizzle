@@ -2,6 +2,12 @@
 
 Each version here is a GitHub release whose tag equals the `version` in `custom_components/swizzle/manifest.json` (no leading `v`).
 
+## Unreleased
+
+- On a drink's page, the button under the versions adds a photo to the version that is picked. The one for the drink as a whole is further down, and says what it is for.
+- A photo of the house version is shown for it, also when the drink has a photo of its own.
+- Tonight, and its dashboard card, have every version that can be made, each on a row of its own.
+
 ## 0.6.0
 
 - Five more dashboard cards: Drink of the day, a new drink each day from what you can make; Buy next, the purchases that open up the most drinks; In the freezer, your batches and what stands in a place that is a freezer; Want to make; and Last made.

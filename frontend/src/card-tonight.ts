@@ -35,7 +35,7 @@ class TonightCard extends SwizzleCard<TonightConfig> {
   }
 
   protected body(home: Home, choice: string) {
-    const drinks = drinksFor(home, this._config!, choice)?.filter((one) => one.can);
+    const drinks = drinksFor(home, this._config!, choice, true)?.filter((one) => one.can);
     if (!drinks) return html`<p class="muted">${t("card.collectionGone")}</p>`;
     const { shown, more } = cut(drinks, this._config!.rows);
     const tiles = this._config!.view === "tiles";
@@ -54,7 +54,7 @@ class TonightCard extends SwizzleCard<TonightConfig> {
   }
 
   private drink({ book, catalog, ready }: Home, { drink, version, only, match: { swaps }, bars }: OnCard, choice: string, tile: boolean) {
-    const path = toPath("drinks", "drink", drink.id);
+    const path = toPath("drinks", "drink", drink.id, version.id);
     const where = choice === ALL && ready.used.length > 1 ? listOf(bars.map((bar) => bar.name)) : "";
     const about = version.lines.map((line) => catalog.inline(line.ingredient_id)).join(", ");
     return html`<a class=${tile ? "tile" : "row"} href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>

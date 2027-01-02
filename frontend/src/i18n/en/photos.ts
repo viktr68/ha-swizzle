@@ -3,6 +3,7 @@
 export default {
   add: "Add a photo",
   addToDrink: "Add a photo of the drink",
+  drinkHint: "For the versions that have no photo of their own.",
   addToVersion: "Add a photo of this version",
   ofVersion: "This photo is of {name}. This version has none of its own.",
   ofDrink: "This photo is of the drink. This version has none of its own.",

@@ -4,6 +4,7 @@ import type { Translated } from "../types.ts";
 export default {
   add: "Lägg till ett foto",
   addToDrink: "Lägg till ett foto av drinken",
+  drinkHint: "För de versioner som inte har något eget foto.",
   addToVersion: "Lägg till ett foto av den här versionen",
   ofVersion: "Fotot är av {name}. Den här versionen har inget eget.",
   ofDrink: "Fotot är av drinken. Den här versionen har inget eget.",

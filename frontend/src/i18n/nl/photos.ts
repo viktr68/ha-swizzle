@@ -4,6 +4,7 @@ import type { Translated } from "../types.ts";
 export default {
   add: "Voeg foto toe",
   addToDrink: "Voeg een foto van het drankje toe",
+  drinkHint: "Voor de versies die geen eigen foto hebben.",
   addToVersion: "Voeg een foto van deze versie toe",
   ofVersion: "Dit is een foto van {name}. Deze versie heeft er zelf geen.",
   ofDrink: "Dit is een foto van het drankje. Deze versie heeft er zelf geen.",
