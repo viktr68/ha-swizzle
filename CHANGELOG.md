@@ -2,12 +2,14 @@
 
 Each version here is a GitHub release whose tag equals the `version` in `custom_components/swizzle/manifest.json` (no leading `v`).
 
-## Unreleased
+## 0.7.0
 
 - On a drink's page, the button under the versions adds a photo to the version that is picked. The one for the drink as a whole is further down, and says what it is for.
 - A photo of the house version is shown for it, also when the drink has a photo of its own.
 - Tonight, and its dashboard card, have every version that can be made, each on a row of its own.
 - In English, a recipe says "missing" beside what you don't have, instead of "not at home".
+- Pictures of the tools: each one under "You need" shows what it looks like, on a drink's page and in Make.
+- Every how-to page has a picture of how it is done, and names the tools it takes.
 
 ## 0.6.0
 

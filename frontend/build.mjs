@@ -34,14 +34,14 @@ await Promise.all(
 // A language that was removed leaves no file behind.
 for (const file of readdirSync(`${outdir}languages`)) if (!(file.replace(/\.js$/, "") in hashes)) rmSync(`${outdir}languages/${file}`);
 
-// The pictures of the glasses, the ingredients and the drinks lie beside the bundles. By their hash a browser knows a new one
+// The pictures of the glasses, the ingredients, the drinks, the tools and the techniques lie beside the bundles. By their hash a browser knows a new one
 // from the one it kept; and one that isn't there (they come in batches, SPEC §4c, §4d) is never asked for.
 const picturesIn = (folder) => {
   const pictures = {};
-  for (const file of existsSync(`${outdir}${folder}/small`) ? readdirSync(`${outdir}${folder}/small`).sort() : []) {
+  for (const file of existsSync(`${outdir}${folder}`) ? readdirSync(`${outdir}${folder}`).sort() : []) {
     if (!file.endsWith(".webp")) continue;
     const hash = createHash("sha256");
-    for (const one of [file, `small/${file}`]) hash.update(readFileSync(`${outdir}${folder}/${one}`));
+    for (const one of [file, `small/${file}`]) if (existsSync(`${outdir}${folder}/${one}`)) hash.update(readFileSync(`${outdir}${folder}/${one}`));
     pictures[file.replace(/\.webp$/, "")] = hash.digest("hex").slice(0, 8);
   }
   return JSON.stringify(pictures);
@@ -64,7 +64,7 @@ const bundles = {
   entryPoints: [`${here}src/swizzle-panel.ts`, `${here}src/swizzle-card.ts`],
   outdir,
   // In a fixed order, so the same source always builds the same bundle.
-  define: { __LANGUAGE_FILES__: JSON.stringify(Object.fromEntries(Object.entries(hashes).sort())), __GLASS_FILES__: picturesIn("glasses"), __INGREDIENT_FILES__: picturesIn("ingredients"), __DRINK_FILES__: picturesIn("drinks") },
+  define: { __LANGUAGE_FILES__: JSON.stringify(Object.fromEntries(Object.entries(hashes).sort())), __GLASS_FILES__: picturesIn("glasses"), __INGREDIENT_FILES__: picturesIn("ingredients"), __DRINK_FILES__: picturesIn("drinks"), __TOOL_FILES__: picturesIn("tools"), __HOWTO_FILES__: picturesIn("howto") },
 };
 if (watch) for (const one of [bundles, guest]) await (await context(one)).watch();
 else await Promise.all([build(bundles), build(guest)]);

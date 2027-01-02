@@ -25,6 +25,7 @@ import { glassBlock, lineRows, toolsBlock } from "./recipe-parts";
 import { align, amountText, differences, lineName, listOf, placeName, guided, strengthText, type Borrowed, type Drink, type Version } from "./recipes";
 import { isStudio } from "./studio.ts";
 import { recipeStyles, shared } from "./styles";
+import { toolStyles } from "./tool-parts";
 import { shown } from "./units";
 import type { Line, LineMatch } from "./api";
 
@@ -196,7 +197,7 @@ class DrinkView extends LitElement {
 
       <div class="card">
         <h3>${t("recipe.steps")}</h3>
-        ${toolsBlock(version, book)}
+        ${toolsBlock(version, book, 40)}
         ${stepList(guided(version, book, units))}
         ${version.notes ? html`<h4>${t("recipe.notes")}</h4><p class="notes">${version.notes}</p>` : nothing}
         ${version.source || version.by
@@ -394,6 +395,7 @@ class DrinkView extends LitElement {
     shared,
     recipeStyles,
     howtoStyles,
+    toolStyles,
     listStyles,
     stateStyles,
     pourStyles,

@@ -270,6 +270,7 @@ async def main() -> None:
             await more(ha, ids)
         shoot(base, args.out, [
             {"name": "homemade", "path": "/swizzle/bar/ingredient/ginger_syrup"},
+            {"name": "howto", "path": "/swizzle/drinks/howto/layering"},
             {"name": "cards-more", "path": "/home-bar/more", "width": 1440, "height": 860, "wait": 8000},
         ], args.language)
         if args.keep:

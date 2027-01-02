@@ -13,7 +13,7 @@ What it does:
 1. Starts Home Assistant from the venv on `127.0.0.1:8126`, with its config in `tools/demo/.work` (git-ignored, wiped on every run).
 2. Adds Swizzle from this checkout and fills it: a bar, half a year of drinks in the log, a version of its own, a menu, a prepared evening and a guest page.
 3. Makes a dashboard with two pages: six of the cards, and the newer ones.
-4. Captures the screens with headless Chrome: nine phone-sized (750×1624) and the two pages of the dashboard (2880×1720).
+4. Captures the screens with headless Chrome: ten phone-sized (750×1624) and the two pages of the dashboard (2880×1720).
 5. Stops Home Assistant.
 
 Options: `--out DIR` saves somewhere else, `--language CODE` shows everything in another language to check a translation (use it with `--out`, so the readme's screenshots stay English), `--port N` uses another port, `--keep` leaves the demo running until Ctrl+C.

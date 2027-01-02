@@ -250,20 +250,6 @@ export const recipeStyles = css`
   .needs h4 {
     margin-top: 4px;
   }
-  .needs ul {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 6px 0 12px;
-    padding: 0;
-  }
-  .needs li {
-    padding: 2px 10px;
-    border: 1px solid var(--divider-color);
-    border-radius: 999px;
-    font-size: 14px;
-  }
   .glassblock {
     flex: none;
     display: flex;

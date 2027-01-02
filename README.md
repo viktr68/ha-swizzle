@@ -12,6 +12,7 @@
   <img src="docs/screenshots/stats.jpg" alt="Stats: what was made, by kind of drink and by spirit" width="200">
   <img src="docs/screenshots/guests.jpg" alt="The guest page: the menu on a guest's phone" width="200">
   <img src="docs/screenshots/homemade.jpg" alt="An ingredient's page: how to make ginger syrup at home" width="200">
+  <img src="docs/screenshots/howto.jpg" alt="A how-to page: layering, with a picture, the tools it takes and the steps" width="200">
   <br>
   <img src="docs/screenshots/cards.jpg" alt="Six of the dashboard cards" width="800">
   <br>
@@ -56,7 +57,7 @@ Everything you write is kept in Home Assistant, in `.storage/swizzle.data` and, 
 - **Drinks**: search by name or ingredient. Filter by kind, by spirit, or by occasion: welcome drinks, before or after dinner, brunch, summer or winter. Each drink has one or more versions, with a picture of the glass, the tools it takes and the steps written out.
 - **Your own version**: change anything in a recipe and save it as a version of your own. The original stays, and Swizzle shows what differs. Every version can have its own photos, the built-in ones too.
 - **Make**: the recipe in large type for a phone or tablet at the bar, for one or several drinks, in ml, cl or oz.
-- **How to**: short pages on shaking, stirring, muddling, a citrus twist and the like. The steps of a recipe link to them.
+- **How to**: short pages on shaking, stirring, muddling, a citrus twist and the like, each with a picture of how it is done. The steps of a recipe link to them.
 - **Batches**: a drink by the bottle, for a party or for the freezer. Say how big the bottle is, or how many drinks you want, and Swizzle works out the amounts, the water that the ice would have added, and whether it stays liquid in the freezer. The bottle then stands in your bar with what is left in it, and you log drinks from it with one tap.
 - **More like this**: on a drink's page, other drinks like it and why. The same for a beer or a wine you have at home, and "Something like…" in Tonight's filter.
 - **Collections**: your own groups of drinks, such as "Christmas" or "Dad's favourites". See which of them you can make now, filter Tonight and Drinks by one, or make a menu from it.
@@ -244,13 +245,19 @@ New pictures of drinks work the same way, but are at least 720 px and named afte
 .venv/bin/python frontend/scripts/drink-pictures.py <folder with the pictures>
 ```
 
+Those of the tools and the how-to pages are named after the ids in `frontend/src/recipes.ts` (`TOOLS`) and `frontend/src/howto.ts` (`HOWTOS`), such as `bar_spoon.png` and `stirring.png`:
+
+```bash
+.venv/bin/python frontend/scripts/tool-pictures.py <folder with the pictures>
+```
+
 ## Related
 
 [Vitola](https://github.com/viktr68/ha-vitola), a cigar humidor and tasting journal for Home Assistant, is Swizzle's sibling. The two are separate integrations and share no code at run time. When both have a guest page on, Swizzle's can have a link to Vitola's.
 
 ## Pictures
 
-The pictures of the glasses, the ingredients and the drinks were made with an AI image generator (Google Gemini) for Swizzle.
+The pictures of the glasses, the ingredients, the drinks, the tools and the techniques were made with an AI image generator (Google Gemini) for Swizzle.
 
 ## License
 

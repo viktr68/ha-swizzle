@@ -16,6 +16,7 @@ import { glassBlock, lineRows, toolsBlock } from "./recipe-parts";
 import { logDrink, logged } from "./pour-parts";
 import { guided, strengthText, type Version } from "./recipes";
 import { recipeStyles, shared } from "./styles";
+import { toolStyles } from "./tool-parts";
 
 const TIMES = [1, 2, 3, 4, 6, 8];
 
@@ -91,7 +92,7 @@ class MakeView extends LitElement {
           : nothing}
       </div>
       <div class="card">
-        ${toolsBlock(version, book)}
+        ${toolsBlock(version, book, 48)}
         ${stepList(guided(version, book, measure, this._times))}
         ${version.notes ? html`<p class="notes">${version.notes}</p>` : nothing}
         <p class="muted">${strengthText(version, book)}</p>
@@ -147,6 +148,7 @@ class MakeView extends LitElement {
     shared,
     recipeStyles,
     howtoStyles,
+    toolStyles,
     stateStyles,
     picStyles,
     css`
@@ -244,8 +246,7 @@ class MakeView extends LitElement {
         margin-top: 0;
         font-size: 16px;
       }
-      .needs li {
-        padding: 4px 14px;
+      .tools li {
         font-size: 18px;
       }
       .notes {
@@ -257,6 +258,11 @@ class MakeView extends LitElement {
         max-width: 160px;
       }
       @media (max-width: 420px) {
+        /* Two beside each other, so that the steps aren't pushed down. */
+        .tools li {
+          gap: 8px;
+          font-size: 15px;
+        }
         .side {
           max-width: 124px;
         }

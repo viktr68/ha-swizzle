@@ -18,7 +18,7 @@ export default {
   ladle: "Schöpfkelle",
   ice_crusher: "Eiscrusher",
   saucer: "Untertasse oder Glasrimmer",
-  peeler: "Sparschäler oder Kanneliermesser",
+  peeler: "Sparschäler oder Kannelier\u00ADmesser",
   grater: "Feine Reibe",
 } satisfies Translated<typeof en>;
 

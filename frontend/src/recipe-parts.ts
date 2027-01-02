@@ -3,13 +3,13 @@
 import { html, nothing } from "lit";
 import type { Hass, Item, LineMatch, Measure } from "./api";
 import { showGlass } from "./glass-view";
-import { howtoLink } from "./howto-parts";
 import { colon, t, type Key } from "./i18n/index.ts";
 import { ingredientPic } from "./ingredient-pic";
 import { itemName } from "./model";
 import { follow, ingredientPath, toPath } from "./nav";
 import type { Readiness } from "./readiness";
 import { amountText, lineName, OTHER, tools, type Cookbook, type Version } from "./recipes";
+import { toolList } from "./tool-parts";
 import { shown } from "./units";
 import type { Line } from "./api";
 
@@ -79,14 +79,10 @@ export function lineRows(lines: Line[], book: Cookbook, measure: Measure, times 
   });
 }
 
-/** "You need", and the tools the version takes (SPEC §4). Nothing when it takes none: a beer with a shot beside it. */
-export function toolsBlock(version: Version, book: Cookbook) {
+/** "You need", and the tools the version takes (SPEC §4), with pictures `side` wide. Nothing when it takes none: a beer with a shot beside it. */
+export function toolsBlock(version: Version, book: Cookbook, side: number) {
   const need = tools(version, book);
-  if (!need.length) return nothing;
-  return html`<div class="needs">
-    <h4>${t("recipe.tools")}</h4>
-    <ul>${need.map((one) => html`<li>${t(`tool.${one}`)}${one === "bar_measure" ? html` ${howtoLink("measuring")}` : nothing}</li>`)}</ul>
-  </div>`;
+  return need.length ? html`<div class="needs"><h4>${t("recipe.tools")}</h4>${toolList(need, side)}</div>` : nothing;
 }
 
 /** The glass, shown and named, with what to use when there is none at home. */

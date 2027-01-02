@@ -1,12 +1,13 @@
-// How to shake, stir and so on (SPEC §7.1): the list of them, and one page each. Text only.
+// How to shake, stir and so on (SPEC §7.1): the list of them, and one page each.
 
 import { LitElement, css, html } from "lit";
 import { define } from "./define";
-import { howtoSteps, HOWTOS, isHowto, type Howto } from "./howto.ts";
-import { howtoPath, otherHowtos } from "./howto-parts";
+import { howtoSteps, HOWTOS, isHowto, TOOLS_FOR, type Howto } from "./howto.ts";
+import { howtoPath, howtoStyles, otherHowtos } from "./howto-parts";
 import { colon, t } from "./i18n/index.ts";
 import { follow } from "./nav";
 import { recipeStyles, shared } from "./styles";
+import { howtoPic, toolList, toolStyles } from "./tool-parts";
 
 class HowtoView extends LitElement {
   static properties = { howto: { attribute: false } };
@@ -20,7 +21,7 @@ class HowtoView extends LitElement {
         <div class="top"><h2>${t("howto.title")}</h2><p class="muted">${t("howto.about")}</p></div>
         ${HOWTOS.map((one) => {
           const path = howtoPath(one);
-          return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}><span>${t(`howto.${one}`)}</span><span class="muted">${t(`howto.${one}_why`)}</span></a>`;
+          return html`<a class="row" href=${path} @click=${(ev: MouseEvent) => follow(ev, path)}>${howtoPic(one, 56, true)}<span class="words"><span>${t(`howto.${one}`)}</span><span class="muted">${t(`howto.${one}_why`)}</span></span></a>`;
         })}
       </div>`;
     }
@@ -28,7 +29,14 @@ class HowtoView extends LitElement {
     return html`<div class="card">
         <h2>${t(`howto.${id}`)}</h2>
         <p class="muted">${t(`howto.${id}_why`)}</p>
-        <ol class="steps">${howtoSteps(id).map((step) => html`<li>${step}</li>`)}</ol>
+        <div class="how">
+          ${howtoPic(id, 720)}
+          <div class="words">
+            <h4>${t("recipe.tools")}</h4>
+            ${toolList(TOOLS_FOR[id], 56, id)}
+            <ol class="steps">${howtoSteps(id).map((step) => html`<li>${step}</li>`)}</ol>
+          </div>
+        </div>
         <p class="tip"><b>${t("howto.tip")}${colon()}</b> ${t(`howto.${id}_tip`)}</p>
       </div>
       <nav aria-label=${t("howto.title")}>${otherHowtos(id).map((one) => this.pill(one))}</nav>`;
@@ -42,8 +50,32 @@ class HowtoView extends LitElement {
   static styles = [
     shared,
     recipeStyles,
+    howtoStyles,
+    toolStyles,
     css`
       p {
+        margin: 0;
+      }
+      /* The picture beside the words, or above them where there is no room for both. */
+      .how {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        margin-top: 12px;
+      }
+      .how > img {
+        flex: 1 1 280px;
+        min-width: 0;
+        max-width: 100%;
+        height: auto;
+        align-self: flex-start;
+        border-radius: 12px;
+      }
+      .how > .words {
+        flex: 1 1 280px;
+        min-width: 0;
+      }
+      h4 {
         margin: 0;
       }
       .steps {
@@ -74,11 +106,21 @@ class HowtoView extends LitElement {
       }
       .row {
         display: flex;
-        flex-direction: column;
+        align-items: center;
+        gap: 12px;
         padding: 12px 16px;
         border-top: 1px solid var(--divider-color);
         color: inherit;
         text-decoration: none;
+      }
+      .row img {
+        flex: none;
+        border-radius: 8px;
+      }
+      .row .words {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
       }
       .row:focus-visible {
         outline-offset: -2px;
