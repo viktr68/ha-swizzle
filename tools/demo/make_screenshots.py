@@ -224,6 +224,21 @@ async def dashboard(ha: HA, ids: dict) -> None:
     await ha.call("lovelace/config/save", url_path="home-bar", config={"views": views})
 
 
+async def evening_on(ha: HA, ids: dict, guest: str) -> None:
+    """An evening that is on, with orders sent from two guests' phones. Comes last: it changes most screens."""
+    now = datetime.now(timezone.utc)
+    await ha.call("swizzle/evening/save", name="Friday night", bar_id=ids["bar"], menu_id=ids["menu"], started_at=(now - timedelta(minutes=70)).isoformat())
+    for drink, ago in (("aperol_spritz", 55), ("daiquiri", 30), ("negroni", 15)):
+        await ha.call("swizzle/pour/log", version_id=ids["version"][drink], bar_id=ids["bar"], made_on=(now - timedelta(minutes=ago)).isoformat(), servings=2)
+    for name, drink in (("Robin", "whiskey_sour"), ("Sam", "espresso_martini")):
+        r = await ha.s.post(ha.base + guest.rstrip("/") + "/send", json={"order": ids["version"][drink], "name": name}, headers={"X-Guest": secrets.token_hex(16)})
+        r.raise_for_status()
+    config = await ha.call("lovelace/config", url_path="home-bar")
+    card = {"type": "custom:swizzle-evening-card", "grid_options": {"columns": "full"}}
+    config["views"].append({"title": "The evening", "path": "evening", "type": "sections", "subview": True, "sections": [{"type": "grid", "cards": [card]}]})
+    await ha.call("lovelace/config/save", url_path="home-bar", config=config)
+
+
 def shoot(base: str, out: Path, shots: list[dict], language: str) -> None:
     (WORK / "shots.json").write_text(json.dumps(shots))
     subprocess.run(["node", str(HERE / "shoot.mjs"), base, str(WORK / "auth.json"), str(out), str(WORK / "shots.json"), str(WORK), language], check=True)
@@ -272,6 +287,12 @@ async def main() -> None:
             {"name": "homemade", "path": "/swizzle/bar/ingredient/ginger_syrup"},
             {"name": "howto", "path": "/swizzle/drinks/howto/layering"},
             {"name": "cards-more", "path": "/home-bar/more", "width": 1440, "height": 860, "wait": 8000},
+        ], args.language)
+        async with HA(base, auth) as ha:
+            await evening_on(ha, ids, guest)
+        shoot(base, args.out, [
+            {"name": "orders", "path": "/home-bar/evening", "wait": 8000},
+            {"name": "cards-dark", "path": "/home-bar/bar", "width": 1440, "height": 860, "wait": 8000, "dark": True},
         ], args.language)
         if args.keep:
             print(f"The demo runs on {base}; Ctrl+C stops it.")

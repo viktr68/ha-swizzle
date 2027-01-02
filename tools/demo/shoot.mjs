@@ -22,11 +22,12 @@ try {
   let id = 0; const waiting = new Map();
   ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); } };
   const send = (method, params = {}) => new Promise((res) => { waiting.set(++id, res); ws.send(JSON.stringify({ id, method, params })); });
-  await send("Page.enable"); await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
+  await send("Page.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("hassTokens", ${JSON.stringify(JSON.stringify(tokens))}); localStorage.setItem("dockedSidebar", '"always_hidden"'); localStorage.setItem("selectedLanguage", ${JSON.stringify(JSON.stringify(LANGUAGE))});` });
   for (const s of shots) {
     const w = s.width ?? 375, h = s.height ?? 812;
     await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 2, mobile: w < 600 });
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: s.dark ? "dark" : "light" }] });
     await send("Page.navigate", { url: BASE + s.path });
     await sleep(s.wait ?? 5000);
     if (s.js && (LANGUAGE === "en" || !s.js.includes("byText("))) { const res = await send("Runtime.evaluate", { expression: "(async()=>{"+PRELUDE+s.js+"})()", awaitPromise: true, returnByValue: true }); if (res.result?.exceptionDetails) console.log("js error", s.name, res.result.exceptionDetails.text); if (res.result?.result?.value) console.log(s.name, res.result.result.value); await sleep(s.after ?? 1200); }
